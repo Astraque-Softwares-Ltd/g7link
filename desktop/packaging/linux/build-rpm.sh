@@ -134,6 +134,9 @@ ${AGENTS_FILES}
 /usr/share/applications/g7link.desktop
 /usr/share/metainfo/org.g7link.desktop.metainfo.xml
 /usr/share/icons/hicolor/*/apps/g7link.*
+%dir /usr/share/doc/g7link
+%license /usr/share/doc/g7link/LICENSE
+%license /usr/share/doc/g7link/TRADEMARKS.md
 
 %post
 update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || :

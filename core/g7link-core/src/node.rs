@@ -6608,6 +6608,8 @@ mod away_tests {
                 accent: None,
                 screen: None,
                 install_id: None,
+                maker: None,
+                distro: None,
             },
             "0.0.0-test",
         );
@@ -6733,6 +6735,8 @@ mod away_tests {
             accent: None,
             screen: None,
             install_id: None,
+            maker: None,
+            distro: None,
         };
         node.shared.store.upsert_peer(&id, &info, crate::now_unix()).unwrap();
         id
@@ -6933,6 +6937,8 @@ mod away_tests {
                 accent: None,
                 screen: None,
                 install_id: None,
+                maker: None,
+                distro: None,
             },
             "0.0.0-test",
         );

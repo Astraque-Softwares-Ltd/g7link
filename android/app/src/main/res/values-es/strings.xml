@@ -54,6 +54,7 @@
     <string name="settings_language_more">Más</string>
     <string name="settings_devices">PC</string>
     <string name="settings_about">Acerca de</string>
+    <string name="settings_logos_credits">Logotipos y créditos</string>
     <string name="notifications_title">Mostrar notificaciones en tu PC</string>
     <string name="notifications_restricted">¿El interruptor aparece atenuado? Abre Información de la aplicación, toca ⋮, selecciona “Permitir ajustes restringidos” y vuelve a intentarlo.</string>
     <string name="action_allow">Permitir</string>

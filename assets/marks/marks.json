@@ -1,0 +1,564 @@
+{
+  "makers": [
+    {
+      "token": "google",
+      "name": "Google",
+      "brands": ["google"],
+      "manufacturers": ["google"],
+      "symbol": {"light": "google.svg", "dark": "google.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Google_%22G%22_logo.svg",
+      "notes": "Commons copy (2015 four-colour G). Aliases checked on a Pixel."
+    },
+    {
+      "token": "samsung",
+      "name": "Samsung",
+      "brands": ["samsung"],
+      "manufacturers": ["samsung"],
+      "symbol": null,
+      "wordmark": {"light": "samsung.wordmark.png", "dark": "samsung.wordmark.dark.png", "aspect": 3.765},
+      "source": "https://www.samsung.com/us/about-us/brand-identity/logo/",
+      "notes": "Official kit, PNG only. Aliases unverified on a device."
+    },
+    {
+      "token": "xiaomi",
+      "name": "Xiaomi",
+      "brands": ["xiaomi", "mi"],
+      "manufacturers": ["xiaomi"],
+      "symbol": {"light": "xiaomi.svg", "dark": "xiaomi.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Xiaomi_logo_(2021-).svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "redmi",
+      "name": "Redmi",
+      "brands": ["redmi"],
+      "manufacturers": [],
+      "symbol": null,
+      "wordmark": {"light": "redmi.wordmark.svg", "dark": null, "aspect": 4.01},
+      "source": "https://commons.wikimedia.org/wiki/File:Xiaomi_Redmi_Logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "poco",
+      "name": "POCO",
+      "brands": ["poco"],
+      "manufacturers": [],
+      "symbol": null,
+      "wordmark": {"light": "poco.wordmark.svg", "dark": "poco.wordmark.svg", "aspect": 1.767},
+      "source": "https://i01.appmifile.com/webfile/globalimg/poco/logo.svg",
+      "notes": "Aliases unverified on a device."
+    },
+    {
+      "token": "oppo",
+      "name": "OPPO",
+      "brands": ["oppo"],
+      "manufacturers": ["oppo"],
+      "symbol": null,
+      "wordmark": {"light": "oppo.wordmark.svg", "dark": null, "aspect": 4.206},
+      "source": "https://commons.wikimedia.org/wiki/File:OPPO_LOGO_2019.svg",
+      "notes": "Commons copy; Commons names no official file. Aliases unverified on a device."
+    },
+    {
+      "token": "realme",
+      "name": "realme",
+      "brands": ["realme"],
+      "manufacturers": ["realme"],
+      "symbol": null,
+      "wordmark": {"light": "realme.wordmark.svg", "dark": "realme.wordmark.svg", "aspect": 3.2},
+      "source": "https://commons.wikimedia.org/wiki/File:Realme_logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "vivo",
+      "name": "vivo",
+      "brands": ["vivo"],
+      "manufacturers": ["vivo"],
+      "symbol": null,
+      "wordmark": {"light": "vivo.wordmark.svg", "dark": "vivo.wordmark.svg", "aspect": 3.82},
+      "source": "https://commons.wikimedia.org/wiki/File:Vivo_(China)_logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "huawei",
+      "name": "HUAWEI",
+      "brands": ["huawei"],
+      "manufacturers": ["huawei"],
+      "symbol": null,
+      "wordmark": {"light": "huawei.wordmark.svg", "dark": null, "aspect": 4.444},
+      "source": "https://consumer.huawei.com/.resources/huawei-cbg-site-lm-basic/webresources/mkt/etc/designs/huawei-cbg-site/clientlib-campaign-v4/common-v4/images/logo.svg",
+      "notes": "Lockup. Aliases unverified on a device."
+    },
+    {
+      "token": "honor",
+      "name": "HONOR",
+      "brands": ["honor"],
+      "manufacturers": ["honor"],
+      "symbol": null,
+      "wordmark": {"light": "honor.wordmark.svg", "dark": null, "aspect": 3.833},
+      "source": "https://www-file.honor.com/content/dam/honor/common/logo/honor-logo-black.svg",
+      "notes": "Lockup. Aliases unverified on a device."
+    },
+    {
+      "token": "motorola",
+      "name": "Motorola",
+      "brands": ["motorola", "moto"],
+      "manufacturers": ["motorola"],
+      "symbol": {"light": null, "dark": "motorola.dark.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://p4-ofp.static.pub/MOTO/assets/masthead/logo_moto.6676278b2f6d8e48.svg",
+      "notes": "White file only. Aliases unverified on a device."
+    },
+    {
+      "token": "nokia",
+      "name": "Nokia",
+      "brands": ["nokia"],
+      "manufacturers": [],
+      "symbol": null,
+      "wordmark": {"light": "nokia.wordmark.svg", "dark": null, "aspect": 5.926},
+      "source": "https://commons.wikimedia.org/wiki/File:Nokia_wordmark.svg",
+      "notes": "Commons copy of the wordmark Nokia phones by HMD show; Nokia Corporation's 2023 logo is not used. Aliases unverified on a device."
+    },
+    {
+      "token": "hmd",
+      "name": "HMD",
+      "brands": ["hmd"],
+      "manufacturers": [],
+      "symbol": null,
+      "wordmark": {"light": "hmd.wordmark.svg", "dark": null, "aspect": 2.333},
+      "source": "https://www.hmd.com/img/logo-hmd.svg",
+      "notes": "Aliases unverified on a device."
+    },
+    {
+      "token": "sony",
+      "name": "Sony",
+      "brands": ["sony"],
+      "manufacturers": ["sony"],
+      "symbol": null,
+      "wordmark": {"light": "sony.wordmark.svg", "dark": null, "aspect": 5.682},
+      "source": "https://commons.wikimedia.org/wiki/File:Sony_logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "asus",
+      "name": "ASUS",
+      "brands": ["asus"],
+      "manufacturers": ["asus"],
+      "symbol": null,
+      "wordmark": {"light": "asus.wordmark.svg", "dark": null, "aspect": 4.762},
+      "source": "https://www.asus.com/media/img/2017/images/n-logo-asus.svg",
+      "notes": "Aliases unverified on a device."
+    },
+    {
+      "token": "nothing",
+      "name": "Nothing",
+      "brands": ["nothing"],
+      "manufacturers": ["nothing"],
+      "symbol": null,
+      "wordmark": {"light": "nothing.wordmark.svg", "dark": null, "aspect": 5.569},
+      "source": "https://commons.wikimedia.org/wiki/File:Nothing.svg",
+      "notes": "Commons copy; Commons names no official file. Aliases unverified on a device."
+    },
+    {
+      "token": "fairphone",
+      "name": "Fairphone",
+      "brands": ["fairphone"],
+      "manufacturers": ["fairphone"],
+      "symbol": null,
+      "wordmark": {"light": null, "dark": "fairphone.wordmark.dark.svg", "aspect": 4.458},
+      "source": "https://www.fairphone.com/theme_fairphone/static/src/img/svg/f_logo_1.svg",
+      "notes": "The 2024 logo, white file only. Aliases unverified on a device."
+    },
+    {
+      "token": "tecno",
+      "name": "TECNO",
+      "brands": ["tecno"],
+      "manufacturers": ["tecno", "tecnomobilelimited"],
+      "symbol": null,
+      "wordmark": {"light": "tecno.wordmark.svg", "dark": "tecno.wordmark.svg", "aspect": 4.967},
+      "source": "https://commons.wikimedia.org/wiki/File:Tecno_Mobile_logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "infinix",
+      "name": "Infinix",
+      "brands": ["infinix"],
+      "manufacturers": ["infinix", "infinixmobilitylimited"],
+      "symbol": null,
+      "wordmark": {"light": "infinix.wordmark.svg", "dark": null, "aspect": 4.597},
+      "source": "https://commons.wikimedia.org/wiki/File:Infinix_logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "itel",
+      "name": "itel",
+      "brands": ["itel"],
+      "manufacturers": ["itel", "itelmobilelimited"],
+      "symbol": null,
+      "wordmark": {"light": "itel.wordmark.svg", "dark": "itel.wordmark.svg", "aspect": 2.0},
+      "source": "https://www.itel-life.com/fileadmin/assets/img/pub/itel-logo.svg",
+      "notes": "Lockup. Aliases unverified on a device."
+    },
+    {
+      "token": "zte",
+      "name": "ZTE",
+      "brands": ["zte"],
+      "manufacturers": ["zte"],
+      "symbol": null,
+      "wordmark": {"light": "zte.wordmark.svg", "dark": null, "aspect": 2.787},
+      "source": "https://commons.wikimedia.org/wiki/File:ZTE_logo.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "nubia",
+      "name": "nubia",
+      "brands": ["nubia"],
+      "manufacturers": ["nubia"],
+      "symbol": null,
+      "wordmark": {"light": "nubia.wordmark.svg", "dark": "nubia.wordmark.svg", "aspect": 1.667},
+      "source": "https://www.nubia.com/content/dam/nubia/global/logo/nubia.svg",
+      "notes": "Aliases unverified on a device."
+    },
+    {
+      "token": "lenovo",
+      "name": "Lenovo",
+      "brands": ["lenovo"],
+      "manufacturers": ["lenovo"],
+      "symbol": null,
+      "wordmark": {"light": "lenovo.wordmark.svg", "dark": "lenovo.wordmark.svg", "aspect": 4.762},
+      "source": "https://commons.wikimedia.org/wiki/File:Lenovo_logo_2015.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "oneplus",
+      "name": "OnePlus",
+      "brands": ["oneplus"],
+      "manufacturers": ["oneplus"],
+      "symbol": {"light": "oneplus.png", "dark": "oneplus.png", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://www.oneplus.com/uk/brand/asset",
+      "notes": "Official kit (OnePlus-brand-assets.zip), PNG. Aliases unverified on a device."
+    },
+    {
+      "token": "iqoo",
+      "name": "iQOO",
+      "brands": ["iqoo"],
+      "manufacturers": [],
+      "symbol": null,
+      "wordmark": {"light": "iqoo.wordmark.svg", "dark": null, "aspect": 4.228},
+      "source": "https://commons.wikimedia.org/wiki/File:IQOO_logo.svg",
+      "notes": "Commons copy. iQOO phones report MANUFACTURER=vivo, so only the brand leads here. Aliases unverified on a device."
+    },
+    {
+      "token": "tcl",
+      "name": "TCL",
+      "brands": ["tcl"],
+      "manufacturers": ["tcl"],
+      "symbol": null,
+      "wordmark": {"light": "tcl.wordmark.svg", "dark": "tcl.wordmark.svg", "aspect": 1.677},
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_TCL_Corporation.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "sharp",
+      "name": "Sharp",
+      "brands": ["sharp"],
+      "manufacturers": ["sharp"],
+      "symbol": null,
+      "wordmark": {"light": "sharp.wordmark.svg", "dark": "sharp.wordmark.svg", "aspect": 7.018},
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Sharp_Corporation.svg",
+      "notes": "Commons copy. Aliases unverified on a device."
+    },
+    {
+      "token": "meizu",
+      "name": "Meizu",
+      "brands": ["meizu"],
+      "manufacturers": ["meizu"],
+      "symbol": null,
+      "wordmark": {"light": "meizu.wordmark.svg", "dark": "meizu.wordmark.svg", "aspect": 5.556},
+      "source": "https://commons.wikimedia.org/wiki/File:Meizu_logo_blue.svg",
+      "notes": "Commons copy (drawn by the uploader from Meizu's site). Aliases unverified on a device."
+    }
+  ],
+  "no_mark_brands": ["alcatel"],
+  "distros": [
+    {
+      "token": "ubuntu",
+      "name": "Ubuntu",
+      "ids": ["ubuntu"],
+      "symbol": {"light": "ubuntu.svg", "dark": "ubuntu.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "Ubuntu base-files package (/usr/share/pixmaps/ubuntu-logo.svg)",
+      "notes": "The orange tag that LOGO=ubuntu-logo names. ID checked on this PC."
+    },
+    {
+      "token": "debian",
+      "name": "Debian",
+      "ids": ["debian"],
+      "symbol": {"light": "debian.svg", "dark": null, "aspect": 0.803},
+      "wordmark": null,
+      "source": "https://www.debian.org/logos/openlogo-nd.svg",
+      "notes": ""
+    },
+    {
+      "token": "fedora",
+      "name": "Fedora",
+      "ids": ["fedora"],
+      "symbol": {"light": "fedora.svg", "dark": "fedora.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Fedora_icon_(2021).svg",
+      "notes": "Commons copy (vectorised from Fedora's fedora-logos repository); the official lockups are drawn small in a square artboard."
+    },
+    {
+      "token": "arch",
+      "name": "Arch Linux",
+      "ids": ["arch", "archarm"],
+      "symbol": null,
+      "wordmark": {"light": "arch.wordmark.svg", "dark": "arch.wordmark.dark.svg", "aspect": 3.009},
+      "source": "https://archlinux.org/art/",
+      "notes": "Lockup; dark lettering for the light theme, light lettering for the dark theme."
+    },
+    {
+      "token": "manjaro",
+      "name": "Manjaro",
+      "ids": ["manjaro", "manjaro-arm"],
+      "symbol": {"light": "manjaro.svg", "dark": "manjaro.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://manjaro.org/logo.svg",
+      "notes": ""
+    },
+    {
+      "token": "linuxmint",
+      "name": "Linux Mint",
+      "ids": ["linuxmint"],
+      "symbol": {"light": "linuxmint.svg", "dark": "linuxmint.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Linux_Mint_logo_without_wordmark.svg",
+      "notes": "Commons copy."
+    },
+    {
+      "token": "popos",
+      "name": "Pop!_OS",
+      "ids": ["pop"],
+      "symbol": null,
+      "wordmark": {"light": "popos.wordmark.svg", "dark": null, "aspect": 1.446},
+      "source": "https://commons.wikimedia.org/wiki/File:Pop_OS-Logo-nobg.svg",
+      "notes": "Commons copy; lockup."
+    },
+    {
+      "token": "opensuse",
+      "name": "openSUSE",
+      "ids": ["opensuse", "opensuse-leap", "opensuse-tumbleweed"],
+      "symbol": {"light": "opensuse.svg", "dark": "opensuse.svg", "aspect": 1.543},
+      "wordmark": null,
+      "source": "https://github.com/openSUSE/artwork/blob/master/logos/official/geeko-color.svg",
+      "notes": ""
+    },
+    {
+      "token": "nixos",
+      "name": "NixOS",
+      "ids": ["nixos"],
+      "symbol": {"light": "nixos.svg", "dark": "nixos.svg", "aspect": 1.077},
+      "wordmark": null,
+      "source": "https://brand.nixos.org/logos/nixos-logomark-default-flat-recommended.svg",
+      "notes": ""
+    },
+    {
+      "token": "endeavouros",
+      "name": "EndeavourOS",
+      "ids": ["endeavouros"],
+      "symbol": {"light": "endeavouros.svg", "dark": "endeavouros.svg", "aspect": 1.156},
+      "wordmark": null,
+      "source": "https://github.com/endeavouros-team/branding/blob/main/EndeavourOS-logo-files/endeavouros.svg",
+      "notes": ""
+    },
+    {
+      "token": "elementary",
+      "name": "elementary OS",
+      "ids": ["elementary"],
+      "symbol": {"light": "elementary.svg", "dark": null, "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://github.com/elementary/brand/blob/main/logomark.svg",
+      "notes": ""
+    },
+    {
+      "token": "zorin",
+      "name": "Zorin OS",
+      "ids": ["zorin"],
+      "symbol": {"light": "zorin.svg", "dark": "zorin.svg", "aspect": 1.154},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Zorin_Logomark.svg",
+      "notes": "Commons copy; Commons names no official file."
+    },
+    {
+      "token": "kali",
+      "name": "Kali Linux",
+      "ids": ["kali"],
+      "symbol": {"light": "kali.svg", "dark": "kali.dark.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://gitlab.com/kalilinux/documentation/press-pack",
+      "notes": "Official black and white pair."
+    },
+    {
+      "token": "gentoo",
+      "name": "Gentoo",
+      "ids": ["gentoo"],
+      "symbol": null,
+      "wordmark": {"light": "gentoo.wordmark.svg", "dark": null, "aspect": 3.47},
+      "source": "https://assets.gentoo.org/tyrian/v1/site-logo.svg",
+      "notes": "Lockup."
+    },
+    {
+      "token": "void",
+      "name": "Void",
+      "ids": ["void"],
+      "symbol": null,
+      "wordmark": {"light": "void.wordmark.svg", "dark": null, "aspect": 1.213},
+      "source": "https://commons.wikimedia.org/wiki/File:Void_Linux_logo.svg",
+      "notes": "Commons copy; lockup."
+    },
+    {
+      "token": "alpine",
+      "name": "Alpine Linux",
+      "ids": ["alpine"],
+      "symbol": null,
+      "wordmark": {"light": "alpine.wordmark.svg", "dark": null, "aspect": 4.111},
+      "source": "https://alpinelinux.org/alpinelinux-logo.svg",
+      "notes": "Lockup."
+    },
+    {
+      "token": "rhel",
+      "name": "Red Hat Enterprise Linux",
+      "ids": ["rhel"],
+      "symbol": null,
+      "wordmark": {"light": "rhel.wordmark.svg", "dark": null, "aspect": 4.146},
+      "source": "https://commons.wikimedia.org/wiki/File:Red_Hat_Enterprise_Linux_logo.svg",
+      "notes": "Commons copy (vectorised from Red Hat's product-logo page); lockup."
+    },
+    {
+      "token": "centos",
+      "name": "CentOS",
+      "ids": ["centos"],
+      "symbol": {"light": "centos.svg", "dark": "centos.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://www.centos.org/assets/img/centos-symbol.svg",
+      "notes": ""
+    },
+    {
+      "token": "rocky",
+      "name": "Rocky Linux",
+      "ids": ["rocky"],
+      "symbol": {"light": "rocky.svg", "dark": "rocky.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://github.com/rocky-linux/branding/blob/main/logo/src/icon-primary.svg",
+      "notes": ""
+    },
+    {
+      "token": "almalinux",
+      "name": "AlmaLinux",
+      "ids": ["almalinux"],
+      "symbol": {"light": "almalinux.svg", "dark": "almalinux.svg", "aspect": 1.022},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:AlmaLinux_Icon_Logo.svg",
+      "notes": "Commons copy of almalinux.org/static/images/icon.svg."
+    },
+    {
+      "token": "garuda",
+      "name": "Garuda Linux",
+      "ids": ["garuda"],
+      "symbol": null,
+      "wordmark": {"light": "garuda.wordmark.svg", "dark": "garuda.wordmark.svg", "aspect": 1.0},
+      "source": "https://commons.wikimedia.org/wiki/File:Garuda-logo-wikipedia.svg",
+      "notes": "Commons copy; Commons names no official file. Lockup whose lettering is SVG text, drawn in a local serif font."
+    },
+    {
+      "token": "cachyos",
+      "name": "CachyOS",
+      "ids": ["cachyos"],
+      "symbol": {"light": "cachyos.svg", "dark": "cachyos.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://cachyos.org/_astro/logo.DuMERIP6.svg",
+      "notes": ""
+    },
+    {
+      "token": "nobara",
+      "name": "Nobara",
+      "ids": ["nobara"],
+      "symbol": {"light": "nobara.png", "dark": "nobara.png", "aspect": 1.062},
+      "wordmark": null,
+      "source": "https://nobaraproject.org/img/nobara-icon.png",
+      "notes": "Official PNG."
+    },
+    {
+      "token": "bazzite",
+      "name": "Bazzite",
+      "ids": ["bazzite"],
+      "symbol": {"light": "bazzite.svg", "dark": "bazzite.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://bazzite.gg/content/uploads/2024/02/icon.svg",
+      "notes": ""
+    },
+    {
+      "token": "kdeneon",
+      "name": "KDE neon",
+      "ids": ["neon"],
+      "symbol": {"light": "kdeneon.svg", "dark": "kdeneon.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://neon.kde.org/content/neon-logo.svg",
+      "notes": ""
+    },
+    {
+      "token": "mxlinux",
+      "name": "MX Linux",
+      "ids": ["mx"],
+      "symbol": {"light": "mxlinux.svg", "dark": "mxlinux.svg", "aspect": 1.104},
+      "wordmark": null,
+      "source": "https://commons.wikimedia.org/wiki/File:MX_Linux_logo.svg",
+      "notes": "Commons copy. ID unverified: MX 23 keeps Debian's os-release (ID=debian), so an MX PC likely reports Debian."
+    },
+    {
+      "token": "solus",
+      "name": "Solus",
+      "ids": ["solus"],
+      "symbol": {"light": "solus.svg", "dark": "solus.svg", "aspect": 1.0},
+      "wordmark": null,
+      "source": "https://getsol.us/favicon.svg",
+      "notes": ""
+    },
+    {
+      "token": "deepin",
+      "name": "deepin",
+      "ids": ["deepin"],
+      "symbol": null,
+      "wordmark": {"light": "deepin.wordmark.svg", "dark": "deepin.wordmark.svg", "aspect": 3.905},
+      "source": "https://github.com/linuxdeepin/deepin-desktop-base/blob/master/distribution/distribution_logo.svg",
+      "notes": "Its two official wordmarks draw the same colours; one serves both themes."
+    },
+    {
+      "token": "steamos",
+      "name": "SteamOS",
+      "ids": ["steamos"],
+      "symbol": null,
+      "wordmark": {"light": "steamos.wordmark.svg", "dark": null, "aspect": 3.75},
+      "source": "https://commons.wikimedia.org/wiki/File:SteamOS_wordmark.svg",
+      "notes": "Commons copy (vectorised from Valve's brand guidelines); lockup."
+    },
+    {
+      "token": "slackware",
+      "name": "Slackware",
+      "ids": ["slackware"],
+      "symbol": null,
+      "wordmark": {"light": "slackware.wordmark.svg", "dark": null, "aspect": 4.662},
+      "source": "https://commons.wikimedia.org/wiki/File:Slackware_logo_from_the_official_Slackware_site.svg",
+      "notes": "Commons copy of slackware.com's SVG."
+    }
+  ],
+  "fallback_distro": {
+    "name": "Tux",
+    "symbol": {"light": "tux.png", "dark": "tux.png", "aspect": 0.844},
+    "wordmark": null,
+    "source": "https://commons.wikimedia.org/wiki/File:Tux.png",
+    "notes": "Commons copy of the original Tux by Larry Ewing."
+  }
+}

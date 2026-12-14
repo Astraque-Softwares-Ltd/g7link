@@ -4,8 +4,8 @@ import app.g7link
 
 // A floating list of actions over the window: the footer's Actions (Ctrl B),
 // the G7 menu and the phone picker. Each action is
-// `{ label, detail, icon, tint, keys, checked, enabled, run }`; only `label`
-// and `run` are needed. Arrows move, Enter runs, Esc or a click outside
+// `{ label, detail, icon, tint, maker, keys, checked, enabled, run }`; only
+// `label` and `run` are needed. Arrows move, Enter runs, Esc or a click outside
 // closes; with `filterable`, typing narrows the list.
 Item {
     id: menu
@@ -151,6 +151,7 @@ Item {
                         required property int index
                         width: ListView.view.width
                         iconPath: modelData.icon || ""
+                        maker: modelData.maker || ""
                         tint: modelData.tint !== undefined ? modelData.tint : Theme.surfaceContentVariant
                         title: modelData.label
                         wrapTitle: menu.wrapLabels

@@ -128,6 +128,7 @@ pub use events::{
 };
 pub use features::{CapabilityMatrix, FeatureState};
 pub use g7link_protocol::ble;
+pub use g7link_protocol::marks;
 pub use g7link_protocol::messages::clip::{
     IMAGE_TYPES as CLIP_IMAGE_TYPES, MAX_IMAGE_BYTES as CLIP_MAX_IMAGE_BYTES,
 };
@@ -279,6 +280,8 @@ pub fn add_ui_check_phone(data_dir: &std::path::Path) -> Result<DeviceId> {
         accent: None,
         screen: None,
         install_id: None,
+        maker: None,
+        distro: None,
     };
     store::Store::open(data_dir)?.upsert_peer(&id, &info, now_unix())?;
     Ok(id)

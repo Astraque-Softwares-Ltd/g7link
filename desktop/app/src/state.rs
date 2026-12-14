@@ -1259,6 +1259,8 @@ mod tests {
                 accent: None,
                 screen: None,
                 install_id: None,
+                maker: None,
+                distro: None,
             },
             paired_at: at,
             link: LinkState::Offline { last_seen: None },

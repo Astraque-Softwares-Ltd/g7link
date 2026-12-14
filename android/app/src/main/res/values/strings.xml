@@ -58,6 +58,8 @@
     <string name="settings_language_more">More</string>
     <string name="settings_devices">PCs</string>
     <string name="settings_about">About</string>
+    <!-- Settings > About: the logos the app shows, with their owners, sources and licence credits (TRADEMARKS.md). -->
+    <string name="settings_logos_credits">Logos and credits</string>
     <string name="notifications_title">Show notifications on your PC</string>
     <string name="notifications_restricted">Switch greyed out? Open App info, tap ⋮, choose “Allow restricted settings”, then try again.</string>
     <string name="action_allow">Allow</string>

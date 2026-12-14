@@ -391,6 +391,8 @@ mod tests {
                     accent: None,
                     screen: None,
                     install_id: None,
+                    maker: None,
+                    distro: None,
                 },
                 paired_at: 0,
                 link: LinkState::Online { path: ConnectionPath::Lan, rtt_ms: 4 },

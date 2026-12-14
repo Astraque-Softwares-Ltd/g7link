@@ -276,6 +276,8 @@ fn info(name: &str, kind: DeviceKind) -> DeviceInfo {
         accent: None,
         screen: None,
         install_id: None,
+        maker: None,
+        distro: None,
     }
 }
 

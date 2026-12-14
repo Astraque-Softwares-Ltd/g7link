@@ -169,6 +169,8 @@ fun deviceInfo(context: Context, activeMediaColor: UInt? = null): DeviceInfo {
         accent = materialYouAccent(context, activeMediaColor = activeMediaColor),
         screen = measureScreenShape(context),
         installId = installId(context),
+        // The logo this phone shows at startup, for the PC to draw beside it; chosen by the core's table.
+        maker = app.g7link.core.makerToken(Build.BRAND.orEmpty(), Build.MANUFACTURER.orEmpty()),
     )
 }
 

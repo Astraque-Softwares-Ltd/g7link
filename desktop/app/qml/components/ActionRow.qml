@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+pragma ComponentBehavior: Bound
 import QtQuick
 import app.g7link
 
 // One row of the G7 window, 36 px tall: a bare glyph in its tint, a title,
 // muted detail after it, and on the right a muted note, a keycap and any
-// controls put in `trailing`. Hover and selection are fills only.
+// controls put in `trailing`. Hover and selection are fills only. A phone's
+// row names its `maker`: a maker with a symbol has it in place of the glyph,
+// one with only a wordmark keeps the glyph and has the wordmark on the right.
 FocusScope {
     id: row
     property string iconPath
@@ -20,6 +23,8 @@ FocusScope {
     // A title too long for the row takes a second line instead of ending in "…".
     property bool wrapTitle: false
     property string accessibleName: title
+    // A phone maker's token (DeviceMarks), or "".
+    property string maker
     // Something drawn in place of the glyph (an avatar or an app icon).
     property alias leading: leadingSlot.data
     default property alias trailing: trailingRow.data
@@ -89,15 +94,28 @@ FocusScope {
     }
     Icon {
         id: glyph
-        visible: row.iconPath.length > 0 && !leadingSlot.visible
+        visible: row.iconPath.length > 0 && !leadingSlot.visible && !makerSymbol.visible
         x: Theme.rowPadding
         anchors.verticalCenter: parent.verticalCenter
         width: 18; height: 18
         path: row.iconPath
         color: row.tint
     }
+    Loader {
+        id: makerSymbol
+        active: row.maker.length > 0 && !leadingSlot.visible
+        visible: (item as DeviceMark)?.shape === "symbol"
+        x: Theme.rowPadding
+        anchors.verticalCenter: parent.verticalCenter
+        width: 18; height: 18
+        sourceComponent: DeviceMark {
+            maker: row.maker
+            strict: true
+            fallbackColor: row.tint
+        }
+    }
     readonly property real textStart: leadingSlot.visible ? leadingSlot.x + leadingSlot.width + 10
-        : (glyph.visible ? glyph.x + glyph.width + 10 : Theme.rowPadding)
+        : (glyph.visible || makerSymbol.visible ? glyph.x + glyph.width + 10 : Theme.rowPadding)
     readonly property real textRoom: Math.max(0, rightRow.x - 10 - textStart)
 
     Txt {
@@ -137,6 +155,18 @@ FocusScope {
         Keycap {
             anchors.verticalCenter: parent.verticalCenter
             keys: row.keys
+        }
+        Loader {
+            active: row.maker.length > 0
+            visible: (item as DeviceMark)?.shape === "wordmark" && !makerSymbol.visible
+            anchors.verticalCenter: parent.verticalCenter
+            width: item !== null ? Math.round(height * (item as DeviceMark).aspect) : 0
+            height: 10
+            sourceComponent: DeviceMark {
+                maker: row.maker
+                prefer: "wordmark"
+                strict: true
+            }
         }
         Row {
             id: trailingRow

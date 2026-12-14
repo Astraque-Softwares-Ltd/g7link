@@ -32,6 +32,11 @@ project. The full license texts are in the LICENSES/ directory.
   ic_agent_* and desktop/app/qml/components/   shown to identify their agents.
   AgentMarks.qml)                              See TRADEMARKS.md.
 
+  Phone makers' and Linux distributions'       Not licensed by G7 Link: their
+  logos (assets/marks/, and                    owners' trademarks, some under
+  android/app/src/main/res/drawable-nodpi/     their own terms listed in
+  mark_distro_*)                               TRADEMARKS.md.
+
   Anything not listed above                    GPL-3.0-or-later, with the
                                                additional permission in
                                                LICENSES/APP-STORE-EXCEPTION.md

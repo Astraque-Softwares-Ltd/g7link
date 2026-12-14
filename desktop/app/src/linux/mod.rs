@@ -145,9 +145,8 @@ pub fn machine_guid() -> Option<String> {
 
 /// Human-readable Linux distribution and kernel version (e.g. `"Ubuntu 24.04 LTS (6.8.0)"`).
 pub fn os_version() -> String {
-    let distro = fs::read_to_string("/etc/os-release")
-        .ok()
-        .and_then(|text| parse_os_release_pretty_name(&text))
+    let distro = os_release()
+        .and_then(|text| os_release_value(&text, "PRETTY_NAME"))
         .unwrap_or_else(|| "Linux".to_owned());
     let kernel = fs::read_to_string("/proc/sys/kernel/osrelease")
         .ok()
@@ -159,17 +158,43 @@ pub fn os_version() -> String {
     }
 }
 
-fn parse_os_release_pretty_name(contents: &str) -> Option<String> {
-    for line in contents.lines() {
-        let line = line.trim();
-        if let Some(rest) = line.strip_prefix("PRETTY_NAME=") {
-            let unquoted = rest.trim().trim_matches('"').trim_matches('\'').trim();
-            if !unquoted.is_empty() {
-                return Some(unquoted.to_owned());
-            }
-        }
+/// This PC's distribution as a mark token (`DeviceInfo.distro`): its
+/// os-release `ID` when the marks list has it, `None` for any other.
+pub fn distro() -> Option<String> {
+    distro_from(&os_release()?)
+}
+
+/// This PC's distribution and version for the Home card ("Ubuntu 26.04"):
+/// os-release `NAME` and `VERSION_ID`, else `PRETTY_NAME`, else "Linux".
+pub fn os_label() -> String {
+    os_label_from(os_release().as_deref().unwrap_or_default())
+}
+
+/// os-release's text, from `/etc/os-release` or else `/usr/lib/os-release`
+/// (the freedesktop order).
+fn os_release() -> Option<String> {
+    ["/etc/os-release", "/usr/lib/os-release"].into_iter().find_map(|path| fs::read_to_string(path).ok())
+}
+
+/// The first non-empty value of `key` in os-release text, unquoted.
+fn os_release_value(contents: &str, key: &str) -> Option<String> {
+    contents.lines().find_map(|line| {
+        let rest = line.trim().strip_prefix(key)?.strip_prefix('=')?;
+        let unquoted = rest.trim().trim_matches('"').trim_matches('\'').trim();
+        (!unquoted.is_empty()).then(|| unquoted.to_owned())
+    })
+}
+
+fn distro_from(contents: &str) -> Option<String> {
+    let id = os_release_value(contents, "ID")?;
+    g7link_core::marks::distro_token(&id).map(str::to_owned)
+}
+
+fn os_label_from(contents: &str) -> String {
+    match (os_release_value(contents, "NAME"), os_release_value(contents, "VERSION_ID")) {
+        (Some(name), Some(version)) => format!("{name} {version}"),
+        _ => os_release_value(contents, "PRETTY_NAME").unwrap_or_else(|| "Linux".to_owned()),
     }
-    None
 }
 
 /// Whether this PC is a laptop (battery present in `/sys/class/power_supply` or mobile DMI chassis).
@@ -609,7 +634,56 @@ mod tests {
     #[test]
     fn parses_os_release_pretty_name() {
         let sample = "NAME=\"Ubuntu\"\nPRETTY_NAME=\"Ubuntu 24.04.1 LTS\"\nID=ubuntu\n";
-        assert_eq!(parse_os_release_pretty_name(sample).as_deref(), Some("Ubuntu 24.04.1 LTS"));
+        assert_eq!(os_release_value(sample, "PRETTY_NAME").as_deref(), Some("Ubuntu 24.04.1 LTS"));
+    }
+
+    #[test]
+    fn reads_os_release_values_however_they_are_quoted() {
+        let value = |text: &str, key: &str| os_release_value(text, key);
+        assert_eq!(value("ID=\"fedora\"\n", "ID").as_deref(), Some("fedora"));
+        assert_eq!(value("ID='arch'\n", "ID").as_deref(), Some("arch"));
+        assert_eq!(value("ID=ubuntu\n", "ID").as_deref(), Some("ubuntu"));
+        assert_eq!(value("PRETTY_NAME='Arch Linux'\n", "PRETTY_NAME").as_deref(), Some("Arch Linux"));
+        assert_eq!(value("PRETTY_NAME=Debian\n", "PRETTY_NAME").as_deref(), Some("Debian"));
+        // Missing, empty, or only another key that starts the same way.
+        assert_eq!(value("NAME=Ubuntu\n", "ID"), None);
+        assert_eq!(value("ID=\"\"\n", "ID"), None);
+        assert_eq!(value("ID=\n", "ID"), None);
+        assert_eq!(value("ID_LIKE=debian\nVERSION_ID=26.04\n", "ID"), None);
+        assert_eq!(value("PRETTY_NAME=\"\"\n", "PRETTY_NAME"), None);
+        assert_eq!(value("", "PRETTY_NAME"), None);
+        // The first one with a value counts.
+        assert_eq!(value("ID=\nID=debian\n", "ID").as_deref(), Some("debian"));
+    }
+
+    #[test]
+    fn names_the_distro_and_its_version_from_os_release() {
+        let ubuntu = "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\n\
+                      ID=ubuntu\nID_LIKE=debian\nLOGO=ubuntu-logo\n";
+        assert_eq!(distro_from(ubuntu).as_deref(), Some("ubuntu"));
+        assert_eq!(os_label_from(ubuntu), "Ubuntu 26.04");
+
+        // A derivative without a mark of its own has none: ID_LIKE isn't read.
+        let unknown = "NAME=\"Nosuch OS\"\nVERSION_ID=1\nID=nosuch\nID_LIKE=ubuntu\n";
+        assert_eq!(distro_from(unknown), None);
+        assert_eq!(os_label_from(unknown), "Nosuch OS 1");
+
+        let no_id = "NAME=\"Something\"\nPRETTY_NAME=\"Something 2\"\n";
+        assert_eq!(distro_from(no_id), None);
+        assert_eq!(os_label_from(no_id), "Something 2");
+
+        // A rolling distro has no VERSION_ID.
+        let rolling = "NAME=\"Arch Linux\"\nPRETTY_NAME=\"Arch Linux\"\nID=arch\n";
+        assert_eq!(distro_from(rolling).as_deref(), Some("arch"));
+        assert_eq!(os_label_from(rolling), "Arch Linux");
+
+        let tumbleweed =
+            "NAME=\"openSUSE Tumbleweed\"\nPRETTY_NAME=\"openSUSE Tumbleweed\"\nID=\"opensuse-tumbleweed\"\n";
+        assert_eq!(distro_from(tumbleweed).as_deref(), Some("opensuse"));
+        assert_eq!(os_label_from(tumbleweed), "openSUSE Tumbleweed");
+
+        assert_eq!(distro_from(""), None);
+        assert_eq!(os_label_from(""), "Linux");
     }
 
     #[test]

@@ -65,6 +65,10 @@ fi
 if [[ -f "${REPO_ROOT}/assets/brand/icon-512.png" ]]; then
     install -m 0644 "${REPO_ROOT}/assets/brand/icon-512.png" "${BUNDLE_DIR}/share/icons/g7link.png"
 fi
+# The licence, and the notices for the other companies' and projects' logos
+# the app shows (Settings, About shows the same TRADEMARKS.md).
+install -m 0644 "${REPO_ROOT}/LICENSE" "${BUNDLE_DIR}/LICENSE"
+install -m 0644 "${REPO_ROOT}/TRADEMARKS.md" "${BUNDLE_DIR}/TRADEMARKS.md"
 
 bundle_private_qt_if_needed() {
     local qmake_bin="${QMAKE:-}"
@@ -182,6 +186,9 @@ if [[ -f "${SELF_DIR}/g7-agents" ]]; then
 fi
 [[ -f "${SELF_DIR}/VERSION" ]] && install -m 0644 "${SELF_DIR}/VERSION" "${PREFIX}/VERSION"
 [[ -f "${SELF_DIR}/qt.conf" ]] && install -m 0644 "${SELF_DIR}/qt.conf" "${PREFIX}/qt.conf"
+for notice in LICENSE TRADEMARKS.md; do
+    [[ -f "${SELF_DIR}/${notice}" ]] && install -m 0644 "${SELF_DIR}/${notice}" "${PREFIX}/${notice}"
+done
 for dir in lib plugins qml; do
     if [[ -d "${SELF_DIR}/${dir}" ]]; then
         rm -rf "${PREFIX:?}/${dir}"

@@ -450,6 +450,8 @@ fn this_device() -> DeviceInfo {
         accent: None,
         screen: None,
         install_id: crate::sys::machine_guid().as_deref().and_then(g7link_core::install_id_from),
+        maker: None,
+        distro: crate::sys::distro(),
     }
 }
 

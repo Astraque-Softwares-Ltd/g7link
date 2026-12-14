@@ -508,6 +508,16 @@ pub struct DeviceInfo {
     /// A salted hash, never the raw platform ID; see `install_id_from`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub install_id: Option<String>,
+    /// A phone's or tablet's maker, a token from a closed list
+    /// ([`crate::marks::maker_token`]), so the PC can show the maker's logo.
+    /// A receiver keeps only a listed token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maker: Option<String>,
+    /// A Linux PC's distribution, a token from a closed list
+    /// ([`crate::marks::distro_token`]), so the phone can show its logo. A
+    /// receiver keeps only a listed token.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distro: Option<String>,
 }
 
 /// A device's name or model, at most, in characters.
@@ -535,6 +545,9 @@ impl DeviceInfo {
             self.model.map(|m| clean_device_text(&m, MAX_DEVICE_NAME_CHARS)).filter(|m| !m.is_empty());
         self.screen = self.screen.and_then(ScreenShape::sanitized);
         self.install_id = self.install_id.filter(|id| is_valid_install_id(id));
+        // Never a name to build a path or a resource name from: a listed token or nothing.
+        self.maker = self.maker.filter(|token| crate::marks::is_maker(token));
+        self.distro = self.distro.filter(|token| crate::marks::is_distro(token));
         self
     }
 }
@@ -8170,6 +8183,8 @@ mod tests {
             accent: None,
             screen: None,
             install_id: None,
+            maker: None,
+            distro: None,
         }
     }
 
@@ -8260,6 +8275,60 @@ mod tests {
 
         let long = DeviceInfo { name: "é".repeat(200), ..info() }.sanitized();
         assert_eq!(long.name.chars().count(), MAX_DEVICE_NAME_CHARS);
+    }
+
+    #[test]
+    fn only_a_listed_maker_or_distribution_is_kept() {
+        let marked = DeviceInfo { maker: Some("google".into()), distro: Some("ubuntu".into()), ..info() };
+        assert_eq!(marked.clone().sanitized(), marked);
+        let long_maker = "google".repeat(5);
+        let long_distro = "ubuntu".repeat(5);
+        for (maker, distro) in [
+            ("Google", "Ubuntu"),
+            (" google", " ubuntu"),
+            ("google ", "ubuntu\n"),
+            ("../google", "../ubuntu"),
+            ("google.svg", "ubuntu.svg"),
+            ("transsion", "nosuchos"),
+            ("nosuch", "tux"),
+            ("", ""),
+            (long_maker.as_str(), long_distro.as_str()),
+        ] {
+            let clean =
+                DeviceInfo { maker: Some(maker.into()), distro: Some(distro.into()), ..info() }.sanitized();
+            assert_eq!((clean.maker, clean.distro), (None, None), "{maker:?} / {distro:?}");
+        }
+        // Each field checks its own list.
+        let swapped = DeviceInfo { maker: Some("ubuntu".into()), distro: Some("google".into()), ..info() };
+        assert_eq!((swapped.clone().sanitized().maker, swapped.sanitized().distro), (None, None));
+    }
+
+    #[test]
+    fn device_info_carries_its_marks_only_when_it_has_them() {
+        // Without them (a device from before marks): no keys, and it decodes.
+        let env = Envelope::new(types::DEVICE_INFO, &info()).unwrap();
+        let Some(ciborium::Value::Map(fields)) = &env.b else { panic!("a map") };
+        let keys: Vec<&str> = fields.iter().filter_map(|(k, _)| k.as_text()).collect();
+        assert!(!keys.contains(&"maker") && !keys.contains(&"distro"), "{keys:?}");
+        let back: DeviceInfo = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(back, info());
+
+        let pc = DeviceInfo {
+            name: "Studio".into(),
+            kind: DeviceKind::Laptop,
+            os: "linux".into(),
+            os_ver: "Ubuntu 26.04.1 LTS".into(),
+            model: None,
+            distro: Some("ubuntu".into()),
+            ..info()
+        };
+        let phone = DeviceInfo { maker: Some("google".into()), ..info() };
+        for dev in [pc, phone] {
+            let env = Envelope::new(types::DEVICE_INFO, &dev).unwrap();
+            let back: DeviceInfo = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+            assert_eq!(back.clone().sanitized(), dev);
+            assert_eq!(back, dev);
+        }
     }
 
     #[test]

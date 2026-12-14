@@ -89,6 +89,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "deviceNameAt"]
         fn device_name_at(self: &DeviceList, row: i32) -> QString;
+        /// The row's phone maker token (`DeviceMarks`), or "".
+        #[qinvokable]
+        #[cxx_name = "deviceMakerAt"]
+        fn device_maker_at(self: &DeviceList, row: i32) -> QString;
     }
 
     unsafe extern "C++" {
@@ -154,6 +158,7 @@ const ROLES: &[&str] = &[
     "accent",
     "screen",
     "reconnect",
+    "maker",
 ];
 const USER_ROLE: i32 = 0x0100;
 
@@ -221,6 +226,7 @@ fn role_value(device: &Row, role: &str) -> QVariant {
             text(&device.info.accent.map(|argb| format!("#{:06X}", argb & 0x00FF_FFFF)).unwrap_or_default())
         }
         "screen" => text(&device.screen_json),
+        "maker" => text(device.info.maker.as_deref().unwrap_or_default()),
         _ => QVariant::default(),
     }
 }
@@ -312,6 +318,15 @@ impl qobject::DeviceList {
             })
             .unwrap_or_default()
     }
+
+    pub fn device_maker_at(&self, row: i32) -> QString {
+        usize::try_from(row)
+            .ok()
+            .and_then(|i| self.rows.get(i))
+            .and_then(|d| d.info.maker.as_deref())
+            .map(QString::from)
+            .unwrap_or_default()
+    }
 }
 
 #[cfg(test)]
@@ -332,6 +347,8 @@ mod tests {
                 accent: None,
                 screen: None,
                 install_id: None,
+                maker: None,
+                distro: None,
             },
             paired_at: i64::from(n),
             link: LinkState::Offline { last_seen: None },
@@ -383,5 +400,15 @@ mod tests {
                 .unwrap_or_default()
                 .contains("\"aspect\":0.45")
         );
+    }
+
+    #[test]
+    fn maker_role_is_the_token_or_empty() {
+        let maker = |d: &Row| role_value(d, "maker").value::<QString>().map(String::from);
+        let mut d = device(6, "Pixel");
+        assert_eq!(maker(&Row::from_device(d.clone())).as_deref(), Some(""));
+        d.info.maker = Some("google".into());
+        assert_eq!(maker(&Row::from_device(d)).as_deref(), Some("google"));
+        assert!(ROLES.contains(&"maker"));
     }
 }

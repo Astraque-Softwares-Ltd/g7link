@@ -320,6 +320,13 @@ pub struct DeviceInfo {
     /// Identifies the device across reinstalls; see [`install_id_from`].
     #[uniffi(default = None)]
     pub install_id: Option<String>,
+    /// A phone's or tablet's maker, a listed token; see [`maker_token`].
+    #[uniffi(default = None)]
+    pub maker: Option<String>,
+    /// A Linux PC's distribution, a listed token ("ubuntu"); none for another
+    /// PC, or a Linux one whose distribution has no mark.
+    #[uniffi(default = None)]
+    pub distro: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -3970,6 +3977,8 @@ impl From<core::DeviceInfo> for DeviceInfo {
             accent: i.accent,
             screen: i.screen.map(Into::into),
             install_id: i.install_id,
+            maker: i.maker,
+            distro: i.distro,
         }
     }
 }
@@ -3985,6 +3994,8 @@ impl From<DeviceInfo> for core::DeviceInfo {
             accent: i.accent,
             screen: i.screen.map(Into::into),
             install_id: i.install_id,
+            maker: i.maker,
+            distro: i.distro,
         }
         .sanitized()
     }
@@ -7541,6 +7552,15 @@ pub fn install_id_from(platform_id: String) -> Option<String> {
     core::install_id_from(&platform_id)
 }
 
+/// The phone maker's token for `DeviceInfo.maker`, from Android's
+/// `Build.BRAND` and `Build.MANUFACTURER` as they are: the brand decides
+/// (a Redmi is "redmi"), the manufacturer only when the brand is unknown.
+/// `None` for a maker without a mark.
+#[uniffi::export]
+pub fn maker_token(brand: String, manufacturer: String) -> Option<String> {
+    core::marks::maker_token(&brand, &manufacturer).map(str::to_owned)
+}
+
 /// Sends core logs to the platform log (logcat on Android). Call once,
 /// before starting the node. `filter` uses tracing's syntax, e.g. "info".
 #[uniffi::export]
@@ -8316,8 +8336,31 @@ mod tests {
                 cutout_path: None,
             }),
             install_id: None,
+            maker: Some("google".into()),
+            distro: None,
         };
         assert_eq!(DeviceInfo::from(core::DeviceInfo::from(info.clone())), info);
+        let pc = DeviceInfo {
+            kind: DeviceKind::Laptop,
+            os: "linux".into(),
+            maker: None,
+            distro: Some("fedora".into()),
+            ..info.clone()
+        };
+        assert_eq!(DeviceInfo::from(core::DeviceInfo::from(pc.clone())), pc);
+        // What the app passes in is checked like what a peer sends.
+        let unlisted = DeviceInfo { maker: Some("Google".into()), distro: Some("../fedora".into()), ..info };
+        let checked = core::DeviceInfo::from(unlisted);
+        assert_eq!((checked.maker, checked.distro), (None, None));
+    }
+
+    #[test]
+    fn maker_token_takes_the_build_properties_as_they_are() {
+        assert_eq!(maker_token("google".into(), "Google".into()).as_deref(), Some("google"));
+        assert_eq!(maker_token("Redmi".into(), "Xiaomi".into()).as_deref(), Some("redmi"));
+        assert_eq!(maker_token("".into(), "TECNO MOBILE LIMITED".into()).as_deref(), Some("tecno"));
+        assert_eq!(maker_token("Unknown".into(), "TRANSSION".into()), None);
+        assert_eq!(maker_token("".into(), "".into()), None);
     }
 
     #[test]

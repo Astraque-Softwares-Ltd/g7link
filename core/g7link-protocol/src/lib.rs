@@ -14,6 +14,8 @@ mod error;
 mod frame;
 mod id;
 pub mod lanes;
+pub mod marks;
+mod marks_table;
 pub mod messages;
 pub mod pairing;
 mod video;
@@ -25,6 +27,7 @@ pub use envelope::Envelope;
 pub use error::{ErrorCode, ProtocolError};
 pub use frame::{MAX_FRAME_LEN, decode_frame, encode_frame, read_frame, write_frame};
 pub use id::{DeviceId, ParseDeviceIdError};
+pub use marks::{distro_token, is_distro, is_maker, maker_token};
 pub use video::{MAX_VIDEO_PACKET, PacketKind, VideoPacket, read_video_packet, video_packet_header};
 
 /// ALPN for sessions between paired devices.
@@ -67,6 +70,8 @@ mod tests {
                 accent: None,
                 screen: None,
                 install_id: None,
+                maker: None,
+                distro: None,
             },
             caps: vec!["core.ping".into()],
             power: PowerLevel::Assist,

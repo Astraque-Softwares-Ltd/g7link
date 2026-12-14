@@ -334,6 +334,7 @@ Item {
         required property string rawName
         required property bool hasNickname
         required property string kind
+        required property string maker
         required property string osVersion
         required property string model
         required property bool online
@@ -1175,61 +1176,26 @@ Item {
                     visible: home.callHere
                 }
 
-                // ---- The phone: name, Android, network ----
-                Item {
+                // ---- The phone and this PC, the link between them ----
+                DevicePair {
                     width: parent.width
-                    height: Math.max(phoneGlyph.y + phoneGlyph.height, identity.y + identity.implicitHeight)
-                    // The glyph sits on the name's line, not between the lines under it.
-                    Icon {
-                        id: phoneGlyph
-                        y: identity.y + Math.round((identityName.height - phoneGlyph.height) / 2)
-                        width: 28; height: 28
-                        path: home.kind === "phone" || home.kind === "tablet" ? Icons.phone : Icons.laptop
-                        color: home.online ? Theme.accent : Theme.surfaceContentVariant
+                    maker: home.maker
+                    kind: home.kind
+                    online: home.online
+                    phoneName: home.name
+                    // The model is often a code (like "SM-X000"), so only the version.
+                    phoneDetail: [home.osVersion.length > 0 ? qsTr("Android %1").arg(home.osVersion) : "",
+                                  home.cellType].filter(s => s.length > 0).join(" · ")
+                    distro: AppController.distro
+                    pcName: AppController.deviceName
+                    pcDetail: AppController.osLabel
+                    nameActions: IconButton {
+                        width: 24; height: 24
+                        iconSize: 12
+                        iconPath: Icons.edit
+                        label: home.hasNickname ? qsTr("Change nickname") : qsTr("Set nickname")
+                        onClicked: nicknameSheet.openFor(home.deviceId, home.name, home.rawName)
                     }
-                    Column {
-                        id: identity
-                        anchors.left: phoneGlyph.right
-                        anchors.leftMargin: 12
-                        anchors.right: parent.right
-                        y: Math.max(0, Math.round((phoneGlyph.height - identityName.height) / 2))
-                        Row {
-                            id: identityName
-                            width: parent.width
-                            spacing: 4
-                            Txt {
-                                id: nameTxt
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth, parent.width - editNickname.width - 4)
-                                text: home.name
-                                weight: 500
-                            }
-                            IconButton {
-                                id: editNickname
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 24; height: 24
-                                iconSize: 12
-                                iconPath: Icons.edit
-                                label: home.hasNickname ? qsTr("Change nickname") : qsTr("Set nickname")
-                                onClicked: nicknameSheet.openFor(home.deviceId, home.name, home.rawName)
-                            }
-                        }
-                        Txt {
-                            width: parent.width
-                            visible: text.length > 0
-                            role: "bodySmall"
-                            muted: true
-                            // The model is often a code (like "SM-X000"), so only the version.
-                            text: [home.osVersion.length > 0 ? qsTr("Android %1").arg(home.osVersion) : "",
-                                   home.cellType].filter(s => s.length > 0).join(" · ")
-                        }
-                    }
-                }
-
-                // ---- The link ----
-                Flow {
-                    width: parent.width
-                    spacing: 4
                     TextAction {
                         iconPath: !home.online ? Icons.unlink
                                   : home.path === "usb" ? Icons.usb
@@ -1253,6 +1219,13 @@ Item {
                                                    : qsTr("Offline"))
                         onClicked: AppController.runDoctor()
                     }
+                }
+
+                // ---- What to do about the link ----
+                Flow {
+                    width: parent.width
+                    spacing: 4
+                    visible: home.reconnect || !home.online
                     // Stays paired, and stays disconnected until Reconnect (GitHub #48).
                     TextAction {
                         visible: home.reconnect && home.online

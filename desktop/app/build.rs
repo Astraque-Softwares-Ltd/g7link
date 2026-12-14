@@ -89,6 +89,8 @@ const QML: &[&str] = &[
     "qml/components/Chip.qml",
     "qml/components/CodeDigits.qml",
     "qml/components/CommandPalette.qml",
+    "qml/components/DeviceMark.qml",
+    "qml/components/DevicePair.qml",
     "qml/components/Divider.qml",
     "qml/components/DoctorSheet.qml",
     "qml/components/Field.qml",
@@ -148,6 +150,7 @@ const QML_SINGLETONS: &[&str] = &[
     "qml/components/AgentProjects.qml",
     "qml/components/AgentMarks.qml",
     "qml/components/AgentMotion.qml",
+    "qml/components/DeviceMarks.qml",
 ];
 
 /// Bundled fonts (in `assets/fonts`), compiled in under `:/fonts/`.
@@ -168,12 +171,53 @@ fn fonts_qrc() -> PathBuf {
     for font in FONTS {
         let path = dir.join(font).canonicalize().unwrap_or_else(|e| panic!("missing font {font}: {e}"));
         println!("cargo::rerun-if-changed={}", path.display());
-        // rcc takes forward slashes; strip the verbatim prefix canonicalize adds.
-        let path = path.display().to_string().trim_start_matches(r"\\?\").replace('\\', "/");
-        qrc.push_str(&format!("    <file alias=\"{font}\">{path}</file>\n"));
+        qrc.push_str(&format!("    <file alias=\"{font}\">{}</file>\n", qrc_path(&path)));
     }
     qrc.push_str("  </qresource>\n</RCC>\n");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR")).join("fonts.qrc");
+    write_if_changed(&out, qrc);
+    out
+}
+
+/// `path` as rcc takes it: forward slashes, without the verbatim prefix
+/// canonicalize adds.
+fn qrc_path(path: &Path) -> String {
+    path.display().to_string().trim_start_matches(r"\\?\").replace('\\', "/")
+}
+
+/// Writes a resource file listing the phone makers' and Linux distributions'
+/// marks (`assets/marks/makers`, `assets/marks/distros`; plans/device-marks.md),
+/// each aliased by its file name under `/marks/makers` and `/marks/distros`,
+/// and the credits for them (`TRADEMARKS.md`, under `/docs`). Returns its path.
+fn marks_qrc() -> PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut qrc = String::from("<RCC>\n");
+    for kind in ["makers", "distros"] {
+        let dir = root.join("assets/marks").join(kind);
+        println!("cargo::rerun-if-changed={}", dir.display());
+        let mut files: Vec<PathBuf> = fs::read_dir(&dir)
+            .unwrap_or_else(|e| panic!("read {}: {e}", dir.display()))
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.is_file())
+            .filter(|path| matches!(path.extension().and_then(|e| e.to_str()), Some("svg" | "png")))
+            .collect();
+        files.sort();
+        qrc.push_str(&format!("  <qresource prefix=\"/marks/{kind}\">\n"));
+        for path in files {
+            let path = path.canonicalize().unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            println!("cargo::rerun-if-changed={}", path.display());
+            let name = path.file_name().and_then(|n| n.to_str()).expect("a mark's file name is UTF-8");
+            qrc.push_str(&format!("    <file alias=\"{name}\">{}</file>\n", qrc_path(&path)));
+        }
+        qrc.push_str("  </qresource>\n");
+    }
+    let trademarks = root.join("TRADEMARKS.md").canonicalize().expect("TRADEMARKS.md");
+    println!("cargo::rerun-if-changed={}", trademarks.display());
+    qrc.push_str("  <qresource prefix=\"/docs\">\n");
+    qrc.push_str(&format!("    <file alias=\"TRADEMARKS.md\">{}</file>\n", qrc_path(&trademarks)));
+    qrc.push_str("  </qresource>\n</RCC>\n");
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR")).join("marks.qrc");
     write_if_changed(&out, qrc);
     out
 }
@@ -359,6 +403,7 @@ fn main() {
         ])
         .qrc(fonts_qrc())
         .qrc(shaders_qrc())
+        .qrc(marks_qrc())
         .files([
             "src/bridge/native.rs",
             "src/bridge/agents.rs",

@@ -173,6 +173,27 @@ abstract class BundleFonts : DefaultTask() {
     }
 }
 
+// ---- Notices ----
+//
+// TRADEMARKS.md at the workspace root names every logo the app shows and the
+// credit each one's terms ask for. It is packaged as the asset
+// `TRADEMARKS.md`, from that one file, for Settings > About.
+
+/** Copies the workspace's TRADEMARKS.md into `<outputDir>`. */
+abstract class BundleNotices : DefaultTask() {
+    @get:Inject abstract val fs: FileSystemOperations
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val trademarks: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        fs.sync {
+            from(trademarks)
+            into(outputDir)
+        }
+    }
+}
+
 val workspaceDir: Directory = rootProject.layout.projectDirectory.dir("..")
 val rustAbis: List<String> =
     (findProperty("g7link.abis") as String?)?.split(",")?.map(String::trim) ?: listOf("arm64-v8a", "x86_64")
@@ -197,9 +218,14 @@ androidComponents {
             description = "Packages the shared fonts as assets."
             this.fonts.set(workspaceDir.dir("assets/fonts"))
         }
+        val notices = tasks.register<BundleNotices>("bundleNotices$suffix") {
+            description = "Packages TRADEMARKS.md, the logos' credits, as an asset."
+            trademarks.set(workspaceDir.file("TRADEMARKS.md"))
+        }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(cargo, CargoNdkBuild::outputDir)
         variant.sources.java?.addGeneratedSourceDirectory(bindgen, UniffiBindgen::outputDir)
         variant.sources.assets?.addGeneratedSourceDirectory(fonts, BundleFonts::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(notices, BundleNotices::outputDir)
     }
 }
 

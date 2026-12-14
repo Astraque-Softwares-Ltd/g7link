@@ -499,9 +499,12 @@ NativeWindow {
             required property int battery
             required property bool charging
             required property bool online
+            required property string maker
         }
     }
     readonly property var currentRow: deviceRows.count > 0 ? deviceRows.objectAt(window.currentDeviceIndex) : null
+    // Its maker's token (DeviceMarks), kept up to date as the row changes.
+    readonly property string currentDeviceMaker: window.currentRow ? window.currentRow.maker : ""
     readonly property string linkText: {
         const d = window.currentRow
         if (!d)
@@ -521,6 +524,7 @@ NativeWindow {
             list.push({
                 label: DeviceList.deviceNameAt(i),
                 icon: Icons.phone,
+                maker: DeviceList.deviceMakerAt(i),
                 tint: index === window.currentDeviceIndex ? Theme.accent : Theme.surfaceContentVariant,
                 checked: index === window.currentDeviceIndex,
                 run: () => { AppController.currentDevice = index }
@@ -570,11 +574,13 @@ NativeWindow {
                 id: pickerRow
                 anchors.centerIn: parent
                 spacing: 8
-                Icon {
+                DeviceMark {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 18; height: 18
-                    path: Icons.phone
-                    color: Theme.accent
+                    height: 18
+                    width: Math.round(height * aspect)
+                    maker: window.currentDeviceMaker
+                    strict: true
+                    fallbackColor: Theme.accent
                 }
                 Txt {
                     anchors.verticalCenter: parent.verticalCenter

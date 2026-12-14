@@ -10,7 +10,11 @@
 //! - `notices <out>`: the third-party notices shipped with the desktop app.
 //! - `strings [--check]`: the desktop app's Rust-built text for Qt's
 //!   translation tools (`desktop/app/i18n/rust_strings.h`).
+//! - `marks [--check]`: the device marks' tables for the protocol crate, the
+//!   desktop app and the phone, from `assets/marks/marks.json`, after checking
+//!   it and the files it names.
 
+mod marks;
 mod notices;
 mod palette;
 mod strings;
@@ -37,9 +41,11 @@ fn main() -> ExitCode {
         ["notices", rest @ ..] => notices::run(rest),
         ["strings"] => strings::run(false),
         ["strings", "--check"] => strings::run(true),
+        ["marks"] => marks::run(false),
+        ["marks", "--check"] => marks::run(true),
         _ => {
             eprintln!(
-                "usage: cargo xtask tokens [--check] | strings [--check] | notices <out> [--target <triple>]"
+                "usage: cargo xtask tokens [--check] | strings [--check] | marks [--check] | notices <out> [--target <triple>]"
             );
             return ExitCode::from(2);
         }
@@ -68,13 +74,23 @@ fn tokens(check: bool) -> Result<()> {
         (KOTLIN_OUT, palette::render_kotlin(&tokens)?),
         (LAUNCHER_OUT, palette::render_launcher(&tokens)?),
     ];
+    write_generated(&root, &outputs, check, "tokens")?;
+    if check {
+        println!("generated theme files are up to date");
+    }
+    Ok(())
+}
 
+/// Writes each generated file (path from the repository root, content), or
+/// with `check` fails naming those that differ from it; `task` is the
+/// `cargo xtask` task that writes them.
+fn write_generated(root: &Path, outputs: &[(&str, String)], check: bool, task: &str) -> Result<()> {
     let mut stale = Vec::new();
     for (path, content) in outputs {
         let out = root.join(path);
         if check {
-            if fs::read_to_string(&out).unwrap_or_default() != content {
-                stale.push(path);
+            if fs::read_to_string(&out).unwrap_or_default() != *content {
+                stale.push(*path);
             }
         } else {
             if let Some(dir) = out.parent() {
@@ -85,10 +101,7 @@ fn tokens(check: bool) -> Result<()> {
         }
     }
     if !stale.is_empty() {
-        bail!("out of date: {}; run `cargo xtask tokens`", stale.join(", "));
-    }
-    if check {
-        println!("generated theme files are up to date");
+        bail!("out of date: {}; run `cargo xtask {task}`", stale.join(", "));
     }
     Ok(())
 }

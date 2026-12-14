@@ -80,6 +80,10 @@ if [[ -f "${REPO_ROOT}/assets/brand/icon-512.png" ]]; then
     install -m 0644 "${REPO_ROOT}/assets/brand/icon-512.png" "${APPDIR}/usr/share/icons/hicolor/256x256/apps/g7link.png"
     install -m 0644 "${REPO_ROOT}/assets/brand/icon-512.png" "${APPDIR}/g7link.png"
 fi
+# The licence, and the notices for the other companies' and projects' logos
+# the app shows (Settings, About shows the same TRADEMARKS.md).
+install -D -m 0644 "${REPO_ROOT}/LICENSE" "${APPDIR}/usr/share/doc/g7link/LICENSE"
+install -D -m 0644 "${REPO_ROOT}/TRADEMARKS.md" "${APPDIR}/usr/share/doc/g7link/TRADEMARKS.md"
 
 bundle_qt_runtime() {
     local qmake_bin="${QMAKE:-}"

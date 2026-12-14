@@ -58,6 +58,7 @@
     <string name="settings_language_more">Mehr</string>
     <string name="settings_devices">PCs</string>
     <string name="settings_about">Info</string>
+    <string name="settings_logos_credits">Logos und Quellenangaben</string>
     <string name="notifications_title">Benachrichtigungen auf deinem PC anzeigen</string>
     <string name="notifications_restricted">Schalter ausgegraut? Öffne „App-Info“, tippe auf ⋮, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es erneut.</string>
     <string name="action_allow">Erlauben</string>

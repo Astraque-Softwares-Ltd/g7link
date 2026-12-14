@@ -55,6 +55,7 @@
 <string name="settings_language_more">Thêm</string>
 <string name="settings_devices">PC</string>
 <string name="settings_about">Giới thiệu</string>
+<string name="settings_logos_credits">Logo và ghi công</string>
 <string name="notifications_title">Hiển thị thông báo trên PC của bạn</string>
 <string name="notifications_restricted">Công tắc bị mờ? Mở Thông tin ứng dụng, chạm ⋮, chọn “Cho phép cài đặt bị hạn chế”, rồi thử lại.</string>
 <string name="action_allow">Cho phép</string>

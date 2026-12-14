@@ -638,6 +638,10 @@ const MIGRATIONS: &[&str] = &[
     // the user typed for it (`manual_addr`). `''` is none.
     "ALTER TABLE peers ADD COLUMN reach       TEXT NOT NULL DEFAULT '';
      ALTER TABLE peers ADD COLUMN manual_addr TEXT NOT NULL DEFAULT '';",
+    // v13: whose logo stands for the device: a phone's maker and a Linux PC's
+    // distribution (`DeviceInfo.maker` / `.distro`), listed tokens or NULL.
+    "ALTER TABLE peers ADD COLUMN maker  TEXT;
+     ALTER TABLE peers ADD COLUMN distro TEXT;",
 ];
 
 /// A paired device as stored on disk.
@@ -878,15 +882,17 @@ impl Store {
         let screen = encode_screen(info.screen.as_ref());
         self.with(|c| {
             c.execute(
-                "INSERT INTO peers (id, name, kind, os, os_ver, model, accent, paired_at, screen, install_id)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+                "INSERT INTO peers (id, name, kind, os, os_ver, model, accent, paired_at, screen, install_id,
+                     maker, distro)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
                  ON CONFLICT(id) DO UPDATE SET
                     name = excluded.name, kind = excluded.kind, os = excluded.os,
                     os_ver = excluded.os_ver, model = excluded.model,
                     accent = COALESCE(excluded.accent, peers.accent),
                     paired_at = excluded.paired_at,
                     screen = CASE WHEN excluded.screen = '' THEN peers.screen ELSE excluded.screen END,
-                    install_id = COALESCE(excluded.install_id, peers.install_id)",
+                    install_id = COALESCE(excluded.install_id, peers.install_id),
+                    maker = excluded.maker, distro = excluded.distro",
                 params![
                     id.as_bytes().as_slice(),
                     info.name,
@@ -897,7 +903,9 @@ impl Store {
                     info.accent.map(i64::from),
                     paired_at,
                     screen,
-                    valid_install_id(info)
+                    valid_install_id(info),
+                    listed_maker(info.maker.clone()),
+                    listed_distro(info.distro.clone()),
                 ],
             )?;
             cleanup_peers(c, Some(id), skip_ids)?;
@@ -931,7 +939,8 @@ impl Store {
             tx.execute(
                 "UPDATE peers SET name = ?2, kind = ?3, os = ?4, os_ver = ?5, model = ?6,
                     accent = COALESCE(?7, accent),
-                    screen = CASE WHEN ?8 = '' THEN screen ELSE ?8 END
+                    screen = CASE WHEN ?8 = '' THEN screen ELSE ?8 END,
+                    maker = ?9, distro = ?10
                  WHERE id = ?1",
                 params![
                     id.as_bytes().as_slice(),
@@ -942,6 +951,8 @@ impl Store {
                     info.model,
                     info.accent.map(i64::from),
                     screen,
+                    listed_maker(info.maker.clone()),
+                    listed_distro(info.distro.clone()),
                 ],
             )?;
             tx.execute(
@@ -2618,11 +2629,22 @@ fn decode_queue_row(
 }
 
 const SELECT: &str = "SELECT id, name, kind, os, os_ver, model, accent, paired_at, last_seen, last_addrs, \
-     caps, power, wake_info, screen, install_id, reach, manual_addr FROM peers";
+     caps, power, wake_info, screen, install_id, reach, manual_addr, maker, distro FROM peers";
 
 /// The device's install ID when it's well formed (others are never stored).
 fn valid_install_id(info: &DeviceInfo) -> Option<&str> {
     info.install_id.as_deref().filter(|id| g7link_protocol::messages::is_valid_install_id(id))
+}
+
+/// A maker token when it's listed, written or read: one dropped from a later
+/// release reads as none.
+fn listed_maker(token: Option<String>) -> Option<String> {
+    token.filter(|t| g7link_protocol::marks::is_maker(t))
+}
+
+/// A distribution token when it's listed, written or read.
+fn listed_distro(token: Option<String>) -> Option<String> {
+    token.filter(|t| g7link_protocol::marks::is_distro(t))
 }
 
 const SELECT_TIMELINE: &str = "SELECT id, kind, device_id, device_name, incoming, timestamp, \
@@ -3049,6 +3071,8 @@ fn row_to_peer(row: &rusqlite::Row<'_>) -> rusqlite::Result<PeerRecord> {
             accent: accent.and_then(|a| u32::try_from(a).ok()),
             screen: decode_screen(&screen),
             install_id: row.get(14)?,
+            maker: listed_maker(row.get(17)?),
+            distro: listed_distro(row.get(18)?),
         },
         paired_at: row.get(7)?,
         last_seen: row.get(8)?,
@@ -3495,6 +3519,8 @@ mod tests {
                 cutout_path: Some("M 0.5 0.018 L 0.54 0.036 L 0.5 0.054 L 0.46 0.036 Z".into()),
             }),
             install_id: None,
+            maker: None,
+            distro: None,
         }
     }
 
@@ -4304,7 +4330,91 @@ mod tests {
             store.set_manual_addr(&peer, Some(&typed)).unwrap();
             let after = store.get_peer(&peer).unwrap().unwrap();
             assert_eq!((after.reach, after.manual_addr), (Some(reach), Some(typed)));
+
+            // v13: no mark until the device names one, then it's kept.
+            assert_eq!((after.info.maker.as_deref(), after.info.distro.as_deref()), (None, None));
+            let marked = DeviceInfo { maker: Some("google".into()), ..after.info };
+            store.update_info(&peer, &marked).unwrap();
+            assert_eq!(store.get_peer(&peer).unwrap().unwrap().info, marked);
         }
+    }
+
+    /// 0.1.33 opens what 0.1.32 kept (schema v12): its peers read back with no
+    /// mark until they next connect.
+    #[test]
+    fn a_v12_store_opens_and_its_peers_have_no_mark_yet() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", "ON").unwrap();
+        for sql in &MIGRATIONS[..12] {
+            conn.execute_batch(sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 12).unwrap();
+        conn.execute(
+            "INSERT INTO peers (id, name, kind, os, os_ver, model, paired_at, install_id, reach)
+             VALUES (?1, 'Pixel', 'phone', 'android', '16', 'Google Pixel 9', 5,
+                 '0123456789abcdef0123456789abcdef', '0|100.64.0.7:7718')",
+            [[12u8; 32].as_slice()],
+        )
+        .unwrap();
+        let store = Store::init(conn).unwrap();
+        let version: i64 = store.with(|c| c.pragma_query_value(None, "user_version", |r| r.get(0))).unwrap();
+        assert_eq!(version, 13);
+        let peer = store.get_peer(&DeviceId([12; 32])).unwrap().expect("still paired");
+        assert_eq!(peer.info.name, "Pixel");
+        assert_eq!(peer.info.model.as_deref(), Some("Google Pixel 9"));
+        assert_eq!(peer.info.install_id.as_deref(), Some("0123456789abcdef0123456789abcdef"));
+        assert!(peer.reach.is_some());
+        assert_eq!((peer.info.maker, peer.info.distro), (None, None));
+    }
+
+    #[test]
+    fn marks_are_replaced_not_kept_and_checked_again_when_read() {
+        let store = Store::init(Connection::open_in_memory().unwrap()).unwrap();
+        let phone = DeviceId([21; 32]);
+        let pc = DeviceId([22; 32]);
+        let marks = |id: &DeviceId| {
+            let info = store.get_peer(id).unwrap().unwrap().info;
+            (info.maker, info.distro)
+        };
+        let some = |token: &str| Some(token.to_owned());
+
+        store.upsert_peer(&phone, &DeviceInfo { maker: some("google"), ..info("Pixel") }, 1).unwrap();
+        assert_eq!(marks(&phone), (some("google"), None));
+        // A device that stops naming its maker loses its mark.
+        store.upsert_peer(&phone, &info("Pixel"), 2).unwrap();
+        assert_eq!(marks(&phone), (None, None));
+        store.update_info(&phone, &DeviceInfo { maker: some("redmi"), ..info("Pixel") }).unwrap();
+        assert_eq!(marks(&phone), (some("redmi"), None));
+        store.update_info(&phone, &DeviceInfo { maker: some("poco"), ..info("Pixel") }).unwrap();
+        assert_eq!(marks(&phone), (some("poco"), None));
+        store.update_info(&phone, &info("Pixel")).unwrap();
+        assert_eq!(marks(&phone), (None, None));
+
+        let studio = DeviceInfo { kind: DeviceKind::Laptop, os: "linux".into(), ..info("Studio") };
+        store.upsert_peer(&pc, &DeviceInfo { distro: some("ubuntu"), ..studio.clone() }, 3).unwrap();
+        assert_eq!(marks(&pc), (None, some("ubuntu")));
+        store.update_info(&pc, &DeviceInfo { distro: some("fedora"), ..studio.clone() }).unwrap();
+        assert_eq!(marks(&pc), (None, some("fedora")));
+
+        // Never stored unlisted, even from info that skipped sanitizing.
+        let unlisted = DeviceInfo { maker: some("../google"), distro: some("Ubuntu"), ..studio.clone() };
+        store.update_info(&pc, &unlisted).unwrap();
+        assert_eq!(marks(&pc), (None, None));
+        store.upsert_peer(&pc, &unlisted, 4).unwrap();
+        assert_eq!(marks(&pc), (None, None));
+
+        // A token a later release dropped (or a hand-edited row) reads as none.
+        store
+            .with(|c| {
+                c.execute(
+                    "UPDATE peers SET maker = 'transsion', distro = 'nosuchos' WHERE id = ?1",
+                    [pc.as_bytes().as_slice()],
+                )
+            })
+            .unwrap();
+        assert_eq!(marks(&pc), (None, None));
+        let listed = store.list_peers().unwrap();
+        assert!(listed.iter().all(|p| p.info.maker.is_none() && p.info.distro.is_none()), "{listed:?}");
     }
 
     #[test]

@@ -44,6 +44,10 @@ pub mod qobject {
         /// This PC's name and device ID, as phones see them.
         #[qproperty(QString, device_name)]
         #[qproperty(QString, device_id)]
+        /// This PC's distribution as a mark token ("" when it has none) and
+        /// its name and version ("Ubuntu 26.04"), read once at start.
+        #[qproperty(QString, distro)]
+        #[qproperty(QString, os_label)]
         #[qproperty(bool, has_devices)]
         /// Bumped whenever any capability matrix changes, so bindings that
         /// call `featureState` re-evaluate.
@@ -497,6 +501,8 @@ pub struct AppControllerRust {
     error: QString,
     device_name: QString,
     device_id: QString,
+    distro: QString,
+    os_label: QString,
     has_devices: bool,
     caps_revision: i32,
     notifications_paused: bool,
@@ -930,6 +936,8 @@ fn spawn_data_retention_refresh(qt: CxxQtThread<qobject::AppController>) {
 impl cxx_qt::Initialize for qobject::AppController {
     fn initialize(mut self: Pin<&mut Self>) {
         self.as_mut().set_version(QString::from(env!("CARGO_PKG_VERSION")));
+        self.as_mut().set_distro(QString::from(sys::distro().as_deref().unwrap_or_default()));
+        self.as_mut().set_os_label(QString::from(&sys::os_label()));
         self.as_mut().set_current_page(QString::from("home"));
         self.as_mut().on_current_page_changed(|o| note_page(&String::from(o.current_page()))).release();
         self.as_mut().set_can_update(crate::updater::can_update());

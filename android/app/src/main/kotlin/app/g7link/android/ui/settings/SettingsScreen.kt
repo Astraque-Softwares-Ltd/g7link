@@ -169,6 +169,7 @@ fun SettingsScreen(
     var confirmUnpair by remember { mutableStateOf<Device?>(null) }
     var confirmClearEverything by remember { mutableStateOf(false) }
     var pickLanguage by remember { mutableStateOf(false) }
+    var showLogoCredits by remember { mutableStateOf(false) }
     var openDeviceId by rememberSaveable { mutableStateOf<String?>(null) }
     var powerOpen by rememberSaveable { mutableStateOf(false) }
     var pulsing by remember { mutableStateOf<String?>(null) }
@@ -655,9 +656,17 @@ fun SettingsScreen(
                     tint = tints.muted,
                     onClick = onOpenWalkthrough,
                 )
+                G7Row(
+                    label = stringResource(R.string.settings_logos_credits),
+                    icon = G7Icons.info,
+                    tint = tints.muted,
+                    onClick = { showLogoCredits = true },
+                )
             }
         }
     }
+
+    if (showLogoCredits) LogoCreditsDialog(onDismiss = { showLogoCredits = false })
 
     confirmUnpair?.let { device ->
         AlertDialog(

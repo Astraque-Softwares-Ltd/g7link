@@ -6,6 +6,9 @@ import QtQuick
 // G7 Linux theme.
 QtObject {
     property list<string> ringingDevices
+    property string deviceName: "studio-laptop"
+    property string distro: "ubuntu"
+    property string osLabel: "Ubuntu 26.04"
     property bool systemDark: false
     property bool reduceMotion: true
     // KDE's animation speed (1: as designed).

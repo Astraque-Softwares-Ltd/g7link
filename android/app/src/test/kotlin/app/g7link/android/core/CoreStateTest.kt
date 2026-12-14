@@ -431,6 +431,28 @@ class CoreStateTest {
     }
 
     @Test
+    fun aPcsSystemAndDistroComeFromItsInfo() {
+        var state = CoreState().reduce(Event.DeviceAdded(pc("a", "Desk", 10)))
+        val stored = state.device("a")!!
+        assertEquals("linux", stored.os)
+        assertEquals("6.12", stored.osVersion)
+        assertNull("a record from before marks", stored.distro)
+
+        val info = DeviceInfo("Desk", DeviceKind.DESKTOP, "linux", "Ubuntu 26.04.1 LTS (7.0.0-44-gen", null, null, distro = "ubuntu")
+        state = state.reduce(Event.PeerInfoChanged("a", info))
+        val updated = state.device("a")!!
+        assertEquals("ubuntu", updated.distro)
+        assertEquals("linux", updated.os)
+        assertEquals("Ubuntu 26.04.1 LTS (7.0.0-44-gen", updated.osVersion)
+
+        // A PC that stops sending one loses its mark.
+        state = state.reduce(Event.PeerInfoChanged("a", info.copy(distro = null)))
+        assertNull(state.device("a")!!.distro)
+        val added = CoreState().reduce(Event.DeviceAdded(pc("b", "Laptop", 20).copy(info = info)))
+        assertEquals("ubuntu", added.device("b")!!.distro)
+    }
+
+    @Test
     fun onlineDevicesSortAheadOfOfflineDevices() {
         var state = CoreState()
             .reduce(Event.DeviceAdded(pc("a", "Desk", 10)))

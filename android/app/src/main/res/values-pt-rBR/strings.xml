@@ -58,6 +58,7 @@
     <string name="settings_language_more">Mais</string>
     <string name="settings_devices">PCs</string>
     <string name="settings_about">Sobre</string>
+    <string name="settings_logos_credits">Logotipos e créditos</string>
     <string name="notifications_title">Mostrar notificações no PC</string>
     <string name="notifications_restricted">A opção está desativada? Abra Informações do app, toque em ⋮, escolha “Permitir configurações restritas” e tente de novo.</string>
     <string name="action_allow">Permitir</string>

@@ -198,6 +198,12 @@ data class Device(
     val name: String,
     val kind: app.g7link.core.DeviceKind,
     val model: String?,
+    /** "linux" for a Linux PC, as its `DeviceInfo` says. */
+    val os: String = "",
+    /** The PC's own words for its system, "Ubuntu 26.04.1 LTS (7.0.0-44-generic)", cut short on receipt. */
+    val osVersion: String = "",
+    /** A Linux PC's distribution, a listed token ("ubuntu"); null for another PC or one without a mark. */
+    val distro: String? = null,
     val accent: UInt? = null,
     val pairedAt: Long,
     val link: Link,
@@ -531,6 +537,9 @@ data class CoreState(
                 name = event.info.name,
                 kind = event.info.kind,
                 model = event.info.model,
+                os = event.info.os,
+                osVersion = event.info.osVersion,
+                distro = event.info.distro,
                 accent = event.info.accent ?: it.accent,
             )
         }
@@ -779,6 +788,9 @@ internal fun PairedDevice.toDevice() = Device(
     name = info.name,
     kind = info.kind,
     model = info.model,
+    os = info.os,
+    osVersion = info.osVersion,
+    distro = info.distro,
     accent = info.accent,
     pairedAt = pairedAt,
     link = link,

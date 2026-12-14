@@ -94,6 +94,10 @@ fi
 if [[ -f "${REPO_ROOT}/assets/brand/icon.svg" ]]; then
     install -m 0644 "${REPO_ROOT}/assets/brand/icon.svg" "${PKG_ROOT}/usr/share/icons/hicolor/scalable/apps/g7link.svg"
 fi
+# The licence, and the notices for the other companies' and projects' logos
+# the app shows (Settings, About shows the same TRADEMARKS.md).
+install -D -m 0644 "${REPO_ROOT}/LICENSE" "${PKG_ROOT}/usr/share/doc/g7link/LICENSE"
+install -D -m 0644 "${REPO_ROOT}/TRADEMARKS.md" "${PKG_ROOT}/usr/share/doc/g7link/TRADEMARKS.md"
 
 QT_DEPENDS=""
 bundle_private_qt_if_needed() {
@@ -181,6 +185,14 @@ QTEOF
 
 bundle_private_qt_if_needed
 
+# The phone makers' and distributions' marks are SVG files: on the system's
+# Qt they need its SVG image plugin, which Debian and Ubuntu package apart.
+# A bundled Qt carries its own (plugins/imageformats).
+QT_RECOMMENDS=""
+if [[ -n "${QT_DEPENDS}" ]]; then
+    QT_RECOMMENDS=", qt6-svg-plugins"
+fi
+
 # What the app and a bundled Qt load from the system: Qt itself needs EGL,
 # GLib and Kerberos (Qt Network), its X11 plugin the xcb libraries, its
 # Wayland plugin the Wayland ones. CI installs the .deb in a clean Ubuntu and
@@ -201,7 +213,7 @@ Priority: optional
 Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_SIZE}
 Depends: ${BASE_DEPENDS}${QT_DEPENDS}
-Recommends: fuse3, curl | wget, libavcodec62 | libavcodec61 | libavcodec60, libopenh264-8 | libopenh264-7 | libopenh264-6, va-driver-all | va-driver, gstreamer1.0-tools, gstreamer1.0-pipewire, gstreamer1.0-plugins-base, pulseaudio-utils, pipewire-bin, libxtst6, wl-clipboard, xclip, xdg-utils, bluez, pkexec | policykit-1
+Recommends: fuse3, curl | wget, libavcodec62 | libavcodec61 | libavcodec60, libopenh264-8 | libopenh264-7 | libopenh264-6, va-driver-all | va-driver, gstreamer1.0-tools, gstreamer1.0-pipewire, gstreamer1.0-plugins-base, pulseaudio-utils, pipewire-bin, libxtst6, wl-clipboard, xclip, xdg-utils, bluez, pkexec | policykit-1${QT_RECOMMENDS}
 Suggests: v4l2loopback-dkms, ffmpeg, network-manager
 Maintainer: Astraque Softwares Ltd <https://github.com/Astraque-Softwares-Ltd/g7link>
 Homepage: https://github.com/Astraque-Softwares-Ltd/g7link

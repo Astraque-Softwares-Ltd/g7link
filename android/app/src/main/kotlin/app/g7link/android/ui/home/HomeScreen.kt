@@ -115,6 +115,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.sms.PhoneSms
 import app.g7link.android.ui.agents.AgentsHomeSection
 import app.g7link.android.ui.guide.GuideHighlightTarget
+import app.g7link.android.ui.marks.PcMark
+import app.g7link.android.ui.marks.pcOsLabel
 import app.g7link.android.ui.player.LocalMiniPlayerInset
 import app.g7link.android.ui.theme.LocalReducedMotion
 import app.g7link.android.ui.theme.bentoWell
@@ -1080,8 +1082,9 @@ fun HomeScreen(
 }
 
 /**
- * The G7 mark, the PC's name and its connection. The chevron switches PC,
- * pairs another, refreshes, and connects or disconnects.
+ * The PC's mark (the G7 mark until one is paired), its name and its
+ * connection. The chevron switches PC, pairs another, refreshes, and connects
+ * or disconnects.
  */
 @Composable
 private fun HomeHeader(
@@ -1104,7 +1107,7 @@ private fun HomeHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        G7Mark()
+        if (pc == null) G7Mark() else PcMark(pc, height = 24.dp, dimmed = !pc.online)
         Column(Modifier.weight(1f)) {
             Text(
                 pc?.name ?: stringResource(R.string.app_name),
@@ -1131,6 +1134,7 @@ private fun HomeHeader(
                 pcs.filter { it.id != pc?.id }.forEach { other ->
                     DropdownMenuItem(
                         text = { Text(other.name) },
+                        leadingIcon = { PcMark(other, height = 20.dp, dimmed = !other.online) },
                         onClick = {
                             menuOpen = false
                             onSelectPc(other.id)
@@ -1171,7 +1175,7 @@ private fun HomeHeader(
     }
 }
 
-/** "USB · 4 ms · Ubuntu 26.04 · 80%": how the PC is connected, what it is, its battery. */
+/** "USB · 4 ms · Ubuntu 26.04.1 LTS · 80%": how the PC is connected, what it is, its battery. */
 @Composable
 private fun pcStatusLine(pc: Device): String {
     val link = when {
@@ -1187,7 +1191,8 @@ private fun pcStatusLine(pc: Device): String {
             stringResource(R.string.battery_level, it.level.toInt())
         }
     }
-    return listOfNotNull(link, pc.model?.takeIf { it.isNotBlank() }, battery).joinToString(" · ")
+    val system = pc.model?.takeIf { it.isNotBlank() } ?: pcOsLabel(pc.os, pc.osVersion)
+    return listOfNotNull(link, system, battery).joinToString(" · ")
 }
 
 /**
