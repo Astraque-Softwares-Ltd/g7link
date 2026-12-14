@@ -249,6 +249,12 @@ async fn an_add_asks_the_pc_until_the_phone_may_add() {
         timed("declined", phone.node.agent_folder_add(pc_id, "Home/code/declined".into())).await,
         Err(Error::Denied)
     ));
+    // Its prompt travels apart from the answer, so it can land after it.
+    wait_for(&mut phone, "declined prompt", |e| match e {
+        NodeEvent::AgentFolderPrompt { place, .. } if place == "Home/code/declined" => Some(()),
+        _ => None,
+    })
+    .await;
     // On: added at once, nobody asked.
     pc.node.set_device_toggle(phone_id, agent_places::TOGGLE, true).unwrap();
     drain(&mut phone);
