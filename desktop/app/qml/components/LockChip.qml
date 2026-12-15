@@ -43,9 +43,9 @@ Rectangle {
         const s = feature || {}
         switch (lockKind) {
         case "assist":
-            return qsTr("On your phone, open G7 Link › Settings › Permissions › Control from your PC and turn on the Accessibility service.")
+            return qsTr("On your phone, open G7 Link › Settings › Access › Power level and turn on Assist.")
         case "elevated":
-            return qsTr("Needs Elevated: set it up in G7 Link › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.")
+            return qsTr("Needs Elevated: set it up in G7 Link › Settings › Access › Power level, or connect the phone over USB with USB debugging allowed.")
         case "role":
             return qsTr("On your phone, set G7 Link as the default SMS/Caller ID app when prompted.")
         case "permission":

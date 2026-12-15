@@ -4,6 +4,53 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+**Update both together** for the new pairing pop-up and Try again.
+
+### Added
+
+- **A pop-up on the PC when the phone forgets it.** Android forgets a
+  computer it let in over Wi-Fi after 7 days, which stopped app windows and
+  the phone's clipboard. The PC now asks for the 6-digit code from
+  Developer options › Wireless debugging by itself, finds the phone and
+  starts Elevated again. Apps › Pair with a code opens it any time, and the
+  USB cable does the same without a code.
+- **Keep this phone connected**, under Elevated on the phone. Once Elevated
+  runs, G7 Link turns Android's 7-day limit off, so the computers you allow
+  to debug the phone stay allowed until you remove them. It's on by default,
+  also if you already use Elevated: a notification says so once. Turning it
+  off puts the limit back.
+- **Pictures you copy on the phone reach the PC by themselves** while
+  Elevated runs, as text does. Settings › Clipboard on the phone says
+  whether that's on right now.
+- **The phone maker's logo on the PC, and the PC's distribution on the
+  phone**: 28 makers and 30 distributions, with their credits in Settings ›
+  About.
+
+### Changed
+
+- **The phone's mirror opens at the right edge of the screen**, and its
+  title bar has the phone's name at the left and the controls at the right.
+- **When app windows can't open, the PC says why**: the phone forgot this
+  PC, Wireless debugging is off, the phone is on another network, or this PC
+  has no adb. Try again asks the phone at once.
+
+### Fixed
+
+- **Elevated comes back by itself after the phone was away from home** when
+  a PC starts it. Android turns Wireless debugging off when you leave, and
+  G7 Link only turned it on again for a phone paired with itself.
+- **A correct pairing code was called wrong on Android 17.** The phone tried
+  it on other apps' ports when Wireless debugging's code box had already
+  closed. It now tries only that box, keeps looking for it, and says when it
+  had closed. The setup steps send you to the PC, where the box stays open
+  while you type.
+- **The PC's adb no longer collects "offline" phones**: it only connects to
+  a port that is Wireless debugging, and drops dead connections it finds.
+- **Menu paths in the apps and the guide match the app**: Settings › Access
+  › Power level, not the old Permissions page.
+
 ## 0.1.32 (2026-11-26)
 
 ### Fixed

@@ -24,7 +24,7 @@ object PhoneClipboard {
     private const val TAG = "PhoneClipboard"
 
     /** The largest image sent (docs/protocol/clipboard.md). */
-    private const val MAX_IMAGE_BYTES = 32L * 1024 * 1024
+    const val MAX_IMAGE_BYTES = 32L * 1024 * 1024
     /** An image pasted on a PC: this many pixels on its longer side at most. */
     const val PASTE_MAX_EDGE = 2048
     /** A PNG at most this big pastes as it is. */
@@ -212,18 +212,34 @@ object PhoneClipboard {
                 buffer
             }
         } ?: return ImageResult.Unreadable
-        when (val mime = resolver.getType(uri)) {
-            "image/png", "image/jpeg" -> ImageResult.Ready(ImageData(mime, bytes))
-            else -> {
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return ImageResult.Unreadable
+        toSend(resolver.getType(uri), bytes)
+    }.getOrElse {
+        Log.w(TAG, "can't read the copied image", it)
+        ImageResult.Unreadable
+    }
+
+    /** A copied image's [bytes], whose type only they tell, for sending (blocking; call off the main thread). */
+    fun imageFromBytes(bytes: ByteArray): ImageResult = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        toSend(bounds.outMimeType, bytes)
+    }.getOrElse {
+        Log.w(TAG, "can't read the copied image", it)
+        ImageResult.Unreadable
+    }
+
+    private fun toSend(mime: String?, bytes: ByteArray): ImageResult = when (mime) {
+        "image/png", "image/jpeg" -> ImageResult.Ready(ImageData(mime, bytes))
+        else -> {
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            if (bitmap == null) {
+                ImageResult.Unreadable
+            } else {
                 val png = java.io.ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 bitmap.recycle()
                 if (png.size() > MAX_IMAGE_BYTES) ImageResult.TooLarge else ImageResult.Ready(ImageData("image/png", png.toByteArray()))
             }
         }
-    }.getOrElse {
-        Log.w(TAG, "can't read the copied image", it)
-        ImageResult.Unreadable
     }
 
     /**

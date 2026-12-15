@@ -342,6 +342,45 @@ pub fn update_pages_seen<T>(f: impl FnOnce(&mut std::collections::HashMap<String
     f(PAGES_SEEN.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_default())
 }
 
+/// What this PC's adb knows about a phone's Wireless debugging.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AdbPhone {
+    /// It has let this PC in before.
+    pub known: bool,
+    /// Its user was asked to pair it again since it last did.
+    pub asked: bool,
+}
+
+static ADB_PHONES: std::sync::Mutex<Option<std::collections::HashMap<String, AdbPhone>>> =
+    std::sync::Mutex::new(None);
+
+/// [`Settings::adb_phones`] as it is now (kept when other settings save).
+pub fn adb_phones() -> std::collections::HashMap<String, AdbPhone> {
+    ADB_PHONES.lock().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_default()
+}
+
+pub fn set_adb_phones(phones: std::collections::HashMap<String, AdbPhone>) {
+    *ADB_PHONES.lock().unwrap_or_else(|e| e.into_inner()) = Some(phones);
+}
+
+pub fn adb_phone(device: &str) -> AdbPhone {
+    let phones = ADB_PHONES.lock().unwrap_or_else(|e| e.into_inner());
+    phones.as_ref().and_then(|phones| phones.get(device)).copied().unwrap_or_default()
+}
+
+/// Changes what's known about `device`; true when that's something new.
+pub fn set_adb_phone(device: &str, phone: AdbPhone) -> bool {
+    let mut phones = ADB_PHONES.lock().unwrap_or_else(|e| e.into_inner());
+    let phones = phones.get_or_insert_default();
+    let before = if phone == AdbPhone::default() {
+        phones.remove(device)
+    } else {
+        phones.insert(device.to_owned(), phone)
+    };
+    before.unwrap_or_default() != phone
+}
+
 /// The phones whose screen stays off for mirroring and app windows, by device ID.
 pub fn keep_screen_off_phones() -> Vec<String> {
     KEEP_SCREEN_OFF.lock().unwrap_or_else(|e| e.into_inner()).clone()
@@ -536,6 +575,9 @@ pub struct Settings {
     /// The phones whose screen stays off for mirroring and app windows, by device ID.
     #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "keep_screen_off")]
     pub keep_screen_off: Vec<String>,
+    /// What this PC's adb knows about each phone's Wireless debugging, by device ID.
+    #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
+    pub adb_phones: std::collections::HashMap<String, AdbPhone>,
     /// User-assigned nicknames for paired phones by their device ID (hex string).
     #[serde(
         default,
@@ -742,6 +784,7 @@ impl Default for Settings {
             battery_full_threshold: default_battery_full_threshold(),
             ui_scale: default_ui_scale(),
             keep_screen_off: Vec::new(),
+            adb_phones: std::collections::HashMap::new(),
             device_nicknames: std::collections::HashMap::new(),
             pages_seen: std::collections::HashMap::new(),
             start_with_windows: None,
@@ -853,6 +896,7 @@ impl Settings {
         set_away_mode(self.away_mode);
         set_battery_full_threshold(self.battery_full_threshold);
         set_keep_screen_off_phones(self.keep_screen_off.clone());
+        set_adb_phones(self.adb_phones.clone());
         set_device_nicknames(self.device_nicknames.clone());
         set_pages_seen(self.pages_seen.clone());
         set_window_geometry(
@@ -1039,6 +1083,7 @@ mod tests {
             battery_full_threshold: 80,
             ui_scale: 125,
             keep_screen_off: vec!["abc".to_owned()],
+            adb_phones: [("abc".to_owned(), AdbPhone { known: true, asked: true })].into(),
             device_nicknames: std::collections::HashMap::from([("abc".to_owned(), "Work phone".to_owned())]),
             pages_seen: [("abc".to_owned(), PagesSeen { messages: 1, calls: 2 })].into(),
             start_with_windows: Some(true),
@@ -1370,6 +1415,16 @@ mod tests {
         assert_eq!(upgraded.walkthrough_step, 0);
         assert!(upgraded.reconcile_walkthrough_for_paired_devices(2));
         assert!(upgraded.walkthrough_completed);
+    }
+
+    #[test]
+    fn an_adb_phone_is_kept_while_there_is_something_to_know() {
+        let asked = AdbPhone { known: false, asked: true };
+        assert!(set_adb_phone("synthetic-adb-phone", asked));
+        assert!(!set_adb_phone("synthetic-adb-phone", asked), "nothing new, nothing to save");
+        assert_eq!(adb_phone("synthetic-adb-phone"), asked);
+        assert!(set_adb_phone("synthetic-adb-phone", AdbPhone::default()));
+        assert!(!adb_phones().contains_key("synthetic-adb-phone"));
     }
 
     #[test]

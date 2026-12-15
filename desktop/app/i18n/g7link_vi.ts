@@ -397,6 +397,16 @@
         <source>%1, open</source>
         <translation>%1, mở</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/AppsPage.qml" line="300"/>
+        <source>Asking the phone…</source>
+        <translation>Đang hỏi điện thoại…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppsPage.qml" line="294"/>
+        <source>Pair with a code</source>
+        <translation>Ghép nối bằng mã</translation>
+    </message>
 </context>
 <context>
     <name>AppsSheet</name>
@@ -5342,13 +5352,13 @@ Nó cần gì
     </message>
     <message>
         <location filename="../../qml/components/LockChip.qml" line="46"/>
-        <source>On your phone, open G7 Link › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
-        <translation>Trên điện thoại, mở G7 Link › Cài đặt › Quyền › Điều khiển từ PC và bật dịch vụ Trợ năng.</translation>
+        <source>On your phone, open G7 Link › Settings › Access › Power level and turn on Assist.</source>
+        <translation>Trên điện thoại, mở G7 Link › Cài đặt › Quyền truy cập › Cấp độ quyền và bật Assist.</translation>
     </message>
     <message>
         <location filename="../../qml/components/LockChip.qml" line="48"/>
-        <source>Needs Elevated: set it up in G7 Link › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
-        <translation>Cần quyền Elevated: thiết lập trong G7 Link › Cài đặt › Quyền › Điều khiển từ PC, hoặc kết nối điện thoại qua USB với chế độ gỡ lỗi USB được cho phép.</translation>
+        <source>Needs Elevated: set it up in G7 Link › Settings › Access › Power level, or connect the phone over USB with USB debugging allowed.</source>
+        <translation>Cần quyền Elevated: thiết lập trong G7 Link › Cài đặt › Quyền truy cập › Cấp độ quyền, hoặc kết nối điện thoại qua USB với chế độ gỡ lỗi USB được cho phép.</translation>
     </message>
     <message>
         <location filename="../../qml/components/LockChip.qml" line="50"/>
@@ -6132,6 +6142,31 @@ Nó cần gì
         <source>Wait for the screen to appear first.</source>
         <translation>Hãy đợi màn hình xuất hiện trước.</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>This PC can&apos;t find Wireless debugging on the phone. Turn it on in the phone&apos;s Developer options, or set up Elevated in G7 Link on the phone.</source>
+        <translation>PC này không tìm thấy Gỡ lỗi không dây trên điện thoại. Hãy bật nó trong Tùy chọn nhà phát triển của điện thoại, hoặc thiết lập Elevated trong G7 Link trên điện thoại.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>This PC can&apos;t reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again.</source>
+        <translation>PC này không kết nối được với Gỡ lỗi không dây trên điện thoại. Hãy dùng chung một mạng Wi-Fi cho cả hai, rồi thử lại.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone.</source>
+        <translation>PC này không có adb để khởi động Elevated. Hãy cài adb tại đây, hoặc thiết lập Gỡ lỗi không dây trong G7 Link trên điện thoại.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>On your phone, turn on Assist in G7 Link: Settings › Access › Power level.</source>
+        <translation>Trên điện thoại, bật Assist trong G7 Link: Cài đặt › Quyền truy cập › Cấp độ quyền.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="499"/>
+        <source>Wireless debugging on the phone doesn&apos;t let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable.</source>
+        <translation>Gỡ lỗi không dây trên điện thoại không cho PC này kết nối. Android quên máy tính sau 7 ngày. Hãy ghép nối lại bằng mã trên điện thoại, hoặc cắm điện thoại bằng cáp.</translation>
+    </message>
 </context>
 <context>
     <name>MirrorWindow</name>
@@ -6233,8 +6268,8 @@ Nó cần gì
     </message>
     <message>
         <location filename="../../qml/MirrorWindow.qml" line="589"/>
-        <source>To control the phone, turn on Control from your PC in G7 Link&apos;s settings on the phone.</source>
-        <translation>Để điều khiển điện thoại, hãy bật Điều khiển từ PC của bạn trong Cài đặt của G7 Link trên điện thoại.</translation>
+        <source>To control it, turn on Assist in G7 Link on the phone.</source>
+        <translation>Để điều khiển, hãy bật Assist trong G7 Link trên điện thoại.</translation>
     </message>
     <message>
         <location filename="../../qml/MirrorWindow.qml" line="598"/>
@@ -6563,6 +6598,134 @@ Nó cần gì
         <location filename="../rust_strings.h" line="397"/>
         <source>The service on that port isn&apos;t OBS.</source>
         <translation>Dịch vụ trên cổng đó không phải là OBS.</translation>
+    </message>
+</context>
+<context>
+    <name>PairPhoneSheet</name>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="82"/>
+        <source>%1 is paired with this PC</source>
+        <translation>%1 đã ghép nối với PC này</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="83"/>
+        <source>%1 forgot this PC</source>
+        <translation>%1 đã quên PC này</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="84"/>
+        <source>Pair %1 with this PC</source>
+        <translation>Ghép nối %1 với PC này</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="93"/>
+        <source>Elevated is starting on the phone.</source>
+        <translation>Elevated đang khởi động trên điện thoại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="95"/>
+        <source>Android forgets a paired computer after 7 days. Until you pair it again, this PC can&apos;t open the phone&apos;s apps in windows or follow its clipboard.</source>
+        <translation>Android quên máy tính đã ghép nối sau 7 ngày. Cho đến khi bạn ghép nối lại, PC này không thể mở ứng dụng của điện thoại trong cửa sổ hoặc theo dõi bảng nhớ tạm của nó.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="96"/>
+        <source>Elevated needs this PC paired with the phone&apos;s Wireless debugging, to open its apps in windows and follow its clipboard.</source>
+        <translation>Elevated cần PC này được ghép nối với Gỡ lỗi không dây của điện thoại để mở ứng dụng trong cửa sổ và theo dõi bảng nhớ tạm.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="105"/>
+        <source>On the phone, open Developer options › Wireless debugging.</source>
+        <translation>Trên điện thoại, mở Tùy chọn nhà phát triển › Gỡ lỗi không dây.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="106"/>
+        <source>Tap Pair device with pairing code, and leave that box open.</source>
+        <translation>Chạm Ghép nối thiết bị bằng mã ghép nối và để hộp đó mở.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="107"/>
+        <source>Type the 6 digits it shows here.</source>
+        <translation>Nhập 6 chữ số hiển thị vào đây.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="142"/>
+        <source>6-digit code</source>
+        <translation>Mã 6 chữ số</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="146"/>
+        <source>Pairing code</source>
+        <translation>Mã ghép nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="157"/>
+        <source>Port</source>
+        <translation>Cổng</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="161"/>
+        <source>Pairing port</source>
+        <translation>Cổng ghép nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="175"/>
+        <source>Looking for the code box on the phone…</source>
+        <translation>Đang tìm hộp mã trên điện thoại…</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="179"/>
+        <source>The phone refused that code. Type the one it shows now.</source>
+        <translation>Điện thoại đã từ chối mã đó. Hãy nhập mã đang hiển thị.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="182"/>
+        <source>The phone&apos;s code box isn&apos;t open on that port. Open it again, then type its new code and port.</source>
+        <translation>Hộp mã của điện thoại không mở ở cổng đó. Hãy mở lại, rồi nhập mã và cổng mới.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="183"/>
+        <source>This PC can&apos;t find the phone&apos;s code box. It closes when you leave that screen: open it again and type the new code. If it&apos;s still open, type its port too, the digits after the colon under IP address &amp; Port.</source>
+        <translation>PC này không tìm thấy hộp mã của điện thoại. Hộp sẽ đóng khi bạn rời màn hình đó: hãy mở lại và nhập mã mới. Nếu hộp vẫn mở, hãy nhập cả cổng, là các chữ số sau dấu hai chấm trong mục Địa chỉ IP và cổng.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="185"/>
+        <source>This PC can&apos;t reach the phone. Put both on the same Wi-Fi network, then try again.</source>
+        <translation>PC này không kết nối được với điện thoại. Hãy đưa cả hai vào cùng mạng Wi-Fi rồi thử lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="187"/>
+        <source>This PC has no adb. Install it, then try again.</source>
+        <translation>PC này không có adb. Hãy cài đặt rồi thử lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="189"/>
+        <source>A phone doesn&apos;t show a code or port like that. Check them and try again.</source>
+        <translation>Điện thoại không hiển thị mã hoặc cổng như vậy. Hãy kiểm tra rồi thử lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="191"/>
+        <source>adb couldn&apos;t pair with the phone. Try again, or use the cable.</source>
+        <translation>adb không thể ghép nối với điện thoại. Hãy thử lại hoặc dùng cáp.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="203"/>
+        <source>No code at hand? Plug the phone into this PC with its cable and allow USB debugging. That does the same.</source>
+        <translation>Không có mã? Hãy cắm điện thoại vào PC này bằng cáp và cho phép Gỡ lỗi USB. Cách này cũng cho kết quả tương tự.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="212"/>
+        <source>G7 Link then turns off Android&apos;s 7-day limit on the phone, so the computers you allow there stay allowed until you remove them.</source>
+        <translation>Sau đó G7 Link tắt giới hạn 7 ngày của Android trên điện thoại, nên các máy tính bạn cho phép ở đó vẫn được phép cho đến khi bạn xóa.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="222"/>
+        <source>Not now</source>
+        <translation>Để sau</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="227"/>
+        <source>Pair</source>
+        <translation>Ghép nối</translation>
     </message>
 </context>
 <context>

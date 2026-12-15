@@ -473,6 +473,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Mirror", "Mirror recording"), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "Mirror screenshot"), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "Mirroring is turned off for this phone."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "On your phone, turn on Assist in G7 Link: Settings › Access › Power level."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "Recording from %1, saved in Downloads/G7Link"), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "Saved %1"), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "Saved %1 to Downloads/G7Link."), // desktop/app/src/mirror.rs
@@ -490,8 +491,12 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Mirror", "The screenshot couldn't be copied to the clipboard."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "The screenshot couldn't be saved."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "This PC can't decode the phone's video."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC can't find Wireless debugging on the phone. Turn it on in the phone's Developer options, or set up Elevated in G7 Link on the phone."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC can't reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "This phone's app doesn't share its screen yet. Update G7 Link on the phone."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "Wait for the screen to appear first."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "Wireless debugging on the phone doesn't let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Notifications", "Code %1 copied"), // desktop/app/src/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Code copied"), // desktop/app/src/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Copy again"), // desktop/app/src/notifications.rs

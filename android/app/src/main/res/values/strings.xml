@@ -84,7 +84,7 @@
     <string name="elevated_waiting_unreachable">Wireless debugging is on, but G7 Link can\'t reach it yet. It keeps trying, and a connected PC can start it too.</string>
     <string name="elevated_starting">Starting…</string>
     <string name="elevated_failed">Couldn\'t start it. Check that Wireless debugging is on, then try again.</string>
-    <string name="elevated_not_paired">The phone forgot G7 Link\'s pairing. Set it up again.</string>
+    <string name="elevated_not_paired">The phone forgot G7 Link\'s pairing: Android does that after 7 days. Set it up again. With Keep this phone connected on, it lasts.</string>
     <string name="elevated_start_with">Start it with</string>
     <string name="elevated_method_wireless">Wireless</string>
     <string name="elevated_method_shizuku" translatable="false">Shizuku</string>
@@ -99,17 +99,24 @@
     <string name="elevated_shizuku_root">Shizuku is running with root, and Elevated only starts its helper as the shell user. Start Shizuku with Wireless debugging instead, or use root.</string>
     <string name="elevated_open_shizuku">Open Shizuku</string>
     <string name="elevated_turn_off">Turn off</string>
+    <string name="elevated_keep">Keep this phone connected</string>
+    <string name="elevated_keep_text">Android forgets the computers you allow after 7 days. With this on, they stay allowed until you remove them.</string>
+    <string name="elevated_keep_notice_title">Elevated now stays connected</string>
+    <string name="elevated_keep_notice">G7 Link turned off Android\'s 7-day limit, so the computers you allow to debug this phone stay allowed until you remove them. Tap to change that.</string>
     <string name="elevated_try_again">Try again</string>
     <string name="elevated_steps_title">Set up Wireless debugging</string>
-    <string name="elevated_steps">One-time codes in notifications Android hides as sensitive also reach your PC.\n\n1. Turn on Developer options: in Settings › About phone, tap Build number 7 times.\n2. In Developer options, turn on Wireless debugging (on Wi-Fi), open it and tap Pair device with pairing code.\n3. Type the 6-digit code into G7 Link\'s notification, without closing the code.</string>
+    <string name="elevated_steps">One-time codes in notifications Android hides as sensitive also reach your PC.\n\n1. Turn on Developer options: in Settings › About phone, tap Build number 7 times.\n2. In Developer options, turn on Wireless debugging (on Wi-Fi), open it and tap Pair device with pairing code.\n3. Type the 6-digit code into G7 Link\'s notification, without closing the code.\n\nG7 Link then turns off Android\'s 7-day limit, so the computers you allow stay allowed until you remove them. Keep this phone connected, under Elevated, changes that.</string>
+    <string name="elevated_steps_pc">One-time codes in notifications Android hides as sensitive also reach your PC.\n\n1. Turn on Developer options: in Settings › About phone, tap Build number 7 times.\n2. In Developer options, turn on Wireless debugging (on Wi-Fi), open it and tap Pair device with pairing code. Leave the code on the screen.\n3. On your PC, open Apps in G7 Link, choose Pair with a code and type the code there. The code can close before you get to type it on the phone.\n\nNo code needed: turn on USB debugging in Developer options, plug the phone into the PC and allow it.\n\nG7 Link then turns off Android\'s 7-day limit, so the computers you allow stay allowed until you remove them. Keep this phone connected, under Elevated, changes that.</string>
     <string name="elevated_open_developer">Open Developer options</string>
     <string name="elevated_pair_title">Pair G7 Link with Wireless debugging</string>
     <string name="elevated_pair_text">In Wireless debugging, tap Pair device with pairing code, then type the code here.</string>
+    <string name="elevated_pair_text_pc">In Wireless debugging, tap Pair device with pairing code and leave the code on the screen. Type it on your PC: Apps › Pair with a code in G7 Link. It also works here while the code is still showing.</string>
     <string name="elevated_pair_action">Enter code</string>
     <string name="elevated_pair_collapsed">Swipe this notification down, then tap Enter code.</string>
+    <string name="elevated_pair_collapsed_pc">Type the code on your PC: Apps › Pair with a code in G7 Link.</string>
     <string name="elevated_pair_hint">6-digit pairing code</string>
     <string name="elevated_pairing">Pairing…</string>
-    <string name="elevated_no_dialog">The pairing code isn\'t showing. In Wireless debugging, tap Pair device with pairing code, then type it here.</string>
+    <string name="elevated_no_dialog">The phone\'s code box had closed, so the code wasn\'t used. Open it again and leave it open. Type the new code here, or on your PC: Apps › Pair with a code in G7 Link. With a cable to the PC you need no code.</string>
     <string name="elevated_wrong_code">That code didn\'t work. Check it and type it again.</string>
     <string name="channel_mirroring">Screen sharing</string>
     <string name="channel_mirror_requests">Screen sharing requests</string>
@@ -194,6 +201,8 @@
     <string name="clipboard_history_clear">Clear history</string>
     <string name="clipboard_history_done">Done</string>
     <string name="settings_clipboard_title">Clipboard</string>
+    <string name="clip_auto_on">What you copy on this phone goes to your PC by itself.</string>
+    <string name="clip_auto_off">What you copy on this phone isn\'t sent by itself right now. After copying, tap Send clipboard in G7 Link\'s notification.</string>
     <string name="settings_clipboard_passwords">Sync copied passwords</string>
     <string name="settings_clipboard_passwords_hint">Also sends what password managers mark private. It leaves the PC\'s clipboard after a minute, and is never kept in history.</string>
     <string name="settings_clipboard_suggestions">Suggest actions for copied text</string>
@@ -875,12 +884,12 @@
     <!-- 1. Notifications -->
     <string name="guide_notif_title">Notifications</string>
     <string name="guide_notif_summary">See phone notifications on your PC, dismiss them, or reply inline.</string>
-    <string name="guide_notif_where">Settings › Permissions › Notifications</string>
+    <string name="guide_notif_where">Settings › Access › Show notifications on your PC</string>
     <string name="guide_notif_needs">Notification access, Notifications toggle on for the PC</string>
     <string name="guide_notif_need_1">Android Notification Access enabled for G7 Link.</string>
     <string name="guide_notif_need_2">On Android 13+, Allow restricted settings enabled in App info if sideloaded.</string>
     <string name="guide_notif_need_3">PC paired and online.</string>
-    <string name="guide_notif_phone_1">Open Settings › Permissions › Notifications and tap Allow.</string>
+    <string name="guide_notif_phone_1">Open Settings › Access › Show notifications on your PC and tap Allow.</string>
     <string name="guide_notif_phone_2">Turn on G7 Link in Android Notification Access.</string>
     <string name="guide_notif_pc_1">View phone notifications in the PC notification center or G7 Link window.</string>
     <string name="guide_notif_pc_2">Type a reply on the card and press Send, or dismiss to clear on both devices.</string>
@@ -892,11 +901,11 @@
     <!-- 2. Calls -->
     <string name="guide_calls_title">Calls</string>
     <string name="guide_calls_summary">See incoming calls on your PC, answer or reject, and dial numbers from your desktop.</string>
-    <string name="guide_calls_where">Settings › Permissions › Calls, contacts and messages</string>
+    <string name="guide_calls_where">Settings › Access › Calls on your PC</string>
     <string name="guide_calls_needs">Phone, Call log, and Contacts permissions</string>
     <string name="guide_calls_need_1">Phone and Call log permissions granted on Android.</string>
     <string name="guide_calls_need_2">Contacts permission granted for caller names and photos.</string>
-    <string name="guide_calls_phone_1">Open Settings › Permissions › Calls, contacts and messages and tap Allow.</string>
+    <string name="guide_calls_phone_1">Open Settings › Access › Calls on your PC and tap Allow.</string>
     <string name="guide_calls_phone_2">Use the active call notification for Mute, Speaker, and Hang up controls.</string>
     <string name="guide_calls_pc_1">Answer, reject, or reply with SMS from the incoming call banner on your PC.</string>
     <string name="guide_calls_pc_2">Open Calls on your PC to browse call history or dial a number.</string>
@@ -923,11 +932,11 @@
     <!-- 4. Messages -->
     <string name="guide_sms_title">Messages</string>
     <string name="guide_sms_summary">Read conversation threads, view MMS attachments, and send texts from your PC.</string>
-    <string name="guide_sms_where">Settings › Permissions › Calls, contacts and messages</string>
+    <string name="guide_sms_where">Settings › Access › Text from your PC</string>
     <string name="guide_sms_needs">SMS and Contacts permissions</string>
     <string name="guide_sms_need_1">SMS permission granted on Android.</string>
     <string name="guide_sms_need_2">Contacts permission granted for contact names and avatars.</string>
-    <string name="guide_sms_phone_1">Open Settings › Permissions › Calls, contacts and messages and allow Text from your PC and Contacts.</string>
+    <string name="guide_sms_phone_1">Open Settings › Access and allow Text from your PC and Contacts.</string>
     <string name="guide_sms_pc_1">Open Messages on your PC to read threads or send SMS and MMS replies.</string>
     <string name="guide_sms_opt_1">Allow / Manage: Opens Android permission settings for SMS and Contacts.</string>
     <string name="guide_sms_opt_2">Message cache: Clear staged MMS files in Settings › Features &amp; Data › Data &amp; storage.</string>
@@ -941,14 +950,14 @@
     <string name="guide_clip_needs">Paired PC; Elevated for automatic background phone-to-PC sync</string>
     <string name="guide_clip_need_1">PC-to-phone clipboard sync and the Send clipboard tile work out of the box.</string>
     <string name="guide_clip_need_2">Elevated adds automatic phone-to-PC clipboard sync.</string>
-    <string name="guide_clip_phone_1">Copy text or an image on your phone, then open G7 Link or tap the Send clipboard tile.</string>
+    <string name="guide_clip_phone_1">Copy text or an image on your phone. With Elevated on it goes by itself; without it, tap Send clipboard in the notification, in Quick Settings or on Home.</string>
     <string name="guide_clip_phone_2">Tap Clipboard history on Home to view, pin, copy, or delete recent clips.</string>
     <string name="guide_clip_pc_1">Copy text or an image on your PC to send it to your phone clipboard.</string>
     <string name="guide_clip_opt_1">Show / Hide: Masks or reveals the latest clip preview on Home.</string>
     <string name="guide_clip_opt_2">Pin: Keeps a clip at the top of the 50-item history.</string>
     <string name="guide_clip_opt_3">Suggest actions for copied text: Offers to open links, maps, or numbers from your PC.</string>
     <string name="guide_clip_privacy">Clipboard history is encrypted on disk and excludes clips marked sensitive by password managers.</string>
-    <string name="guide_clip_limits">Android 10+ blocks background clipboard reads without Elevated or tapping Send clipboard.</string>
+    <string name="guide_clip_limits">Android lets an app read the clipboard only while it\'s in front. Without Elevated, tap Send clipboard after copying.</string>
 
     <!-- 6. Send clipboard -->
     <string name="guide_tile_title">Send clipboard</string>
@@ -1009,11 +1018,11 @@
     <!-- 10. Storage in the file manager -->
     <string name="guide_storage_title">Storage in your file manager</string>
     <string name="guide_storage_summary">Browse this phone\'s shared storage or selected folders in your PC\'s file manager.</string>
-    <string name="guide_storage_where">Settings › Permissions › Photos and videos (and Settings › Devices)</string>
+    <string name="guide_storage_where">Settings › Access › All files access (and Settings › PCs)</string>
     <string name="guide_storage_needs">All files access (or selected folders) and per-PC storage toggle</string>
-    <string name="guide_storage_need_1">All files access or selected folders in Settings › Permissions › Photos and videos.</string>
+    <string name="guide_storage_need_1">All files access or selected folders in Settings › Access.</string>
     <string name="guide_storage_need_2">“Browse this phone’s storage in the file manager” turned on for the PC in Settings › Devices.</string>
-    <string name="guide_storage_phone_1">Grant All files access or pick folders in Settings › Permissions › Photos and videos.</string>
+    <string name="guide_storage_phone_1">Grant All files access or pick folders in Settings › Access.</string>
     <string name="guide_storage_phone_2">Turn on the storage switch for your PC in Settings › Devices.</string>
     <string name="guide_storage_pc_1">Open your phone storage from G7 Link, or from the G7Link folder in your file manager\'s sidebar.</string>
     <string name="guide_storage_opt_1">All files access / Selected folders only: Share full storage or only picked SAF folders.</string>
@@ -1035,10 +1044,10 @@
     <!-- 12. Photos -->
     <string name="guide_photos_title">Photos</string>
     <string name="guide_photos_summary">Browse your phone\'s photos, screenshots, and videos on your PC and save full-resolution originals.</string>
-    <string name="guide_photos_where">Settings › Permissions › Photos and videos</string>
+    <string name="guide_photos_where">Settings › Access › Photos and videos on your PC</string>
     <string name="guide_photos_needs">Photos and videos permission</string>
     <string name="guide_photos_need_1">Photos and videos permission granted on Android.</string>
-    <string name="guide_photos_phone_1">Open Settings › Permissions › Photos and videos and tap Allow.</string>
+    <string name="guide_photos_phone_1">Open Settings › Access › Photos and videos on your PC and tap Allow.</string>
     <string name="guide_photos_pc_1">Open Photos on your PC to browse thumbnails and copy or save originals.</string>
     <string name="guide_photos_opt_1">Allow all: Grants full gallery access when partial photo access is active on Android 14+.</string>
     <string name="guide_photos_privacy">Thumbnails are generated locally on your phone on demand.</string>
@@ -1071,7 +1080,7 @@
     <!-- 15. Screen mirroring -->
     <string name="guide_mirror_title">Screen mirroring</string>
     <string name="guide_mirror_summary">Stream your phone screen and internal audio to a window on your PC, or view your PC screen on your phone.</string>
-    <string name="guide_mirror_where">Settings › Permissions › Control from your PC (or Home › Control PC)</string>
+    <string name="guide_mirror_where">Settings › Access › Power level (or Home › Control PC)</string>
     <string name="guide_mirror_needs">Online paired PC; Assist or Elevated for mouse and keyboard control</string>
     <string name="guide_mirror_need_1">Online paired PC.</string>
     <string name="guide_mirror_need_2">Optional: Assist (Accessibility) or Elevated for PC mouse and keyboard input.</string>
@@ -1085,11 +1094,11 @@
     <!-- 16. App streams -->
     <string name="guide_apps_title">App streams</string>
     <string name="guide_apps_summary">Open individual Android apps in dedicated windows on your PC while your phone screen stays independent.</string>
-    <string name="guide_apps_where">Settings › Permissions › Control from your PC › Real touch and keys (Wireless debugging)</string>
+    <string name="guide_apps_where">Settings › Access › Power level › Elevated (Wireless debugging)</string>
     <string name="guide_apps_needs">Elevated (Wireless debugging)</string>
     <string name="guide_apps_need_1">Elevated, set up through Wireless debugging.</string>
     <string name="guide_apps_need_2">Online paired PC.</string>
-    <string name="guide_apps_phone_1">Set up Wireless debugging in Settings › Permissions › Control from your PC.</string>
+    <string name="guide_apps_phone_1">Set up Wireless debugging in Settings › Access › Power level.</string>
     <string name="guide_apps_pc_1">Open App streams on your PC and click any phone app to launch it in its own window.</string>
     <string name="guide_apps_opt_1">Close all: Closes all active virtual-display app windows from the Home banner.</string>
     <string name="guide_apps_privacy">App windows stream over TLS 1.3 from a local virtual display on this phone.</string>
@@ -1148,10 +1157,10 @@
     <!-- 21. Assist -->
     <string name="guide_assist_title">Assist</string>
     <string name="guide_assist_summary">Let your PC mouse and keyboard tap, swipe, and type on this phone using the Accessibility service.</string>
-    <string name="guide_assist_where">Settings › Permissions › Control from your PC › Use your PC\'s mouse and keyboard</string>
+    <string name="guide_assist_where">Settings › Access › Power level › Assist</string>
     <string name="guide_assist_needs">Accessibility service enabled</string>
     <string name="guide_assist_need_1">G7 Link Accessibility service enabled in Android Settings.</string>
-    <string name="guide_assist_phone_1">Open Settings › Permissions › Control from your PC and tap Allow under Use your PC\'s mouse and keyboard.</string>
+    <string name="guide_assist_phone_1">Open Settings › Access › Power level and tap Allow under Assist.</string>
     <string name="guide_assist_pc_1">Click, drag, scroll, and type inside the phone mirror window on your PC.</string>
     <string name="guide_assist_opt_1">Stop typing: Ends remote PC keyboard typing from the Home banner.</string>
     <string name="guide_assist_privacy">Injects gestures and text from your paired PC; reads no screen content or passwords.</string>
@@ -1160,13 +1169,14 @@
     <!-- 22. Elevated -->
     <string name="guide_elevated_title">Elevated</string>
     <string name="guide_elevated_summary">Real touch and keys, App streams, background clipboard sync and in-call controls, through Wireless debugging.</string>
-    <string name="guide_elevated_where">Settings › Permissions › Control from your PC › Real touch and keys (Wireless debugging)</string>
+    <string name="guide_elevated_where">Settings › Access › Power level › Elevated (Wireless debugging)</string>
     <string name="guide_elevated_needs">Wireless debugging</string>
     <string name="guide_elevated_need_1">Developer options and Wireless debugging turned on.</string>
-    <string name="guide_elevated_phone_1">Open Settings › Permissions › Control from your PC and tap Set up under Real touch and keys.</string>
-    <string name="guide_elevated_phone_2">In Wireless debugging, tap Pair device with pairing code and enter the 6-digit code in the notification.</string>
+    <string name="guide_elevated_phone_1">Open Settings › Access › Power level and tap Set up under Elevated.</string>
+    <string name="guide_elevated_phone_2">In Wireless debugging, tap Pair device with pairing code. Enter the 6-digit code on your PC (Apps › Pair with a code in G7 Link) or in the notification.</string>
     <string name="guide_elevated_pc_1">Use App streams, background clipboard sync, and low-latency input from your PC.</string>
     <string name="guide_elevated_opt_1">Set up / Turn off: Pairs or stops the local Wireless debugging helper.</string>
+    <string name="guide_elevated_opt_2">Keep this phone connected: Turns off Android\'s 7-day limit on allowed computers. They stay allowed until you remove them.</string>
     <string name="guide_elevated_privacy">Runs locally on this phone via loopback ADB; no external server is involved.</string>
     <string name="guide_elevated_limits">First-time Wireless debugging pairing requires Wi-Fi.</string>
 
@@ -1210,14 +1220,14 @@
     <!-- 26. Quick actions -->
     <string name="guide_quick_title">Quick actions</string>
     <string name="guide_quick_summary">Ring, Lock, or Sleep your PC from Home or the home-screen widget, and control phone DND, flashlight, and brightness from your PC.</string>
-    <string name="guide_quick_where">Home › Paired PC card (and Settings › Permissions › Control from your PC)</string>
+    <string name="guide_quick_where">Home › Paired PC card (and Settings › Access)</string>
     <string name="guide_quick_needs">Do Not Disturb access and Screen brightness permission for PC-to-phone toggles</string>
     <string name="guide_quick_need_1">Ring PC, Lock PC, Sleep, and phone flashlight work without extra permissions.</string>
     <string name="guide_quick_need_2">Do Not Disturb and silent mode require Do Not Disturb access.</string>
     <string name="guide_quick_need_3">Phone brightness control requires Screen brightness permission or Elevated.</string>
     <string name="guide_quick_phone_1">Use Ring PC, Lock PC, and Sleep on your paired PC card on Home or add the PC quick actions widget.</string>
     <string name="guide_quick_pc_1">Toggle phone DND, ringer, flashlight, volume, and brightness from G7 Link on your PC.</string>
-    <string name="guide_quick_opt_1">Do Not Disturb / Screen brightness: Grant in Settings › Permissions › Control from your PC.</string>
+    <string name="guide_quick_opt_1">Do Not Disturb / Screen brightness: Grant in Settings › Access.</string>
     <string name="guide_quick_privacy">Commands are authenticated per device over TLS 1.3.</string>
     <string name="guide_quick_limits">Locking and sleeping the PC can be toggled per phone in PC Settings › Devices.</string>
 
@@ -1226,7 +1236,7 @@
     <string name="guide_away_summary">Stay connected to your PC over cellular data when away from Wi-Fi, or link over a USB cable.</string>
     <string name="guide_away_where">Settings › Devices › Connect over mobile data</string>
     <string name="guide_away_needs">Unrestricted battery, Connect over mobile data enabled</string>
-    <string name="guide_away_need_1">Unrestricted battery in Settings › Permissions › Background &amp; battery.</string>
+    <string name="guide_away_need_1">Unrestricted battery in Settings › Connection › Stay reachable in the background.</string>
     <string name="guide_away_need_2">Connect over mobile data enabled in Settings › Devices.</string>
     <string name="guide_away_phone_1">Turn on Connect over mobile data in Settings › Devices.</string>
     <string name="guide_away_pc_1">Your PC card shows Connected while away or On USB based on the active link.</string>
@@ -1237,11 +1247,11 @@
     <!-- 28. Connection Doctor -->
     <string name="guide_doctor_title">Connection Doctor</string>
     <string name="guide_doctor_summary">Check background battery settings, Companion Device wake, and local network access so your phone stays reachable.</string>
-    <string name="guide_doctor_where">Settings › Permissions › Background &amp; battery</string>
+    <string name="guide_doctor_where">Settings › Connection › Stay reachable in the background</string>
     <string name="guide_doctor_needs">Unrestricted battery</string>
     <string name="guide_doctor_need_1">Unrestricted background battery usage enabled.</string>
     <string name="guide_doctor_need_2">Optional: Wake when PC is nearby (Companion Device) associated.</string>
-    <string name="guide_doctor_phone_1">Open Settings › Permissions › Background &amp; battery and allow unrestricted battery usage.</string>
+    <string name="guide_doctor_phone_1">Open Settings › Connection › Stay reachable in the background and allow unrestricted battery usage.</string>
     <string name="guide_doctor_phone_2">Follow the OEM battery guide if your phone vendor restricts background apps.</string>
     <string name="guide_doctor_pc_1">Open Connection Doctor on your PC to inspect transport latency, ports, and link health.</string>
     <string name="guide_doctor_opt_1">Wake when PC is nearby: Associates your PC so Android wakes G7 Link when in BLE range.</string>

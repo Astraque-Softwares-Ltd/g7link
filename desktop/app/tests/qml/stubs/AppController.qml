@@ -25,7 +25,10 @@ QtObject {
     function workArea() { return null }
     function triggerHighlight(target) { highlightTarget = target }
     function styleShelfWindow(window) {}
-    function featureState(feature) { return "" }
+    property int capsRevision: 0
+    // What featureState answers, by feature, where a test sets it.
+    property var features: ({})
+    function featureState(device, feature) { return features[feature] || ({}) }
     function closeCommandPalette() {}
     function noteCommandPaletteShown() {}
     function runCommandPalette(id) {}

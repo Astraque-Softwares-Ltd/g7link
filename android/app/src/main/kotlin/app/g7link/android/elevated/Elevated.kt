@@ -76,6 +76,11 @@ object Elevated {
     private const val TAG = "Elevated"
     private const val PREFS = "elevated"
     private const val PAIRED = "paired"
+    /**
+     * A PC's adb started it over Wi-Fi, so it's set up that way: G7 Link keeps
+     * Wireless debugging on for that PC on trusted networks, as it does for itself.
+     */
+    private const val THROUGH_PC = "through_pc"
     /** Set up through root (the user chose Use root) rather than Wireless debugging. */
     private const val ROOT = "root"
     /** Set up through Shizuku (the user chose Use Shizuku), see [ShizukuElevated]. */
@@ -84,6 +89,8 @@ object Elevated {
     private const val SHELL_UID = "2000"
     /** The version [compileIfUpdated] last asked Android to compile. */
     private const val COMPILED_VERSION = "compiled_version"
+    /** For the helper to start giving a copied picture's bytes, and between them. */
+    private const val COPIED_IMAGE_TIMEOUT_MS = 10_000
     /** How long after the helper starts the compile waits, so Android has recorded which code starting up uses. */
     private const val COMPILE_AFTER_MS = 2 * 60_000L
     /** G7 Link turned Wireless debugging on (not the user), so it may turn it off again. */
@@ -116,6 +123,9 @@ object Elevated {
 
     val running: Boolean get() = input != null
 
+    /** Running through adb (Wireless debugging or a PC's), which Android lets in for a while only. */
+    val runsThroughAdb: Boolean get() = running && !rootActive && !shizukuActive
+
     private val rootAvailableCached: Boolean by lazy {
         val paths = arrayOf(
             "/system/bin/su",
@@ -142,7 +152,7 @@ object Elevated {
     fun usesShizuku(): Boolean = prefs().getBoolean(SHIZUKU, false)
 
     /** Set up one way or another, so it should start whenever it can. */
-    private fun isSetUp() = paired() || usesRoot() || usesShizuku()
+    private fun isSetUp() = paired() || throughPc() || usesRoot() || usesShizuku()
 
     private fun prefs() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -207,6 +217,7 @@ object Elevated {
 
     fun init(context: Context) {
         this.context = context.applicationContext
+        AdbExpiry.init(context)
         watchWirelessDebugging()
         // Shizuku's service comes after the app on a boot, and again whenever
         // it's restarted: start then, if Elevated goes through it.
@@ -251,8 +262,8 @@ object Elevated {
     fun wirelessDebuggingOn(): Boolean =
         runCatching { Settings.Global.getInt(context.contentResolver, ADB_WIFI, 0) == 1 }.getOrDefault(false)
 
-    /** Whether the user set Elevated up by pairing Wireless debugging (trusted networks apply). */
-    fun pairedWithWirelessDebugging(): Boolean = paired()
+    /** Whether the user set Elevated up by pairing Wireless debugging, with G7 Link or a PC (trusted networks apply). */
+    fun pairedWithWirelessDebugging(): Boolean = paired() || throughPc()
 
     /** Trusts the Wi-Fi network the phone is on, and starts there. */
     fun trustCurrentNetwork() {
@@ -334,6 +345,9 @@ object Elevated {
 
     private fun paired() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PAIRED, false)
 
+    /** Whether it starts through a PC's adb over Wi-Fi, since this phone isn't paired with itself. */
+    private fun throughPc() = !paired() && prefs().getBoolean(THROUGH_PC, false)
+
     /** The phone's own adbd, as G7 Link. */
     private class Connection(context: Context) : AbsAdbConnectionManager() {
         private val key = AdbKey.load(context.noBackupFilesDir.resolve("adb"))
@@ -352,30 +366,21 @@ object Elevated {
 
     /**
      * Pairs with the code wireless debugging shows ("Pair device with
-     * pairing code"; the dialog must still be open), then starts.
+     * pairing code"; that box must still be open), then starts.
      */
     suspend fun pair(code: String): Boolean = withContext(Dispatchers.IO) {
         lock.withLock {
             _state.value = State.Starting
-            val paired = if (LoopbackAdb.preferred()) {
-                pairOverLoopback(code.trim())
-            } else {
-                val port = discover(AdbMdns.SERVICE_TYPE_TLS_PAIRING)
-                if (port == null) {
-                    null
-                } else {
-                    runCatching { connection().pair("127.0.0.1", port, code.trim()) }.getOrElse {
-                        Log.w(TAG, "pairing failed", it)
-                        false
-                    }
-                }
+            val outcome = pairWithCodeBox(code)
+            Log.i(TAG, "pairing with Wireless debugging: $outcome")
+            val problem = when (outcome) {
+                CodeBoxPairing.Outcome.Paired -> null
+                CodeBoxPairing.Outcome.WrongCode -> Reason.WrongCode
+                CodeBoxPairing.Outcome.NoCodeBox -> Reason.NoPairingDialog
+                CodeBoxPairing.Outcome.Failed -> Reason.Other
             }
-            if (paired == null) {
-                _state.value = State.Failed(Reason.NoPairingDialog)
-                return@withContext false
-            }
-            if (!paired) {
-                _state.value = State.Failed(Reason.WrongCode)
+            if (problem != null) {
+                _state.value = State.Failed(problem)
                 return@withContext false
             }
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(PAIRED, true) }
@@ -414,35 +419,31 @@ object Elevated {
         )
 
     /**
-     * Pairs through the pairing port found on 127.0.0.1: any listening port
-     * that isn't adbd's connection port. `null` when there is none (the
-     * pairing dialog isn't open).
+     * Pairs with the code box open on the screen: the one this phone
+     * announces, or (always, from Android 17) the one found on 127.0.0.1.
      */
-    private suspend fun pairOverLoopback(code: String): Boolean? {
-        val deadline = System.currentTimeMillis() + DISCOVERY_MS
-        while (true) {
-            val open = LoopbackAdb.openPorts()
-            val connectPort = LoopbackAdb.connectPort(open)
-            val helperPort = helper?.first
-            val candidates = open.filter { it != connectPort && it != helperPort }
-            if (candidates.isNotEmpty()) {
-                return LoopbackAdb.anySucceeds(candidates, PAIR_MS) { port -> pairOnPort(port, code) }
-            }
-            if (System.currentTimeMillis() >= deadline) return null
-            delay(LOOPBACK_RETRY_MS)
-        }
+    private suspend fun pairWithCodeBox(typed: String): CodeBoxPairing.Outcome {
+        val code = CodeBoxPairing.code(typed) ?: return CodeBoxPairing.Outcome.WrongCode
+        val loopback = LoopbackAdb.preferred()
+        var announced = if (loopback) null else discover(AdbMdns.SERVICE_TYPE_TLS_PAIRING)
+        val helperPort = helper?.first
+        return CodeBoxPairing.pair(
+            // The lookup above had its time: one search is enough after it.
+            withinMs = if (loopback) DISCOVERY_MS else 0,
+            everyMs = LOOPBACK_RETRY_MS,
+            find = {
+                announced.also { announced = null }
+                    ?: LoopbackAdb.codeBoxPort(LoopbackAdb.openPorts().filter { it != helperPort })
+            },
+            isOpen = { LoopbackAdb.what(it) == LoopbackAdb.Listener.CodeBox },
+            attempt = { port -> pairOnPort(port, code) },
+        )
     }
 
-    /**
-     * One pairing attempt on a connection of its own: the library holds a lock
-     * while pairing, with no timeout, so a port that never answers would block
-     * every attempt sharing that connection.
-     */
-    private fun pairOnPort(port: Int, code: String): Boolean =
-        runCatching { Connection(context).pair(LoopbackAdb.HOST, port, code) }.getOrElse {
-            Log.i(TAG, "no pairing on port $port", it)
-            false
-        }
+    /** One pairing attempt, on a connection of its own; null once paired, or what went wrong. */
+    private fun pairOnPort(port: Int, code: String): Throwable? = runCatching {
+        LoopbackAdb.limited(port, PAIR_MS) { Connection(context).pair(LoopbackAdb.HOST, it, code) }
+    }.exceptionOrNull()?.also { Log.i(TAG, "no pairing on port $port", it) }
 
     /** The port a wireless debugging service is announced on, if it shows up soon. */
     private suspend fun discover(service: String): Int? {
@@ -484,7 +485,7 @@ object Elevated {
                 if (startOverUsbLocked()) return@withLock true
                 Log.i(TAG, "not starting: not paired with this phone's Wireless debugging, and no PC started it")
                 // Through Shizuku, the state says why it didn't start, or that it waits for Shizuku.
-                if (!usesShizuku()) _state.value = State.NotSetUp
+                if (!usesShizuku()) _state.value = if (throughPc()) State.Waiting else State.NotSetUp
                 return@withLock false
             }
             // Wireless debugging only on a Wi-Fi network the user trusts.
@@ -517,6 +518,8 @@ object Elevated {
                 Log.w(TAG, "not starting: this phone's Wireless debugging no longer knows G7 Link")
                 // adbd forgot us (the user revoked the authorizations).
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(PAIRED, false) }
+                // It may still know a PC.
+                if (startOverUsbLocked()) return@withLock true
                 _state.value = State.Failed(Reason.NotPaired)
                 return@withLock false
             } catch (e: Exception) {
@@ -740,10 +743,12 @@ object Elevated {
         _state.value = State.Running
         if (screenOffRequested) send(writer, "P 0")
         compileIfUpdated()
+        if (runsThroughAdb) AdbExpiry.onStarted()
         Thread {
             runCatching {
                 local.inputStream.bufferedReader().lineSequence().forEach { line ->
                     if (line == "BLOCKED") onInputBlocked()
+                    if (line == "CLIPIMG") onImageCopied()
                     if (line.startsWith("CLIP\t")) {
                         val parts = line.split('\t')
                         val b64Text = parts.getOrNull(1).orEmpty()
@@ -852,7 +857,7 @@ object Elevated {
     /**
      * Starts through a PC this phone is plugged into with USB debugging allowed
      * (`docs/protocol/elevated-usb.md`), when Elevated isn't running. Called when
-     * a PC connects, so plugging in is enough.
+     * a PC connects, so plugging in is enough, and when its user asks to try again.
      */
     suspend fun startOverUsb(): Boolean = withContext(Dispatchers.IO) {
         if (held || running || BankingPause.isPaused(context)) return@withContext running
@@ -869,20 +874,45 @@ object Elevated {
      */
     private suspend fun startOverUsbLocked(): Boolean {
         val app = context.applicationContext as? app.g7link.android.G7LinkApplication ?: return false
+        val pcs = app.core.state.value.devices.filter { it.online }
+        if (pcs.isEmpty()) return false
+        // That PC's way in: it went off when the phone last left this network.
+        if (throughPc() && TrustedNetworks.current(context)?.let { TrustedNetworks.isTrusted(context, it) } == true) {
+            turnOnWirelessDebugging()
+        }
         val token = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
         val apk = context.applicationInfo.sourceDir
-        val port = app.core.elevatedUsbStart(apk, token, grants())
-            ?: wirelessDebuggingPort()?.let { app.core.elevatedUsbStart(apk, token, grants(), it) }
-            ?: return false
+        // Found first: without it a PC searches all of the phone's ports.
+        val port = app.core.elevatedUsbStart(apk, token, grants(), wirelessDebuggingPort()) ?: return false
         return runCatching {
             connectSocketLocked(port, token)
             Log.i(TAG, "started through a PC's adb")
+            if (isOverWifi(wirelessDebuggingOn(), pcs.map { it.link })) rememberPc()
             cancelRetry()
             true
         }.getOrElse {
             Log.w(TAG, "the helper a PC started didn't answer", it)
             false
         }
+    }
+
+    /**
+     * Whether a PC that started the helper did so over Wi-Fi: Wireless
+     * debugging is on, and none of the PCs ([links]) has a cable, which it
+     * would have used.
+     */
+    internal fun isOverWifi(wirelessDebugging: Boolean, links: List<app.g7link.core.Link>): Boolean =
+        wirelessDebugging && links.none { it is app.g7link.core.Link.Online && it.usb }
+
+    /**
+     * A PC started the helper through Wireless debugging, which the user turned
+     * on and let that PC into: Elevated is set up, and this network is theirs.
+     */
+    private fun rememberPc() {
+        if (paired() || throughPc() || usesRoot() || usesShizuku()) return
+        val network = TrustedNetworks.current(context)?.takeIf { it.identifiable } ?: return
+        TrustedNetworks.trust(context, network)
+        prefs().edit { putBoolean(THROUGH_PC, true) }
     }
 
     /**
@@ -957,9 +987,11 @@ object Elevated {
     /** Forgets the pairing (the user turned Elevated off). */
     suspend fun forget() {
         cancelRetry()
+        withContext(Dispatchers.IO) { AdbExpiry.onForget() }
         stop()
         prefs().edit {
             putBoolean(PAIRED, false)
+            putBoolean(THROUGH_PC, false)
             putBoolean(ROOT, false)
             putBoolean(SHIZUKU, false)
         }
@@ -976,6 +1008,9 @@ object Elevated {
     /** Told when the shell helper observes a primary clipboard change in the background: `(text, html)`. */
     @Volatile var onClipboardChanged: (String, String?) -> Unit = { _, _ -> }
     @Volatile var onSensitiveCopied: (String) -> Unit = {}
+
+    /** A picture was copied; [readCopiedImage] has it. */
+    @Volatile var onImageCopied: () -> Unit = {}
 
     /** The phone refuses the helper's taps and keys (Xiaomi, until USB debugging (Security settings) is on). */
     @Volatile var onInputBlocked: () -> Unit = {}
@@ -1063,6 +1098,32 @@ object Elevated {
                 out.flush()
             }
         }.onFailure { Log.w(TAG, "can't open Elevated audio stream", it) }.getOrNull()
+    }
+
+    /**
+     * The picture copied last, read by the helper (blocking; call off the main
+     * thread): at most [limit] bytes. Null when there's none, it's larger or
+     * Elevated isn't running.
+     */
+    fun readCopiedImage(limit: Int): ByteArray? {
+        val (port, token) = helper ?: return null
+        return runCatching {
+            java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).use { socket ->
+                socket.soTimeout = COPIED_IMAGE_TIMEOUT_MS
+                val out = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
+                out.write("$token\nI\n")
+                out.flush()
+                val bytes = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val n = socket.getInputStream().read(buffer)
+                    if (n < 0) break
+                    if (bytes.size() + n > limit) return null
+                    bytes.write(buffer, 0, n)
+                }
+                bytes.toByteArray().takeIf { it.isNotEmpty() }
+            }
+        }.onFailure { Log.w(TAG, "can't read the copied image: ${it.javaClass.simpleName}") }.getOrNull()
     }
 
     /** Lets G7 Link see which app is in front (for Pause for banking apps); false if Elevated isn't running. */

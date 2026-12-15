@@ -21,6 +21,7 @@ rand.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+simple-dns.workspace = true
 thiserror.workspace = true
 blake3.workspace = true
 bytes.workspace = true

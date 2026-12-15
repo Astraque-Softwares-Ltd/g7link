@@ -165,6 +165,22 @@ QtObject {
         value: Theme.dark ? Qt.ColorScheme.Dark : Qt.ColorScheme.Light
     }
 
+    // A phone to pair with a code: its pop-up opens in the main window, which
+    // comes forward. When a full-screen window may be in front ("quiet"), an
+    // open one only asks for attention.
+    readonly property var adbPairing: {
+        try { return JSON.parse(Mirror.adbPairing) || ({}) } catch (e) { return ({}) }
+    }
+    readonly property string adbPairingDevice: adbPairing.device || ""
+    onAdbPairingDeviceChanged: {
+        if (adbPairingDevice.length === 0)
+            return
+        if (!adbPairing.quiet || !app.mainWindow)
+            app.showMain()
+        if (app.mainWindow)
+            app.mainWindow.flash()
+    }
+
     readonly property Connections controller: Connections {
         target: AppController
         function onActivateRequested() { app.showMain() }

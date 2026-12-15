@@ -54,6 +54,8 @@ Android 13 and newer block sideloaded APKs (apps installed outside an app store)
 
 No. You only enter the 6-digit Wireless Debugging pairing code once during initial setup. After that, whenever your phone reboots or reconnects to Wi-Fi, G7 Link automatically turns Wireless Debugging back on and starts the `Elevated` helper in the background by itself.
 
+Android would forget the pairing after 7 days. G7 Link turns that limit off once `Elevated` runs, so computers you allow to debug the phone stay allowed until you remove them. **Keep this phone connected**, under **Settings › Access › Power level** on the phone, turns the limit back on.
+
 ### Can I use G7 Link if I do not want to grant SMS, Call, or Photo permissions?
 
 Yes. Every Android permission is optional, and G7 Link's capability matrix adapts the user interface to show only what you have enabled. For example, if you only want clipboard sync, file transfers, and screen mirroring, you can skip SMS, Calls, Contacts, and Photos permissions completely.

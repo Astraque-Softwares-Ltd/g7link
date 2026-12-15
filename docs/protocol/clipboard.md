@@ -118,5 +118,6 @@ the accessibility bus says a terminal has the focus.
   that single chip on the received-clip confirmation when `"Suggest actions for
   copied text"` is enabled (on by default).
 - Implementations **MUST NOT** log clipboard content ([protocol v1](v1.md) §11); only the
-  classified `ClipKind` may be logged.
+  classified `ClipKind`, whether it was text, an image or private, and the byte length of the
+  first two may be logged.
 

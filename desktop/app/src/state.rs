@@ -471,6 +471,8 @@ impl AppState {
                 changes | self.set_media(*id, Vec::new())
             }
             NodeEvent::ReconnectChanged { device, on } => self.update_device(device, |d| d.reconnect = *on),
+            // The Apps page says what's wrong (crate::mirror::elevated_help).
+            NodeEvent::ElevatedAdbChanged { .. } => Changes::MIRROR,
             NodeEvent::DeviceToggleChanged { .. } => {
                 self.matrices_version = self.matrices_version.wrapping_add(1);
                 Changes::CAPABILITIES
@@ -641,6 +643,7 @@ impl AppState {
             | NodeEvent::Mirroring { .. }
             | NodeEvent::MirrorNotice { .. }
             // Heard on phones only.
+            | NodeEvent::ElevatedRetry { .. }
             | NodeEvent::PcTextFocus { .. }
             | NodeEvent::PcTextState { .. }
             // `remote::on_event` follows these.

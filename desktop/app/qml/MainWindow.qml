@@ -1446,6 +1446,13 @@ NativeWindow {
         }
     }
 
+    PairPhoneSheet {
+        blocked: window.showWalkthrough || pairingSheet.opened || ringingSheet.opened || remotePromptSheet.opened
+            || agentsPromptSheet.opened || folderPromptSheet.opened || agentSessionsPromptSheet.opened
+            || agentReplyPromptSheet.opened || blePromptSheet.opened || pcMirrorPromptSheet.opened
+            || continuityPasteSheet.opened || Boolean(doctorLoader.item && doctorLoader.item.opened)
+    }
+
     CaptionButtons {
         id: captionButtons
         window: window

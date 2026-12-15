@@ -83,7 +83,7 @@
     <string name="elevated_waiting_unreachable">Kablosuz hata ayıklama açık, ama G7 Link ona henüz ulaşamıyor. Denemeye devam ediyor; bağlı bir bilgisayar da başlatabilir.</string>
     <string name="elevated_starting">Başlatılıyor…</string>
     <string name="elevated_failed">Başlatılamadı. Kablosuz hata ayıklamanın açık olduğunu kontrol edip tekrar deneyin.</string>
-    <string name="elevated_not_paired">Telefon G7 Link\'in eşleştirmesini unuttu. Yeniden kurun.</string>
+    <string name="elevated_not_paired">Telefon G7 Link\'in eşleştirmesini unuttu: Android bunu 7 gün sonra yapar. Yeniden kurun. Bu telefonu bağlı tut açıkken eşleştirme kalıcı olur.</string>
     <string name="elevated_start_with">Şununla başlat</string>
     <string name="elevated_method_wireless">Kablosuz</string>
     <string name="elevated_set_up">Kur</string>
@@ -96,17 +96,24 @@
     <string name="elevated_shizuku_root">Shizuku root ile çalışıyor ve Yükseltilmiş mod yardımcısını yalnızca shell kullanıcısı olarak başlatır. Shizuku\'yu bunun yerine Kablosuz hata ayıklama ile başlatın ya da root kullanın.</string>
     <string name="elevated_open_shizuku">Shizuku\'yu aç</string>
     <string name="elevated_turn_off">Kapat</string>
+    <string name="elevated_keep">Bu telefonu bağlı tut</string>
+    <string name="elevated_keep_text">Android, izin verdiğiniz bilgisayarları 7 gün sonra unutur. Bu açıkken, siz kaldırana kadar izinli kalırlar.</string>
+    <string name="elevated_keep_notice_title">Yükseltilmiş mod artık bağlı kalıyor</string>
+    <string name="elevated_keep_notice">G7 Link, Android\'in 7 günlük sınırını kapattı: bu telefonda hata ayıklamasına izin verdiğiniz bilgisayarlar, siz kaldırana kadar izinli kalır. Değiştirmek için dokunun.</string>
     <string name="elevated_try_again">Tekrar dene</string>
     <string name="elevated_steps_title">Kablosuz hata ayıklamayı ayarlayın</string>
-    <string name="elevated_steps">Android\'in hassas olarak gizlediği bildirimlerdeki tek kullanımlık kodlar da bilgisayarınıza ulaşır.\n\n1. Geliştirici seçeneklerini açın: Ayarlar › Telefon hakkında bölümünde Derleme numarası\'na 7 kez dokunun.\n2. Geliştirici seçenekleri\'nde Kablosuz hata ayıklamayı açın (Wi-Fi\'da), içine girin ve Eşleme kodu ile cihazı eşle\'ye dokunun.\n3. Kodu kapatmadan 6 haneli kodu G7 Link\'in bildirimine yazın.</string>
+    <string name="elevated_steps">Android\'in hassas olarak gizlediği bildirimlerdeki tek kullanımlık kodlar da bilgisayarınıza ulaşır.\n\n1. Geliştirici seçeneklerini açın: Ayarlar › Telefon hakkında bölümünde Derleme numarası\'na 7 kez dokunun.\n2. Geliştirici seçenekleri\'nde Kablosuz hata ayıklamayı açın (Wi-Fi\'da), içine girin ve Eşleme kodu ile cihazı eşle\'ye dokunun.\n3. Kodu kapatmadan 6 haneli kodu G7 Link\'in bildirimine yazın.\n\nG7 Link ardından Android\'in 7 günlük sınırını kapatır; izin verdiğiniz bilgisayarlar siz kaldırana kadar izinli kalır. Bunu Yükseltilmiş altındaki Bu telefonu bağlı tut ile değiştirebilirsiniz.</string>
+    <string name="elevated_steps_pc">Android\'in hassas olarak gizlediği bildirimlerdeki tek kullanımlık kodlar da bilgisayarınıza ulaşır.\n\n1. Geliştirici seçeneklerini açın: Ayarlar › Telefon hakkında bölümünde Derleme numarası\'na 7 kez dokunun.\n2. Geliştirici seçenekleri\'nde Kablosuz hata ayıklamayı açın (Wi-Fi\'da), içine girin ve Eşleme kodu ile cihazı eşle\'ye dokunun. Kodu ekranda bırakın.\n3. Bilgisayarınızda G7 Link\'te Uygulamalar\'ı açın, Kodla eşleştir\'i seçin ve kodu oraya yazın. Telefonda kod, siz yazamadan kapanabilir.\n\nKodsuz: Geliştirici seçenekleri\'nde USB hata ayıklamayı açın, telefonu bilgisayara bağlayın ve izin verin.\n\nG7 Link ardından Android\'in 7 günlük sınırını kapatır; izin verdiğiniz bilgisayarlar siz kaldırana kadar izinli kalır. Bunu Yükseltilmiş altındaki Bu telefonu bağlı tut ile değiştirebilirsiniz.</string>
     <string name="elevated_open_developer">Geliştirici seçeneklerini aç</string>
     <string name="elevated_pair_title">G7 Link\'i Kablosuz hata ayıklama ile eşleştirin</string>
     <string name="elevated_pair_text">Kablosuz hata ayıklama bölümünde Eşleme kodu ile cihazı eşle\'ye dokunun, ardından kodu buraya yazın.</string>
+    <string name="elevated_pair_text_pc">Kablosuz hata ayıklama bölümünde Eşleme kodu ile cihazı eşle\'ye dokunun ve kodu ekranda bırakın. Kodu bilgisayarınızda yazın: G7 Link\'te Uygulamalar › Kodla eşleştir. Kod görünürken burada da çalışır.</string>
     <string name="elevated_pair_action">Kodu gir</string>
     <string name="elevated_pair_collapsed">Bu bildirimi aşağı kaydırın, ardından Kodu gir\'e dokunun.</string>
+    <string name="elevated_pair_collapsed_pc">Kodu bilgisayarınızda yazın: G7 Link\'te Uygulamalar › Kodla eşleştir.</string>
     <string name="elevated_pair_hint">6 haneli eşleştirme kodu</string>
     <string name="elevated_pairing">Eşleştiriliyor…</string>
-    <string name="elevated_no_dialog">Eşleştirme kodu görünmüyor. Kablosuz hata ayıklama bölümünde Eşleme kodu ile cihazı eşle\'ye dokunun, ardından kodu buraya yazın.</string>
+    <string name="elevated_no_dialog">Telefondaki kod kutusu kapanmıştı, bu yüzden kod kullanılmadı. Yeniden açın ve açık bırakın. Yeni kodu buraya ya da bilgisayarınızda yazın: G7 Link\'te Uygulamalar › Kodla eşleştir. Bilgisayara kabloyla bağlıyken kod gerekmez.</string>
     <string name="elevated_wrong_code">Bu kod çalışmadı. Kontrol edip yeniden yazın.</string>
     <string name="channel_mirroring">Ekran paylaşımı</string>
     <string name="channel_mirror_requests">Ekran paylaşımı istekleri</string>
@@ -191,6 +198,8 @@
     <string name="clipboard_history_clear">Geçmişi temizle</string>
     <string name="clipboard_history_done">Bitti</string>
     <string name="settings_clipboard_title">Pano</string>
+    <string name="clip_auto_on">Bu telefonda kopyaladıklarınız bilgisayarınıza kendiliğinden gider.</string>
+    <string name="clip_auto_off">Bu telefonda kopyaladıklarınız şu anda kendiliğinden gönderilmiyor. Kopyaladıktan sonra G7 Link bildiriminde Panoyu gönder\'e dokunun.</string>
     <string name="settings_clipboard_passwords">Kopyalanan parolaları eşitle</string>
     <string name="settings_clipboard_passwords_hint">Parola yöneticilerinin özel olarak işaretlediklerini de gönderir. Bir dakika sonra PC\'nin panosundan silinir ve geçmişte hiç tutulmaz.</string>
     <string name="settings_clipboard_suggestions">Kopyalanan metin için eylem öner</string>
@@ -865,12 +874,12 @@
     <!-- 1. Notifications -->
     <string name="guide_notif_title">Bildirimler</string>
     <string name="guide_notif_summary">Telefon bildirimlerini bilgisayarınızda görün, kapatın veya doğrudan yanıtlayın.</string>
-    <string name="guide_notif_where">Ayarlar › İzinler › Bildirimler</string>
+    <string name="guide_notif_where">Ayarlar › Erişim › Bildirimleri bilgisayarınızda göster</string>
     <string name="guide_notif_needs">Bildirim erişimi, bilgisayar için Bildirimler anahtarı açık</string>
     <string name="guide_notif_need_1">G7 Link için Android Bildirim erişimi etkin.</string>
     <string name="guide_notif_need_2">Android 13 ve üzerinde, uygulama dosyadan kurulduysa Uygulama bilgileri\'nde Kısıtlanmış ayarlara izin ver etkin.</string>
     <string name="guide_notif_need_3">Bilgisayar eşleştirilmiş ve çevrimiçi.</string>
-    <string name="guide_notif_phone_1">Ayarlar › İzinler › Bildirimler\'i açın ve İzin ver\'e dokunun.</string>
+    <string name="guide_notif_phone_1">Ayarlar › Erişim › Bildirimleri bilgisayarınızda göster bölümünü açın ve İzin ver\'e dokunun.</string>
     <string name="guide_notif_phone_2">Android Bildirim erişimi bölümünde G7 Link\'i açın.</string>
     <string name="guide_notif_pc_1">Telefon bildirimlerini bilgisayarın bildirim merkezinde veya G7 Link penceresinde görüntüleyin.</string>
     <string name="guide_notif_pc_2">Kartta bir yanıt yazıp Gönder\'e basın veya her iki cihazda da temizlemek için kapatın.</string>
@@ -882,11 +891,11 @@
     <!-- 2. Calls -->
     <string name="guide_calls_title">Aramalar</string>
     <string name="guide_calls_summary">Gelen aramaları bilgisayarınızda görün, yanıtlayın veya reddedin ve masaüstünüzden numara arayın.</string>
-    <string name="guide_calls_where">Ayarlar › İzinler › Aramalar, kişiler ve mesajlar</string>
+    <string name="guide_calls_where">Ayarlar › Erişim › Bilgisayarınızda aramalar</string>
     <string name="guide_calls_needs">Telefon, Arama kayıtları ve Kişiler izinleri</string>
     <string name="guide_calls_need_1">Android\'de Telefon ve Arama kayıtları izinleri verilmiş.</string>
     <string name="guide_calls_need_2">Arayan adları ve fotoğrafları için Kişiler izni verilmiş.</string>
-    <string name="guide_calls_phone_1">Ayarlar › İzinler › Aramalar, kişiler ve mesajlar\'ı açın ve İzin ver\'e dokunun.</string>
+    <string name="guide_calls_phone_1">Ayarlar › Erişim › Bilgisayarınızda aramalar bölümünü açın ve İzin ver\'e dokunun.</string>
     <string name="guide_calls_phone_2">Sessize al, Hoparlör ve Kapat kontrolleri için etkin arama bildirimini kullanın.</string>
     <string name="guide_calls_pc_1">Bilgisayarınızdaki gelen arama bildiriminden aramayı yanıtlayın, reddedin veya SMS ile yanıt verin.</string>
     <string name="guide_calls_pc_2">Arama geçmişine göz atmak veya numara aramak için bilgisayarınızda Aramalar\'ı açın.</string>
@@ -913,11 +922,11 @@
     <!-- 4. Messages -->
     <string name="guide_sms_title">Mesajlar</string>
     <string name="guide_sms_summary">Konuşmaları okuyun, MMS eklerini görüntüleyin ve bilgisayarınızdan mesaj gönderin.</string>
-    <string name="guide_sms_where">Ayarlar › İzinler › Aramalar, kişiler ve mesajlar</string>
+    <string name="guide_sms_where">Ayarlar › Erişim › Bilgisayarınızdan mesajlaşın</string>
     <string name="guide_sms_needs">SMS ve Kişiler izinleri</string>
     <string name="guide_sms_need_1">Android\'de SMS izni verilmiş.</string>
     <string name="guide_sms_need_2">Kişi adları ve profil resimleri için Kişiler izni verilmiş.</string>
-    <string name="guide_sms_phone_1">Ayarlar › İzinler › Aramalar, kişiler ve mesajlar\'ı açın; Bilgisayarınızdan mesajlaşın ve Kişiler için izin verin.</string>
+    <string name="guide_sms_phone_1">Ayarlar › Erişim bölümünü açın; Bilgisayarınızdan mesajlaşın ve Kişiler için izin verin.</string>
     <string name="guide_sms_pc_1">Konuşmaları okumak veya SMS ve MMS yanıtları göndermek için bilgisayarınızda Mesajlar\'ı açın.</string>
     <string name="guide_sms_opt_1">İzin ver / Yönet: SMS ve Kişiler için Android izin ayarlarını açar.</string>
     <string name="guide_sms_opt_2">Mesaj önbelleği: Hazırlanan MMS dosyalarını Ayarlar › Özellikler ve Veriler › Veri ve depolama bölümünden temizleyin.</string>
@@ -931,14 +940,14 @@
     <string name="guide_clip_needs">Eşleştirilmiş bilgisayar; telefondan bilgisayara otomatik arka plan eşitlemesi için Yükseltilmiş mod</string>
     <string name="guide_clip_need_1">Bilgisayardan telefona pano eşitleme ve Panoyu gönder kutucuğu ek kurulum olmadan çalışır.</string>
     <string name="guide_clip_need_2">Yükseltilmiş mod, telefondan bilgisayara otomatik pano eşitlemeyi ekler.</string>
-    <string name="guide_clip_phone_1">Telefonunuzda metin veya görüntü kopyalayın, ardından G7 Link\'i açın veya Panoyu gönder kutucuğuna dokunun.</string>
+    <string name="guide_clip_phone_1">Telefonunuzda metin veya görüntü kopyalayın. Yükseltilmiş mod açıkken kendiliğinden gider; kapalıyken bildirimde, Hızlı Ayarlar\'da veya Ana Sayfa\'da Panoyu gönder\'e dokunun.</string>
     <string name="guide_clip_phone_2">Son öğeleri görüntülemek, sabitlemek, kopyalamak veya silmek için Ana Sayfa\'da Pano geçmişi\'ne dokunun.</string>
     <string name="guide_clip_pc_1">Telefonunuzun panosuna göndermek için bilgisayarınızda metin veya görüntü kopyalayın.</string>
     <string name="guide_clip_opt_1">Göster / Gizle: Ana Sayfa\'daki son pano önizlemesini gizler veya gösterir.</string>
     <string name="guide_clip_opt_2">Sabitle: Bir öğeyi 50 öğelik geçmişin en üstünde tutar.</string>
     <string name="guide_clip_opt_3">Kopyalanan metin için eylem öner: Bilgisayarınızdan gelen bağlantıları, haritaları veya numaraları açmayı önerir.</string>
     <string name="guide_clip_privacy">Pano geçmişi diskte şifrelenir ve parola yöneticilerinin hassas olarak işaretlediği öğeleri içermez.</string>
-    <string name="guide_clip_limits">Android 10 ve üzeri, Yükseltilmiş mod olmadan veya Panoyu gönder\'e dokunulmadan arka planda pano okumayı engeller.</string>
+    <string name="guide_clip_limits">Android, bir uygulamanın panoyu yalnızca öndeyken okumasına izin verir. Yükseltilmiş mod olmadan, kopyaladıktan sonra Panoyu gönder\'e dokunun.</string>
 
     <!-- 6. Send clipboard -->
     <string name="guide_tile_title">Panoyu gönder</string>
@@ -999,11 +1008,11 @@
     <!-- 10. Storage in File Explorer -->
     <string name="guide_storage_title">Dosya yöneticisinde depolama</string>
     <string name="guide_storage_summary">Bu telefonun paylaşılan depolama alanına veya seçili klasörlerine bilgisayarınızın dosya yöneticisinden göz atın.</string>
-    <string name="guide_storage_where">Ayarlar › İzinler › Fotoğraflar ve videolar (ve Ayarlar › Cihazlar)</string>
+    <string name="guide_storage_where">Ayarlar › Erişim › Tüm dosyalara erişim (ve Ayarlar › Bilgisayarlar)</string>
     <string name="guide_storage_needs">Tüm dosyalara erişim (veya seçili klasörler) ve bilgisayar başına depolama anahtarı</string>
-    <string name="guide_storage_need_1">Ayarlar › İzinler › Fotoğraflar ve videolar bölümünde Tüm dosyalara erişim veya seçili klasörler.</string>
+    <string name="guide_storage_need_1">Ayarlar › Erişim bölümünde Tüm dosyalara erişim veya seçili klasörler.</string>
     <string name="guide_storage_need_2">Ayarlar › Cihazlar bölümünde bilgisayar için Bu telefonun depolama alanına dosya yöneticisinden göz at etkin.</string>
-    <string name="guide_storage_phone_1">Ayarlar › İzinler › Fotoğraflar ve videolar bölümünde Tüm dosyalara erişim izni verin veya klasör seçin.</string>
+    <string name="guide_storage_phone_1">Ayarlar › Erişim bölümünde Tüm dosyalara erişim izni verin veya klasör seçin.</string>
     <string name="guide_storage_phone_2">Ayarlar › Cihazlar bölümünde bilgisayarınız için depolama anahtarını açın.</string>
     <string name="guide_storage_pc_1">Telefon depolama alanınızı G7 Link\'ten veya dosya yöneticinizin kenar çubuğundaki G7Link klasöründen açın.</string>
     <string name="guide_storage_opt_1">Tüm dosyalara erişim / Yalnızca seçili klasörler: Tüm depolamayı veya yalnızca seçilen SAF klasörlerini paylaşın.</string>
@@ -1025,10 +1034,10 @@
     <!-- 12. Photos -->
     <string name="guide_photos_title">Fotoğraflar</string>
     <string name="guide_photos_summary">Telefonunuzdaki fotoğraflara, ekran görüntülerine ve videolara bilgisayarınızdan göz atın ve tam çözünürlüklü orijinalleri kaydedin.</string>
-    <string name="guide_photos_where">Ayarlar › İzinler › Fotoğraflar ve videolar</string>
+    <string name="guide_photos_where">Ayarlar › Erişim › Bilgisayarınızda fotoğraflar ve videolar</string>
     <string name="guide_photos_needs">Fotoğraflar ve videolar izni</string>
     <string name="guide_photos_need_1">Android\'de Fotoğraflar ve videolar izni verilmiş.</string>
-    <string name="guide_photos_phone_1">Ayarlar › İzinler › Fotoğraflar ve videolar\'ı açın ve İzin ver\'e dokunun.</string>
+    <string name="guide_photos_phone_1">Ayarlar › Erişim › Bilgisayarınızda fotoğraflar ve videolar bölümünü açın ve İzin ver\'e dokunun.</string>
     <string name="guide_photos_pc_1">Küçük resimlere göz atmak ve orijinalleri kopyalamak veya kaydetmek için bilgisayarınızda Fotoğraflar\'ı açın.</string>
     <string name="guide_photos_opt_1">Tümüne izin ver: Android 14 ve üzerinde kısmi fotoğraf erişimi etkinken tam galeri erişimi verir.</string>
     <string name="guide_photos_privacy">Küçük resimler istendiğinde telefonunuzda yerel olarak oluşturulur.</string>
@@ -1061,7 +1070,7 @@
     <!-- 15. Screen mirroring -->
     <string name="guide_mirror_title">Ekran yansıtma</string>
     <string name="guide_mirror_summary">Telefon ekranınızı ve dahili sesini bilgisayarınızdaki bir pencereye aktarın veya bilgisayar ekranınızı telefonunuzda görüntüleyin.</string>
-    <string name="guide_mirror_where">Ayarlar › İzinler › Bilgisayarınızdan kontrol (veya Ana Sayfa › Bilgisayarı kontrol et)</string>
+    <string name="guide_mirror_where">Ayarlar › Erişim › Yetki düzeyi (veya Ana Sayfa › Bilgisayarı kontrol et)</string>
     <string name="guide_mirror_needs">Çevrimiçi eşleştirilmiş bilgisayar; fare ve klavye kontrolü için Yardımcı veya Yükseltilmiş</string>
     <string name="guide_mirror_need_1">Çevrimiçi eşleştirilmiş bilgisayar.</string>
     <string name="guide_mirror_need_2">İsteğe bağlı: Bilgisayardan fare ve klavye girişi için Yardımcı (Erişilebilirlik) veya Yükseltilmiş.</string>
@@ -1075,11 +1084,11 @@
     <!-- 16. App streams -->
     <string name="guide_apps_title">Uygulama akışları</string>
     <string name="guide_apps_summary">Telefon ekranınız bağımsız kalırken tek tek Android uygulamalarını bilgisayarınızda kendi pencerelerinde açın.</string>
-    <string name="guide_apps_where">Ayarlar › İzinler › Bilgisayarınızdan kontrol › Gerçek dokunma ve tuşlar (Kablosuz hata ayıklama)</string>
+    <string name="guide_apps_where">Ayarlar › Erişim › Yetki düzeyi › Yükseltilmiş (Kablosuz hata ayıklama)</string>
     <string name="guide_apps_needs">Yükseltilmiş (Kablosuz hata ayıklama)</string>
     <string name="guide_apps_need_1">Kablosuz hata ayıklama ile kurulmuş Yükseltilmiş mod.</string>
     <string name="guide_apps_need_2">Çevrimiçi eşleştirilmiş bilgisayar.</string>
-    <string name="guide_apps_phone_1">Ayarlar › İzinler › Bilgisayarınızdan kontrol bölümünde Kablosuz hata ayıklamayı kurun.</string>
+    <string name="guide_apps_phone_1">Ayarlar › Erişim › Yetki düzeyi bölümünde Kablosuz hata ayıklamayı kurun.</string>
     <string name="guide_apps_pc_1">Bilgisayarınızda Uygulama akışları\'nı açın ve kendi penceresinde başlatmak için herhangi bir telefon uygulamasına tıklayın.</string>
     <string name="guide_apps_opt_1">Tümünü kapat: Etkin tüm sanal ekran uygulama pencerelerini Ana Sayfa\'daki şeritten kapatır.</string>
     <string name="guide_apps_privacy">Uygulama pencereleri bu telefondaki yerel bir sanal ekrandan TLS 1.3 üzerinden aktarılır.</string>
@@ -1138,10 +1147,10 @@
     <!-- 21. Assist -->
     <string name="guide_assist_title">Yardımcı</string>
     <string name="guide_assist_summary">Bilgisayarınızın fare ve klavyesinin, Erişilebilirlik hizmetini kullanarak bu telefonda dokunmasına, kaydırmasına ve yazmasına izin verin.</string>
-    <string name="guide_assist_where">Ayarlar › İzinler › Bilgisayarınızdan kontrol › Bilgisayarınızın fare ve klavyesini kullanın</string>
+    <string name="guide_assist_where">Ayarlar › Erişim › Yetki düzeyi › Yardımcı</string>
     <string name="guide_assist_needs">Erişilebilirlik hizmeti etkin</string>
     <string name="guide_assist_need_1">Android Ayarları\'nda G7 Link Erişilebilirlik hizmeti etkin.</string>
-    <string name="guide_assist_phone_1">Ayarlar › İzinler › Bilgisayarınızdan kontrol\'ü açın ve Bilgisayarınızın fare ve klavyesini kullanın altında İzin ver\'e dokunun.</string>
+    <string name="guide_assist_phone_1">Ayarlar › Erişim › Yetki düzeyi bölümünü açın ve Yardımcı altında İzin ver\'e dokunun.</string>
     <string name="guide_assist_pc_1">Bilgisayarınızdaki telefon yansıtma penceresinde tıklayın, sürükleyin, kaydırın ve yazın.</string>
     <string name="guide_assist_opt_1">Yazmayı durdur: Bilgisayardan uzaktan klavye yazmayı Ana Sayfa\'daki şeritten sonlandırır.</string>
     <string name="guide_assist_privacy">Eşleştirilmiş bilgisayarınızdan gelen hareketleri ve metni uygular; ekran içeriğini veya parolaları okumaz.</string>
@@ -1150,13 +1159,14 @@
     <!-- 22. Elevated -->
     <string name="guide_elevated_title">Yükseltilmiş</string>
     <string name="guide_elevated_summary">Kablosuz hata ayıklama aracılığıyla gerçek dokunma ve tuşlar, Uygulama akışları, arka planda pano eşitleme ve arama içi kontroller.</string>
-    <string name="guide_elevated_where">Ayarlar › İzinler › Bilgisayarınızdan kontrol › Gerçek dokunma ve tuşlar (Kablosuz hata ayıklama)</string>
+    <string name="guide_elevated_where">Ayarlar › Erişim › Yetki düzeyi › Yükseltilmiş (Kablosuz hata ayıklama)</string>
     <string name="guide_elevated_needs">Kablosuz hata ayıklama</string>
     <string name="guide_elevated_need_1">Geliştirici seçenekleri ve Kablosuz hata ayıklama açık.</string>
-    <string name="guide_elevated_phone_1">Ayarlar › İzinler › Bilgisayarınızdan kontrol\'ü açın ve Gerçek dokunma ve tuşlar altında Kur\'a dokunun.</string>
-    <string name="guide_elevated_phone_2">Kablosuz hata ayıklama\'da Eşleme kodu ile cihazı eşle\'ye dokunun ve 6 haneli kodu bildirime girin.</string>
+    <string name="guide_elevated_phone_1">Ayarlar › Erişim › Yetki düzeyi bölümünü açın ve Yükseltilmiş altında Kur\'a dokunun.</string>
+    <string name="guide_elevated_phone_2">Kablosuz hata ayıklama\'da Eşleme kodu ile cihazı eşle\'ye dokunun. 6 haneli kodu bilgisayarınızda (G7 Link\'te Uygulamalar › Kodla eşleştir) veya bildirimde girin.</string>
     <string name="guide_elevated_pc_1">Bilgisayarınızdan Uygulama akışları\'nı, arka planda pano eşitlemeyi ve düşük gecikmeli girişi kullanın.</string>
     <string name="guide_elevated_opt_1">Kur / Kapat: Yerel Kablosuz hata ayıklama yardımcısını eşleştirir veya durdurur.</string>
+    <string name="guide_elevated_opt_2">Bu telefonu bağlı tut: Android\'in izinli bilgisayarlar için 7 günlük sınırını kapatır. Siz kaldırana kadar izinli kalırlar.</string>
     <string name="guide_elevated_privacy">Bu telefonda yerel olarak loopback ADB üzerinden çalışır; harici bir sunucu kullanılmaz.</string>
     <string name="guide_elevated_limits">İlk Kablosuz hata ayıklama eşleştirmesi için Wi-Fi gerekir.</string>
 
@@ -1200,14 +1210,14 @@
     <!-- 26. Quick actions -->
     <string name="guide_quick_title">Hızlı eylemler</string>
     <string name="guide_quick_summary">Bilgisayarınızı Ana Sayfa\'dan veya ana ekran widget\'ından çaldırın, kilitleyin veya uyutun; telefonun Rahatsız Etmeyin, el feneri ve parlaklık ayarlarını bilgisayarınızdan kontrol edin.</string>
-    <string name="guide_quick_where">Ana Sayfa › Eşleştirilmiş bilgisayar kartı (ve Ayarlar › İzinler › Bilgisayarınızdan kontrol)</string>
+    <string name="guide_quick_where">Ana Sayfa › Eşleştirilmiş bilgisayar kartı (ve Ayarlar › Erişim)</string>
     <string name="guide_quick_needs">Bilgisayardan telefona geçişler için Rahatsız Etmeyin erişimi ve Ekran parlaklığı izni</string>
     <string name="guide_quick_need_1">Bilgisayarı çaldır, Bilgisayarı kilitle, Uyut ve telefon el feneri ek izin olmadan çalışır.</string>
     <string name="guide_quick_need_2">Rahatsız Etmeyin ve sessiz mod, Rahatsız Etmeyin erişimi gerektirir.</string>
     <string name="guide_quick_need_3">Telefon parlaklığı kontrolü, Ekran parlaklığı izni veya Yükseltilmiş mod gerektirir.</string>
     <string name="guide_quick_phone_1">Ana Sayfa\'daki eşleştirilmiş bilgisayar kartınızda Bilgisayarı çaldır, Bilgisayarı kilitle ve Uyut\'u kullanın veya bilgisayar hızlı eylemler widget\'ını ekleyin.</string>
     <string name="guide_quick_pc_1">Telefonun Rahatsız Etmeyin, zil, el feneri, ses düzeyi ve parlaklık ayarlarını bilgisayarınızdaki G7 Link\'ten açıp kapatın.</string>
-    <string name="guide_quick_opt_1">Rahatsız Etmeyin / Ekran parlaklığı: Ayarlar › İzinler › Bilgisayarınızdan kontrol bölümünden izin verin.</string>
+    <string name="guide_quick_opt_1">Rahatsız Etmeyin / Ekran parlaklığı: Ayarlar › Erişim bölümünden izin verin.</string>
     <string name="guide_quick_privacy">Komutların kimliği her cihaz için TLS 1.3 üzerinden doğrulanır.</string>
     <string name="guide_quick_limits">Bilgisayarı kilitleme ve uyutma, bilgisayardaki Ayarlar › Cihazlar bölümünden her telefon için ayrı ayrı açılıp kapatılabilir.</string>
 
@@ -1216,7 +1226,7 @@
     <string name="guide_away_summary">Wi-Fi\'dan uzaktayken bilgisayarınıza hücresel veri üzerinden bağlı kalın veya USB kablosuyla bağlanın.</string>
     <string name="guide_away_where">Ayarlar › Cihazlar › Mobil veri üzerinden bağlan</string>
     <string name="guide_away_needs">Kısıtlanmamış pil, Mobil veri üzerinden bağlan etkin</string>
-    <string name="guide_away_need_1">Ayarlar › İzinler › Arka plan ve pil bölümünde Kısıtlanmamış pil.</string>
+    <string name="guide_away_need_1">Ayarlar › Bağlantı › Arka planda ulaşılabilir kalın bölümünde Kısıtlanmamış pil.</string>
     <string name="guide_away_need_2">Ayarlar › Cihazlar bölümünde Mobil veri üzerinden bağlan etkin.</string>
     <string name="guide_away_phone_1">Ayarlar › Cihazlar bölümünde Mobil veri üzerinden bağlan\'ı açın.</string>
     <string name="guide_away_pc_1">Bilgisayar kartınız, etkin bağlantıya göre Uzaktan bağlı veya USB ile bağlı gösterir.</string>
@@ -1227,11 +1237,11 @@
     <!-- 28. Connection Doctor -->
     <string name="guide_doctor_title">Bağlantı Doktoru</string>
     <string name="guide_doctor_summary">Telefonunuzun erişilebilir kalması için arka plan pil ayarlarını, Companion Device ile uyandırmayı ve yerel ağ erişimini kontrol edin.</string>
-    <string name="guide_doctor_where">Ayarlar › İzinler › Arka plan ve pil</string>
+    <string name="guide_doctor_where">Ayarlar › Bağlantı › Arka planda ulaşılabilir kalın</string>
     <string name="guide_doctor_needs">Kısıtlanmamış pil</string>
     <string name="guide_doctor_need_1">Kısıtlanmamış arka plan pil kullanımı etkin.</string>
     <string name="guide_doctor_need_2">İsteğe bağlı: Bilgisayar yakındayken uyandır (Companion Device) ilişkilendirilmiş.</string>
-    <string name="guide_doctor_phone_1">Ayarlar › İzinler › Arka plan ve pil\'i açın ve kısıtlanmamış pil kullanımına izin verin.</string>
+    <string name="guide_doctor_phone_1">Ayarlar › Bağlantı › Arka planda ulaşılabilir kalın bölümünü açın ve kısıtlanmamış pil kullanımına izin verin.</string>
     <string name="guide_doctor_phone_2">Telefonunuzun üreticisi arka plan uygulamalarını kısıtlıyorsa üreticiye özel pil rehberini izleyin.</string>
     <string name="guide_doctor_pc_1">Aktarım gecikmesini, bağlantı noktalarını ve bağlantı sağlığını incelemek için bilgisayarınızda Bağlantı Doktoru\'nu açın.</string>
     <string name="guide_doctor_opt_1">Bilgisayar yakındayken uyandır: Bilgisayarınızı ilişkilendirir; böylece BLE menzilindeyken Android G7 Link\'i uyandırır.</string>

@@ -28,7 +28,7 @@ G7 Link shares your clipboard between your PC and your Android phone. Copy plain
 
 Android 10 and newer block background apps from reading the system clipboard unless they run with shell privileges. G7 Link gives you two ways to send your phone's clipboard to your PC:
 
-- **Automatic in the background (with `Elevated`)**: Once you enable `Elevated` (via Wireless Debugging in **Settings › Permissions › Control from your PC** or **Settings › Features & Data › Clipboard › Background clipboard access**), G7 Link's local shell helper listens for clipboard changes and sends copied text and images to your PC automatically as soon as you tap **Copy** in any app.
+- **Automatic in the background (with `Elevated`)**: Once you enable `Elevated` (via Wireless Debugging in **Settings › Access › Power level** or **Settings › Features & Data › Clipboard › Background clipboard access**), G7 Link's local shell helper listens for clipboard changes and sends copied text and images to your PC automatically as soon as you tap **Copy** in any app.
 - **One-tap manual send (at `Standard` or `Assist`)**: Without `Elevated`, you can send what you copied on your phone using any of four quick surfaces:
   1. **Quick Settings tile**: Pull down your phone's notification shade and tap the **Send clipboard** tile.
   2. **Android share sheet**: Select text or an image in any app, tap **Share**, and choose **Send to PC** (or tap your PC's Direct Share icon).

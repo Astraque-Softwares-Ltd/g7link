@@ -20,6 +20,16 @@ Item {
     readonly property bool mirrorLocked: mirrorFeature.state !== undefined
         && mirrorFeature.state !== "available" && mirrorFeature.state !== "partial"
 
+    // Locked until the phone's Elevated runs, which this PC can start.
+    readonly property bool needsElevated: !available && feature.action === "raisePower"
+        && feature.target === "elevated"
+    // What keeps this PC from starting it ("" when that isn't known).
+    readonly property string elevatedProblem: {
+        try { return JSON.parse(Mirror.elevatedProblems)[deviceId] || "" } catch (e) { return "" }
+    }
+    onElevatedProblemChanged: if (elevatedProblem.length > 0) retrying.stop()
+    Timer { id: retrying; interval: 20000 }
+
     readonly property var apps: {
         if (Mirror.appsDevice !== deviceId)
             return []
@@ -98,7 +108,7 @@ Item {
             Mirror.loadApps(deviceId)
     }
     onActiveChanged: if (active) { loadIfNeeded(); search.forceActiveFocus() }
-    onDeviceIdChanged: { search.text = ""; loadIfNeeded() }
+    onDeviceIdChanged: { search.text = ""; retrying.stop(); loadIfNeeded() }
     onAvailableChanged: loadIfNeeded()
     Component.onCompleted: loadIfNeeded()
 
@@ -249,19 +259,55 @@ Item {
         }
 
         // Not available on this phone yet.
-        Txt {
+        Column {
             anchors.top: appsHeader.bottom
             anchors.topMargin: 4
             x: Theme.rowPadding
             width: parent.width - 2 * Theme.rowPadding
             visible: !page.available
-            wrapMode: Text.WordWrap
-            muted: true
-            text: page.feature.reason === "notOnThisDevice"
-                ? qsTr("Not supported on this phone")
-                : String(page.feature.reason || "").startsWith("android:")
-                    ? qsTr("Needs Android %1 or newer").arg(page.feature.reason.slice(8))
-                    : (page.feature.reason || qsTr("Set up Wireless debugging in G7 Link on the phone"))
+            spacing: 8
+            Txt {
+                objectName: "whyLocked"
+                width: parent.width
+                wrapMode: Text.WordWrap
+                muted: true
+                text: page.feature.reason === "notOnThisDevice"
+                    ? qsTr("Not supported on this phone")
+                    : String(page.feature.reason || "").startsWith("android:")
+                        ? qsTr("Needs Android %1 or newer").arg(page.feature.reason.slice(8))
+                        : (page.feature.reason || page.elevatedProblem
+                            || qsTr("Set up Wireless debugging in G7 Link on the phone"))
+            }
+            Row {
+                visible: page.needsElevated && !retrying.running
+                spacing: 4
+                TextAction {
+                    objectName: "retryElevated"
+                    text: qsTr("Try again")
+                    onClicked: {
+                        retrying.restart()
+                        Mirror.retryElevated(page.deviceId)
+                    }
+                }
+                TextAction {
+                    objectName: "pairWithCode"
+                    text: qsTr("Pair with a code")
+                    onClicked: Mirror.openAdbPairing(page.deviceId)
+                }
+            }
+            Row {
+                visible: page.needsElevated && retrying.running
+                spacing: 10
+                Spinner {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 16; height: 16
+                }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    muted: true
+                    text: qsTr("Asking the phone…")
+                }
+            }
         }
 
         // Loading, failed or empty.

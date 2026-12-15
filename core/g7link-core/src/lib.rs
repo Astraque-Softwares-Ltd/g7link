@@ -7,6 +7,7 @@
 //! `docs/architecture/core-api.md` for the design.
 
 mod actions;
+mod adb_pair;
 mod adb_wifi;
 pub mod agent_beside;
 mod agent_cache;
@@ -70,6 +71,7 @@ pub mod webcam;
 mod wire_stats;
 
 pub use actions::{PC_WAKE, PowerAction};
+pub use adb_pair::AdbPairError;
 pub use agent_beside::{AgentBeside, AgentPort};
 pub use agent_folders::{
     AgentFolderAdd, AgentFolderLast, AgentFolderMode, AgentPlace, AgentPlaces, agent_places,
@@ -122,6 +124,7 @@ pub use deck::{
     deck_icons, deck_kinds, format_shortcut, is_valid_app_path, is_valid_command, is_valid_deck_id,
     is_valid_http_url, is_valid_shortcut, is_valid_snippet,
 };
+pub use elevated_usb::ElevatedAdbProblem;
 pub use error::{Error, Result, Side};
 pub use events::{
     ConnectionPath, DiscoveredDevice, LinkState, NodeEvent, PairedDevice, PairingEvent, PairingFailure,

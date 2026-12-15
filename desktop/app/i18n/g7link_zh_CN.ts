@@ -397,6 +397,16 @@
         <source>%1, open</source>
         <translation>%1，打开</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/AppsPage.qml" line="300"/>
+        <source>Asking the phone…</source>
+        <translation>正在询问手机…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppsPage.qml" line="294"/>
+        <source>Pair with a code</source>
+        <translation>使用配对码配对</translation>
+    </message>
 </context>
 <context>
     <name>AppsSheet</name>
@@ -5361,13 +5371,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="46"/>
-        <source>On your phone, open G7 Link › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
-        <translation>在手机上打开 G7 Link › 设置 › 权限 › 从电脑控制，然后开启无障碍服务。</translation>
+        <source>On your phone, open G7 Link › Settings › Access › Power level and turn on Assist.</source>
+        <translation>在手机上打开 G7 Link › 设置 › 访问权限 › 权限级别，然后开启辅助。</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="48"/>
-        <source>Needs Elevated: set it up in G7 Link › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
-        <translation>需要 Elevated：请在 G7 Link › 设置 › 权限 › 从电脑控制 中设置，或用 USB 连接手机并允许 USB 调试。</translation>
+        <source>Needs Elevated: set it up in G7 Link › Settings › Access › Power level, or connect the phone over USB with USB debugging allowed.</source>
+        <translation>需要 Elevated：请在 G7 Link › 设置 › 访问权限 › 权限级别 中设置，或用 USB 连接手机并允许 USB 调试。</translation>
     </message>
     <message>
         <source>On your phone, open G7 Link › Settings › Control from your PC and turn on the Accessibility service.</source>
@@ -6163,6 +6173,31 @@ What it needs
         <source>Wait for the screen to appear first.</source>
         <translation>请等待屏幕先显示出来。</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>This PC can&apos;t find Wireless debugging on the phone. Turn it on in the phone&apos;s Developer options, or set up Elevated in G7 Link on the phone.</source>
+        <translation>这台电脑找不到手机上的无线调试。请在手机的开发者选项中开启它，或在手机上的 G7 Link 中设置 Elevated。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>This PC can&apos;t reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again.</source>
+        <translation>这台电脑无法连接手机上的无线调试。请让两者使用同一 Wi-Fi 网络，然后重试。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone.</source>
+        <translation>这台电脑没有用于启动 Elevated 的 adb。请在这里安装 adb，或在手机上的 G7 Link 中设置无线调试。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="483"/>
+        <source>On your phone, turn on Assist in G7 Link: Settings › Access › Power level.</source>
+        <translation>请在手机上的 G7 Link 中开启辅助：设置 › 访问权限 › 权限级别。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="499"/>
+        <source>Wireless debugging on the phone doesn&apos;t let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable.</source>
+        <translation>手机上的无线调试不允许这台电脑连接。Android 会在 7 天后忘记电脑。请用手机上的配对码重新配对，或用数据线连接手机。</translation>
+    </message>
 </context>
 <context>
     <name>MirrorWindow</name>
@@ -6268,8 +6303,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="589"/>
-        <source>To control the phone, turn on Control from your PC in G7 Link&apos;s settings on the phone.</source>
-        <translation>要控制手机，请在手机上的 G7 Link 设置中开启“从电脑控制”。</translation>
+        <source>To control it, turn on Assist in G7 Link on the phone.</source>
+        <translation>要控制手机，请在手机上的 G7 Link 中开启辅助。</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="598"/>
@@ -6598,6 +6633,134 @@ What it needs
         <location filename="rust_strings.h" line="397"/>
         <source>The service on that port isn&apos;t OBS.</source>
         <translation>该端口上的服务不是 OBS。</translation>
+    </message>
+</context>
+<context>
+    <name>PairPhoneSheet</name>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="82"/>
+        <source>%1 is paired with this PC</source>
+        <translation>%1 已与这台电脑配对</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="83"/>
+        <source>%1 forgot this PC</source>
+        <translation>%1 已忘记这台电脑</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="84"/>
+        <source>Pair %1 with this PC</source>
+        <translation>将 %1 与这台电脑配对</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="93"/>
+        <source>Elevated is starting on the phone.</source>
+        <translation>手机上的 Elevated 正在启动。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="95"/>
+        <source>Android forgets a paired computer after 7 days. Until you pair it again, this PC can&apos;t open the phone&apos;s apps in windows or follow its clipboard.</source>
+        <translation>Android 会在 7 天后忘记已配对的电脑。在重新配对之前，这台电脑无法在窗口中打开手机应用，也无法同步手机的剪贴板。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="96"/>
+        <source>Elevated needs this PC paired with the phone&apos;s Wireless debugging, to open its apps in windows and follow its clipboard.</source>
+        <translation>Elevated 需要这台电脑与手机的无线调试配对，才能在窗口中打开手机应用并同步剪贴板。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="105"/>
+        <source>On the phone, open Developer options › Wireless debugging.</source>
+        <translation>在手机上打开“开发者选项 › 无线调试”。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="106"/>
+        <source>Tap Pair device with pairing code, and leave that box open.</source>
+        <translation>点按“使用配对码配对设备”，并让该窗口保持打开。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="107"/>
+        <source>Type the 6 digits it shows here.</source>
+        <translation>在此输入显示的 6 位数字。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="142"/>
+        <source>6-digit code</source>
+        <translation>6 位配对码</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="146"/>
+        <source>Pairing code</source>
+        <translation>配对码</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="157"/>
+        <source>Port</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="161"/>
+        <source>Pairing port</source>
+        <translation>配对端口</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="175"/>
+        <source>Looking for the code box on the phone…</source>
+        <translation>正在查找手机上的配对码窗口…</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="179"/>
+        <source>The phone refused that code. Type the one it shows now.</source>
+        <translation>手机拒绝了该配对码。请输入当前显示的配对码。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="182"/>
+        <source>The phone&apos;s code box isn&apos;t open on that port. Open it again, then type its new code and port.</source>
+        <translation>手机的配对码窗口未在该端口打开。请重新打开，然后输入新的配对码和端口。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="183"/>
+        <source>This PC can&apos;t find the phone&apos;s code box. It closes when you leave that screen: open it again and type the new code. If it&apos;s still open, type its port too, the digits after the colon under IP address &amp; Port.</source>
+        <translation>这台电脑找不到手机的配对码窗口。离开该界面时窗口会关闭：请重新打开并输入新的配对码。如果窗口仍然打开，请同时输入端口，即“IP 地址和端口”中冒号后的数字。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="185"/>
+        <source>This PC can&apos;t reach the phone. Put both on the same Wi-Fi network, then try again.</source>
+        <translation>这台电脑无法连接到手机。请将两者连接到同一 Wi-Fi 网络，然后重试。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="187"/>
+        <source>This PC has no adb. Install it, then try again.</source>
+        <translation>这台电脑没有 adb。请安装后重试。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="189"/>
+        <source>A phone doesn&apos;t show a code or port like that. Check them and try again.</source>
+        <translation>手机不会显示这样的配对码或端口。请核对后重试。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="191"/>
+        <source>adb couldn&apos;t pair with the phone. Try again, or use the cable.</source>
+        <translation>adb 无法与手机配对。请重试，或使用数据线。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="203"/>
+        <source>No code at hand? Plug the phone into this PC with its cable and allow USB debugging. That does the same.</source>
+        <translation>没有配对码？用数据线将手机连接到这台电脑并允许 USB 调试，效果相同。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="212"/>
+        <source>G7 Link then turns off Android&apos;s 7-day limit on the phone, so the computers you allow there stay allowed until you remove them.</source>
+        <translation>之后 G7 Link 会关闭手机上 Android 的 7 天限制，你在那里允许的电脑会一直获得允许，直到你将其移除。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="222"/>
+        <source>Not now</source>
+        <translation>暂不</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PairPhoneSheet.qml" line="227"/>
+        <source>Pair</source>
+        <translation>配对</translation>
     </message>
 </context>
 <context>

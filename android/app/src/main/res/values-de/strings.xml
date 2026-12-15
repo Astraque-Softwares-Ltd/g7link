@@ -83,7 +83,7 @@
     <string name="elevated_waiting_unreachable">Kabelloses Debugging ist an, aber G7 Link erreicht es noch nicht. Es versucht es weiter, und ein verbundener PC kann es auch starten.</string>
     <string name="elevated_starting">Wird gestartet…</string>
     <string name="elevated_failed">Start fehlgeschlagen. Prüfe, ob Kabelloses Debugging aktiviert ist, und versuche es erneut.</string>
-    <string name="elevated_not_paired">Das Gerät hat die Kopplung mit G7 Link vergessen. Richte sie erneut ein.</string>
+    <string name="elevated_not_paired">Das Gerät hat die Kopplung mit G7 Link vergessen: Android macht das nach 7 Tagen. Richte sie erneut ein. Mit „Dieses Telefon verbunden halten“ bleibt sie.</string>
     <string name="elevated_start_with">Starten mit</string>
     <string name="elevated_method_wireless">Drahtlos</string>
     <string name="elevated_set_up">Einrichten</string>
@@ -96,17 +96,24 @@
     <string name="elevated_shizuku_root">Shizuku läuft mit Root, und der erweiterte Modus startet seinen Helfer nur als Shell-Benutzer. Starte Shizuku stattdessen über das Kabellose Debugging oder verwende Root.</string>
     <string name="elevated_open_shizuku">Shizuku öffnen</string>
     <string name="elevated_turn_off">Ausschalten</string>
+    <string name="elevated_keep">Dieses Telefon verbunden halten</string>
+    <string name="elevated_keep_text">Android vergisst zugelassene Computer nach 7 Tagen. Ist dies an, bleiben sie zugelassen, bis du sie entfernst.</string>
+    <string name="elevated_keep_notice_title">Erweitert bleibt jetzt verbunden</string>
+    <string name="elevated_keep_notice">G7 Link hat die 7-Tage-Grenze von Android ausgeschaltet. Computer, denen du das Debugging dieses Telefons erlaubst, bleiben zugelassen, bis du sie entfernst. Zum Ändern tippen.</string>
     <string name="elevated_try_again">Erneut versuchen</string>
     <string name="elevated_steps_title">Kabelloses Debugging einrichten</string>
-    <string name="elevated_steps">Einmalcodes in Benachrichtigungen, die Android als vertraulich ausblendet, erreichen damit ebenfalls deinen PC.\n\n1. Entwickleroptionen aktivieren: Tippe in „Einstellungen › Über das Telefon“ 7-mal auf „Build-Nummer“.\n2. Aktiviere in den Entwickleroptionen „Kabelloses Debugging“ (im WLAN), öffne es und tippe auf „Gerät mit Kopplungscode koppeln“.\n3. Gib den 6-stelligen Code in die Benachrichtigung von G7 Link ein, ohne den Code-Dialog zu schließen.</string>
+    <string name="elevated_steps">Einmalcodes in Benachrichtigungen, die Android als vertraulich ausblendet, erreichen damit ebenfalls deinen PC.\n\n1. Entwickleroptionen aktivieren: Tippe in „Einstellungen › Über das Telefon“ 7-mal auf „Build-Nummer“.\n2. Aktiviere in den Entwickleroptionen „Kabelloses Debugging“ (im WLAN), öffne es und tippe auf „Gerät mit Kopplungscode koppeln“.\n3. Gib den 6-stelligen Code in die Benachrichtigung von G7 Link ein, ohne den Code-Dialog zu schließen.\n\nG7 Link schaltet danach die 7-Tage-Grenze von Android aus, sodass zugelassene Computer zugelassen bleiben, bis du sie entfernst. Unter „Erweitert“ änderst du das mit „Dieses Telefon verbunden halten“.</string>
+    <string name="elevated_steps_pc">Einmalcodes in Benachrichtigungen, die Android als vertraulich ausblendet, erreichen damit ebenfalls deinen PC.\n\n1. Entwickleroptionen aktivieren: Tippe in „Einstellungen › Über das Telefon“ 7-mal auf „Build-Nummer“.\n2. Aktiviere in den Entwickleroptionen „Kabelloses Debugging“ (im WLAN), öffne es und tippe auf „Gerät mit Kopplungscode koppeln“. Lass den Code auf dem Bildschirm.\n3. Öffne auf deinem PC in G7 Link „Apps“, wähle „Mit Code koppeln“ und gib den Code dort ein. Auf dem Telefon kann sich der Code schließen, bevor du ihn eintippst.\n\nOhne Code: Aktiviere in den Entwickleroptionen „USB-Debugging“, schließe das Telefon an den PC an und erlaube es.\n\nG7 Link schaltet danach die 7-Tage-Grenze von Android aus, sodass zugelassene Computer zugelassen bleiben, bis du sie entfernst. Unter „Erweitert“ änderst du das mit „Dieses Telefon verbunden halten“.</string>
     <string name="elevated_open_developer">Entwickleroptionen öffnen</string>
     <string name="elevated_pair_title">G7 Link mit Kabellosem Debugging koppeln</string>
     <string name="elevated_pair_text">Tippe in „Kabelloses Debugging“ auf „Gerät mit Kopplungscode koppeln“ und gib den Code anschließend hier ein.</string>
+    <string name="elevated_pair_text_pc">Tippe in „Kabelloses Debugging“ auf „Gerät mit Kopplungscode koppeln“ und lass den Code auf dem Bildschirm. Gib ihn auf deinem PC ein: „Apps › Mit Code koppeln“ in G7 Link. Solange der Code noch zu sehen ist, geht es auch hier.</string>
     <string name="elevated_pair_action">Code eingeben</string>
     <string name="elevated_pair_collapsed">Zieh diese Mitteilung nach unten und tippe auf „Code eingeben“.</string>
+    <string name="elevated_pair_collapsed_pc">Gib den Code auf deinem PC ein: „Apps › Mit Code koppeln“ in G7 Link.</string>
     <string name="elevated_pair_hint">6-stelliger Kopplungscode</string>
     <string name="elevated_pairing">Koppeln…</string>
-    <string name="elevated_no_dialog">Der Kopplungscode wird nicht angezeigt. Tippe in „Kabelloses Debugging“ auf „Gerät mit Kopplungscode koppeln“ und gib ihn dann hier ein.</string>
+    <string name="elevated_no_dialog">Das Code-Fenster des Telefons war schon geschlossen, der Code wurde nicht verwendet. Öffne es erneut und lass es offen. Gib den neuen Code hier ein oder auf deinem PC: „Apps › Mit Code koppeln“ in G7 Link. Mit einem Kabel zum PC brauchst du keinen Code.</string>
     <string name="elevated_wrong_code">Dieser Code hat nicht funktioniert. Prüfe ihn und gib ihn erneut ein.</string>
     <string name="channel_mirroring">Bildschirmspiegelung</string>
     <string name="channel_mirror_requests">Anfragen zur Bildschirmspiegelung</string>
@@ -191,6 +198,8 @@
     <string name="clipboard_history_clear">Verlauf löschen</string>
     <string name="clipboard_history_done">Fertig</string>
     <string name="settings_clipboard_title">Zwischenablage</string>
+    <string name="clip_auto_on">Was du auf diesem Gerät kopierst, geht von selbst an deinen PC.</string>
+    <string name="clip_auto_off">Was du auf diesem Gerät kopierst, wird gerade nicht von selbst gesendet. Tippe nach dem Kopieren in der Benachrichtigung von G7 Link auf „Zwischenablage senden“.</string>
     <string name="settings_clipboard_passwords">Kopierte Passwörter synchronisieren</string>
     <string name="settings_clipboard_passwords_hint">Sendet auch, was Passwort-Manager als privat markieren. Es verschwindet nach einer Minute aus der Zwischenablage des PCs und landet nie im Verlauf.</string>
     <string name="settings_clipboard_suggestions">Aktionen für kopierten Text vorschlagen</string>
@@ -865,12 +874,12 @@
     <!-- 1. Notifications -->
     <string name="guide_notif_title">Benachrichtigungen</string>
     <string name="guide_notif_summary">Gerätebenachrichtigungen auf deinem PC sehen, verwerfen oder direkt beantworten.</string>
-    <string name="guide_notif_where">Einstellungen › Berechtigungen › Benachrichtigungen</string>
+    <string name="guide_notif_where">Einstellungen › Zugriff › Benachrichtigungen auf deinem PC anzeigen</string>
     <string name="guide_notif_needs">Benachrichtigungszugriff, Schalter „Benachrichtigungen“ für den PC aktiviert</string>
     <string name="guide_notif_need_1">Android-Benachrichtigungszugriff für G7 Link aktiviert.</string>
     <string name="guide_notif_need_2">Ab Android 13 bei manueller APK-Installation „Eingeschränkte Einstellungen zulassen“ in der App-Info aktiviert.</string>
     <string name="guide_notif_need_3">PC gekoppelt und online.</string>
-    <string name="guide_notif_phone_1">Öffne Einstellungen › Berechtigungen › Benachrichtigungen und tippe auf „Erlauben“.</string>
+    <string name="guide_notif_phone_1">Öffne Einstellungen › Zugriff › Benachrichtigungen auf deinem PC anzeigen und tippe auf „Erlauben“.</string>
     <string name="guide_notif_phone_2">Aktiviere G7 Link im Android-Benachrichtigungszugriff.</string>
     <string name="guide_notif_pc_1">Sieh dir Gerätebenachrichtigungen im PC-Benachrichtigungscenter oder im G7Link-Fenster an.</string>
     <string name="guide_notif_pc_2">Tippe eine Antwort direkt auf der Karte ein und drücke „Senden“ oder verwirf sie, um sie auf beiden Geräten zu löschen.</string>
@@ -882,11 +891,11 @@
     <!-- 2. Calls -->
     <string name="guide_calls_title">Anrufe</string>
     <string name="guide_calls_summary">Eingehende Anrufe auf deinem PC sehen, annehmen oder ablehnen und Rufnummern vom Desktop aus wählen.</string>
-    <string name="guide_calls_where">Einstellungen › Berechtigungen › Anrufe, Kontakte und Nachrichten</string>
+    <string name="guide_calls_where">Einstellungen › Zugriff › Anrufe auf deinem PC</string>
     <string name="guide_calls_needs">Berechtigungen für Telefon, Anrufliste und Kontakte</string>
     <string name="guide_calls_need_1">Berechtigungen für Telefon und Anrufliste unter Android erteilt.</string>
     <string name="guide_calls_need_2">Kontakte-Berechtigung für Anrufernamen und Fotos erteilt.</string>
-    <string name="guide_calls_phone_1">Öffne Einstellungen › Berechtigungen › Anrufe, Kontakte und Nachrichten und tippe auf „Erlauben“.</string>
+    <string name="guide_calls_phone_1">Öffne Einstellungen › Zugriff › Anrufe auf deinem PC und tippe auf „Erlauben“.</string>
     <string name="guide_calls_phone_2">Nutze die Benachrichtigung des aktiven Anrufs für Stummschaltung, Lautsprecher und Auflegen.</string>
     <string name="guide_calls_pc_1">Nimm den Anruf an, lehne ihn ab oder antworte per SMS direkt im Anrufbanner auf deinem PC.</string>
     <string name="guide_calls_pc_2">Öffne „Anrufe“ auf deinem PC, um die Anrufliste zu durchsuchen oder eine Nummer zu wählen.</string>
@@ -913,11 +922,11 @@
     <!-- 4. Messages -->
     <string name="guide_sms_title">Nachrichten</string>
     <string name="guide_sms_summary">Unterhaltungen lesen, MMS-Anhänge ansehen und SMS direkt vom PC aus senden.</string>
-    <string name="guide_sms_where">Einstellungen › Berechtigungen › Anrufe, Kontakte und Nachrichten</string>
+    <string name="guide_sms_where">Einstellungen › Zugriff › SMS am PC schreiben</string>
     <string name="guide_sms_needs">Berechtigungen für SMS und Kontakte</string>
     <string name="guide_sms_need_1">SMS-Berechtigung unter Android erteilt.</string>
     <string name="guide_sms_need_2">Kontakte-Berechtigung für Kontaktnamen und Profilbilder erteilt.</string>
-    <string name="guide_sms_phone_1">Öffne Einstellungen › Berechtigungen › Anrufe, Kontakte und Nachrichten und erlaube „SMS vom PC senden“ und „Kontakte“.</string>
+    <string name="guide_sms_phone_1">Öffne Einstellungen › Zugriff und erlaube „SMS vom PC senden“ und „Kontakte“.</string>
     <string name="guide_sms_pc_1">Öffne „Nachrichten“ auf deinem PC, um Unterhaltungen zu lesen oder SMS- und MMS-Antworten zu senden.</string>
     <string name="guide_sms_opt_1">Erlauben / Verwalten: Öffnet die Android-Berechtigungseinstellungen für SMS und Kontakte.</string>
     <string name="guide_sms_opt_2">Nachrichten-Cache: Lösche zwischengespeicherte MMS-Dateien unter Einstellungen › Funktionen &amp; Daten › Daten &amp; Speicher.</string>
@@ -931,14 +940,14 @@
     <string name="guide_clip_needs">Gekoppelter PC; erweiterter Modus für automatische Hintergrund-Synchronisierung vom Gerät zum PC</string>
     <string name="guide_clip_need_1">Die Synchronisierung vom PC zum Gerät und die Kachel „Zwischenablage senden“ funktionieren sofort ohne Zusatzschritte.</string>
     <string name="guide_clip_need_2">Der erweiterte Modus ergänzt die automatische Synchronisierung der Zwischenablage vom Gerät zum PC.</string>
-    <string name="guide_clip_phone_1">Kopiere Text oder ein Bild auf deinem Gerät und öffne dann G7 Link oder tippe auf die Kachel „Zwischenablage senden“.</string>
+    <string name="guide_clip_phone_1">Kopiere Text oder ein Bild auf deinem Gerät. Im erweiterten Modus wird es von selbst gesendet; sonst tippe in der Benachrichtigung, in den Schnelleinstellungen oder auf der Startseite auf „Zwischenablage senden“.</string>
     <string name="guide_clip_phone_2">Tippe auf der Startseite auf „Zwischenablage-Verlauf“, um letzte Einträge anzusehen, anzuheften, zu kopieren oder zu löschen.</string>
     <string name="guide_clip_pc_1">Kopiere Text oder ein Bild auf deinem PC, um es an die Zwischenablage deines Geräts zu senden.</string>
     <string name="guide_clip_opt_1">Anzeigen / Ausblenden: Verbirgt oder zeigt die Vorschau des letzten Eintrags auf der Startseite.</string>
     <string name="guide_clip_opt_2">Anheften: Hält einen Eintrag ganz oben im Verlauf der letzten 50 Elemente.</string>
     <string name="guide_clip_opt_3">Aktionen für kopierten Text vorschlagen: Bietet das Öffnen von Links, Karten oder Rufnummern vom PC an.</string>
     <string name="guide_clip_privacy">Der Zwischenablage-Verlauf wird verschlüsselt gespeichert und schließt Einträge aus, die von Passwort-Managern als vertraulich markiert wurden.</string>
-    <string name="guide_clip_limits">Ab Android 10 wird das Lesen der Zwischenablage im Hintergrund ohne erweiterten Modus oder Tippen auf „Zwischenablage senden“ blockiert.</string>
+    <string name="guide_clip_limits">Android lässt eine App die Zwischenablage nur lesen, solange sie im Vordergrund ist. Tippe ohne den erweiterten Modus nach dem Kopieren auf „Zwischenablage senden“.</string>
 
     <!-- 6. Send clipboard -->
     <string name="guide_tile_title">Zwischenablage senden</string>
@@ -999,11 +1008,11 @@
     <!-- 10. Storage in File Explorer -->
     <string name="guide_storage_title">Speicher im Dateimanager</string>
     <string name="guide_storage_summary">Durchsuche den freigegebenen Speicher dieses Geräts oder ausgewählte Ordner im Dateimanager deines PCs.</string>
-    <string name="guide_storage_where">Einstellungen › Berechtigungen › Fotos und Videos (sowie Einstellungen › Geräte)</string>
+    <string name="guide_storage_where">Einstellungen › Zugriff › Zugriff auf alle Dateien (sowie Einstellungen › PCs)</string>
     <string name="guide_storage_needs">Zugriff auf alle Dateien (oder ausgewählte Ordner) und Speicher-Schalter pro PC</string>
-    <string name="guide_storage_need_1">Zugriff auf alle Dateien oder ausgewählte Ordner unter Einstellungen › Berechtigungen › Fotos und Videos.</string>
+    <string name="guide_storage_need_1">Zugriff auf alle Dateien oder ausgewählte Ordner unter Einstellungen › Zugriff.</string>
     <string name="guide_storage_need_2">„Speicher dieses Geräts im Dateimanager durchsuchen“ für den PC unter Einstellungen › Geräte aktiviert.</string>
-    <string name="guide_storage_phone_1">Erteile den Zugriff auf alle Dateien oder wähle Ordner unter Einstellungen › Berechtigungen › Fotos und Videos aus.</string>
+    <string name="guide_storage_phone_1">Erteile den Zugriff auf alle Dateien oder wähle Ordner unter Einstellungen › Zugriff aus.</string>
     <string name="guide_storage_phone_2">Aktiviere den Speicherschalter für deinen PC unter Einstellungen › Geräte.</string>
     <string name="guide_storage_pc_1">Öffne deinen Gerätespeicher über G7 Link oder über den Ordner G7Link in der Seitenleiste deines Dateimanagers.</string>
     <string name="guide_storage_opt_1">Zugriff auf alle Dateien / Nur ausgewählte Ordner: Gib den gesamten Speicher oder nur ausgewählte SAF-Ordner frei.</string>
@@ -1025,10 +1034,10 @@
     <!-- 12. Photos -->
     <string name="guide_photos_title">Fotos</string>
     <string name="guide_photos_summary">Durchsuche Fotos, Screenshots und Videos deines Geräts auf deinem PC und speichere Originale in voller Auflösung.</string>
-    <string name="guide_photos_where">Einstellungen › Berechtigungen › Fotos und Videos</string>
+    <string name="guide_photos_where">Einstellungen › Zugriff › Fotos und Videos auf deinem PC</string>
     <string name="guide_photos_needs">Berechtigung für Fotos und Videos</string>
     <string name="guide_photos_need_1">Berechtigung für Fotos und Videos unter Android erteilt.</string>
-    <string name="guide_photos_phone_1">Öffne Einstellungen › Berechtigungen › Fotos und Videos und tippe auf „Erlauben“.</string>
+    <string name="guide_photos_phone_1">Öffne Einstellungen › Zugriff › Fotos und Videos auf deinem PC und tippe auf „Erlauben“.</string>
     <string name="guide_photos_pc_1">Öffne „Fotos“ auf deinem PC, um Vorschaubilder zu durchsuchen und Originale zu kopieren oder zu speichern.</string>
     <string name="guide_photos_opt_1">Alle erlauben: Gewährt vollen Galeriezugriff, wenn ab Android 14 nur teilweiser Fotozugriff aktiv ist.</string>
     <string name="guide_photos_privacy">Vorschaubilder werden bei Bedarf lokal auf deinem Gerät erzeugt.</string>
@@ -1061,7 +1070,7 @@
     <!-- 15. Screen mirroring -->
     <string name="guide_mirror_title">Bildschirmspiegelung</string>
     <string name="guide_mirror_summary">Streame deinen Gerätebildschirm und internes Audio in ein Fenster auf deinem PC oder sieh dir deinen PC-Bildschirm auf dem Gerät an.</string>
-    <string name="guide_mirror_where">Einstellungen › Berechtigungen › Steuerung vom PC (oder Startseite › PC steuern)</string>
+    <string name="guide_mirror_where">Einstellungen › Zugriff › Funktionsstufe (oder Startseite › PC steuern)</string>
     <string name="guide_mirror_needs">Verbundener gekoppelter PC; Assistenz oder Erweitert für Maus- und Tastatursteuerung</string>
     <string name="guide_mirror_need_1">Verbundener gekoppelter PC.</string>
     <string name="guide_mirror_need_2">Optional: Assistenz (Bedienungshilfen) oder Erweitert für Maus- und Tastatureingaben vom PC.</string>
@@ -1075,11 +1084,11 @@
     <!-- 16. App streams -->
     <string name="guide_apps_title">App-Streams</string>
     <string name="guide_apps_summary">Öffne einzelne Android-Apps in eigenen Fenstern auf deinem PC, während dein Gerätebildschirm unabhängig nutzbar bleibt.</string>
-    <string name="guide_apps_where">Einstellungen › Berechtigungen › Steuerung vom PC › Echte Touch- und Tastatureingabe (Kabelloses Debugging)</string>
+    <string name="guide_apps_where">Einstellungen › Zugriff › Funktionsstufe › Erweitert (Kabelloses Debugging)</string>
     <string name="guide_apps_needs">Erweitert (Kabelloses Debugging)</string>
     <string name="guide_apps_need_1">Erweiterter Modus, eingerichtet über Kabelloses Debugging.</string>
     <string name="guide_apps_need_2">Verbundener gekoppelter PC.</string>
-    <string name="guide_apps_phone_1">Richte Kabelloses Debugging unter Einstellungen › Berechtigungen › Steuerung vom PC ein.</string>
+    <string name="guide_apps_phone_1">Richte Kabelloses Debugging unter Einstellungen › Zugriff › Funktionsstufe ein.</string>
     <string name="guide_apps_pc_1">Öffne „App-Streams“ auf deinem PC und klicke auf eine beliebige Geräte-App, um sie in einem eigenen Fenster zu starten.</string>
     <string name="guide_apps_opt_1">Alle schließen: Schließt alle aktiven Virtuelles-Display-App-Fenster über das Banner auf der Startseite.</string>
     <string name="guide_apps_privacy">App-Fenster werden über TLS 1.3 von einem lokalen virtuellen Display auf diesem Gerät gestreamt.</string>
@@ -1138,10 +1147,10 @@
     <!-- 21. Assist -->
     <string name="guide_assist_title">Assistenz</string>
     <string name="guide_assist_summary">Lass Maus und Tastatur deines PCs über den Bedienungshilfendienst auf diesem Gerät tippen, wischen und schreiben.</string>
-    <string name="guide_assist_where">Einstellungen › Berechtigungen › Steuerung vom PC › Maus und Tastatur deines PCs verwenden</string>
+    <string name="guide_assist_where">Einstellungen › Zugriff › Funktionsstufe › Assistenz</string>
     <string name="guide_assist_needs">Bedienungshilfendienst aktiviert</string>
     <string name="guide_assist_need_1">G7Link-Bedienungshilfendienst in den Android-Einstellungen aktiviert.</string>
-    <string name="guide_assist_phone_1">Öffne Einstellungen › Berechtigungen › Steuerung vom PC und tippe unter „Maus und Tastatur deines PCs verwenden“ auf „Erlauben“.</string>
+    <string name="guide_assist_phone_1">Öffne Einstellungen › Zugriff › Funktionsstufe und tippe unter „Assistenz“ auf „Erlauben“.</string>
     <string name="guide_assist_pc_1">Klicke, ziehe, scrolle und tippe direkt im Fenster der Gerätespiegelung auf deinem PC.</string>
     <string name="guide_assist_opt_1">Tippen beenden: Beendet die PC-Tastatureingabe über das Banner auf der Startseite.</string>
     <string name="guide_assist_privacy">Führt Gesten und Texteingaben deines gekoppelten PCs aus; liest keine Bildschirminhalte oder Passwörter mit.</string>
@@ -1150,13 +1159,14 @@
     <!-- 22. Elevated -->
     <string name="guide_elevated_title">Erweitert</string>
     <string name="guide_elevated_summary">Echte Touch- und Tastatureingabe, App-Streams, Zwischenablage-Synchronisierung im Hintergrund und Anrufsteuerung über Kabelloses Debugging.</string>
-    <string name="guide_elevated_where">Einstellungen › Berechtigungen › Steuerung vom PC › Echte Touch- und Tastatureingabe (Kabelloses Debugging)</string>
+    <string name="guide_elevated_where">Einstellungen › Zugriff › Funktionsstufe › Erweitert (Kabelloses Debugging)</string>
     <string name="guide_elevated_needs">Kabelloses Debugging</string>
     <string name="guide_elevated_need_1">Entwickleroptionen und Kabelloses Debugging aktiviert.</string>
-    <string name="guide_elevated_phone_1">Öffne Einstellungen › Berechtigungen › Steuerung vom PC und tippe unter „Echte Touch- und Tastatureingabe“ auf „Einrichten“.</string>
-    <string name="guide_elevated_phone_2">Tippe unter „Kabelloses Debugging“ auf „Gerät mit Kopplungscode koppeln“ und gib den 6-stelligen Code in der Benachrichtigung ein.</string>
+    <string name="guide_elevated_phone_1">Öffne Einstellungen › Zugriff › Funktionsstufe und tippe unter „Erweitert“ auf „Einrichten“.</string>
+    <string name="guide_elevated_phone_2">Tippe unter „Kabelloses Debugging“ auf „Gerät mit Kopplungscode koppeln“. Gib den 6-stelligen Code auf deinem PC („Apps › Mit Code koppeln“ in G7 Link) oder in der Benachrichtigung ein.</string>
     <string name="guide_elevated_pc_1">Nutze App-Streams, Hintergrund-Synchronisierung der Zwischenablage und Eingaben mit niedriger Latenz von deinem PC aus.</string>
     <string name="guide_elevated_opt_1">Einrichten / Ausschalten: Koppelt oder beendet den lokalen Dienst für Kabelloses Debugging.</string>
+    <string name="guide_elevated_opt_2">Dieses Telefon verbunden halten: Schaltet die 7-Tage-Grenze von Android für zugelassene Computer aus. Sie bleiben zugelassen, bis du sie entfernst.</string>
     <string name="guide_elevated_privacy">Läuft lokal auf diesem Gerät über Loopback-ADB; es ist kein externer Server beteiligt.</string>
     <string name="guide_elevated_limits">Die erstmalige Kopplung für Kabelloses Debugging erfordert WLAN.</string>
 
@@ -1200,14 +1210,14 @@
     <!-- 26. Quick actions -->
     <string name="guide_quick_title">Schnellaktionen</string>
     <string name="guide_quick_summary">Lass deinen PC klingeln, sperre ihn oder versetze ihn über die Startseite oder das Startbildschirm-Widget in den Energiesparmodus, und steuere „Bitte nicht stören“, Taschenlampe und Helligkeit deines Geräts vom PC aus.</string>
-    <string name="guide_quick_where">Startseite › Karte des gekoppelten PCs (sowie Einstellungen › Berechtigungen › Steuerung vom PC)</string>
+    <string name="guide_quick_where">Startseite › Karte des gekoppelten PCs (sowie Einstellungen › Zugriff)</string>
     <string name="guide_quick_needs">Zugriff auf „Bitte nicht stören“ und Berechtigung für Bildschirmhelligkeit für Schalter vom PC zum Gerät</string>
     <string name="guide_quick_need_1">„PC klingeln lassen“, „PC sperren“, „Energiesparmodus“ und die Gerätetaschenlampe funktionieren ohne zusätzliche Berechtigungen.</string>
     <string name="guide_quick_need_2">„Bitte nicht stören“ und der Lautlos-Modus erfordern den Zugriff auf „Bitte nicht stören“.</string>
     <string name="guide_quick_need_3">Die Steuerung der Gerätehelligkeit erfordert die Berechtigung „Bildschirmhelligkeit“ oder den erweiterten Modus.</string>
     <string name="guide_quick_phone_1">Nutze „PC klingeln lassen“, „PC sperren“ und „Energiesparmodus“ auf der Karte deines gekoppelten PCs auf der Startseite oder füge das Widget „PC-Schnellaktionen“ hinzu.</string>
     <string name="guide_quick_pc_1">Schalte „Bitte nicht stören“, Klingelton, Taschenlampe, Lautstärke und Helligkeit deines Geräts in G7 Link auf deinem PC um.</string>
-    <string name="guide_quick_opt_1">Bitte nicht stören / Bildschirmhelligkeit: Erteile die Berechtigung unter Einstellungen › Berechtigungen › Steuerung vom PC.</string>
+    <string name="guide_quick_opt_1">Bitte nicht stören / Bildschirmhelligkeit: Erteile die Berechtigung unter Einstellungen › Zugriff.</string>
     <string name="guide_quick_privacy">Befehle werden pro Gerät über TLS 1.3 authentifiziert.</string>
     <string name="guide_quick_limits">Das Sperren und der Energiesparmodus des PCs können pro Gerät in den PC-Einstellungen › Geräte ein- oder ausgeschaltet werden.</string>
 
@@ -1216,7 +1226,7 @@
     <string name="guide_away_summary">Bleibe unterwegs ohne WLAN über mobile Daten mit deinem PC verbunden oder stelle eine Verbindung per USB-Kabel her.</string>
     <string name="guide_away_where">Einstellungen › Geräte › Über mobile Daten verbinden</string>
     <string name="guide_away_needs">Uneingeschränkte Akkunutzung, „Über mobile Daten verbinden“ aktiviert</string>
-    <string name="guide_away_need_1">Uneingeschränkte Akkunutzung unter Einstellungen › Berechtigungen › Hintergrund &amp; Akku.</string>
+    <string name="guide_away_need_1">Uneingeschränkte Akkunutzung unter Einstellungen › Verbindung › Im Hintergrund erreichbar bleiben.</string>
     <string name="guide_away_need_2">„Über mobile Daten verbinden“ unter Einstellungen › Geräte aktiviert.</string>
     <string name="guide_away_phone_1">Aktiviere „Über mobile Daten verbinden“ unter Einstellungen › Geräte.</string>
     <string name="guide_away_pc_1">Auf der Karte deines PCs wird je nach aktiver Verbindung „Unterwegs verbunden“ oder „Über USB“ angezeigt.</string>
@@ -1227,11 +1237,11 @@
     <!-- 28. Connection Doctor -->
     <string name="guide_doctor_title">Verbindungs-Doktor</string>
     <string name="guide_doctor_summary">Prüfe Hintergrund-Akkueinstellungen, Aufwecken per Begleitgerät und den Zugriff auf das lokale Netzwerk, damit dein Gerät erreichbar bleibt.</string>
-    <string name="guide_doctor_where">Einstellungen › Berechtigungen › Hintergrund &amp; Akku</string>
+    <string name="guide_doctor_where">Einstellungen › Verbindung › Im Hintergrund erreichbar bleiben</string>
     <string name="guide_doctor_needs">Uneingeschränkte Akkunutzung</string>
     <string name="guide_doctor_need_1">Uneingeschränkte Akkunutzung im Hintergrund aktiviert.</string>
     <string name="guide_doctor_need_2">Optional: „Aufwecken, wenn PC in der Nähe ist (Begleitgerät)“ verknüpft.</string>
-    <string name="guide_doctor_phone_1">Öffne Einstellungen › Berechtigungen › Hintergrund &amp; Akku und erlaube die uneingeschränkte Akkunutzung.</string>
+    <string name="guide_doctor_phone_1">Öffne Einstellungen › Verbindung › Im Hintergrund erreichbar bleiben und erlaube die uneingeschränkte Akkunutzung.</string>
     <string name="guide_doctor_phone_2">Folge der Hersteller-Akkuanleitung, falls dein Gerätehersteller Hintergrund-Apps einschränkt.</string>
     <string name="guide_doctor_pc_1">Öffne den Verbindungs-Doktor auf deinem PC, um Übertragungslatenz, Ports und Verbindungszustand zu prüfen.</string>
     <string name="guide_doctor_opt_1">Aufwecken, wenn PC in der Nähe ist: Verknüpft deinen PC, damit Android G7 Link in BLE-Reichweite aufweckt.</string>

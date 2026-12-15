@@ -397,6 +397,16 @@
         <source>%1, open</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../../qml/pages/AppsPage.qml" line="300"/>
+        <source>Asking the phone…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/AppsPage.qml" line="294"/>
+        <source>Pair with a code</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AppsSheet</name>
@@ -5081,12 +5091,12 @@ What it needs
     </message>
     <message>
         <location filename="../../qml/components/LockChip.qml" line="46"/>
-        <source>On your phone, open G7 Link › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
+        <source>On your phone, open G7 Link › Settings › Access › Power level and turn on Assist.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../qml/components/LockChip.qml" line="48"/>
-        <source>Needs Elevated: set it up in G7 Link › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
+        <source>Needs Elevated: set it up in G7 Link › Settings › Access › Power level, or connect the phone over USB with USB debugging allowed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5871,6 +5881,31 @@ What it needs
         <source>Wait for the screen to appear first.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="483"/>
+        <source>This PC can&apos;t find Wireless debugging on the phone. Turn it on in the phone&apos;s Developer options, or set up Elevated in G7 Link on the phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="483"/>
+        <source>This PC can&apos;t reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="483"/>
+        <source>This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="483"/>
+        <source>On your phone, turn on Assist in G7 Link: Settings › Access › Power level.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="499"/>
+        <source>Wireless debugging on the phone doesn&apos;t let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MirrorWindow</name>
@@ -5972,7 +6007,7 @@ What it needs
     </message>
     <message>
         <location filename="../../qml/MirrorWindow.qml" line="589"/>
-        <source>To control the phone, turn on Control from your PC in G7 Link&apos;s settings on the phone.</source>
+        <source>To control it, turn on Assist in G7 Link on the phone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6301,6 +6336,134 @@ What it needs
     <message>
         <location filename="../rust_strings.h" line="397"/>
         <source>The service on that port isn&apos;t OBS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PairPhoneSheet</name>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="82"/>
+        <source>%1 is paired with this PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="83"/>
+        <source>%1 forgot this PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="84"/>
+        <source>Pair %1 with this PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="93"/>
+        <source>Elevated is starting on the phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="95"/>
+        <source>Android forgets a paired computer after 7 days. Until you pair it again, this PC can&apos;t open the phone&apos;s apps in windows or follow its clipboard.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="96"/>
+        <source>Elevated needs this PC paired with the phone&apos;s Wireless debugging, to open its apps in windows and follow its clipboard.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="105"/>
+        <source>On the phone, open Developer options › Wireless debugging.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="106"/>
+        <source>Tap Pair device with pairing code, and leave that box open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="107"/>
+        <source>Type the 6 digits it shows here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="142"/>
+        <source>6-digit code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="146"/>
+        <source>Pairing code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="157"/>
+        <source>Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="161"/>
+        <source>Pairing port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="175"/>
+        <source>Looking for the code box on the phone…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="179"/>
+        <source>The phone refused that code. Type the one it shows now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="182"/>
+        <source>The phone&apos;s code box isn&apos;t open on that port. Open it again, then type its new code and port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="183"/>
+        <source>This PC can&apos;t find the phone&apos;s code box. It closes when you leave that screen: open it again and type the new code. If it&apos;s still open, type its port too, the digits after the colon under IP address &amp; Port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="185"/>
+        <source>This PC can&apos;t reach the phone. Put both on the same Wi-Fi network, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="187"/>
+        <source>This PC has no adb. Install it, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="189"/>
+        <source>A phone doesn&apos;t show a code or port like that. Check them and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="191"/>
+        <source>adb couldn&apos;t pair with the phone. Try again, or use the cable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="203"/>
+        <source>No code at hand? Plug the phone into this PC with its cable and allow USB debugging. That does the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="212"/>
+        <source>G7 Link then turns off Android&apos;s 7-day limit on the phone, so the computers you allow there stay allowed until you remove them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="222"/>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/PairPhoneSheet.qml" line="227"/>
+        <source>Pair</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

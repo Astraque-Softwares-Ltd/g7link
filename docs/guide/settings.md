@@ -224,24 +224,25 @@ On Android, tap **Settings** in the floating bottom dock. You can view all setti
 | **Pair another PC** | Button | Opens the pairing screen to scan a QR code or pair nearby with another PC. |
 | **Connect over mobile data** | **Off** | Allows this phone to stay connected to paired PCs over LTE/5G or across different networks when away from Wi-Fi. |
 
-### 3. Permissions
+### 3. Access
 
 Each permission row shows its live state (**On** / **Allowed** vs **Off**) and a direct button (**Allow** or **Manage**) that opens the exact Android system prompt or settings screen:
 
 | Section & Setting | Power Level / Purpose |
 | :--- | :--- |
-| **Notifications › Show notifications on your PC** | Grants Android Notification Listener access so phone notifications, inline replies, and actions work on your PC. Includes an **App info** helper on Android 13+ if **Allow restricted settings** is needed. |
-| **Control from your PC › Use your PC's mouse and keyboard** | Enables G7 Link's Android Accessibility Service (`Assist` power level) so you can tap, swipe, and type on your phone from your PC during screen mirroring or via **Type on phone**. |
-| **Control from your PC › Real touch and keys** | Sets up or manages the `Elevated` power level via Android's built-in Wireless Debugging (real-time touch dragging, gamepad, `app window` streaming, background clipboard sync, Android 15+ sensitive OTPs, in-call mute/hold/speaker, and Wi-Fi/Bluetooth toggles). |
-| **Control from your PC › Do Not Disturb and silent mode** | Grants Notification Policy Access so your PC can toggle Do Not Disturb and set the ringer to silent. |
-| **Control from your PC › Screen brightness** | Grants Modify system settings (`WRITE_SETTINGS`) so your PC can adjust your phone's screen brightness slider. |
+| **Show notifications on your PC** | Grants Android Notification Listener access so phone notifications, inline replies, and actions work on your PC. Includes an **App info** helper on Android 13+ if **Allow restricted settings** is needed. |
+| **Power level › Assist** | Enables G7 Link's Android Accessibility Service (`Assist` power level) so you can tap, swipe, and type on your phone from your PC during screen mirroring or via **Type on phone**. |
+| **Power level › Elevated** | Sets up or manages the `Elevated` power level via Android's built-in Wireless Debugging (real-time touch dragging, gamepad, `app window` streaming, background clipboard sync, Android 15+ sensitive OTPs, in-call mute/hold/speaker, and Wi-Fi/Bluetooth toggles). |
+| **Power level › Keep this phone connected** | On by default. Turns off Android's 7-day limit on the computers (and G7 Link itself) you allow to debug this phone, once `Elevated` runs through Wireless Debugging or your PC. They stay allowed until you remove them under **Wireless debugging › Paired devices** or with **Revoke USB debugging authorizations**. Turning it off puts the earlier limit back. Not shown with root or Shizuku. |
+| **Do Not Disturb and silent mode** | Grants Notification Policy Access so your PC can toggle Do Not Disturb and set the ringer to silent. |
+| **Screen brightness** | Grants Modify system settings (`WRITE_SETTINGS`) so your PC can adjust your phone's screen brightness slider. |
 | **Background & battery › Stay reachable in the background** | Requests Android's unrestricted battery usage exemption (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) and displays step-by-step instructions tailored to your phone's manufacturer (Samsung, Xiaomi, OnePlus, Oppo/Realme, Vivo, Huawei, Pixel) with a **Battery settings** button. |
 | **Background & battery › Wake when PC is nearby (Companion Device)** | Associates your paired PC with Android's `CompanionDeviceManager` so Android wakes G7 Link automatically when your PC's Bluetooth LE beacon is in range. |
-| **Calls, contacts and messages › Calls on your PC** | Grants phone state, call log, and call control permissions. |
-| **Calls, contacts and messages › Contacts on your PC** | Grants contact read access so names and avatars appear in Calls and Messages on your PC. |
-| **Calls, contacts and messages › Text from your PC** | Grants SMS permissions to read and send texts on your PC. |
-| **Photos and videos › Photos and videos on your PC** | Grants media access (`Allow all` or `Select photos`) so you can browse your camera roll and get new screenshot alerts on your PC. |
-| **Photos and videos › All files access / Selected folders only** | Configures whether file manager storage mounting and folder sync can access your whole shared storage (`MANAGE_EXTERNAL_STORAGE`) or only specific folders you pick with Android's folder picker (`Add folder` / `Remove`). |
+| **Calls on your PC** | Grants phone state, call log, and call control permissions. |
+| **Contacts on your PC** | Grants contact read access so names and avatars appear in Calls and Messages on your PC. |
+| **Text from your PC** | Grants SMS permissions to read and send texts on your PC. |
+| **Photos and videos on your PC** | Grants media access (`Allow all` or `Select photos`) so you can browse your camera roll and get new screenshot alerts on your PC. |
+| **All files access / Selected folders only** | Configures whether file manager storage mounting and folder sync can access your whole shared storage (`MANAGE_EXTERNAL_STORAGE`) or only specific folders you pick with Android's folder picker (`Add folder` / `Remove`). |
 
 ### 4. Features & Data (and About)
 

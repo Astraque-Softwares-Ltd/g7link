@@ -80,7 +80,7 @@
 <string name="elevated_waiting_unreachable">Gỡ lỗi không dây đang bật, nhưng G7 Link chưa kết nối được. Ứng dụng vẫn tiếp tục thử, và PC đã kết nối cũng có thể khởi động.</string>
 <string name="elevated_starting">Đang khởi động…</string>
 <string name="elevated_failed">Không thể khởi động. Hãy kiểm tra Gỡ lỗi không dây đã bật chưa, rồi thử lại.</string>
-<string name="elevated_not_paired">Điện thoại đã quên ghép nối của G7 Link. Hãy thiết lập lại.</string>
+<string name="elevated_not_paired">Điện thoại đã quên ghép nối của G7 Link: Android làm vậy sau 7 ngày. Hãy thiết lập lại. Khi bật Giữ điện thoại này kết nối, ghép nối sẽ được giữ.</string>
 <string name="elevated_start_with">Khởi động bằng</string>
 <string name="elevated_method_wireless">Không dây</string>
 <string name="elevated_method_shizuku" translatable="false">Shizuku</string>
@@ -95,17 +95,24 @@
 <string name="elevated_shizuku_root">Shizuku đang chạy với root, và Elevated chỉ khởi động trình hỗ trợ của nó dưới dạng người dùng shell. Hãy khởi động Shizuku bằng Gỡ lỗi không dây thay thế, hoặc dùng root.</string>
 <string name="elevated_open_shizuku">Mở Shizuku</string>
 <string name="elevated_turn_off">Tắt</string>
+<string name="elevated_keep">Giữ điện thoại này kết nối</string>
+<string name="elevated_keep_text">Android quên các máy tính bạn cho phép sau 7 ngày. Khi bật mục này, chúng vẫn được phép cho đến khi bạn xóa.</string>
+<string name="elevated_keep_notice_title">Elevated giờ luôn giữ kết nối</string>
+<string name="elevated_keep_notice">G7 Link đã tắt giới hạn 7 ngày của Android, nên các máy tính bạn cho phép gỡ lỗi điện thoại này vẫn được phép cho đến khi bạn xóa. Chạm để thay đổi.</string>
 <string name="elevated_try_again">Thử lại</string>
 <string name="elevated_steps_title">Thiết lập Gỡ lỗi không dây</string>
-<string name="elevated_steps">Mã một lần trong thông báo mà Android ẩn dưới dạng nhạy cảm cũng đến được PC của bạn.\n\n1. Bật Tùy chọn nhà phát triển: trong Cài đặt › Giới thiệu về điện thoại, chạm Số hiệu bản dựng 7 lần.\n2. Trong Tùy chọn nhà phát triển, bật Gỡ lỗi không dây (qua Wi-Fi), mở nó rồi chạm Ghép nối thiết bị bằng mã ghép nối.\n3. Nhập mã 6 chữ số vào thông báo của G7 Link, không đóng mã.</string>
+<string name="elevated_steps">Mã một lần trong thông báo mà Android ẩn dưới dạng nhạy cảm cũng đến được PC của bạn.\n\n1. Bật Tùy chọn nhà phát triển: trong Cài đặt › Giới thiệu về điện thoại, chạm Số hiệu bản dựng 7 lần.\n2. Trong Tùy chọn nhà phát triển, bật Gỡ lỗi không dây (qua Wi-Fi), mở nó rồi chạm Ghép nối thiết bị bằng mã ghép nối.\n3. Nhập mã 6 chữ số vào thông báo của G7 Link, không đóng mã.\n\nSau đó G7 Link tắt giới hạn 7 ngày của Android, nên các máy tính bạn cho phép vẫn được phép cho đến khi bạn xóa. Bạn có thể đổi điều này bằng Giữ điện thoại này kết nối, trong Elevated.</string>
+<string name="elevated_steps_pc">Mã một lần trong thông báo mà Android ẩn dưới dạng nhạy cảm cũng đến được PC của bạn.\n\n1. Bật Tùy chọn nhà phát triển: trong Cài đặt › Giới thiệu về điện thoại, chạm Số hiệu bản dựng 7 lần.\n2. Trong Tùy chọn nhà phát triển, bật Gỡ lỗi không dây (qua Wi-Fi), mở nó rồi chạm Ghép nối thiết bị bằng mã ghép nối. Để mã hiện trên màn hình.\n3. Trên PC, mở Ứng dụng trong G7 Link, chọn Ghép nối bằng mã rồi nhập mã ở đó. Trên điện thoại, mã có thể đóng trước khi bạn kịp nhập.\n\nKhông cần mã: bật Gỡ lỗi USB trong Tùy chọn nhà phát triển, cắm điện thoại vào PC rồi cho phép.\n\nSau đó G7 Link tắt giới hạn 7 ngày của Android, nên các máy tính bạn cho phép vẫn được phép cho đến khi bạn xóa. Bạn có thể đổi điều này bằng Giữ điện thoại này kết nối, trong Elevated.</string>
 <string name="elevated_open_developer">Mở Tùy chọn nhà phát triển</string>
 <string name="elevated_pair_title">Ghép nối G7 Link với Gỡ lỗi không dây</string>
 <string name="elevated_pair_text">Trong Gỡ lỗi không dây, chạm Ghép nối thiết bị bằng mã ghép nối, rồi nhập mã vào đây.</string>
+<string name="elevated_pair_text_pc">Trong Gỡ lỗi không dây, chạm Ghép nối thiết bị bằng mã ghép nối và để mã hiện trên màn hình. Nhập mã trên PC: Ứng dụng › Ghép nối bằng mã trong G7 Link. Nhập ở đây cũng được khi mã vẫn còn hiện.</string>
 <string name="elevated_pair_action">Nhập mã</string>
 <string name="elevated_pair_collapsed">Vuốt thông báo này xuống, rồi chạm Nhập mã.</string>
+<string name="elevated_pair_collapsed_pc">Nhập mã trên PC: Ứng dụng › Ghép nối bằng mã trong G7 Link.</string>
 <string name="elevated_pair_hint">Mã ghép nối 6 chữ số</string>
 <string name="elevated_pairing">Đang ghép nối…</string>
-<string name="elevated_no_dialog">Mã ghép nối không hiển thị. Trong Gỡ lỗi không dây, chạm Ghép nối thiết bị bằng mã ghép nối, rồi nhập nó vào đây.</string>
+<string name="elevated_no_dialog">Hộp mã trên điện thoại đã đóng nên mã chưa được dùng. Hãy mở lại và để nó mở. Nhập mã mới vào đây hoặc trên PC: Ứng dụng › Ghép nối bằng mã trong G7 Link. Nếu cắm cáp vào PC thì không cần mã.</string>
 <string name="elevated_wrong_code">Mã đó không hoạt động. Hãy kiểm tra và nhập lại.</string>
 <string name="channel_mirroring">Chia sẻ màn hình</string>
 <string name="channel_mirror_requests">Yêu cầu chia sẻ màn hình</string>
@@ -190,6 +197,8 @@
 <string name="clipboard_history_clear">Xóa lịch sử</string>
 <string name="clipboard_history_done">Xong</string>
 <string name="settings_clipboard_title">Bảng nhớ tạm</string>
+<string name="clip_auto_on">Những gì bạn sao chép trên điện thoại này tự động chuyển sang PC.</string>
+<string name="clip_auto_off">Hiện tại những gì bạn sao chép trên điện thoại này không tự động được gửi. Sau khi sao chép, hãy chạm Gửi bảng nhớ tạm trong thông báo của G7 Link.</string>
 <string name="settings_clipboard_passwords">Đồng bộ mật khẩu đã sao chép</string>
 <string name="settings_clipboard_passwords_hint">Cũng gửi những gì trình quản lý mật khẩu đánh dấu là riêng tư. Nó rời bảng nhớ tạm của PC sau một phút, và không bao giờ được lưu trong lịch sử.</string>
 <string name="settings_clipboard_suggestions">Gợi ý hành động cho văn bản đã sao chép</string>
@@ -828,12 +837,12 @@
 <!-- 1. Notifications -->
 <string name="guide_notif_title">Thông báo</string>
 <string name="guide_notif_summary">Xem thông báo của điện thoại trên PC, bỏ qua hoặc trả lời trực tiếp.</string>
-<string name="guide_notif_where">Cài đặt › Quyền › Thông báo</string>
+<string name="guide_notif_where">Cài đặt › Quyền truy cập › Hiển thị thông báo trên PC của bạn</string>
 <string name="guide_notif_needs">Quyền truy cập thông báo, bật Thông báo cho PC</string>
 <string name="guide_notif_need_1">Đã bật Quyền truy cập thông báo của Android cho G7 Link.</string>
 <string name="guide_notif_need_2">Trên Android 13+, đã bật Cho phép cài đặt bị hạn chế trong Thông tin ứng dụng nếu cài sideload.</string>
 <string name="guide_notif_need_3">PC đã ghép nối và đang trực tuyến.</string>
-<string name="guide_notif_phone_1">Mở Cài đặt › Quyền › Thông báo và chạm Cho phép.</string>
+<string name="guide_notif_phone_1">Mở Cài đặt › Quyền truy cập › Hiển thị thông báo trên PC của bạn và chạm Cho phép.</string>
 <string name="guide_notif_phone_2">Bật G7 Link trong Quyền truy cập thông báo của Android.</string>
 <string name="guide_notif_pc_1">Xem thông báo của điện thoại trong Trung tâm thông báo của PC hoặc cửa sổ G7 Link.</string>
 <string name="guide_notif_pc_2">Nhập câu trả lời trên thẻ rồi nhấn Gửi, hoặc bỏ qua để xóa trên cả hai thiết bị.</string>
@@ -844,11 +853,11 @@
 <!-- 2. Calls -->
 <string name="guide_calls_title">Cuộc gọi</string>
 <string name="guide_calls_summary">Xem cuộc gọi đến trên PC, trả lời hoặc từ chối và quay số từ máy tính.</string>
-<string name="guide_calls_where">Cài đặt › Quyền › Cuộc gọi, danh bạ và tin nhắn</string>
+<string name="guide_calls_where">Cài đặt › Quyền truy cập › Cuộc gọi trên PC của bạn</string>
 <string name="guide_calls_needs">Quyền Điện thoại, Nhật ký cuộc gọi và Danh bạ</string>
 <string name="guide_calls_need_1">Đã cấp quyền Điện thoại và Nhật ký cuộc gọi trên Android.</string>
 <string name="guide_calls_need_2">Đã cấp quyền Danh bạ để hiển thị tên và ảnh người gọi.</string>
-<string name="guide_calls_phone_1">Mở Cài đặt › Quyền › Cuộc gọi, danh bạ và tin nhắn rồi chạm Cho phép.</string>
+<string name="guide_calls_phone_1">Mở Cài đặt › Quyền truy cập › Cuộc gọi trên PC của bạn rồi chạm Cho phép.</string>
 <string name="guide_calls_phone_2">Dùng thông báo cuộc gọi đang hoạt động để Tắt tiếng, Loa ngoài và Gác máy.</string>
 <string name="guide_calls_pc_1">Trả lời, từ chối hoặc trả lời bằng SMS từ biểu ngữ cuộc gọi đến trên PC.</string>
 <string name="guide_calls_pc_2">Mở Cuộc gọi trên PC để xem lịch sử cuộc gọi hoặc quay số.</string>
@@ -873,11 +882,11 @@
 <!-- 4. Messages -->
 <string name="guide_sms_title">Tin nhắn</string>
 <string name="guide_sms_summary">Đọc chuỗi hội thoại, xem tệp đính kèm MMS và gửi tin nhắn từ PC.</string>
-<string name="guide_sms_where">Cài đặt › Quyền › Cuộc gọi, danh bạ và tin nhắn</string>
+<string name="guide_sms_where">Cài đặt › Quyền truy cập › Nhắn tin từ PC của bạn</string>
 <string name="guide_sms_needs">Quyền SMS và Danh bạ</string>
 <string name="guide_sms_need_1">Đã cấp quyền SMS trên Android.</string>
 <string name="guide_sms_need_2">Đã cấp quyền Danh bạ để hiển thị tên và ảnh đại diện liên hệ.</string>
-<string name="guide_sms_phone_1">Mở Cài đặt › Quyền › Cuộc gọi, danh bạ và tin nhắn rồi cho phép Nhắn tin từ PC và Danh bạ.</string>
+<string name="guide_sms_phone_1">Mở Cài đặt › Quyền truy cập rồi cho phép Nhắn tin từ PC và Danh bạ.</string>
 <string name="guide_sms_pc_1">Mở Tin nhắn trên PC để đọc chuỗi hội thoại hoặc gửi trả lời SMS và MMS.</string>
 <string name="guide_sms_opt_1">Cho phép / Quản lý: Mở cài đặt quyền Android cho SMS và Danh bạ.</string>
 <string name="guide_sms_opt_2">Bộ nhớ đệm tin nhắn: Xóa các tệp MMS đã dàn dựng trong Cài đặt › Tính năng &amp; Dữ liệu › Dữ liệu &amp; bộ nhớ.</string>
@@ -890,14 +899,14 @@
 <string name="guide_clip_needs">PC đã ghép nối; mức Nâng cao để đồng bộ tự động nền từ điện thoại sang PC</string>
 <string name="guide_clip_need_1">Đồng bộ bảng nhớ tạm từ PC sang điện thoại và ô Gửi bảng nhớ tạm hoạt động ngay không cần cấu hình thêm.</string>
 <string name="guide_clip_need_2">Mức Nâng cao bổ sung đồng bộ bảng nhớ tạm tự động từ điện thoại sang PC.</string>
-<string name="guide_clip_phone_1">Sao chép văn bản hoặc hình ảnh trên điện thoại, sau đó mở G7 Link hoặc chạm vào ô Gửi bảng nhớ tạm.</string>
+<string name="guide_clip_phone_1">Sao chép văn bản hoặc hình ảnh trên điện thoại. Khi có mức Nâng cao, nội dung tự động được gửi; nếu không, hãy chạm Gửi bảng nhớ tạm trong thông báo, trong Cài đặt nhanh hoặc trong Home.</string>
 <string name="guide_clip_phone_2">Chạm Lịch sử bảng nhớ tạm trong Home để xem, ghim, sao chép hoặc xóa các mục gần đây.</string>
 <string name="guide_clip_pc_1">Sao chép văn bản hoặc hình ảnh trên PC để gửi đến bảng nhớ tạm của điện thoại.</string>
 <string name="guide_clip_opt_1">Hiện / Ẩn: Che hoặc hiển thị bản xem trước mục sao chép mới nhất trong Home.</string>
 <string name="guide_clip_opt_2">Ghim: Giữ một mục ở đầu lịch sử 50 mục.</string>
 <string name="guide_clip_opt_3">Gợi ý hành động cho văn bản đã sao chép: Đề xuất mở liên kết, bản đồ hoặc số từ PC.</string>
 <string name="guide_clip_privacy">Lịch sử bảng nhớ tạm được mã hóa trên ổ đĩa và loại trừ các mục được trình quản lý mật khẩu đánh dấu là nhạy cảm.</string>
-<string name="guide_clip_limits">Android 10+ chặn đọc bảng nhớ tạm trong nền khi không có mức Nâng cao hoặc chạm Gửi bảng nhớ tạm.</string>
+<string name="guide_clip_limits">Android chỉ cho phép ứng dụng đọc bảng nhớ tạm khi ứng dụng đang ở phía trước. Nếu không có mức Nâng cao, hãy chạm Gửi bảng nhớ tạm sau khi sao chép.</string>
 <!-- 6. Send clipboard -->
 <string name="guide_tile_title">Gửi bảng nhớ tạm</string>
 <string name="guide_tile_summary">Gửi bảng nhớ tạm của điện thoại đến PC từ bất kỳ ứng dụng nào bằng ô Cài đặt nhanh.</string>
@@ -953,11 +962,11 @@
 <!-- 10. Storage in File Explorer -->
 <string name="guide_storage_title">Lưu trữ trong trình quản lý tệp</string>
 <string name="guide_storage_summary">Duyệt bộ nhớ chia sẻ của điện thoại này hoặc các thư mục đã chọn trong trình quản lý tệp trên PC.</string>
-<string name="guide_storage_where">Cài đặt › Quyền › Ảnh và video (và Cài đặt › Thiết bị)</string>
+<string name="guide_storage_where">Cài đặt › Quyền truy cập › Quyền truy cập mọi tệp (và Cài đặt › PC)</string>
 <string name="guide_storage_needs">Quyền truy cập tất cả tệp (hoặc các thư mục đã chọn) và công tắc lưu trữ theo từng PC</string>
-<string name="guide_storage_need_1">Quyền truy cập tất cả tệp hoặc các thư mục đã chọn trong Cài đặt › Quyền › Ảnh và video.</string>
+<string name="guide_storage_need_1">Quyền truy cập tất cả tệp hoặc các thư mục đã chọn trong Cài đặt › Quyền truy cập.</string>
 <string name="guide_storage_need_2">Duyệt bộ nhớ của điện thoại này trong trình quản lý tệp được bật cho PC trong Cài đặt › Thiết bị.</string>
-<string name="guide_storage_phone_1">Cấp quyền truy cập Tất cả tệp hoặc chọn thư mục trong Cài đặt › Quyền › Ảnh và video.</string>
+<string name="guide_storage_phone_1">Cấp quyền truy cập Tất cả tệp hoặc chọn thư mục trong Cài đặt › Quyền truy cập.</string>
 <string name="guide_storage_phone_2">Bật công tắc lưu trữ cho PC trong Cài đặt › Thiết bị.</string>
 <string name="guide_storage_pc_1">Mở bộ nhớ điện thoại từ G7 Link, hoặc từ thư mục G7Link ở thanh bên của trình quản lý tệp.</string>
 <string name="guide_storage_opt_1">Tất cả tệp / Chỉ thư mục đã chọn: Chia sẻ toàn bộ bộ nhớ hoặc chỉ các thư mục SAF đã chọn.</string>
@@ -977,10 +986,10 @@
 <!-- 12. Photos -->
 <string name="guide_photos_title">Ảnh</string>
 <string name="guide_photos_summary">Duyệt ảnh, ảnh chụp màn hình và video của điện thoại trên PC và lưu bản gốc đầy đủ độ phân giải.</string>
-<string name="guide_photos_where">Cài đặt › Quyền › Ảnh và video</string>
+<string name="guide_photos_where">Cài đặt › Quyền truy cập › Ảnh và video trên PC của bạn</string>
 <string name="guide_photos_needs">Quyền Ảnh và video</string>
 <string name="guide_photos_need_1">Đã cấp quyền Ảnh và video trên Android.</string>
-<string name="guide_photos_phone_1">Mở Cài đặt › Quyền › Ảnh và video rồi chạm Cho phép.</string>
+<string name="guide_photos_phone_1">Mở Cài đặt › Quyền truy cập › Ảnh và video trên PC của bạn rồi chạm Cho phép.</string>
 <string name="guide_photos_pc_1">Mở Ảnh trên PC để duyệt ảnh thu nhỏ và sao chép hoặc lưu bản gốc.</string>
 <string name="guide_photos_opt_1">Cho phép tất cả: Cấp quyền truy cập toàn bộ thư viện khi quyền truy cập ảnh một phần đang hoạt động trên Android 14+.</string>
 <string name="guide_photos_privacy">Ảnh thu nhỏ được tạo cục bộ trên điện thoại theo yêu cầu.</string>
@@ -1011,7 +1020,7 @@
 <!-- 15. Screen mirroring -->
 <string name="guide_mirror_title">Phản chiếu màn hình</string>
 <string name="guide_mirror_summary">Truyền màn hình và âm thanh nội bộ của điện thoại đến một cửa sổ trên PC, hoặc xem màn hình PC trên điện thoại.</string>
-<string name="guide_mirror_where">Cài đặt › Quyền › Điều khiển từ PC (hoặc Trang chủ › Điều khiển PC)</string>
+<string name="guide_mirror_where">Cài đặt › Quyền truy cập › Cấp độ quyền (hoặc Trang chủ › Điều khiển PC)</string>
 <string name="guide_mirror_needs">PC đã ghép nối và trực tuyến; Assist hoặc Nâng cao để điều khiển chuột và bàn phím</string>
 <string name="guide_mirror_need_1">PC đã ghép nối và trực tuyến.</string>
 <string name="guide_mirror_need_2">Tùy chọn: Assist (Trợ năng) hoặc Nâng cao để nhập liệu bằng chuột và bàn phím PC.</string>
@@ -1024,11 +1033,11 @@
 <!-- 16. App streams -->
 <string name="guide_apps_title">Luồng ứng dụng</string>
 <string name="guide_apps_summary">Mở từng ứng dụng Android trong cửa sổ riêng trên PC trong khi màn hình điện thoại vẫn hoạt động độc lập.</string>
-<string name="guide_apps_where">Cài đặt › Quyền › Điều khiển từ PC › Chạm thật và phím thật (Gỡ lỗi không dây)</string>
+<string name="guide_apps_where">Cài đặt › Quyền truy cập › Cấp độ quyền › Elevated (Gỡ lỗi không dây)</string>
 <string name="guide_apps_needs">Nâng cao (Gỡ lỗi không dây)</string>
 <string name="guide_apps_need_1">Nâng cao, thiết lập qua Gỡ lỗi không dây.</string>
 <string name="guide_apps_need_2">PC đã ghép nối và trực tuyến.</string>
-<string name="guide_apps_phone_1">Thiết lập Gỡ lỗi không dây trong Cài đặt › Quyền › Điều khiển từ PC.</string>
+<string name="guide_apps_phone_1">Thiết lập Gỡ lỗi không dây trong Cài đặt › Quyền truy cập › Cấp độ quyền.</string>
 <string name="guide_apps_pc_1">Mở Luồng ứng dụng trên PC và bấm vào bất kỳ ứng dụng điện thoại nào để mở nó trong cửa sổ riêng.</string>
 <string name="guide_apps_opt_1">Đóng tất cả: Đóng mọi cửa sổ ứng dụng trên màn hình ảo đang hoạt động từ banner Trang chủ.</string>
 <string name="guide_apps_privacy">Cửa sổ ứng dụng được truyền qua TLS 1.3 từ màn hình ảo cục bộ trên điện thoại này.</string>
@@ -1082,10 +1091,10 @@
 <!-- 21. Assist -->
 <string name="guide_assist_title">Assist</string>
 <string name="guide_assist_summary">Cho phép chuột và bàn phím PC chạm, vuốt và gõ trên điện thoại này thông qua dịch vụ Trợ năng.</string>
-<string name="guide_assist_where">Cài đặt › Quyền › Điều khiển từ PC › Dùng chuột và bàn phím PC của bạn</string>
+<string name="guide_assist_where">Cài đặt › Quyền truy cập › Cấp độ quyền › Assist</string>
 <string name="guide_assist_needs">Đã bật dịch vụ Trợ năng</string>
 <string name="guide_assist_need_1">Đã bật dịch vụ Trợ năng G7 Link trong Cài đặt Android.</string>
-<string name="guide_assist_phone_1">Mở Cài đặt › Quyền › Điều khiển từ PC và chạm Cho phép dưới mục Dùng chuột và bàn phím PC của bạn.</string>
+<string name="guide_assist_phone_1">Mở Cài đặt › Quyền truy cập › Cấp độ quyền và chạm Cho phép dưới mục Assist.</string>
 <string name="guide_assist_pc_1">Bấm, kéo, cuộn và gõ bên trong cửa sổ phản chiếu điện thoại trên PC.</string>
 <string name="guide_assist_opt_1">Ngừng gõ: Kết thúc việc gõ từ bàn phím PC từ xa từ banner Trang chủ.</string>
 <string name="guide_assist_privacy">Gửi cử chỉ và văn bản từ PC đã ghép nối; không đọc nội dung màn hình hay mật khẩu.</string>
@@ -1093,13 +1102,14 @@
 <!-- 22. Elevated -->
 <string name="guide_elevated_title">Nâng cao</string>
 <string name="guide_elevated_summary">Chạm thật và phím thật, Luồng ứng dụng, đồng bộ bảng nhớ tạm nền và điều khiển trong cuộc gọi, thông qua Gỡ lỗi không dây.</string>
-<string name="guide_elevated_where">Cài đặt › Quyền › Điều khiển từ PC › Chạm thật và phím thật (Gỡ lỗi không dây)</string>
+<string name="guide_elevated_where">Cài đặt › Quyền truy cập › Cấp độ quyền › Elevated (Gỡ lỗi không dây)</string>
 <string name="guide_elevated_needs">Gỡ lỗi không dây</string>
 <string name="guide_elevated_need_1">Tùy chọn nhà phát triển và Gỡ lỗi không dây đã bật.</string>
-<string name="guide_elevated_phone_1">Mở Cài đặt › Quyền › Điều khiển từ PC và chạm Thiết lập dưới mục Chạm thật và phím thật.</string>
-<string name="guide_elevated_phone_2">Trong Gỡ lỗi không dây, chạm Ghép nối thiết bị bằng mã ghép nối và nhập mã 6 chữ số trong thông báo.</string>
+<string name="guide_elevated_phone_1">Mở Cài đặt › Quyền truy cập › Cấp độ quyền và chạm Thiết lập dưới mục Elevated.</string>
+<string name="guide_elevated_phone_2">Trong Gỡ lỗi không dây, chạm Ghép nối thiết bị bằng mã ghép nối. Nhập mã 6 chữ số trên PC (Ứng dụng › Ghép nối bằng mã trong G7 Link) hoặc trong thông báo.</string>
 <string name="guide_elevated_pc_1">Dùng Luồng ứng dụng, đồng bộ bảng nhớ tạm nền và nhập liệu độ trễ thấp từ PC.</string>
 <string name="guide_elevated_opt_1">Thiết lập / Tắt: Ghép nối hoặc dừng trình trợ giúp Gỡ lỗi không dây cục bộ.</string>
+<string name="guide_elevated_opt_2">Giữ điện thoại này kết nối: Tắt giới hạn 7 ngày của Android đối với máy tính được phép. Chúng vẫn được phép cho đến khi bạn xóa.</string>
 <string name="guide_elevated_privacy">Chạy cục bộ trên điện thoại này qua loopback ADB; không có máy chủ bên ngoài tham gia.</string>
 <string name="guide_elevated_limits">Lần ghép nối Gỡ lỗi không dây đầu tiên cần có Wi-Fi.</string>
 <!-- 23. Deck -->
@@ -1139,14 +1149,14 @@
 <!-- 26. Quick actions -->
 <string name="guide_quick_title">Thao tác nhanh</string>
 <string name="guide_quick_summary">Đổ chuông, Khóa hoặc Ngủ PC từ Trang chủ hoặc tiện ích màn hình chính, và điều khiển DND, đèn pin và độ sáng điện thoại từ PC.</string>
-<string name="guide_quick_where">Trang chủ › Thẻ PC đã ghép nối (và Cài đặt › Quyền › Điều khiển từ PC)</string>
+<string name="guide_quick_where">Trang chủ › Thẻ PC đã ghép nối (và Cài đặt › Quyền truy cập)</string>
 <string name="guide_quick_needs">Quyền truy cập Không làm phiền và quyền Độ sáng màn hình cho các nút bật/tắt PC-đến-điện thoại</string>
 <string name="guide_quick_need_1">Đổ chuông PC, Khóa PC, Ngủ PC và đèn pin điện thoại đều hoạt động không cần quyền bổ sung.</string>
 <string name="guide_quick_need_2">Không làm phiền và chế độ im lặng cần quyền truy cập Không làm phiền.</string>
 <string name="guide_quick_need_3">Điều khiển độ sáng điện thoại cần quyền Độ sáng màn hình hoặc Nâng cao.</string>
 <string name="guide_quick_phone_1">Dùng Đổ chuông PC, Khóa PC và Ngủ PC trên thẻ PC đã ghép nối ở Trang chủ hoặc thêm tiện ích thao tác nhanh PC.</string>
 <string name="guide_quick_pc_1">Bật/tắt DND, chuông, đèn pin, âm lượng và độ sáng điện thoại từ G7 Link trên PC.</string>
-<string name="guide_quick_opt_1">Không làm phiền / Độ sáng màn hình: Cấp trong Cài đặt › Quyền › Điều khiển từ PC.</string>
+<string name="guide_quick_opt_1">Không làm phiền / Độ sáng màn hình: Cấp trong Cài đặt › Quyền truy cập.</string>
 <string name="guide_quick_privacy">Lệnh được xác thực theo từng thiết bị qua TLS 1.3.</string>
 <string name="guide_quick_limits">Việc khóa và ngủ PC có thể bật/tắt theo từng điện thoại trong Cài đặt PC › Thiết bị.</string>
 <!-- 27. Connect over mobile data -->
@@ -1154,7 +1164,7 @@
 <string name="guide_away_summary">Luôn kết nối với PC qua dữ liệu di động khi không có Wi-Fi, hoặc kết nối qua cáp USB.</string>
 <string name="guide_away_where">Cài đặt › Thiết bị › Kết nối qua dữ liệu di động</string>
 <string name="guide_away_needs">Pin không bị hạn chế, đã bật Kết nối qua dữ liệu di động</string>
-<string name="guide_away_need_1">Pin không bị hạn chế trong Cài đặt › Quyền › Nền &amp; pin.</string>
+<string name="guide_away_need_1">Pin không bị hạn chế trong Cài đặt › Kết nối › Luôn truy cập được trong nền.</string>
 <string name="guide_away_need_2">Đã bật Kết nối qua dữ liệu di động trong Cài đặt › Thiết bị.</string>
 <string name="guide_away_phone_1">Bật Kết nối qua dữ liệu di động trong Cài đặt › Thiết bị.</string>
 <string name="guide_away_pc_1">Thẻ PC hiển thị Đã kết nối khi ở xa hoặc Trên USB tùy theo liên kết đang hoạt động.</string>
@@ -1164,11 +1174,11 @@
 <!-- 28. Connection Doctor -->
 <string name="guide_doctor_title">Connection Doctor</string>
 <string name="guide_doctor_summary">Kiểm tra cài đặt pin nền, đánh thức Companion Device và quyền truy cập mạng cục bộ để điện thoại luôn có thể được kết nối.</string>
-<string name="guide_doctor_where">Cài đặt › Quyền › Nền &amp; pin</string>
+<string name="guide_doctor_where">Cài đặt › Kết nối › Luôn truy cập được trong nền</string>
 <string name="guide_doctor_needs">Pin không bị hạn chế</string>
 <string name="guide_doctor_need_1">Đã bật sử dụng pin nền không bị hạn chế.</string>
 <string name="guide_doctor_need_2">Tùy chọn: Đánh thức khi PC ở gần (Companion Device) đã được liên kết.</string>
-<string name="guide_doctor_phone_1">Mở Cài đặt › Quyền › Nền &amp; pin và cho phép sử dụng pin không bị hạn chế.</string>
+<string name="guide_doctor_phone_1">Mở Cài đặt › Kết nối › Luôn truy cập được trong nền và cho phép sử dụng pin không bị hạn chế.</string>
 <string name="guide_doctor_phone_2">Làm theo hướng dẫn pin của nhà sản xuất nếu hãng điện thoại của bạn hạn chế ứng dụng nền.</string>
 <string name="guide_doctor_pc_1">Mở Connection Doctor trên PC để kiểm tra độ trễ truyền, cổng và tình trạng liên kết.</string>
 <string name="guide_doctor_opt_1">Đánh thức khi PC ở gần: Liên kết PC để Android đánh thức G7 Link khi nằm trong phạm vi BLE.</string>

@@ -2426,6 +2426,13 @@ fn save_stored_state(
 /// Generates an ECDSA P-256 PKCS#8 keypair and a self-signed X.509 v3 DER certificate
 /// (`CN=LocalSend User`) using `ring`, returning the DER bytes and SHA-256 hex fingerprint.
 pub(crate) fn generate_self_signed_identity() -> Result<LocalSendIdentity> {
+    // CN = LocalSend User (2.5.4.3)
+    self_signed_identity(&[(0x03, "LocalSend User")])
+}
+
+/// A new identity whose certificate has the names `names`: the last number of
+/// each one's OID (2.5.4.x), and its value.
+pub(crate) fn self_signed_identity(names: &[(u8, &str)]) -> Result<LocalSendIdentity> {
     let rng = SystemRandom::new();
     let pkcs8_doc = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng)
         .map_err(|_| Error::Internal("can't generate LocalSend ECDSA key".into()))?;
@@ -2442,9 +2449,14 @@ pub(crate) fn generate_self_signed_identity() -> Result<LocalSendIdentity> {
 
     // ecdsa-with-SHA256 (1.2.840.10045.4.3.2)
     let sig_alg = der_seq(&[der_tlv(0x06, &[0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02])]);
-    // CN = LocalSend User (2.5.4.3)
-    let cn_attr = der_seq(&[der_tlv(0x06, &[0x55, 0x04, 0x03]), der_tlv(0x0C, b"LocalSend User")]);
-    let name = der_seq(&[der_tlv(0x31, &cn_attr)]);
+    let name: Vec<Vec<u8>> = names
+        .iter()
+        .map(|(attribute, value)| {
+            let oid = der_tlv(0x06, &[0x55, 0x04, *attribute]);
+            der_tlv(0x31, &der_seq(&[oid, der_tlv(0x0C, value.as_bytes())]))
+        })
+        .collect();
+    let name = der_seq(&name);
     // Validity: 2024-01-01 to 2036-01-01
     let validity = der_seq(&[der_tlv(0x17, b"240101000000Z"), der_tlv(0x17, b"360101000000Z")]);
     // SubjectPublicKeyInfo: id-ecPublicKey (1.2.840.10045.2.1) + prime256v1 (1.2.840.10045.3.1.7)

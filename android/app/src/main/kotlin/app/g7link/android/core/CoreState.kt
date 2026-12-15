@@ -577,8 +577,8 @@ data class CoreState(
             if (pairing == PairingState.Idle) this else copy(pairing = PairingState.Failed(event.failure))
         // PCs don't send notifications; nothing for the phone to show.
         is Event.NotificationsReset, is Event.NotificationPosted, is Event.NotificationRemoved -> this
-        // The updater acts on it (Core); nothing shows.
-        is Event.UpdateHint -> this
+        // The updater and Elevated act on these (Core); nothing shows.
+        is Event.UpdateHint, is Event.ElevatedRetry -> this
         // Shown on its card while it's offline (a connected one already speaks this version).
         is Event.PeerNeedsUpdate -> update(event.id) { if (it.online) it else it.copy(needsUpdate = true) }
         // Android shows its own "copied" confirmation; Core refreshes clipboardHistory/timeline/LocalSend/sendQueue on change.
@@ -718,6 +718,7 @@ internal fun Event.affectsCoreState(): Boolean = when (this) {
     is Event.BleKeysChanged,
     is Event.BleOutbound,
     is Event.UpdateHint,
+    is Event.ElevatedRetry,
     is Event.NotificationsReset,
     is Event.NotificationPosted,
     is Event.NotificationRemoved,

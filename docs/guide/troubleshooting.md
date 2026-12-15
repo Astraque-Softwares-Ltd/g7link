@@ -22,12 +22,12 @@ If G7 Link stays connected while the Android app is open on screen, but drops it
 
 ### Step 1: Allow Standard Android Background Access
 
-1. On your phone, open **G7 Link › Settings › Permissions › Background & battery**.
+1. On your phone, open **G7 Link › Settings › Connection › Stay reachable in the background**.
 2. Next to **Stay reachable in the background**, tap **Allow** and confirm Android's prompt to let G7 Link run without battery restrictions (`Unrestricted`).
 
 ### Step 2: Apply Your Phone Brand's Extra Battery Setting
 
-Several Android manufacturers add their own proprietary background task killers on top of standard Android. G7 Link detects your phone's manufacturer and shows the matching guide right inside **Settings › Permissions › Background & battery** (tap **Battery settings** there to jump directly to the system screen):
+Several Android manufacturers add their own proprietary background task killers on top of standard Android. G7 Link detects your phone's manufacturer and shows the matching guide right inside **Settings › Connection › Stay reachable in the background** (tap **Battery settings** there to jump directly to the system screen):
 
 | Phone Brand | Required Settings |
 | :--- | :--- |
@@ -55,7 +55,7 @@ When you download `G7Link-<version>-android.apk` in a mobile browser, Google Pla
 On Android 13 and newer, if you install an APK downloaded from a browser or GitHub Releases, Android disables the **Notification access** and **Accessibility** switches until you explicitly allow restricted settings for that app:
 
 1. Tap **Allow** on the **Show notifications on your PC** or **Use your PC's mouse and keyboard** row in G7 Link so Android sees that you tried to turn it on once.
-2. Return to G7 Link's **Settings › Permissions** and tap **App info** (or open **Android Settings › Apps › G7 Link**).
+2. Return to G7 Link's **Settings › Access** and tap **App info** (or open **Android Settings › Apps › G7 Link**).
 3. Tap the **three-dot menu** in the top-right corner of the App info screen and tap **Allow restricted settings**.
 4. Authenticate with your fingerprint, face, or PIN.
 5. Go back to G7 Link and tap **Allow** again. The switch can now be turned on normally.
@@ -65,8 +65,18 @@ On Android 13 and newer, if you install an APK downloaded from a browser or GitH
 ### The 6-Digit Pairing Code Notification Does Not Appear or Fails
 
 - **Keep the code dialog open on screen**: Android invalidates the 6-digit Wireless Debugging pairing code the moment you navigate away from the **Pair device with pairing code** dialog. Keep that dialog visible on screen, pull down your notification shade over it, tap **Enter code** on G7 Link's notification, and type the 6 digits there.
+- **If the phone says its code box had closed**: the code was never used, so it wasn't wrong. On Android 17 the dialog can close before you finish typing on the phone. Type the code on your PC instead: in G7 Link, open **Apps**, choose **Pair with a code**, open the dialog on the phone again and type the code it shows. Or plug the phone into the PC with **USB debugging** on, which needs no code.
 - **Make sure Wi-Fi is connected**: Android's built-in Wireless Debugging only runs while connected to a Wi-Fi network.
-- **If the phone says "The phone forgot G7 Link's pairing"**: If you tapped **Forget all** under Paired devices in Android's Wireless Debugging settings, open G7 Link's **Settings › Permissions › Control from your PC** and tap **Set up** to pair Wireless Debugging again.
+- **If the phone says "The phone forgot G7 Link's pairing"**: Android forgets a Wireless debugging pairing after 7 days. Pair again as below. From then on it lasts, as long as **Keep this phone connected** is on under **Settings › Access › Power level**. If you tapped **Forget all** under Paired devices in Android's Wireless Debugging settings, open G7 Link's **Settings › Access › Power level** and tap **Set up** to pair Wireless Debugging again.
+
+### The PC Says "Your Phone Forgot This PC"
+
+Wireless debugging on the phone no longer lets this PC's `adb` in, usually because Android forgot it after 7 days. The pop-up opens by itself, once each time that happens:
+
+1. On the phone, open **Developer options › Wireless debugging** and tap **Pair device with pairing code**. Leave that dialog open.
+2. Type its 6 digits into the pop-up and press **Pair**. The PC finds the dialog on the network by itself. Only if it can't, it also asks for the port: the digits after the colon under **IP address & Port** in the dialog.
+
+`Elevated` then starts by itself. Plugging the phone into the PC with **USB debugging** allowed does the same without a code. If you closed the pop-up, open it again from **Apps › Pair with a code**. If it says this PC has no `adb`, install it first (for example `sudo apt install adb`).
 
 ### `Elevated` Stops After Turning Developer Options Off
 
@@ -76,7 +86,7 @@ On Android 13 and newer, if you install an APK downloaded from a browser or GitH
 
 Many banking apps refuse to run while **Developer options**, USB or Wireless Debugging, or an accessibility service is on, all of which `Elevated` and Assist use. G7 Link can switch them off while those apps are open:
 
-1. Open **Settings › Permissions › Control from your PC › Pause for banking apps** and tap **Choose apps**.
+1. Open **Settings › Access › Pause for banking apps** and tap **Choose apps**.
 2. Pick your banking and payment apps. G7 Link needs `Elevated` set up once, and usage access (tap **Allow** if it asks), to see which app is open.
 3. Open a banking app as usual. G7 Link turns off Developer options, debugging and its accessibility service while it's open, and turns back on exactly what was on when you leave. A notification shows while it's paused, with **Turn back on**.
 
@@ -96,7 +106,7 @@ If plugging your phone into your PC with a USB cable does not trigger USB auto-p
 
 ### Mirroring Is View-Only (Mouse Clicks Do Nothing)
 
-- At the `Standard` power level, Android does not allow apps to inject touch or key events into other apps. To control your phone with your PC mouse and keyboard during mirroring, enable either **`Assist`** (**Settings › Permissions › Control from your PC › Use your PC's mouse and keyboard**) or **`Elevated`** (**Real touch and keys (Wireless debugging)**) on your phone.
+- At the `Standard` power level, Android does not allow apps to inject touch or key events into other apps. To control your phone with your PC mouse and keyboard during mirroring, enable either **`Assist`** (**Settings › Access › Power level › Assist**) or **`Elevated`** (**Settings › Access › Power level › Elevated**) on your phone.
 - **On Xiaomi, Redmi and POCO phones with `Elevated`:** if the picture works but clicks and typing do nothing, and no banner asks you to turn on control, open **Developer options** and turn on **USB debugging (Security settings)**. The phone blocks simulated input without it.
 
 ### Mirror Window Shows a Black Screen

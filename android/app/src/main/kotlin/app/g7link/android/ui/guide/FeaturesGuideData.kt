@@ -916,6 +916,7 @@ object FeaturesGuideCatalog {
             ),
             optionsExplainedResIds = listOf(
                 R.string.guide_elevated_opt_1,
+                R.string.guide_elevated_opt_2,
             ),
             dataAndPrivacyRes = R.string.guide_elevated_privacy,
             limitsRes = R.string.guide_elevated_limits,

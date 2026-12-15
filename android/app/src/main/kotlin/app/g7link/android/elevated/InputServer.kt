@@ -38,6 +38,9 @@ import kotlin.concurrent.thread
  * the app there and streams the display's video back on that connection
  * (see [AppDisplay]); a `K` line asks for a keyframe; closing the
  * connection closes the window.
+ *
+ * One whose first line is `I` gets the bytes of the image copied last, after
+ * the control connection was told `CLIPIMG`, and ends with them.
  */
 /**
  * Compiles G7 Link ahead of time from its startup profile, as Android does
@@ -284,6 +287,45 @@ object InputServer {
     }
 
     @Volatile private var lastSentClipKey: String? = null
+
+    /** The image copied last, for the connection that asks for its bytes. */
+    @Volatile private var copiedImage: android.net.Uri? = null
+
+    /**
+     * The picture in [clip], when an app copied one: another app's content on
+     * this user's side of the phone. The shell may read it, since it was
+     * handed the clip.
+     */
+    private fun imageIn(clip: android.content.ClipData): android.net.Uri? {
+        val desc = clip.description ?: return null
+        if ((0 until desc.mimeTypeCount).none { desc.getMimeType(it)?.startsWith("image/") == true }) return null
+        return (0 until clip.itemCount).firstNotNullOfOrNull { i ->
+            clip.getItemAt(i).uri?.takeIf { isReadableImageUri(it.scheme, it.encodedAuthority, PKG) }
+        }
+    }
+
+    /** Whether the helper reads a copied picture at `scheme://authority`: not a file, another user's, or the app's own. */
+    internal fun isReadableImageUri(scheme: String?, authority: String?, ownPackage: String): Boolean =
+        scheme == "content" && !authority.isNullOrEmpty() && '@' !in authority &&
+            authority != ownPackage && !authority.startsWith("$ownPackage.")
+
+    /** Streams the image copied last, read as the shell (`content read`). */
+    private fun streamCopiedImage(out: java.io.OutputStream) {
+        val uri = copiedImage ?: return
+        val reader = ProcessBuilder("content", "read", "--uri", uri.toString())
+            .redirectError(java.io.File("/dev/null"))
+            .start()
+        try {
+            reader.outputStream.close()
+            reader.inputStream.copyTo(out, 64 * 1024)
+            out.flush()
+        } catch (_: java.io.IOException) {
+            // The app had enough, or went away.
+        } finally {
+            reader.destroy()
+        }
+    }
+
     private val clipExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "g7link-clip-watcher").apply { isDaemon = true }
     }
@@ -336,6 +378,17 @@ object InputServer {
                     }
                     return@runCatching
                 }
+                if (isSensitive) return@runCatching
+                val image = imageIn(clip) ?: return@runCatching
+                // The same picture copied again is a new copy; the listener firing twice for one isn't.
+                val key = "\u0000image ${desc?.timestamp} $image"
+                if (key == lastSentClipKey) return@runCatching
+                lastSentClipKey = key
+                copiedImage = image
+                synchronized(out) {
+                    out.write("CLIPIMG\n")
+                    out.flush()
+                }
             }
         }
     }
@@ -379,6 +432,7 @@ object InputServer {
             client.soTimeout = 0
             if (first != null && first.startsWith("V ")) return appWindow(client, first, reader)
             if (first == "A") return streamDeviceAudio(client.getOutputStream())
+            if (first == "I") return streamCopiedImage(client.getOutputStream())
             val writer = java.io.OutputStreamWriter(client.getOutputStream(), Charsets.UTF_8)
             controlOut = writer
             blockedReported = false
@@ -1128,7 +1182,7 @@ object InputServer {
                 val v = cmd.removePrefix(BRIGHTNESS_PREFIX).toIntOrNull()
                 return v != null && v in 0..255
             }
-            return false
+            return isAdbExpiryCommand(cmd)
         }
 
         /** The only shell commands the app may run through this. */

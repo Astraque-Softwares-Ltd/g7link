@@ -79,7 +79,7 @@
     <string name="elevated_waiting_unreachable">La depuración inalámbrica está activada, pero G7 Link aún no la alcanza. Sigue intentándolo, y un PC conectado también puede iniciarla.</string>
     <string name="elevated_starting">Iniciando…</string>
     <string name="elevated_failed">No se pudo iniciar. Comprueba que la depuración inalámbrica esté activada e inténtalo de nuevo.</string>
-    <string name="elevated_not_paired">El teléfono ha olvidado el emparejamiento de G7 Link. Configúralo de nuevo.</string>
+    <string name="elevated_not_paired">El teléfono ha olvidado el emparejamiento de G7 Link: Android lo hace a los 7 días. Configúralo de nuevo. Con Mantener este teléfono conectado activado, dura.</string>
     <string name="elevated_start_with">Iniciar con</string>
     <string name="elevated_method_wireless">Inalámbrico</string>
 
@@ -94,17 +94,24 @@
     <string name="elevated_shizuku_root">Shizuku se ejecuta con root y Elevated solo inicia su componente auxiliar como usuario shell. Inicia Shizuku mediante depuración inalámbrica o usa root.</string>
     <string name="elevated_open_shizuku">Abrir Shizuku</string>
     <string name="elevated_turn_off">Desactivar</string>
+    <string name="elevated_keep">Mantener este teléfono conectado</string>
+    <string name="elevated_keep_text">Android olvida los ordenadores que permites a los 7 días. Con esto activado, siguen permitidos hasta que los quites.</string>
+    <string name="elevated_keep_notice_title">Elevated ahora sigue conectado</string>
+    <string name="elevated_keep_notice">G7 Link ha desactivado el límite de 7 días de Android: los ordenadores a los que permites depurar este teléfono siguen permitidos hasta que los quites. Toca para cambiarlo.</string>
     <string name="elevated_try_again">Reintentar</string>
     <string name="elevated_steps_title">Configurar la depuración inalámbrica</string>
-    <string name="elevated_steps">Los códigos únicos en las notificaciones que Android oculta como sensibles también llegan a tu PC.\n\n1. Activa Opciones de desarrollador: en Ajustes › Acerca del teléfono, toca Número de compilación 7 veces.\n2. En Opciones de desarrollador, activa la depuración inalámbrica (con Wi-Fi), ábrela y toca Emparejar dispositivo con código de emparejamiento.\n3. Escribe el código de 6 dígitos en la notificación de G7 Link, sin cerrar el código.</string>
+    <string name="elevated_steps">Los códigos únicos en las notificaciones que Android oculta como sensibles también llegan a tu PC.\n\n1. Activa Opciones de desarrollador: en Ajustes › Acerca del teléfono, toca Número de compilación 7 veces.\n2. En Opciones de desarrollador, activa la depuración inalámbrica (con Wi-Fi), ábrela y toca Emparejar dispositivo con código de emparejamiento.\n3. Escribe el código de 6 dígitos en la notificación de G7 Link, sin cerrar el código.\n\nDespués, G7 Link desactiva el límite de 7 días de Android, así que los ordenadores que permites siguen permitidos hasta que los quites. Puedes cambiarlo en Elevated, con Mantener este teléfono conectado.</string>
+    <string name="elevated_steps_pc">Los códigos únicos en las notificaciones que Android oculta como sensibles también llegan a tu PC.\n\n1. Activa Opciones de desarrollador: en Ajustes › Acerca del teléfono, toca Número de compilación 7 veces.\n2. En Opciones de desarrollador, activa la depuración inalámbrica (con Wi-Fi), ábrela y toca Emparejar dispositivo con código de emparejamiento. Deja el código en la pantalla.\n3. En tu PC, abre Apps en G7 Link, elige Pair with a code y escribe allí el código. En el teléfono, el código puede cerrarse antes de que lo escribas.\n\nSin código: activa la depuración USB en Opciones de desarrollador, conecta el teléfono al PC y permítelo.\n\nDespués, G7 Link desactiva el límite de 7 días de Android, así que los ordenadores que permites siguen permitidos hasta que los quites. Puedes cambiarlo en Elevated, con Mantener este teléfono conectado.</string>
     <string name="elevated_open_developer">Abrir opciones de desarrollador</string>
     <string name="elevated_pair_title">Emparejar G7 Link con depuración inalámbrica</string>
     <string name="elevated_pair_text">En Depuración inalámbrica, toca Emparejar dispositivo con código de emparejamiento y escribe el código aquí.</string>
+    <string name="elevated_pair_text_pc">En Depuración inalámbrica, toca Emparejar dispositivo con código de emparejamiento y deja el código en la pantalla. Escríbelo en tu PC: Apps › Pair with a code en G7 Link. Aquí también funciona mientras el código siga a la vista.</string>
     <string name="elevated_pair_action">Introducir código</string>
     <string name="elevated_pair_collapsed">Desliza esta notificación hacia abajo y toca Introducir código.</string>
+    <string name="elevated_pair_collapsed_pc">Escribe el código en tu PC: Apps › Pair with a code en G7 Link.</string>
     <string name="elevated_pair_hint">Código de emparejamiento de 6 dígitos</string>
     <string name="elevated_pairing">Emparejando…</string>
-    <string name="elevated_no_dialog">No se muestra el código de emparejamiento. En Depuración inalámbrica, toca Emparejar dispositivo con código de emparejamiento y escríbelo aquí.</string>
+    <string name="elevated_no_dialog">El cuadro del código del teléfono ya se había cerrado, así que el código no se usó. Ábrelo de nuevo y déjalo abierto. Escribe el código nuevo aquí o en tu PC: Apps › Pair with a code en G7 Link. Con un cable al PC no necesitas código.</string>
     <string name="elevated_wrong_code">Ese código no funcionó. Compruébalo y escríbelo nuevamente.</string>
     <string name="channel_mirroring">Compartir pantalla</string>
     <string name="channel_mirror_requests">Solicitudes para compartir pantalla</string>
@@ -173,6 +180,8 @@
     <string name="clipboard_history_clear">Borrar historial</string>
     <string name="clipboard_history_done">Listo</string>
     <string name="settings_clipboard_title">Portapapeles</string>
+    <string name="clip_auto_on">Lo que copias en este teléfono llega solo a tu PC.</string>
+    <string name="clip_auto_off">Ahora mismo, lo que copias en este teléfono no se envía solo. Después de copiar, toca Enviar portapapeles en la notificación de G7 Link.</string>
     <string name="settings_clipboard_passwords">Sincronizar contraseñas copiadas</string>
     <string name="settings_clipboard_passwords_hint">También envía lo que los gestores de contraseñas marcan como privado. Se elimina del portapapeles del PC al cabo de un minuto y nunca se guarda en el historial.</string>
     <string name="settings_clipboard_suggestions">Sugerir acciones para texto copiado</string>
@@ -786,6 +795,8 @@
     <string name="walkthrough_power_assist_title">Assist</string>
     <string name="walkthrough_power_elevated_title">Elevated</string>
 
+    <string name="settings_access">Acceso</string>
+    <string name="settings_connection">Conexión</string>
     <string name="walkthrough_done_power_label">Nivel de acceso</string>
 
     <!-- Features Guide Chrome -->
@@ -841,12 +852,12 @@
     <!-- 1. Notifications -->
     <string name="guide_notif_title">Notificaciones</string>
     <string name="guide_notif_summary">Mira las notificaciones del teléfono en tu PC, descártalas o responde directamente.</string>
-    <string name="guide_notif_where">Ajustes › Permisos › Notificaciones</string>
+    <string name="guide_notif_where">Ajustes › Acceso › Mostrar notificaciones en tu PC</string>
     <string name="guide_notif_needs">Acceso a notificaciones e interruptor Notificaciones activado para el PC</string>
     <string name="guide_notif_need_1">Acceso a notificaciones de Android habilitado para G7 Link.</string>
     <string name="guide_notif_need_2">En Android 13 o posterior, activa Permitir ajustes restringidos en Información de la aplicación si se instaló desde un archivo.</string>
     <string name="guide_notif_need_3">PC emparejado y conectado.</string>
-    <string name="guide_notif_phone_1">Abre Ajustes › Permisos › Notificaciones y toca Permitir.</string>
+    <string name="guide_notif_phone_1">Abre Ajustes › Acceso › Mostrar notificaciones en tu PC y toca Permitir.</string>
     <string name="guide_notif_phone_2">Activa G7 Link en Acceso a notificaciones de Android.</string>
     <string name="guide_notif_pc_1">Consulta las notificaciones del teléfono en el centro de notificaciones del PC o en la ventana de G7 Link.</string>
     <string name="guide_notif_pc_2">Escribe una respuesta en la tarjeta y pulsa Enviar, o descártala para borrarla en ambos dispositivos.</string>
@@ -858,11 +869,11 @@
     <!-- 2. Calls -->
     <string name="guide_calls_title">Llamadas</string>
     <string name="guide_calls_summary">Mira las llamadas entrantes en tu PC, respóndelas o recházalas y marca números desde el ordenador.</string>
-    <string name="guide_calls_where">Ajustes › Permisos › Llamadas, contactos y mensajes</string>
+    <string name="guide_calls_where">Ajustes › Acceso › Llamadas en tu PC</string>
     <string name="guide_calls_needs">Permisos de teléfono, registro de llamadas y contactos</string>
     <string name="guide_calls_need_1">Permisos de Teléfono y Registro de llamadas concedidos en Android.</string>
     <string name="guide_calls_need_2">Permiso de Contactos concedido para mostrar los nombres y las fotos de quien llama.</string>
-    <string name="guide_calls_phone_1">Abre Ajustes › Permisos › Llamadas, contactos y mensajes y toca Permitir.</string>
+    <string name="guide_calls_phone_1">Abre Ajustes › Acceso › Llamadas en tu PC y toca Permitir.</string>
     <string name="guide_calls_phone_2">Usa la notificación de llamada activa para los controles Silenciar, Altavoz y Colgar.</string>
     <string name="guide_calls_pc_1">Responde, rechaza o contesta con un SMS desde el aviso de llamada entrante en tu PC.</string>
     <string name="guide_calls_pc_2">Abre Llamadas en tu PC para consultar el historial de llamadas o marcar un número.</string>
@@ -889,11 +900,11 @@
     <!-- 4. Messages -->
     <string name="guide_sms_title">Mensajes</string>
     <string name="guide_sms_summary">Lee conversaciones, consulta archivos adjuntos MMS y envía mensajes de texto desde tu PC.</string>
-    <string name="guide_sms_where">Ajustes › Permisos › Llamadas, contactos y mensajes</string>
+    <string name="guide_sms_where">Ajustes › Acceso › Enviar mensajes desde tu PC</string>
     <string name="guide_sms_needs">Permisos de SMS y contactos</string>
     <string name="guide_sms_need_1">Permiso de SMS concedido en Android.</string>
     <string name="guide_sms_need_2">Permiso de contactos concedido para mostrar nombres y avatares de los contactos.</string>
-    <string name="guide_sms_phone_1">Abre Ajustes › Permisos › Llamadas, contactos y mensajes y permite Enviar mensajes desde tu PC y Contactos.</string>
+    <string name="guide_sms_phone_1">Abre Ajustes › Acceso y permite Enviar mensajes desde tu PC y Contactos.</string>
     <string name="guide_sms_pc_1">Abre Mensajes en tu PC para leer conversaciones o enviar respuestas SMS y MMS.</string>
     <string name="guide_sms_opt_1">Permitir/Administrar: abre los ajustes de permisos de Android para SMS y contactos.</string>
     <string name="guide_sms_opt_2">Caché de mensajes: borra los archivos MMS temporales en Ajustes › Funciones y datos › Datos y almacenamiento.</string>
@@ -907,14 +918,14 @@
     <string name="guide_clip_needs">PC emparejado; Elevated para sincronizar automáticamente del teléfono al PC en segundo plano</string>
     <string name="guide_clip_need_1">La sincronización del portapapeles de PC a teléfono y el recuadro Enviar portapapeles funcionan de inmediato.</string>
     <string name="guide_clip_need_2">Elevated añade la sincronización automática del portapapeles del teléfono al PC.</string>
-    <string name="guide_clip_phone_1">Copia texto o una imagen en tu teléfono y luego abre G7 Link o toca el recuadro Enviar portapapeles.</string>
+    <string name="guide_clip_phone_1">Copia texto o una imagen en tu teléfono. Con Elevated se envía solo; sin él, toca Enviar portapapeles en la notificación, en Ajustes rápidos o en Inicio.</string>
     <string name="guide_clip_phone_2">Toca Historial del portapapeles en Inicio para ver, fijar, copiar o eliminar elementos recientes.</string>
     <string name="guide_clip_pc_1">Copia texto o una imagen en tu PC para enviarlos al portapapeles de tu teléfono.</string>
     <string name="guide_clip_opt_1">Mostrar/Ocultar: oculta o muestra la vista previa del último elemento copiado en Inicio.</string>
     <string name="guide_clip_opt_2">Fijar: mantiene un elemento en la parte superior del historial de 50 elementos.</string>
     <string name="guide_clip_opt_3">Sugerir acciones para texto copiado: ofrece abrir enlaces, mapas o números desde tu PC.</string>
     <string name="guide_clip_privacy">El historial del portapapeles está cifrado en el disco y excluye los elementos que los gestores de contraseñas marcan como confidenciales.</string>
-    <string name="guide_clip_limits">En Android 10 o posterior, no se puede leer el portapapeles en segundo plano sin Elevated o sin tocar Enviar portapapeles.</string>
+    <string name="guide_clip_limits">Android solo permite que una app lea el portapapeles mientras está en primer plano. Sin Elevated, toca Enviar portapapeles después de copiar.</string>
 
     <!-- 6. Send clipboard -->
     <string name="guide_tile_title">Enviar portapapeles</string>
@@ -975,11 +986,11 @@
     <!-- 10. Storage in File Explorer -->
     <string name="guide_storage_title">Almacenamiento en el Explorador de archivos</string>
     <string name="guide_storage_summary">Explora el almacenamiento compartido de este teléfono o las carpetas seleccionadas en el Explorador de archivos de Windows.</string>
-    <string name="guide_storage_where">Ajustes › Permisos › Fotos y vídeos (y Ajustes › Dispositivos)</string>
+    <string name="guide_storage_where">Ajustes › Acceso › Acceso a todos los archivos (y Ajustes › PC)</string>
     <string name="guide_storage_needs">Acceso a todos los archivos o a carpetas seleccionadas, y acceso al almacenamiento activado para cada PC</string>
-    <string name="guide_storage_need_1">Acceso a todos los archivos o a las carpetas seleccionadas en Ajustes › Permisos › Fotos y vídeos.</string>
+    <string name="guide_storage_need_1">Acceso a todos los archivos o a las carpetas seleccionadas en Ajustes › Acceso.</string>
     <string name="guide_storage_need_2">Explorar el almacenamiento de este teléfono en el Explorador de archivos activado para el PC en Ajustes › Dispositivos.</string>
-    <string name="guide_storage_phone_1">Concede acceso a todos los archivos o elige carpetas en Ajustes › Permisos › Fotos y vídeos.</string>
+    <string name="guide_storage_phone_1">Concede acceso a todos los archivos o elige carpetas en Ajustes › Acceso.</string>
     <string name="guide_storage_phone_2">Activa el interruptor de almacenamiento para tu PC en Ajustes › Dispositivos.</string>
     <string name="guide_storage_pc_1">Abre el almacenamiento de tu teléfono desde G7 Link o el Explorador de archivos de Windows en tu PC.</string>
     <string name="guide_storage_opt_1">Acceso a todos los archivos/Solo carpetas seleccionadas: comparte el almacenamiento completo o solo las carpetas SAF elegidas.</string>
@@ -1001,10 +1012,10 @@
     <!-- 12. Photos -->
     <string name="guide_photos_title">Fotos</string>
     <string name="guide_photos_summary">Explora las fotos, capturas de pantalla y vídeos de tu teléfono en tu PC y guarda los originales en resolución completa.</string>
-    <string name="guide_photos_where">Ajustes › Permisos › Fotos y vídeos</string>
+    <string name="guide_photos_where">Ajustes › Acceso › Fotos y vídeos en tu PC</string>
     <string name="guide_photos_needs">Permiso de fotos y vídeos</string>
     <string name="guide_photos_need_1">Permiso de fotos y vídeos concedido en Android.</string>
-    <string name="guide_photos_phone_1">Abre Ajustes › Permisos › Fotos y vídeos y toca Permitir.</string>
+    <string name="guide_photos_phone_1">Abre Ajustes › Acceso › Fotos y vídeos en tu PC y toca Permitir.</string>
     <string name="guide_photos_pc_1">Abre Fotos en tu PC para explorar las miniaturas y copiar o guardar los originales.</string>
     <string name="guide_photos_opt_1">Permitir todo: concede acceso completo a la galería cuando el acceso parcial a las fotos está activo en Android 14 o posterior.</string>
     <string name="guide_photos_privacy">Las miniaturas se generan localmente en tu teléfono cuando se necesitan.</string>
@@ -1037,7 +1048,7 @@
     <!-- 15. Screen mirroring -->
     <string name="guide_mirror_title">Duplicación de pantalla</string>
     <string name="guide_mirror_summary">Transmite la pantalla y el audio interno de tu teléfono a una ventana de tu PC, o ve la pantalla de tu PC en tu teléfono.</string>
-    <string name="guide_mirror_where">Ajustes › Permisos › Control desde tu PC (o Inicio › Controlar PC)</string>
+    <string name="guide_mirror_where">Ajustes › Acceso › Nivel de acceso (o Inicio › Controlar PC)</string>
     <string name="guide_mirror_needs">PC emparejado y conectado; Assist o Elevated para controlar con el ratón y el teclado</string>
     <string name="guide_mirror_need_1">PC emparejado y conectado.</string>
     <string name="guide_mirror_need_2">Opcional: Assist (accesibilidad) o Elevated para controlar el teléfono con el ratón y el teclado del PC.</string>
@@ -1051,11 +1062,11 @@
     <!-- 16. App streams -->
     <string name="guide_apps_title">Transmisiones de aplicaciones</string>
     <string name="guide_apps_summary">Abre aplicaciones de Android individuales en ventanas propias en tu PC mientras la pantalla de tu teléfono sigue siendo independiente.</string>
-    <string name="guide_apps_where">Ajustes › Permisos › Control desde tu PC › Pulsaciones y teclas reales (depuración inalámbrica)</string>
+    <string name="guide_apps_where">Ajustes › Acceso › Nivel de acceso › Elevated (depuración inalámbrica)</string>
     <string name="guide_apps_needs">Elevated (depuración inalámbrica)</string>
     <string name="guide_apps_need_1">Elevated, configurado mediante depuración inalámbrica.</string>
     <string name="guide_apps_need_2">PC emparejado y conectado.</string>
-    <string name="guide_apps_phone_1">Configura la depuración inalámbrica en Ajustes › Permisos › Control desde tu PC.</string>
+    <string name="guide_apps_phone_1">Configura la depuración inalámbrica en Ajustes › Acceso › Nivel de acceso.</string>
     <string name="guide_apps_pc_1">Abre Transmisiones de aplicaciones en tu PC y haz clic en una aplicación del teléfono para iniciarla en su propia ventana.</string>
     <string name="guide_apps_opt_1">Cerrar todo: cierra todas las ventanas activas de aplicaciones de pantalla virtual desde el banner de Inicio.</string>
     <string name="guide_apps_privacy">Las ventanas de aplicaciones se transmiten a través de TLS 1.3 desde una pantalla virtual local en este teléfono.</string>
@@ -1114,10 +1125,10 @@
     <!-- 21. Assist -->
     <string name="guide_assist_title">Assist</string>
     <string name="guide_assist_summary">Permite que el ratón y el teclado de tu PC toquen, deslicen y escriban en este teléfono mediante el servicio de accesibilidad.</string>
-    <string name="guide_assist_where">Ajustes › Permisos › Control desde tu PC › Usar el ratón y el teclado del PC</string>
+    <string name="guide_assist_where">Ajustes › Acceso › Nivel de acceso › Assist</string>
     <string name="guide_assist_needs">Servicio de accesibilidad habilitado</string>
     <string name="guide_assist_need_1">Servicio de accesibilidad de G7 Link activado en los ajustes de Android.</string>
-    <string name="guide_assist_phone_1">Abre Ajustes › Permisos › Control desde tu PC y toca Permitir bajo Usar el ratón y el teclado del PC.</string>
+    <string name="guide_assist_phone_1">Abre Ajustes › Acceso › Nivel de acceso y toca Permitir bajo Assist.</string>
     <string name="guide_assist_pc_1">Haz clic, arrastra, desplázate y escribe dentro de la ventana de duplicación del teléfono en tu PC.</string>
     <string name="guide_assist_opt_1">Dejar de escribir: finaliza la escritura remota con el teclado del PC desde el banner de Inicio.</string>
     <string name="guide_assist_privacy">Introduce gestos y texto desde tu PC emparejado; no lee el contenido de la pantalla ni las contraseñas.</string>
@@ -1126,13 +1137,14 @@
     <!-- 22. Elevated -->
     <string name="guide_elevated_title">Elevated</string>
     <string name="guide_elevated_summary">Pulsaciones y teclas reales, transmisiones de aplicaciones, sincronización del portapapeles en segundo plano y controles de llamadas mediante depuración inalámbrica.</string>
-    <string name="guide_elevated_where">Ajustes › Permisos › Control desde tu PC › Pulsaciones y teclas reales (depuración inalámbrica)</string>
+    <string name="guide_elevated_where">Ajustes › Acceso › Nivel de acceso › Elevated (depuración inalámbrica)</string>
     <string name="guide_elevated_needs">Depuración inalámbrica</string>
     <string name="guide_elevated_need_1">Opciones de desarrollador y depuración inalámbrica activadas.</string>
-    <string name="guide_elevated_phone_1">Abre Ajustes › Permisos › Control desde tu PC y toca Configurar en Pulsaciones y teclas reales.</string>
-    <string name="guide_elevated_phone_2">En Depuración inalámbrica, toca Emparejar dispositivo con código de emparejamiento e introduce el código de 6 dígitos en la notificación.</string>
+    <string name="guide_elevated_phone_1">Abre Ajustes › Acceso › Nivel de acceso y toca Configurar en Elevated.</string>
+    <string name="guide_elevated_phone_2">En Depuración inalámbrica, toca Emparejar dispositivo con código de emparejamiento. Introduce el código de 6 dígitos en tu PC (Apps › Pair with a code en G7 Link) o en la notificación.</string>
     <string name="guide_elevated_pc_1">Usa transmisiones de aplicaciones, sincronización del portapapeles en segundo plano y entrada de baja latencia desde tu PC.</string>
     <string name="guide_elevated_opt_1">Configurar / Desactivar: empareja o detiene el componente local de depuración inalámbrica.</string>
+    <string name="guide_elevated_opt_2">Mantener este teléfono conectado: desactiva el límite de 7 días de Android para los ordenadores permitidos. Siguen permitidos hasta que los quites.</string>
     <string name="guide_elevated_privacy">Se ejecuta localmente en este teléfono a través de ADB de bucle invertido; no hay ningún servidor externo involucrado.</string>
     <string name="guide_elevated_limits">El emparejamiento de depuración inalámbrica por primera vez requiere Wi-Fi.</string>
 
@@ -1176,14 +1188,14 @@
     <!-- 26. Quick actions -->
     <string name="guide_quick_title">Acciones rápidas</string>
     <string name="guide_quick_summary">Haz sonar, bloquea o suspende tu PC desde Inicio o desde el widget de la pantalla de inicio; controla No molestar, la linterna y el brillo del teléfono desde tu PC.</string>
-    <string name="guide_quick_where">Inicio › Tarjeta del PC emparejado (y Ajustes › Permisos › Control desde tu PC)</string>
+    <string name="guide_quick_where">Inicio › Tarjeta del PC emparejado (y Ajustes › Acceso)</string>
     <string name="guide_quick_needs">Acceso a No molestar y permiso de brillo de pantalla para los controles del teléfono desde el PC</string>
     <string name="guide_quick_need_1">Hacer sonar el PC, bloquearlo, suspenderlo y usar la linterna del teléfono no requieren permisos adicionales.</string>
     <string name="guide_quick_need_2">No molestar y el modo silencioso requieren acceso a No molestar.</string>
     <string name="guide_quick_need_3">El control del brillo del teléfono requiere el permiso de brillo de pantalla o Elevated.</string>
     <string name="guide_quick_phone_1">Usa Hacer sonar el PC, Bloquear PC y Suspender en la tarjeta del PC emparejado en Inicio, o añade el widget de acciones rápidas del PC.</string>
     <string name="guide_quick_pc_1">Controla No molestar, el timbre, la linterna, el volumen y el brillo del teléfono desde G7 Link en tu PC.</string>
-    <string name="guide_quick_opt_1">No molestar / Brillo de pantalla: concédelos en Ajustes › Permisos › Control desde tu PC.</string>
+    <string name="guide_quick_opt_1">No molestar / Brillo de pantalla: concédelos en Ajustes › Acceso.</string>
     <string name="guide_quick_privacy">Los comandos se autentican por dispositivo a través de TLS 1.3.</string>
     <string name="guide_quick_limits">El bloqueo y la suspensión del PC se pueden activar o desactivar para cada teléfono en Ajustes › Dispositivos del PC.</string>
 
@@ -1192,7 +1204,7 @@
     <string name="guide_away_summary">Mantente conectado a tu PC mediante datos móviles cuando no tengas Wi-Fi, o conéctate mediante un cable USB.</string>
     <string name="guide_away_where">Ajustes › Dispositivos › Conectar mediante datos móviles</string>
     <string name="guide_away_needs">Batería sin restricciones y Conectar mediante datos móviles activado</string>
-    <string name="guide_away_need_1">Batería sin restricciones en Ajustes › Permisos › Segundo plano y batería.</string>
+    <string name="guide_away_need_1">Batería sin restricciones en Ajustes › Conexión › Mantente accesible en segundo plano.</string>
     <string name="guide_away_need_2">Conectar mediante datos móviles activado en Ajustes › Dispositivos.</string>
     <string name="guide_away_phone_1">Activa Conectar mediante datos móviles en Ajustes › Dispositivos.</string>
     <string name="guide_away_pc_1">La tarjeta de tu PC muestra Conectado mientras estás fuera o En USB según el enlace activo.</string>
@@ -1203,11 +1215,11 @@
     <!-- 28. Connection Doctor -->
     <string name="guide_doctor_title">Diagnóstico de conexión</string>
     <string name="guide_doctor_summary">Comprueba los ajustes de batería en segundo plano, la activación por dispositivo complementario y el acceso a la red local para que tu teléfono siga accesible.</string>
-    <string name="guide_doctor_where">Ajustes › Permisos › Segundo plano y batería</string>
+    <string name="guide_doctor_where">Ajustes › Conexión › Mantente accesible en segundo plano</string>
     <string name="guide_doctor_needs">Batería sin restricciones</string>
     <string name="guide_doctor_need_1">Uso de batería en segundo plano sin restricciones activado.</string>
     <string name="guide_doctor_need_2">Opcional: asociación de Activar cuando el PC esté cerca (dispositivo complementario).</string>
-    <string name="guide_doctor_phone_1">Abre Ajustes › Permisos › Segundo plano y batería y permite el uso de batería sin restricciones.</string>
+    <string name="guide_doctor_phone_1">Abre Ajustes › Conexión › Mantente accesible en segundo plano y permite el uso de batería sin restricciones.</string>
     <string name="guide_doctor_phone_2">Sigue la guía de batería del fabricante si tu teléfono restringe las aplicaciones en segundo plano.</string>
     <string name="guide_doctor_pc_1">Abre Diagnóstico de conexión en tu PC para comprobar la latencia del transporte, los puertos y el estado de la conexión.</string>
     <string name="guide_doctor_opt_1">Activar cuando el PC esté cerca: asocia tu PC para que Android active G7 Link cuando esté dentro del alcance BLE.</string>

@@ -3,9 +3,11 @@
 //! for apps that publish nothing on the accessibility bus, the window is all
 //! the PC can tell a phone about where its typing goes. Also every window,
 //! and bringing one forward (and minimizing it again), for a phone's reply
-//! into a session (`agents::reply`).
+//! into a session (`agents::reply`), and placing one of this app's own
+//! windows, which GNOME's Wayland lets no app do for itself.
 
-use std::sync::Mutex;
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 const SHELL: &str = "org.gnome.Shell";
@@ -27,6 +29,17 @@ const RECHECK: Duration = Duration::from_secs(30);
 /// A missing answer is asked about again sooner: the extension is off
 /// while the screen is locked, and back on unlock.
 const RECHECK_MISSING: Duration = Duration::from_secs(5);
+
+/// How long a window has to show at its new size before it's placed as it is.
+const PLACE_LIMIT: Duration = Duration::from_secs(2);
+const PLACE_STEP: Duration = Duration::from_millis(40);
+/// Between a placed window and the monitor's right edge.
+const EDGE_GAP: i32 = 12;
+/// GNOME's top bar, which the extension's list doesn't tell.
+const TOP_BAR: i32 = 32;
+
+/// The latest placement asked for each title: a newer one ends those before it.
+static PLACING: LazyLock<Mutex<HashMap<String, u64>>> = LazyLock::new(Mutex::default);
 
 static STATES: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
 
@@ -207,6 +220,98 @@ pub fn minimize(id: u64) -> bool {
     })
 }
 
+/// Where one of this app's windows goes, in the desktop's pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Spot {
+    /// Its monitor: left, top, width, height.
+    pub monitor: (i32, i32, i32, i32),
+    /// The window's size once it shows.
+    pub size: (i32, i32),
+    /// Its width before it changed shape: the right edge stays where it is.
+    /// `None` opens it at the monitor's right edge.
+    pub was_width: Option<i32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+struct Frame {
+    id: u32,
+    x: i32,
+    y: i32,
+    width: i32,
+}
+
+/// This process's window titled `title`, where the list puts it.
+fn own_frame(json: &str, pid: u32, title: &str) -> Option<Frame> {
+    let entries: Vec<serde_json::Value> = serde_json::from_str(json).ok()?;
+    entries
+        .into_iter()
+        .take(MAX_WINDOWS)
+        .find(|e| e["pid"].as_u64() == Some(u64::from(pid)) && e["title"].as_str() == Some(title))
+        .and_then(|e| serde_json::from_value(e).ok())
+}
+
+/// The window's new left and top. A window that changed shape grew or shrank
+/// from its left edge, so its right edge was at `x + was_width`.
+fn target(spot: &Spot, frame: &Frame) -> (i32, i32) {
+    let (left, top, monitor_width, monitor_height) = spot.monitor;
+    let (width, height) = spot.size;
+    let end = left.saturating_add(monitor_width);
+    let right = match spot.was_width {
+        Some(was) => frame.x.saturating_add(was),
+        None => end.saturating_sub(EDGE_GAP),
+    };
+    let x = right.saturating_sub(width).min(end.saturating_sub(width)).max(left);
+    let y = match spot.was_width {
+        Some(_) => frame.y,
+        None => {
+            let free = monitor_height.saturating_sub(TOP_BAR).saturating_sub(height).max(0);
+            top.saturating_add(TOP_BAR).saturating_add(free / 2)
+        }
+    };
+    (x, y)
+}
+
+/// Moves this app's window titled `title` to `spot` once it shows at its new
+/// size, on a thread of its own. Does nothing without the extension: the
+/// desktop's own place stands.
+pub fn place_own(title: String, spot: Spot) {
+    let turn = {
+        let mut placing = PLACING.lock().unwrap_or_else(|e| e.into_inner());
+        let turn = placing.entry(title.clone()).or_default();
+        *turn += 1;
+        *turn
+    };
+    let spawned = std::thread::Builder::new().name("place-window".into()).spawn(move || {
+        let latest =
+            || PLACING.lock().unwrap_or_else(|e| e.into_inner()).get(&title).is_some_and(|t| *t == turn);
+        let Some(conn) = session() else { return };
+        let deadline = Instant::now() + PLACE_LIMIT;
+        while latest() {
+            let Ok(reply) = conn.call_method(Some(SHELL), PATH, Some(INTERFACE), "List", &()) else { return };
+            let Ok(json) = reply.body().deserialize::<String>() else { return };
+            let late = Instant::now() >= deadline;
+            if let Some(frame) = own_frame(&json, std::process::id(), &title)
+                && (late || frame.width == spot.size.0)
+            {
+                let (x, y) = target(&spot, &frame);
+                if let Err(error) =
+                    conn.call_method(Some(SHELL), PATH, Some(INTERFACE), "Move", &(frame.id, x, y))
+                {
+                    tracing::debug!(%error, "the shell didn't place the window");
+                }
+                return;
+            }
+            if late {
+                return;
+            }
+            std::thread::sleep(PLACE_STEP);
+        }
+    });
+    if let Err(error) = spawned {
+        tracing::warn!(%error, "can't place the window");
+    }
+}
+
 /// Whether GNOME Shell is on the session bus: the one desktop G7 has a
 /// window backend for. Asked of the bus, never of the desktop's name.
 pub fn has_shell() -> bool {
@@ -278,6 +383,48 @@ mod tests {
         let long = format!(r#"{{"id":1,"title":"{}"}}"#, "é".repeat(200));
         assert!(parse(&long).is_some_and(|w| w.title.len() <= MAX_TITLE && w.class.is_empty()));
         assert_eq!(parse("not json"), None);
+    }
+
+    #[test]
+    fn finds_this_apps_own_window_by_its_title() {
+        let json = r#"[
+            {"id":21,"title":"Pixel · G7 Link","pid":9,"x":0,"y":32,"width":290,"height":693},
+            {"id":22,"title":"G7 Link","pid":7,"x":0,"y":32,"width":1366,"height":736},
+            {"id":23,"title":"Pixel · G7 Link","pid":7,"x":500,"y":40,"width":290,"height":693},
+            {"id":24,"pid":7}
+        ]"#;
+        assert_eq!(own_frame(json, 7, "Pixel · G7 Link"), Some(Frame { id: 23, x: 500, y: 40, width: 290 }));
+        assert_eq!(own_frame(json, 7, "Galaxy · G7 Link"), None);
+        assert_eq!(own_frame(r#"[{"id":1,"title":"a","pid":7}]"#, 7, "a"), None, "no place told");
+        assert_eq!(own_frame("not json", 7, "a"), None);
+    }
+
+    #[test]
+    fn a_phones_screen_opens_at_the_right_and_stays_on_the_monitor() {
+        let frame = Frame { id: 1, x: 538, y: 40, width: 290 };
+        let open = Spot { monitor: (0, 0, 1366, 768), size: (290, 693), was_width: None };
+        assert_eq!(target(&open, &frame), (1064, 53), "centered under the top bar");
+        // A monitor to the right of the main one, and one to the left of it.
+        let second = Spot { monitor: (1366, 0, 1920, 1080), ..open };
+        assert_eq!(target(&second, &frame).0, 1366 + 1920 - 12 - 290);
+        let left = Spot { monitor: (-1920, 0, 1920, 1080), ..open };
+        assert_eq!(target(&left, &frame).0, -12 - 290);
+        // Taller than the monitor: its title bar stays in reach.
+        let tall = Spot { size: (290, 900), ..open };
+        assert_eq!(target(&tall, &frame).1, 32);
+    }
+
+    #[test]
+    fn a_phone_that_turns_keeps_its_right_edge() {
+        let docked = Frame { id: 1, x: 1064, y: 53, width: 290 };
+        let wide = Spot { monitor: (0, 0, 1366, 768), size: (653, 328), was_width: Some(290) };
+        let (x, y) = target(&wide, &docked);
+        assert_eq!((x + 653, y), (1354, 53));
+        // And back, from where it was.
+        let back = Spot { size: (290, 693), was_width: Some(653), ..wide };
+        assert_eq!(target(&back, &Frame { x, width: 653, ..docked }), (1064, 53));
+        // One the user moved to the left grows without leaving the monitor.
+        assert_eq!(target(&wide, &Frame { x: 10, ..docked }).0, 0);
     }
 
     #[test]

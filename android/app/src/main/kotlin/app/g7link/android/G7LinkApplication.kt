@@ -62,6 +62,7 @@ class G7LinkApplication : Application(), DefaultLifecycleObserver {
         Elevated.onChange = { core.refreshNotificationAccess() }
         Elevated.onClipboardChanged = { text, html -> core.onElevatedClipboardChanged(text, html) }
         Elevated.onSensitiveCopied = { text -> core.onElevatedSensitiveCopied(text) }
+        Elevated.onImageCopied = { core.onElevatedImageCopied() }
         Elevated.onInputBlocked = { core.onElevatedInputBlocked() }
 
         // A build the phone sees in a feed is passed on to its PCs.

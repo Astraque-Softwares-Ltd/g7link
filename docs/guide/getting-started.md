@@ -163,13 +163,17 @@ You can set up `Elevated` directly on your phone in about two minutes on Android
   <img src="images/wireless-debugging.png" alt="Setting up Elevated mode via Wireless Debugging in G7 Link for Android" width="760">
 </p>
 
-1. Open **G7 Link** on your phone and go to **Settings › Permissions › Control from your PC**.
-2. Next to **Real touch and keys**, tap **Set up**.
+1. Open **G7 Link** on your phone and go to **Settings › Access › Power level**.
+2. Next to **Elevated**, tap **Set up**.
 3. If **Developer options** is not enabled on your phone yet, open Android's **Settings › About phone** and tap **Build number** 7 times until Android confirms you are a developer.
 4. Tap **Open Developer options** in G7 Link. Scroll down to **Wireless debugging**, turn the switch **On**, and tap the words **Wireless debugging** to open its sub-screen.
-5. Tap **Pair device with pairing code**. A dialog appears showing a 6-digit Wi-Fi pairing code.
-6. Do not close that dialog. Pull down the notification shade at the top of your screen, find G7 Link's **Pair G7 Link with Wireless debugging** notification, tap **Enter code**, type the 6-digit code, and send it.
-7. G7 Link pairs with Wireless Debugging and starts the `Elevated` helper immediately. After this one-time pairing, G7 Link automatically restarts `Elevated` in the background whenever you reconnect to Wi-Fi or reboot your phone.
+5. Tap **Pair device with pairing code**. A dialog appears showing a 6-digit Wi-Fi pairing code. Leave it on the screen.
+6. Type the code in one of these places:
+   - **On your PC** (best on Android 17 and newer): in G7 Link, open **Apps**, choose **Pair with a code**, type the 6 digits and press **Pair**. The dialog stays in front on the phone while you type. This needs `adb` on the PC, and the phone and PC on the same Wi-Fi.
+   - **On your phone**: pull down the notification shade at the top of your screen, find G7 Link's **Pair G7 Link with Wireless debugging** notification, tap **Enter code**, type the 6-digit code, and send it. If the dialog closes before you are done, the code is gone: open the dialog again, or use your PC.
+7. The `Elevated` helper starts immediately. After pairing on the phone, G7 Link restarts `Elevated` in the background whenever you reconnect to Wi-Fi or reboot your phone.
+
+Android forgets the computers and apps you allow this way after 7 days. Once `Elevated` runs, G7 Link turns that limit off, so they stay allowed until you remove them. To keep Android's limit, turn off **Settings › Access › Power level › Keep this phone connected** on the phone.
 
 **On Xiaomi, Redmi and POCO phones**, also turn on **USB debugging (Security settings)** in **Developer options**. Without it, the phone ignores taps and typing from your PC, even though mirroring works.
 
@@ -181,4 +185,4 @@ If you connect your phone to your PC with a USB cable and have **USB debugging**
 
 ### Alternative: `Elevated` Through Your PC's Wireless `adb`
 
-If you have already paired your PC's `adb` with the phone's **Wireless debugging** (the PC is listed under **Paired devices** on that screen, from `adb pair` or Android Studio), G7 Link on your PC can start the `Elevated` helper without a cable too. Keep **Wireless debugging** on and both devices on the same Wi-Fi; when the phone connects, it tells the PC which port Wireless debugging is listening on, and the PC has `adb` connect to it and starts the helper. Both apps need to be newer than 0.1.9 for this. This needs `adb` installed on the PC (G7 Link starts its server when it isn't running). It stops when Wireless debugging turns off, which Android does whenever the phone leaves that Wi-Fi.
+If your PC's `adb` is paired with the phone's **Wireless debugging** (the PC is listed under **Paired devices** on that screen, from **Pair with a code** in G7 Link, `adb pair` or Android Studio), G7 Link on your PC can start the `Elevated` helper without a cable too. Keep **Wireless debugging** on and both devices on the same Wi-Fi; when the phone connects, it tells the PC which port Wireless debugging is listening on, and the PC has `adb` connect to it and starts the helper. Both apps need to be newer than 0.1.9 for this. This needs `adb` installed on the PC (G7 Link starts its server when it isn't running). It stops when Wireless debugging turns off, which Android does whenever the phone leaves that Wi-Fi.

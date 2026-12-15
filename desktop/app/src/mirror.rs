@@ -19,7 +19,8 @@ use std::{
 };
 
 use g7link_core::{
-    DeviceId, Error, MIRROR_SCREEN, MirrorAudioConfig, MirrorConfig, MirrorSink, MirrorStart, NodeEvent,
+    DeviceId, ElevatedAdbProblem, Error, MIRROR_SCREEN, MirrorAudioConfig, MirrorConfig, MirrorSink,
+    MirrorStart, NodeEvent,
 };
 
 use crate::{
@@ -1129,9 +1130,7 @@ fn request(window: Window, mut options: MirrorStart) {
             let reason = match e {
                 Error::Denied => tr!("Mirror", "Mirroring is turned off for this phone."),
                 Error::Declined => tr!("Mirror", "The phone is locked. Unlock it, then try again."),
-                Error::Unsupported if app => {
-                    tr!("Mirror", "Set up Wireless debugging in G7 Link on the phone to open its apps here.")
-                }
+                Error::Unsupported if app => elevated_help(&window.device),
                 Error::Unsupported => {
                     tr!(
                         "Mirror",
@@ -1425,14 +1424,58 @@ pub fn load_apps(device: DeviceId) {
                 tracing::info!(error = %e, "can't refresh a phone's apps; keeping the last list");
                 return;
             }
-            Err(Error::Unsupported) => Apps::Failed(tr!(
-                "Mirror",
-                "Set up Wireless debugging in G7 Link on the phone to open its apps here."
-            )),
+            Err(Error::Unsupported) => Apps::Failed(elevated_help(&device)),
             Err(e) => Apps::Failed(describe(&e)),
         };
         state(|s| s.apps.insert(device, loaded));
         core_host::host().hub.changed(Changes::MIRROR);
+    });
+}
+
+/// What to do about a phone whose apps can't open here because its Elevated
+/// isn't running.
+pub fn elevated_help(device: &DeviceId) -> String {
+    let problem = core_host::node().and_then(|node| node.elevated_adb_problem(device));
+    elevated_problem_text(problem).unwrap_or_else(|| {
+        tr!("Mirror", "Set up Wireless debugging in G7 Link on the phone to open its apps here.")
+    })
+}
+
+/// What keeps this PC from starting `device`'s Elevated, if it's something to
+/// tell the user.
+pub fn elevated_problem(device: &DeviceId) -> Option<String> {
+    elevated_problem_text(core_host::node()?.elevated_adb_problem(device))
+}
+
+fn elevated_problem_text(problem: Option<ElevatedAdbProblem>) -> Option<String> {
+    Some(match problem? {
+        ElevatedAdbProblem::NotPaired => tr!(
+            "Mirror",
+            "Wireless debugging on the phone doesn't let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable."
+        ),
+        ElevatedAdbProblem::NotFound => tr!(
+            "Mirror",
+            "This PC can't find Wireless debugging on the phone. Turn it on in the phone's Developer options, or set up Elevated in G7 Link on the phone."
+        ),
+        ElevatedAdbProblem::Unreachable => tr!(
+            "Mirror",
+            "This PC can't reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again."
+        ),
+        ElevatedAdbProblem::Missing => tr!(
+            "Mirror",
+            "This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone."
+        ),
+        ElevatedAdbProblem::Other => return None,
+    })
+}
+
+/// Has a phone ask this PC to start its Elevated again.
+pub fn retry_elevated(device: DeviceId) {
+    let Some(node) = core_host::node() else { return };
+    core_host::spawn(async move {
+        if let Err(e) = node.elevated_retry(device).await {
+            tracing::info!(error = %e, "can't ask the phone to start Elevated again");
+        }
     });
 }
 
@@ -1623,7 +1666,10 @@ pub fn drop_files(raw_urls: &[String]) {
 /// Requests remote input control from the phone for `key` and shows a guidance banner.
 pub fn request_control(key: &str) {
     let Some(window) = Window::parse(key) else { return };
-    set_notice(window, "On your phone, tap Allow / turn on Control from your PC in G7 Link");
+    set_notice(
+        window,
+        tr!("Mirror", "On your phone, turn on Assist in G7 Link: Settings › Access › Power level."),
+    );
     input(window, g7link_core::MirrorInput::Touch { action: g7link_core::TouchAction::Up, x: 0.5, y: 0.5 });
 }
 

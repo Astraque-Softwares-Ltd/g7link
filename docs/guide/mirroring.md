@@ -11,7 +11,7 @@ G7 Link streams your phone's screen to your PC in a dedicated window at up to 60
 | Feature | Requirements |
 | :--- | :--- |
 | **View phone screen and audio on PC (`mirror`)** | `Standard` power level. **Screen mirroring** toggle enabled in PC **Settings › Devices** (on by default). At `Standard` or `Assist`, Android displays a system **Start recording or casting** prompt on your phone each time mirroring starts. With `Elevated`, G7 Link grants `PROJECT_MEDIA` automatically so mirroring starts without a phone prompt. |
-| **Tap, swipe, scroll, and type from PC** | `Assist` (Android Accessibility Service enabled in **Settings › Permissions › Control from your PC**) or `Elevated` (Wireless Debugging). `Elevated` adds real-time touch dragging and gamepad passthrough. |
+| **Tap, swipe, scroll, and type from PC** | `Assist` (Android Accessibility Service enabled in **Settings › Access › Power level**) or `Elevated` (Wireless Debugging). `Elevated` adds real-time touch dragging and gamepad passthrough. |
 | **Turn off physical phone screen while mirroring** | `Elevated` power level. |
 | **Phone apps in individual PC windows (`app window`)** | `Elevated` power level on Android 11 or newer. |
 | **Reverse mirroring (PC screen on phone)** | Per-device **Share PC screen to phone** (`pc_mirror`) toggle in PC **Settings › Devices** (off by default), or one-time approval on the PC's consent dialog when requested from the phone. Controlling the PC from the reverse-mirror view also requires **Remote mouse, keyboard & Deck** (`remote_input`, off by default). Capture needs X11, or the ScreenCast portal with PipeWire on Wayland, plus an H.264 encoder (FFmpeg or OpenH264). |
@@ -96,8 +96,8 @@ You can also view (and optionally control) your PC's desktop from your phone:
 - **Screen mirroring** (`Settings › Devices` on PC, default: **On**): Allows your PC and phone to start phone-to-PC screen mirroring and `app window` sessions.
 - **Share PC screen to phone** (`Settings › Devices` on PC, default: **Off**): Allows the selected phone to view this PC's screen without showing the one-time consent dialog each time.
 - **Remote mouse, keyboard & Deck** (`Settings › Devices` on PC, default: **Off**): Allows the selected phone to send touch/mouse clicks and keystrokes to this PC (including during reverse mirroring).
-- **Use your PC's mouse and keyboard** (`Settings › Permissions › Control from your PC` on Android): Opens Android Accessibility settings to enable or disable `Assist` mode.
-- **Real touch and keys** (`Settings › Permissions › Control from your PC` on Android): Guides you through setting up or turning off `Elevated` mode.
+- **Assist** (`Settings › Access › Power level` on Android): Opens Android Accessibility settings to enable or disable `Assist` mode.
+- **Elevated** (`Settings › Access › Power level` on Android): Guides you through setting up or turning off `Elevated` mode.
 
 ## Data and Privacy
 

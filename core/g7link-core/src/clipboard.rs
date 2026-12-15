@@ -66,6 +66,7 @@ pub(crate) async fn handle(
     }
     let peer = session.peer;
     let reply = if !shared.toggle_on(&peer, TOGGLE) {
+        tracing::info!(from = %peer.short(), "clipboard refused: off for this device");
         Envelope::error(ErrorCode::Denied, "the clipboard is off for this device")
     } else {
         match env.body::<ClipSet>() {
@@ -100,6 +101,7 @@ pub(crate) async fn apply_set(shared: &Arc<Shared>, peer: DeviceId, clip: ClipSe
     match written {
         // No history, Timeline or suggestion: nothing keeps a password.
         Ok(Ok(())) if sensitive => {
+            tracing::info!(from = %peer.short(), kind = "private", "clipboard received");
             *shared.last_clip_suggestion.lock().unwrap_or_else(|e| e.into_inner()) = None;
             shared.emit(NodeEvent::ClipboardReceived { device: peer });
             let lifetime = shared.private_clip_lifetime;
@@ -127,6 +129,7 @@ pub(crate) async fn apply_set(shared: &Arc<Shared>, peer: DeviceId, clip: ClipSe
             Envelope::empty(types::OK)
         }
         Ok(Ok(())) => {
+            tracing::info!(from = %peer.short(), kind = "text", bytes = text.len(), "clipboard received");
             let peer_name = shared.peer_name(&peer);
             if let Some((clip_id, evicted)) =
                 shared.clipboard_history.record_text_with_id(&text, &peer_name, true)
@@ -235,6 +238,7 @@ async fn take_image(
         .filter(ClipImage::is_valid)
         .ok_or((ErrorCode::BadMessage, "invalid image"))?;
     if !shared.toggle_on(&peer, TOGGLE) {
+        tracing::info!(from = %peer.short(), "clipboard refused: off for this device");
         return Err((ErrorCode::Denied, "the clipboard is off for this device"));
     }
     let size = usize::try_from(image.size).map_err(|_| (ErrorCode::BadMessage, "invalid image"))?;
@@ -256,6 +260,7 @@ async fn take_image(
     };
     match written {
         Ok(Ok(())) => {
+            tracing::info!(from = %peer.short(), kind = "image", bytes = bytes.len(), "clipboard received");
             let peer_name = shared.peer_name(&peer);
             if let Some((clip_id, evicted)) =
                 shared.clipboard_history.record_image_with_id(&mime, &bytes, &peer_name, true)

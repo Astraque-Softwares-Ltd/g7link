@@ -764,6 +764,11 @@ pub fn write_code(text: &str) -> Result<(), String> {
     write_text(text, None, None, Kind::Code)
 }
 
+/// Why a write didn't land on GNOME's Wayland, where Qt reaches the
+/// clipboard only while a G7 Link window has the focus.
+const NO_SHELL: &str =
+    "GNOME's clipboard needs the G7 Linux extension, which is off while the screen is locked";
+
 fn write_text(text: &str, html: Option<&str>, rtf: Option<&str>, kind: Kind) -> Result<(), String> {
     let private = kind != Kind::Plain;
     let mut html_owned = html.filter(|s| !s.trim().is_empty()).map(str::to_owned);
@@ -842,7 +847,7 @@ fn write_text(text: &str, html: Option<&str>, rtf: Option<&str>, kind: Kind) -> 
         // Without focus a write through Qt goes nowhere: a code isn't claimed
         // copied when it can't be.
         if kind == Kind::Code {
-            return Err("GNOME's clipboard needs the G7 Linux extension".into());
+            return Err(NO_SHELL.into());
         }
     }
 
@@ -867,6 +872,11 @@ fn write_text(text: &str, html: Option<&str>, rtf: Option<&str>, kind: Kind) -> 
                     .or_else(|_| pipe_to_cmd("xclip", &["-selection", "clipboard"], text.as_bytes()))
                     .or_else(|_| pipe_to_cmd("xsel", &["--clipboard", "--input"], text.as_bytes()));
             }
+        }
+        // As for an image below: the phone isn't told its copy arrived when
+        // a paste here would give the one before it.
+        if is_gnome_wayland() && !crate::bridge::native::ffi::app_window_active() {
+            return Err(NO_SHELL.into());
         }
     }
     Ok(())
@@ -942,7 +952,11 @@ pub fn write_image(mime: &str, bytes: &[u8]) -> Result<(), String> {
         // On GNOME's Wayland, Qt reaches the clipboard only while a G7 Link
         // window has the focus: without the Shell extension, a phone pasting
         // there would paste what was on the clipboard before.
-        if !written || (is_gnome_wayland() && !crate::bridge::native::ffi::app_window_active()) {
+        if is_gnome_wayland() && !crate::bridge::native::ffi::app_window_active() {
+            let too_large = png.len() > super::shell_clipboard::MAX_BYTES;
+            return Err(if too_large { "the image is over GNOME Shell's 10 MiB" } else { NO_SHELL }.into());
+        }
+        if !written {
             return Err("the clipboard didn't take the image".into());
         }
     }

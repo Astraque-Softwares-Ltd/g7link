@@ -1022,6 +1022,11 @@ pub enum Event {
         id: String,
         state: TextFieldState,
     },
+    /// PC `id` is ready to try starting this phone's Elevated again
+    /// (`elevated_usb_start`): its user asked for it.
+    ElevatedRetry {
+        id: String,
+    },
     /// PC `id`'s clipboard got something new: offer to paste it. `preview` is
     /// the text's first line, when that PC sends this phone what it copies.
     PcClip {
@@ -4449,6 +4454,7 @@ impl Event {
             NodeEvent::PcTextState { device, state } => {
                 Event::PcTextState { id: device.to_string(), state: state.into() }
             }
+            NodeEvent::ElevatedRetry { device } => Event::ElevatedRetry { id: device.to_string() },
             NodeEvent::PcClip { device, kind, preview } => {
                 Event::PcClip { id: device.to_string(), kind: kind.into(), preview }
             }
@@ -4650,7 +4656,8 @@ impl Event {
             NodeEvent::AgentsRequested { .. }
             | NodeEvent::AgentSessionsRequested { .. }
             | NodeEvent::AgentReplyRequested { .. }
-            | NodeEvent::AgentViewing { .. } => return None,
+            | NodeEvent::AgentViewing { .. }
+            | NodeEvent::ElevatedAdbChanged { .. } => return None,
             // Asked for by PCs only, and codes go to PCs.
             NodeEvent::BleWanted { .. }
             | NodeEvent::OneTimeCode { .. }

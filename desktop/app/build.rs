@@ -103,6 +103,7 @@ const QML: &[&str] = &[
     "qml/components/LockChip.qml",
     "qml/components/NotificationItem.qml",
     "qml/components/NowPlaying.qml",
+    "qml/components/PairPhoneSheet.qml",
     "qml/components/PopupMenu.qml",
     "qml/components/QrCode.qml",
     "qml/components/RelaySheet.qml",

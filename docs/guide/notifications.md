@@ -10,7 +10,7 @@ G7 Link mirrors your phone's notifications to your PC in real time. You can read
 
 | Requirement | Details |
 | :--- | :--- |
-| **Android Permission** | **Notification access** (`Settings › Permissions › Notifications › Show notifications on your PC`). On Android 13+, if the switch is grayed out, open **App info › Allow restricted settings** first. |
+| **Android Permission** | **Notification access** (`Settings › Access › Show notifications on your PC`). On Android 13+, if the switch is grayed out, open **App info › Allow restricted settings** first. |
 | **Android Power Level** | `Standard` for all regular notifications, inline replies, actions, and Live Updates. `Elevated` is required on Android 15 and newer if you want to receive notifications that Android's Enhanced Confirmation Mode marks as sensitive (such as SMS one-time verification codes). |
 | **Per-Device Toggle** | **Notifications** (enabled by default in **Settings › Devices** on the PC). |
 | **Network** | Local network, USB cable, or **Connect over mobile data**. |

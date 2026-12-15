@@ -177,6 +177,8 @@ pub mod types {
 
     // ---- elevated ----
     pub const ELEVATED_USB_START: &str = "elevated.usb.start";
+    /// PC → phone, no reply: the PC is ready to try `elevated.usb.start` again.
+    pub const ELEVATED_USB_RETRY: &str = "elevated.usb.retry";
 
     // ---- agent ----
     pub const AGENT_CATALOG: &str = "agent.catalog";

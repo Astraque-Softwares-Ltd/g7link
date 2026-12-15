@@ -6,7 +6,7 @@
 use std::pin::Pin;
 
 use cxx_qt::Threading;
-use cxx_qt_lib::{QList, QString, QUrl, QVariant};
+use cxx_qt_lib::{QList, QRectF, QString, QUrl, QVariant};
 use g7link_core::{FeatureState, MIRROR_SCREEN, MirrorInput};
 
 use crate::{
@@ -17,6 +17,8 @@ use crate::{
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
+        include!("cxx-qt-lib/qrectf.h");
+        type QRectF = cxx_qt_lib::QRectF;
         include!("cxx-qt-lib/qstring.h");
         type QString = cxx_qt_lib::QString;
         include!("cxx-qt-lib/qlist.h");
@@ -47,6 +49,12 @@ pub mod qobject {
         #[qproperty(QString, apps_state, cxx_name = "appsState")]
         /// Why they couldn't be loaded.
         #[qproperty(QString, apps_error, cxx_name = "appsError")]
+        /// Why this PC can't start Elevated on a phone, by device ID, as a
+        /// JSON object (only the phones where something is known to be wrong).
+        #[qproperty(QString, elevated_problems, cxx_name = "elevatedProblems")]
+        /// The pop-up that pairs this PC's adb with a phone, as JSON (see
+        /// [`crate::adb_pairing::json`]); `{}` while it's closed.
+        #[qproperty(QString, adb_pairing, cxx_name = "adbPairing")]
         /// Device ID currently receiving PC keyboard input without screen mirroring, or "".
         #[qproperty(QString, keyboard_device, cxx_name = "keyboardDevice")]
         type Mirror = super::MirrorRust;
@@ -76,6 +84,34 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "saveGeometry"]
         fn save_geometry(self: &Mirror, key: &QString, x: i32, y: i32, width: u32, height: u32);
+        /// Moves the phone's window titled `title` to its monitor's right
+        /// edge, on a desktop that won't let the window do it itself. With
+        /// `was_width` above 0 it only changed shape, and its right edge stays.
+        #[qinvokable]
+        #[cxx_name = "placeWindow"]
+        fn place_window(
+            self: &Mirror,
+            title: &QString,
+            screen: &QRectF,
+            width: i32,
+            height: i32,
+            was_width: i32,
+        );
+        /// Has a phone ask this PC to start its Elevated again.
+        #[qinvokable]
+        #[cxx_name = "retryElevated"]
+        fn retry_elevated(self: &Mirror, device: &QString);
+        /// Opens the pop-up that pairs this PC's adb with a phone.
+        #[qinvokable]
+        #[cxx_name = "openAdbPairing"]
+        fn open_adb_pairing(self: &Mirror, device: &QString);
+        /// Pairs with the code (and the port, or "") the user typed in it.
+        #[qinvokable]
+        #[cxx_name = "pairAdb"]
+        fn pair_adb(self: &Mirror, code: &QString, port: &QString);
+        #[qinvokable]
+        #[cxx_name = "closeAdbPairing"]
+        fn close_adb_pairing(self: &Mirror);
         /// Loads a phone's apps (into `apps`).
         #[qinvokable]
         #[cxx_name = "loadApps"]
@@ -177,6 +213,8 @@ pub struct MirrorRust {
     recent_apps: QString,
     apps_state: QString,
     apps_error: QString,
+    elevated_problems: QString,
+    adb_pairing: QString,
     keyboard_device: QString,
 }
 
@@ -274,6 +312,20 @@ impl qobject::Mirror {
             self.as_mut().set_keyboard_device(QString::from(&kb));
         }
 
+        let phones: Vec<_> = hub.read(|s| s.devices.iter().map(|d| d.id).collect());
+        let problems: serde_json::Map<String, serde_json::Value> = phones
+            .iter()
+            .filter_map(|id| Some((id.to_string(), mirror::elevated_problem(id)?.into())))
+            .collect();
+        let problems = serde_json::Value::Object(problems).to_string();
+        if self.elevated_problems.to_string() != problems {
+            self.as_mut().set_elevated_problems(QString::from(&problems));
+        }
+        let pairing = crate::adb_pairing::json();
+        if self.adb_pairing.to_string() != pairing {
+            self.as_mut().set_adb_pairing(QString::from(&pairing));
+        }
+
         let Some(device) = super::parse_device(&self.apps_device) else { return };
         let (state, apps, error) = match mirror::apps(&device) {
             None => ("", Vec::new(), String::new()),
@@ -316,6 +368,26 @@ impl qobject::Mirror {
         self.as_mut().set_apps_state(QString::from(state));
     }
 
+    pub fn retry_elevated(&self, device: &QString) {
+        if let Some(device) = super::parse_device(device) {
+            mirror::retry_elevated(device);
+        }
+    }
+
+    pub fn open_adb_pairing(&self, device: &QString) {
+        if let Some(device) = super::parse_device(device) {
+            crate::adb_pairing::open(device, false);
+        }
+    }
+
+    pub fn pair_adb(&self, code: &QString, port: &QString) {
+        crate::adb_pairing::pair(String::from(code), &String::from(port));
+    }
+
+    pub fn close_adb_pairing(&self) {
+        crate::adb_pairing::close();
+    }
+
     pub fn start(&self, device: &QString) {
         if let Some(device) = super::parse_device(device) {
             mirror::start(device);
@@ -351,6 +423,24 @@ impl qobject::Mirror {
         if let Some(window) = Window::parse(&String::from(key)) {
             mirror::save_geometry(window, x, y, width, height);
         }
+    }
+
+    pub fn place_window(&self, title: &QString, screen: &QRectF, width: i32, height: i32, was_width: i32) {
+        // Qt's pixels are bigger than the desktop's when the app has a scale of its own.
+        let scale = std::env::var("QT_SCALE_FACTOR")
+            .ok()
+            .and_then(|s| s.parse::<f64>().ok())
+            .filter(|s| (0.5..=4.0).contains(s))
+            .unwrap_or(1.0);
+        let px = |v: f64| (v * scale).round() as i32;
+        crate::sys::shell_windows::place_own(
+            String::from(title),
+            crate::sys::shell_windows::Spot {
+                monitor: (px(screen.x()), px(screen.y()), px(screen.width()), px(screen.height())),
+                size: (px(width.into()), px(height.into())),
+                was_width: (was_width > 0).then(|| px(was_width.into())),
+            },
+        );
     }
 
     pub fn load_apps(mut self: Pin<&mut Self>, device: &QString) {

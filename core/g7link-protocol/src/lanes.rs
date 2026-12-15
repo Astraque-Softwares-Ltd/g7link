@@ -79,6 +79,7 @@ pub const LANE_SERVICES: &[&str] = &[
     svc::MIC,
     svc::CAMERA,
     svc::AGENT,
+    svc::ELEVATED,
 ];
 
 /// Every service: those with a lane, and those with only RPCs.
@@ -287,6 +288,7 @@ pub fn lane_of(t: &str) -> Option<Lane> {
         | MIRROR_STOP | MIRROR_CLOCK => Lane::Service(svc::MIRROR),
         WEBCAM_STOP | WEBCAM_KEYFRAME => Lane::Service(svc::WEBCAM),
         MIC_STOP => Lane::Service(svc::MIC),
+        ELEVATED_USB_RETRY => Lane::Service(svc::ELEVATED),
         CAMERA_CAPTURE_CANCEL => Lane::Service(svc::CAMERA),
         AGENT_CATALOG
         | AGENT_THREAD

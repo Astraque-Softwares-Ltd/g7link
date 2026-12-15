@@ -4,8 +4,8 @@ import QtQuick.Window
 import QtTest
 import app.g7link
 
-// The mirror window is the phone's picture and nothing else: it takes the
-// picture's shape, and its tools fit a window of any width.
+// The mirror window is a title bar over the phone's picture: it takes the
+// picture's shape, and its name, buttons and tools fit a window of any width.
 Item {
     id: root
     width: 200
@@ -38,7 +38,7 @@ Item {
             return Mirror.views["phone/0"]
         }
 
-        function ratio() { return win.width / win.height }
+        function ratio() { return win.width / win.pictureHeight }
 
         // Everything drawn in the window, to check nothing leaves it.
         function inside(item) {
@@ -50,6 +50,7 @@ Item {
         function cleanup() {
             Mirror.windows = "[]"
             Mirror.views = ({})
+            DeviceList.clear()
         }
 
         function test_the_window_is_the_picture_in_its_shape() {
@@ -57,20 +58,91 @@ Item {
             video.frameSize = Qt.size(848, 1920)
             tryVerify(() => win.sized)
             fuzzyCompare(ratio(), 848 / 1920, 0.01)
-            // No header, footer or bezel: the picture fills the window.
+            // No footer or bezel: the picture fills the window under its title bar.
             tryCompare(video, "width", win.width)
-            tryCompare(video, "height", win.height)
+            tryCompare(video, "height", win.height - win.titleBarHeight)
         }
 
         function test_the_window_turns_with_the_phone() {
             const video = open()
             video.frameSize = Qt.size(848, 1920)
             tryVerify(() => win.sized)
-            const longSide = win.height
+            const longSide = win.pictureHeight
             video.frameSize = Qt.size(1920, 848)
             tryVerify(() => win.width > win.height, 2000)
             fuzzyCompare(ratio(), 1920 / 848, 0.02)
             compare(win.width, longSide)
+        }
+
+        function test_the_name_is_at_the_left_and_the_buttons_at_the_right_data() {
+            return [
+                { tag: "phone", width: 290, extra: { name: "Pixel 8 Pro" }, title: "Pixel 8 Pro", whole: true },
+                { tag: "narrowest", width: 220, extra: { name: "Workshop Galaxy Z Fold7 Ultra" },
+                  title: "Workshop Galaxy Z Fold7 Ultra", whole: false },
+                { tag: "app", width: 420, extra: { name: "Pixel 8 Pro", app: true, pkg: "com.example", title: "Maps" },
+                  title: "Maps", whole: true }
+            ]
+        }
+        function test_the_name_is_at_the_left_and_the_buttons_at_the_right(row) {
+            DeviceList.append({ deviceId: "phone", maker: "google", path: "lan", rttMs: 4, online: true })
+            for (const dark of [false, true]) {
+                Preferences.colorMode = dark ? "dark" : "light"
+                const video = open(row.extra)
+                video.frameSize = Qt.size(1008, 2244)
+                tryVerify(() => win.sized && win.readyForResize)
+                win.width = row.width
+                const name = findChild(win.contentItem, "titleName")
+                const tools = findChild(win.contentItem, "titleTools")
+                verify(name && tools)
+                compare(name.text, row.title)
+                tryVerify(() => inside(name) && inside(tools))
+                tryVerify(() => Math.abs(ratio() - 1008 / 2244) < 0.01, 2000)
+                verify(name.mapToItem(win.contentItem, 0, 0).x < 40, "the name starts at the left")
+                compare(name.truncated, !row.whole)
+                verify(name.mapToItem(win.contentItem, name.width, 0).x <= tools.mapToItem(win.contentItem, 0, 0).x)
+                verify(tools.mapToItem(win.contentItem, 0, 0).x > win.width / 2 - 40, "the buttons are at the right")
+                if (shotDir.length > 0) {
+                    wait(200)
+                    win.contentItem.grabToImage((r) => r.saveToFile(
+                        "%1/mirror-%2-%3.png".arg(shotDir).arg(row.tag).arg(dark ? "dark" : "light")))
+                    wait(200)
+                }
+                win.destroy()
+                wait(0)
+            }
+            Preferences.colorMode = "light"
+        }
+
+        function test_full_screen_is_the_picture_alone() {
+            const video = open()
+            video.frameSize = Qt.size(848, 1920)
+            tryVerify(() => win.sized)
+            win.toggleFullScreen()
+            tryCompare(win, "barHeight", 0)
+            verify(!findChild(win.contentItem, "titleBar").visible)
+            tryCompare(video, "height", win.height)
+            win.toggleFullScreen()
+            tryCompare(win, "barHeight", win.titleBarHeight)
+        }
+
+        function test_the_phones_screen_opens_at_the_right() {
+            const video = open()
+            video.frameSize = Qt.size(848, 1920)
+            tryVerify(() => win.sized)
+            const edge = win.Screen.virtualX + win.Screen.width - win.edgeGap
+            tryVerify(() => win.x + win.width === edge)
+            // The phone turns: wider, from the same right edge.
+            video.frameSize = Qt.size(1920, 848)
+            tryVerify(() => win.width > win.pictureHeight, 2000)
+            compare(win.x, Math.max(win.Screen.virtualX, edge - win.width))
+        }
+
+        function test_an_app_window_stays_where_it_is() {
+            const video = open({ app: true, pkg: "com.example", title: "Example" })
+            win.x = 33
+            video.frameSize = Qt.size(720, 1600)
+            tryVerify(() => win.sized)
+            compare(win.x, 33)
         }
 
         function test_a_dragged_edge_keeps_its_side_and_the_shape() {
@@ -85,13 +157,13 @@ Item {
             const video = open({ app: true, pkg: "com.example", title: "Example" })
             video.frameSize = Qt.size(720, 1600)
             tryVerify(() => win.sized && win.readyForResize)
-            win.width = win.height
+            win.width = win.pictureHeight
             tryVerify(() => Mirror.count("resize") > 0, 2000)
             // The phone answers with the nearest shape it has: square.
             video.frameSize = Qt.size(800, 800)
             tryVerify(() => Math.abs(ratio() - 1) < 0.01, 2000)
             // And the phone hears the size the window ended with.
-            tryVerify(() => Mirror.last("resize")[2] === win.width && Mirror.last("resize")[3] === win.height, 2000)
+            tryVerify(() => Mirror.last("resize")[2] === win.width && Mirror.last("resize")[3] === win.pictureHeight, 2000)
         }
 
         function test_the_tools_fit_the_narrowest_window() {
@@ -100,11 +172,12 @@ Item {
             tryVerify(() => win.sized && win.readyForResize)
             win.width = win.minimumWidth
             win.height = win.minimumHeight
-            const button = findChild(win.contentItem, "toolsButton")
+            const button = findChild(win.contentItem, "titleTools")
+            const floating = findChild(win.contentItem, "toolsButton")
             const menu = findChild(win.contentItem, "toolsMenu")
-            verify(button && menu)
-            // Nothing shows on a picture the pointer isn't moving over.
-            tryVerify(() => !button.visible, 5000)
+            verify(button && floating && menu)
+            // The tools are in the title bar, so nothing covers the picture.
+            verify(button.visible && !floating.visible)
             tryVerify(() => inside(button))
             win.openTools()
             verify(menu.opened)

@@ -5,10 +5,11 @@ import QtQml
 import QtQml.Models
 import app.g7link
 
-// A phone's screen, or one of its apps, in a window of its own: the window
-// is the picture and nothing else, in the picture's shape. Its tools wait
-// behind one small button that shows while the pointer moves over it. One
-// per mirroring (`mirrorKey`); closing it ends that one.
+// A phone's screen, or one of its apps, in a window of its own: a title bar
+// (the phone's name, then the tools and the window's buttons) over the
+// picture, in the picture's shape. Full screen is the picture alone, with the
+// tools behind one small button that shows while the pointer moves over it.
+// One per mirroring (`mirrorKey`); closing it ends that one.
 Window {
     id: win
     required property string mirrorKey
@@ -28,16 +29,24 @@ Window {
     visible: true
     title: info.app ? qsTr("%1 · %2").arg(info.title).arg(deviceName)
          : deviceName.length > 0 ? qsTr("%1 · G7 Link").arg(deviceName) : qsTr("Phone screen · G7 Link")
-    // What shows around the picture while the window has another shape
-    // (full screen, maximized, or between a resize and the phone's answer).
-    color: "black"
+    // The window draws its own title bar: the desktop's centers the name and
+    // cuts it off in a window as narrow as a phone.
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
+    readonly property int titleBarHeight: 40
+    readonly property int barHeight: visibility === Window.FullScreen ? 0 : titleBarHeight
+    readonly property int pictureHeight: Math.max(1, height - barHeight)
+    readonly property int minimumPicture: 220
     minimumWidth: 220
-    minimumHeight: 220
+    minimumHeight: minimumPicture + titleBarHeight
 
     readonly property size frame: video.frameSize
     // Full screen and maximized windows keep the size the desktop gave them.
     readonly property bool ownSize: visibility === Window.Windowed
 
+    function toggleMaximized() {
+        win.visibility = win.visibility === Window.Maximized ? Window.Windowed : Window.Maximized
+    }
     function toggleFullScreen() {
         win.visibility = win.visibility === Window.FullScreen ? Window.AutomaticVisibility : Window.FullScreen
     }
@@ -56,7 +65,7 @@ Window {
             if (!win.info.app || !win.sized)
                 return
             if (win.ownSize)
-                Mirror.saveGeometry(win.mirrorKey, win.x, win.y, win.width, win.height)
+                Mirror.saveGeometry(win.mirrorKey, win.x, win.y, win.width, win.pictureHeight)
             if (win.phase === "showing")
                 Mirror.resize(win.mirrorKey, video.width, video.height)
         }
@@ -68,7 +77,7 @@ Window {
         repeat: false
         onTriggered: {
             if (win.info.app && win.sized && win.ownSize)
-                Mirror.saveGeometry(win.mirrorKey, win.x, win.y, win.width, win.height)
+                Mirror.saveGeometry(win.mirrorKey, win.x, win.y, win.width, win.pictureHeight)
         }
     }
 
@@ -86,10 +95,30 @@ Window {
                        Screen.desktopAvailableHeight > 0 ? Screen.desktopAvailableHeight : 1080)
     }
 
+    // The phone's screen opens at the right edge of its monitor. X11 lets an
+    // app place its window; on GNOME's Wayland the G7 Linux extension does it
+    // (Mirror.placeWindow), and other Wayland desktops place it themselves.
+    // With `wasWidth`, the window only changed shape: its right edge stays.
+    readonly property int edgeGap: 12
+    function placeRight(wasWidth) {
+        if (info.app || !ownSize)
+            return
+        if (Qt.platform.pluginName.startsWith("wayland")) {
+            Mirror.placeWindow(title, Qt.rect(Screen.virtualX, Screen.virtualY, Screen.width, Screen.height),
+                               width, height, wasWidth)
+            return
+        }
+        const right = wasWidth > 0 ? x + wasWidth : Screen.virtualX + Screen.width - edgeGap
+        x = Math.max(Screen.virtualX, Math.min(Screen.virtualX + Screen.width - width, right - width))
+        if (wasWidth <= 0)
+            y = Screen.virtualY + Math.max(0, Math.round((Screen.height - height) / 2))
+    }
+
+    // Sizes the window for a picture of `w` by `h`.
     function setSize(w, h) {
         readyForResize = false
         width = w
-        height = h
+        height = h + barHeight
         shapedWidth = w
         shapedHeight = h
         Qt.callLater(() => { win.readyForResize = true })
@@ -101,27 +130,31 @@ Window {
         if (!sized || !ownSize || frame.width <= 0 || frame.height <= 0)
             return
         const ratio = frame.width / frame.height
-        if (Math.abs(width / Math.max(1, height) - ratio) < 0.01)
+        if (Math.abs(width / pictureHeight - ratio) < 0.01)
             return
         const avail = availableSize()
         const maxW = Math.round(avail.width * 0.95)
-        const maxH = Math.round(avail.height * 0.95)
+        const maxH = Math.round(avail.height * 0.95) - barHeight
+        const wasWidth = width
+        const turned = (frame.width > frame.height) !== (width > pictureHeight)
         let w = width
-        let h = height
-        if ((frame.width > frame.height) !== (width > height)) {
-            const longSide = Math.max(width, height)
+        let h = pictureHeight
+        if (turned) {
+            const longSide = Math.max(width, pictureHeight)
             w = frame.width > frame.height ? longSide : longSide * ratio
             h = frame.width > frame.height ? longSide / ratio : longSide
-        } else if (Math.abs(height - shapedHeight) > Math.abs(width - shapedWidth)) {
-            w = height * ratio
+        } else if (Math.abs(pictureHeight - shapedHeight) > Math.abs(width - shapedWidth)) {
+            w = pictureHeight * ratio
         } else {
             h = width / ratio
         }
         const fit = Math.min(1, maxW / w, maxH / h)
-        const grow = Math.max(1, minimumWidth / (w * fit), minimumHeight / (h * fit))
+        const grow = Math.max(1, minimumWidth / (w * fit), minimumPicture / (h * fit))
         setSize(Math.round(w * fit * grow), Math.round(h * fit * grow))
+        if (turned)
+            placeRight(wasWidth)
         if (info.app) {
-            Mirror.saveGeometry(mirrorKey, x, y, width, height)
+            Mirror.saveGeometry(mirrorKey, x, y, width, pictureHeight)
             resizeTimer.restart()
         }
     }
@@ -181,6 +214,7 @@ Window {
         enabled: !win.broughtForward
         function onFrameSwapped() {
             win.broughtForward = true
+            win.placeRight(0)
             win.raise()
             win.requestActivate()
         }
@@ -196,14 +230,14 @@ Window {
             return
         }
         const avail = availableSize()
-        if (info.app && (info.savedWidth || 0) >= minimumWidth && (info.savedHeight || 0) >= minimumHeight) {
+        if (info.app && (info.savedWidth || 0) >= minimumWidth && (info.savedHeight || 0) >= minimumPicture) {
             // Where the user left this app's window; the phone is told that
             // size, and the window follows the shape it answers with.
             const w = Math.min(Math.round(avail.width * 0.95), info.savedWidth)
-            const h = Math.min(Math.round(avail.height * 0.95), info.savedHeight)
+            const h = Math.min(Math.round(avail.height * 0.95) - barHeight, info.savedHeight)
             setSize(w, h)
             if (info.savedX !== null && info.savedX !== undefined && info.savedY !== null && info.savedY !== undefined)
-                placeOnScreen(info.savedX, info.savedY, w, h)
+                placeOnScreen(info.savedX, info.savedY, w, h + barHeight)
             sized = true
             // Long enough for the phone to answer that size with a picture.
             shapeSoon(1500)
@@ -212,13 +246,15 @@ Window {
         // A phone-shaped window the first time a picture arrives, within the screen.
         const scale = Math.min(avail.height * 0.85 / frame.height, avail.width * 0.85 / frame.width, 1)
         setSize(Math.max(minimumWidth, Math.round(frame.width * scale)),
-                Math.max(minimumHeight, Math.round(frame.height * scale)))
+                Math.max(minimumPicture, Math.round(frame.height * scale)))
         sized = true
+        placeRight(0)
         if (info.app)
-            Mirror.saveGeometry(mirrorKey, x, y, width, height)
+            Mirror.saveGeometry(mirrorKey, x, y, width, pictureHeight)
     }
-    width: 380
-    height: 820
+    // Phone-shaped, within the screen, until the first picture.
+    height: Math.min(820, Math.round(availableSize().height * 0.85) + titleBarHeight)
+    width: Math.max(minimumWidth, Math.round((height - titleBarHeight) * 0.45))
     // Wayland gives no app a way to keep its window above others.
     readonly property bool canKeepOnTop: !Qt.platform.pluginName.startsWith("wayland")
     readonly property bool staysOnTop: (win.flags & Qt.WindowStaysOnTopHint) !== 0
@@ -228,14 +264,111 @@ Window {
 
     onClosing: {
         if (info.app && sized && ownSize)
-            Mirror.saveGeometry(mirrorKey, x, y, width, height)
+            Mirror.saveGeometry(mirrorKey, x, y, width, pictureHeight)
         Mirror.stop(mirrorKey)
     }
 
-    // ---- The phone's screen: the whole window ----
+    // ---- The title bar: whose screen this is, the tools, the window's buttons ----
+    Rectangle {
+        id: titleBar
+        objectName: "titleBar"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: win.barHeight
+        visible: win.barHeight > 0
+        color: Theme.surface
+        topLeftRadius: win.ownSize ? 10 : 0
+        topRightRadius: topLeftRadius
+
+        // Dragging the name moves the window; a double click maximizes it.
+        Item {
+            anchors.left: parent.left
+            anchors.right: barTools.left
+            height: parent.height
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) win.startSystemMove()
+            }
+            TapHandler {
+                onDoubleTapped: win.toggleMaximized()
+            }
+            RoundedImage {
+                id: barIcon
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                visible: win.info.app === true && (win.info.icon || "").length > 0
+                width: 18; height: 18
+                radius: 5
+                source: win.info.icon || ""
+            }
+            DeviceMark {
+                id: barMark
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !barIcon.visible
+                width: 18; height: 18
+                maker: win.link ? win.link.maker : ""
+                strict: true
+                fallbackColor: Theme.accent
+            }
+            Txt {
+                id: barName
+                objectName: "titleName"
+                anchors.left: barMark.right
+                anchors.leftMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, parent.width - x - 4)
+                elide: Text.ElideRight
+                weight: 500
+                muted: !win.active
+                text: win.info.app ? win.info.title || "" : win.deviceName
+            }
+            // Which phone an app's window is on, when there's room to say it.
+            Txt {
+                readonly property int room: parent.width - x - 4
+                anchors.left: barName.right
+                anchors.leftMargin: 8
+                anchors.baseline: barName.baseline
+                visible: win.info.app === true && text.length > 0 && room >= Math.min(implicitWidth, 60)
+                width: Math.min(implicitWidth, Math.max(0, room))
+                elide: Text.ElideRight
+                role: "bodySmall"
+                muted: true
+                text: win.deviceName
+            }
+        }
+        IconButton {
+            id: barTools
+            objectName: "titleTools"
+            anchors.right: barButtons.left
+            anchors.verticalCenter: parent.verticalCenter
+            enabled: win.showing
+            iconPath: Icons.more
+            label: qsTr("More")
+            onClicked: win.openTools()
+        }
+        CaptionButtons {
+            id: barButtons
+            anchors.right: parent.right
+            anchors.rightMargin: 2
+            height: parent.height
+            buttonWidth: 34
+            window: win
+        }
+    }
+
+    // ---- The phone's screen: everything under the title bar ----
     Item {
         id: phoneScreen
         anchors.fill: parent
+        anchors.topMargin: win.barHeight
+
+        // What shows around the picture while the window has another shape
+        // (full screen, maximized, or between a resize and the phone's answer).
+        Rectangle {
+            anchors.fill: parent
+            color: "black"
+        }
 
         VideoView {
             id: video
@@ -510,7 +643,7 @@ Window {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     role: "bodySmall"
-                    text: qsTr("To control it, turn on Control from your PC in G7 Link on the phone.")
+                    text: qsTr("To control it, turn on Assist in G7 Link on the phone.")
                 }
                 Item {
                     width: parent.width
@@ -645,6 +778,7 @@ Window {
             required property string path
             required property int rttMs
             required property bool online
+            required property string maker
         }
     }
     readonly property var link: {
@@ -716,10 +850,13 @@ Window {
         if (!win.showing)
             return
         toolsMenu.actions = win.toolActions()
-        toolsMenu.openAt(Math.round((win.width - toolsMenu.panelWidth) / 2), toolsButton.y + toolsButton.height, false, false)
+        if (win.barHeight > 0)
+            toolsMenu.openAt(barTools.x + barTools.width, win.barHeight, false, true)
+        else
+            toolsMenu.openAt(Math.round((win.width - toolsMenu.panelWidth) / 2), toolsButton.y + toolsButton.height, false, false)
     }
 
-    // ---- The tools: one button, there while the pointer moves over the window ----
+    // ---- Full screen's tools: one button, there while the pointer moves over the window ----
     property bool pointerActive: false
     HoverHandler {
         id: windowHover
@@ -755,7 +892,7 @@ Window {
     Rectangle {
         id: toolsButton
         objectName: "toolsButton"
-        readonly property bool wanted: win.showing && (win.pointerActive || toolsHover.hovered || toolsMenu.opened)
+        readonly property bool wanted: win.barHeight === 0 && win.showing && (win.pointerActive || toolsHover.hovered || toolsMenu.opened)
         anchors.horizontalCenter: parent.horizontalCenter
         y: 8
         width: 44
@@ -794,7 +931,7 @@ Window {
     Rectangle {
         visible: win.info.recording === true
         x: 8
-        y: 8
+        y: win.barHeight + 8
         width: recordingRow.implicitWidth + 14
         height: 24
         radius: height / 2
@@ -818,6 +955,32 @@ Window {
             }
         }
     }
+
+    // ---- The window's own edges, without a desktop frame to hold them ----
+    Rectangle {
+        anchors.fill: parent
+        visible: win.ownSize
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.line
+        topLeftRadius: titleBar.topLeftRadius
+        topRightRadius: titleBar.topRightRadius
+    }
+    component Edge: MouseArea {
+        required property int edges
+        visible: win.ownSize
+        acceptedButtons: Qt.LeftButton
+        onPressed: win.startSystemResize(edges)
+    }
+    readonly property int edgeSize: 5
+    Edge { edges: Qt.LeftEdge; width: win.edgeSize; height: parent.height; cursorShape: Qt.SizeHorCursor }
+    Edge { edges: Qt.RightEdge; x: parent.width - width; width: win.edgeSize; height: parent.height; cursorShape: Qt.SizeHorCursor }
+    Edge { edges: Qt.TopEdge; width: parent.width; height: 4; cursorShape: Qt.SizeVerCursor }
+    Edge { edges: Qt.BottomEdge; y: parent.height - height; width: parent.width; height: win.edgeSize; cursorShape: Qt.SizeVerCursor }
+    Edge { edges: Qt.TopEdge | Qt.LeftEdge; width: 8; height: 8; cursorShape: Qt.SizeFDiagCursor }
+    Edge { edges: Qt.TopEdge | Qt.RightEdge; x: parent.width - width; width: 8; height: 8; cursorShape: Qt.SizeBDiagCursor }
+    Edge { edges: Qt.BottomEdge | Qt.LeftEdge; y: parent.height - height; width: 12; height: 12; cursorShape: Qt.SizeBDiagCursor }
+    Edge { edges: Qt.BottomEdge | Qt.RightEdge; x: parent.width - width; y: parent.height - height; width: 12; height: 12; cursorShape: Qt.SizeFDiagCursor }
 
     PopupMenu {
         id: toolsMenu

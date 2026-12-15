@@ -271,6 +271,9 @@ pub(crate) struct Shared {
     pub(crate) usb_serials: Mutex<HashMap<DeviceId, (String, SocketAddr, u16)>>,
     /// Elevated helpers started over USB, by phone: they run until dropped.
     pub(crate) usb_helpers: Mutex<HashMap<DeviceId, tokio::task::JoinHandle<()>>>,
+    /// How this PC last failed to reach each phone's Wireless debugging, at a
+    /// port the phone named (`false`) and searching for it (`true`).
+    pub(crate) adb_attempts: Mutex<HashMap<(DeviceId, bool), crate::elevated_usb::Attempt>>,
     /// Peers whose USB tunnel this device accepted (a phone plugged into that PC).
     pub(crate) usb_inbound: Mutex<std::collections::HashSet<DeviceId>>,
     /// USB peers that are only paired by hand (Android emulators).
@@ -2420,6 +2423,7 @@ impl Node {
             adb_server: config.adb_server,
             usb_serials: Mutex::new(HashMap::new()),
             usb_helpers: Mutex::new(HashMap::new()),
+            adb_attempts: Mutex::new(HashMap::new()),
             usb_inbound: Mutex::new(std::collections::HashSet::new()),
             usb_manual_pair: Mutex::new(std::collections::HashSet::new()),
             usb_poke: Notify::new(),
@@ -4199,10 +4203,34 @@ impl Node {
         crate::webcam::open(&self.shared, &session).await
     }
 
-    // ---- Phone as microphone (docs/protocol/mic.md) ----
+    /// What keeps this PC from starting `peer`'s Elevated through its Wireless
+    /// debugging, as of its last try. `None` when nothing does, or the phone
+    /// hasn't asked.
+    pub fn elevated_adb_problem(&self, peer: &DeviceId) -> Option<crate::ElevatedAdbProblem> {
+        crate::elevated_usb::problem(&self.shared, peer)
+    }
 
-    /// Asks a paired phone to stream its microphone; the phone asks its
-    /// user. Sound then arrives through [`Platform::mic_sink`](crate::Platform::mic_sink).
+    /// Has `peer` ask this PC to start its Elevated again, now that its user
+    /// says the problem is gone.
+    pub async fn elevated_retry(&self, peer: DeviceId) -> Result<()> {
+        let session = self.connected(&peer)?;
+        crate::elevated_usb::retry(&self.shared, &session).await
+    }
+
+    /// Pairs this PC's adb with `peer`'s Wireless debugging, using the six
+    /// digits its **Pair device with pairing code** shows while it's open. The
+    /// `port` it shows is only needed when this PC can't find it
+    /// ([`AdbPairError::NoCodeBox`](crate::AdbPairError::NoCodeBox)).
+    pub async fn elevated_pair(
+        &self,
+        peer: DeviceId,
+        code: &str,
+        port: Option<u16>,
+    ) -> std::result::Result<(), crate::AdbPairError> {
+        let session = self.connected(&peer).map_err(|_| crate::AdbPairError::Unreachable)?;
+        crate::elevated_usb::pair(&self.shared, &session, code, port).await
+    }
+
     /// Asks `pc` to start this phone's Elevated helper from `apk` with `token`
     /// after running `grants` (`docs/protocol/elevated-usb.md`): a PC this
     /// phone is plugged into over USB, or, with `adb_port` (the port this
@@ -4224,6 +4252,10 @@ impl Node {
         .await
     }
 
+    // ---- Phone as microphone (docs/protocol/mic.md) ----
+
+    /// Asks a paired phone to stream its microphone; the phone asks its
+    /// user. Sound then arrives through [`Platform::mic_sink`](crate::Platform::mic_sink).
     pub async fn mic_start(&self, peer: DeviceId) -> Result<()> {
         let session = self.connected(&peer)?;
         crate::mic::start(&self.shared, &session).await

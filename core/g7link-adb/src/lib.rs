@@ -23,11 +23,39 @@ const ADB_TIMEOUT: Duration = Duration::from_secs(5);
 #[cfg(test)]
 const ADB_TIMEOUT: Duration = Duration::from_millis(200);
 
+/// For adb to say whether it connected to a phone: it waits 10 seconds for one
+/// that doesn't answer.
+#[cfg(not(test))]
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(12);
+#[cfg(test)]
+const CONNECT_TIMEOUT: Duration = Duration::from_millis(600);
+
+/// For adb to pair with a phone, which takes a second or two. adb itself waits
+/// for the phone's answer for good.
+#[cfg(not(test))]
+const PAIR_TIMEOUT: Duration = Duration::from_secs(20);
+#[cfg(test)]
+const PAIR_TIMEOUT: Duration = Duration::from_millis(600);
+
+/// Digits in the code Wireless debugging shows to pair with.
+pub const PAIRING_CODE_DIGITS: usize = 6;
+
+/// For a port to accept a connection, and then to answer like adbd.
+const PROBE_CONNECT_TIMEOUT: Duration = Duration::from_millis(400);
+const PROBE_ANSWER_TIMEOUT: Duration = Duration::from_secs(1);
+
 async fn with_adb_timeout<F, T>(fut: F) -> Result<T, AdbError>
 where
     F: std::future::Future<Output = Result<T, AdbError>>,
 {
-    tokio::time::timeout(ADB_TIMEOUT, fut).await.map_err(|_| {
+    within(ADB_TIMEOUT, fut).await
+}
+
+async fn within<F, T>(limit: Duration, fut: F) -> Result<T, AdbError>
+where
+    F: std::future::Future<Output = Result<T, AdbError>>,
+{
+    tokio::time::timeout(limit, fut).await.map_err(|_| {
         AdbError::Io(std::io::Error::new(std::io::ErrorKind::TimedOut, "adb request timed out"))
     })?
 }
@@ -170,7 +198,11 @@ pub fn parse_devices_l(input: &str) -> Vec<AdbDevice> {
 
 /// Sends a length-prefixed command to the ADB server and reads the 4-byte status.
 pub async fn send_command(stream: &mut TcpStream, cmd: &str) -> Result<(), AdbError> {
-    with_adb_timeout(async {
+    send_command_within(ADB_TIMEOUT, stream, cmd).await
+}
+
+async fn send_command_within(limit: Duration, stream: &mut TcpStream, cmd: &str) -> Result<(), AdbError> {
+    within(limit, async {
         let frame = format!("{:04x}{cmd}", cmd.len());
         stream.write_all(frame.as_bytes()).await?;
         stream.flush().await?;
@@ -281,21 +313,119 @@ pub async fn shell(server: SocketAddr, serial: &str, command: &str) -> Result<Tc
     Ok(stream)
 }
 
+/// A phone the adb server has a network connection to, after [`connect`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Connection {
+    /// What adb knows it by.
+    pub serial: String,
+    /// adb just made it, rather than having it already.
+    pub new: bool,
+}
+
 /// Connects the adb server to a phone's Wireless debugging (`adb connect
-/// <device>`) and returns the serial adb then knows it by. The server signs
-/// in with its own key, so this works for a phone that has paired this PC
-/// and fails for any other.
-pub async fn connect(server: SocketAddr, device: SocketAddr) -> Result<String, AdbError> {
+/// <device>`). The server signs in with its own key, so this works for a
+/// phone that has paired this PC and fails for any other. A connection adb
+/// already has counts even when the phone stopped answering on it
+/// (`offline` in [`list_devices`]).
+pub async fn connect(server: SocketAddr, device: SocketAddr) -> Result<Connection, AdbError> {
     let serial = device.to_string();
-    let mut stream = TcpStream::connect(server).await?;
-    send_command(&mut stream, &format!("host:connect:{serial}")).await?;
+    let mut stream = connect_adb(server).await?;
     // adb answers OKAY either way, and says in words whether it connected.
-    let said = read_payload(&mut stream).await?;
-    if said.starts_with("connected to") || said.starts_with("already connected to") {
-        Ok(serial)
+    send_command_within(CONNECT_TIMEOUT, &mut stream, &format!("host:connect:{serial}")).await?;
+    let said = within(CONNECT_TIMEOUT, read_payload_inner(&mut stream)).await?;
+    if said.starts_with("already connected to") {
+        Ok(Connection { serial, new: false })
+    } else if said.starts_with("connected to") {
+        Ok(Connection { serial, new: true })
     } else {
         Err(AdbError::Remote(said.trim().to_owned()))
     }
+}
+
+/// Whether `code` is one Wireless debugging could show: six digits, and nothing
+/// else, since it goes into the server's command as text.
+pub fn is_pairing_code(code: &str) -> bool {
+    code.len() == PAIRING_CODE_DIGITS && code.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Pairs the adb server with a phone's Wireless debugging (`adb pair
+/// <device>`), with the code the phone shows. From then on the phone lets the
+/// server's key in. `device` has the port of the phone's code box, not the one
+/// [`connect`] takes.
+///
+/// The code goes to the server over its own socket, as `adb pair` sends it,
+/// and no process of this PC ever has it on its command line. An error never
+/// repeats it.
+pub async fn pair(server: SocketAddr, device: SocketAddr, code: &str) -> Result<(), AdbError> {
+    if !is_pairing_code(code) {
+        return Err(AdbError::Protocol(format!("a pairing code has {PAIRING_CODE_DIGITS} digits")));
+    }
+    let mut stream = connect_adb(server).await?;
+    // adb answers OKAY first, and how it went in words.
+    send_command(&mut stream, &format!("host:pair:{code}:{device}")).await?;
+    let said = within(PAIR_TIMEOUT, read_payload_inner(&mut stream)).await?;
+    if said.starts_with("Successfully paired") {
+        Ok(())
+    } else {
+        Err(AdbError::Remote(said.trim().to_owned()))
+    }
+}
+
+/// Makes the adb server forget a network device (`adb disconnect <serial>`),
+/// which it otherwise connects to again every few seconds.
+pub async fn disconnect(server: SocketAddr, serial: &str) -> Result<(), AdbError> {
+    if !is_serial_allowed(serial) {
+        return Err(AdbError::BlockedSerial(serial.to_owned()));
+    }
+    let mut stream = connect_adb(server).await?;
+    send_command(&mut stream, &format!("host:disconnect:{serial}")).await
+}
+
+/// adb's opening message, as an adb server says it to a phone.
+fn hello() -> Vec<u8> {
+    const VERSION: u32 = 0x0100_0001;
+    const MAX_DATA: u32 = 256 * 1024;
+    let banner = b"host::\0";
+    let sum: u32 = banner.iter().map(|b| u32::from(*b)).sum();
+    let mut message = Vec::with_capacity(HEADER_BYTES + banner.len());
+    for word in [A_CNXN, VERSION, MAX_DATA, banner.len() as u32, sum, !A_CNXN] {
+        message.extend_from_slice(&word.to_le_bytes());
+    }
+    message.extend_from_slice(banner);
+    message
+}
+
+const HEADER_BYTES: usize = 24;
+const A_CNXN: u32 = u32::from_le_bytes(*b"CNXN");
+const A_AUTH: u32 = u32::from_le_bytes(*b"AUTH");
+const A_STLS: u32 = u32::from_le_bytes(*b"STLS");
+
+/// Whether `header` is one adbd opens with: it connects, asks for a key or
+/// (Wireless debugging) for TLS.
+fn is_adbd_header(header: &[u8; HEADER_BYTES]) -> bool {
+    let word = |at: usize| u32::from_le_bytes([header[at], header[at + 1], header[at + 2], header[at + 3]]);
+    let command = word(0);
+    matches!(command, A_CNXN | A_AUTH | A_STLS) && word(20) == !command
+}
+
+/// Whether adbd listens at `device`: it answers adb's hello as adbd does.
+/// Other apps on a phone listen in the same port range, and an adb server
+/// told to connect to one keeps trying it. An error when nothing accepts a
+/// connection there.
+///
+/// The port of a code box ([`pair`]) counts anything but a pairing as a wrong
+/// code, and stops after a few: check that `device` isn't one first.
+pub async fn answers_like_adbd(device: SocketAddr) -> std::io::Result<bool> {
+    let mut stream = tokio::time::timeout(PROBE_CONNECT_TIMEOUT, TcpStream::connect(device))
+        .await
+        .map_err(|_| std::io::Error::from(std::io::ErrorKind::TimedOut))??;
+    let answer = async {
+        stream.write_all(&hello()).await.ok()?;
+        let mut header = [0u8; HEADER_BYTES];
+        stream.read_exact(&mut header).await.ok()?;
+        Some(is_adbd_header(&header))
+    };
+    Ok(tokio::time::timeout(PROBE_ANSWER_TIMEOUT, answer).await.ok().flatten().unwrap_or(false))
 }
 
 /// Makes sure an adb server answers at `server`, starting the usual one
@@ -368,6 +498,70 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn header(command: &[u8; 4], magic: Option<u32>) -> [u8; HEADER_BYTES] {
+        let command = u32::from_le_bytes(*command);
+        let mut header = [0u8; HEADER_BYTES];
+        header[..4].copy_from_slice(&command.to_le_bytes());
+        header[20..].copy_from_slice(&magic.unwrap_or(!command).to_le_bytes());
+        header
+    }
+
+    /// A listener that answers whatever connects with `bytes`, then stays silent.
+    async fn listener_saying(bytes: Vec<u8>) -> SocketAddr {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let mut open = Vec::new();
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let mut said = [0u8; 31];
+                let _ = socket.read_exact(&mut said).await;
+                let _ = socket.write_all(&bytes).await;
+                open.push(socket);
+            }
+        });
+        addr
+    }
+
+    #[tokio::test]
+    async fn adbd_is_told_from_whatever_else_listens_on_the_phone() {
+        assert_eq!(hello().len(), 31);
+        for command in [b"CNXN", b"AUTH", b"STLS"] {
+            let addr = listener_saying(header(command, None).to_vec()).await;
+            assert!(answers_like_adbd(addr).await.unwrap(), "{command:?}");
+        }
+        for other in [
+            header(b"STLS", Some(7)).to_vec(),
+            header(b"OPEN", None).to_vec(),
+            b"HTTP/1.1 400 Bad Request\r\n\r\n".to_vec(),
+            b"STLS".to_vec(),
+            Vec::new(),
+        ] {
+            let addr = listener_saying(other.clone()).await;
+            assert!(!answers_like_adbd(addr).await.unwrap(), "{other:?}");
+        }
+        let closed = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+        assert_eq!(
+            answers_like_adbd(closed).await.unwrap_err().kind(),
+            std::io::ErrorKind::ConnectionRefused
+        );
+    }
+
+    #[tokio::test]
+    async fn adb_gets_longer_to_connect_to_a_phone_than_for_anything_else() {
+        let phone: SocketAddr = "192.168.1.40:37123".parse().unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            read_payload(&mut socket).await.unwrap();
+            tokio::time::sleep(ADB_TIMEOUT * 2).await;
+            let said = "connected to 192.168.1.40:37123";
+            socket.write_all(format!("OKAY{:04x}{said}", said.len()).as_bytes()).await.unwrap();
+        });
+        assert!(connect(addr, phone).await.unwrap().new);
+        assert!(matches!(disconnect(addr, "a;b").await, Err(AdbError::BlockedSerial(_))));
+    }
 
     #[test]
     fn network_serials_are_told_from_cables_and_loopback() {
@@ -547,11 +741,11 @@ emulator-5554          device product:sdk_gphone64_x86_64 model:Pixel_9 device:e
         let phone: SocketAddr = "192.168.1.40:37123".parse().unwrap();
 
         let (addr, server) = connect_server("connected to 192.168.1.40:37123").await;
-        assert_eq!(connect(addr, phone).await.unwrap(), "192.168.1.40:37123");
+        assert_eq!(connect(addr, phone).await.unwrap(), Connection { serial: phone.to_string(), new: true });
         assert_eq!(server.await.unwrap(), "host:connect:192.168.1.40:37123");
 
         let (addr, _server) = connect_server("already connected to 192.168.1.40:37123").await;
-        assert_eq!(connect(addr, phone).await.unwrap(), "192.168.1.40:37123");
+        assert_eq!(connect(addr, phone).await.unwrap(), Connection { serial: phone.to_string(), new: false });
 
         // A phone that hasn't paired this PC: adb says so in words, after OKAY.
         let (addr, _server) = connect_server("failed to authenticate to 192.168.1.40:37123\n").await;
@@ -560,6 +754,64 @@ emulator-5554          device product:sdk_gphone64_x86_64 model:Pixel_9 device:e
 
         // The serial is one the USB watcher leaves alone, and adb commands accept.
         assert!(is_network_serial("192.168.1.40:37123") && is_serial_allowed("192.168.1.40:37123"));
+    }
+
+    #[tokio::test]
+    async fn pair_sends_the_code_to_the_server_and_tells_whether_the_phone_took_it() {
+        let phone: SocketAddr = "192.168.1.40:37123".parse().unwrap();
+        let (addr, server) =
+            connect_server("Successfully paired to 192.168.1.40:37123 [guid=adb-SYNTH-abcdef]").await;
+        pair(addr, phone, "012345").await.unwrap();
+        assert_eq!(server.await.unwrap(), "host:pair:012345:192.168.1.40:37123");
+
+        let (addr, _server) = connect_server("Failed: Wrong password or connection was dropped.").await;
+        let err = pair(addr, phone, "012345").await.unwrap_err();
+        assert!(matches!(err, AdbError::Remote(ref why) if why.contains("Wrong password")));
+        assert!(!err.to_string().contains("012345"), "the code is never repeated");
+
+        // An IPv6 address keeps its brackets.
+        let (addr, server) = connect_server("Successfully paired to [fd00::40]:37123").await;
+        pair(addr, "[fd00::40]:37123".parse().unwrap(), "012345").await.unwrap();
+        assert_eq!(server.await.unwrap(), "host:pair:012345:[fd00::40]:37123");
+    }
+
+    #[tokio::test]
+    async fn only_six_digits_are_ever_sent_as_a_code() {
+        // Nobody listens here, so a code that went out would be an I/O error.
+        let nowhere: SocketAddr = "127.0.0.1:9".parse().unwrap();
+        for code in ["", "12345", "1234567", "12345a", "12 456", "1234:6", "١٢٣٤٥٦", "123456\n"] {
+            let err = pair(nowhere, "192.168.1.40:37123".parse().unwrap(), code).await.unwrap_err();
+            assert!(matches!(err, AdbError::Protocol(_)), "{code:?}");
+        }
+        assert!(is_pairing_code("000000"));
+    }
+
+    #[tokio::test]
+    async fn pair_doesnt_wait_for_good_and_notices_a_server_that_died() {
+        let phone: SocketAddr = "192.168.1.40:37123".parse().unwrap();
+        // Says OKAY, then nothing.
+        let silent = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = silent.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = silent.accept().await.unwrap();
+            read_payload(&mut socket).await.unwrap();
+            socket.write_all(b"OKAY").await.unwrap();
+            socket
+        });
+        let err = pair(addr, phone, "012345").await.unwrap_err();
+        assert!(matches!(err, AdbError::Io(ref e) if e.kind() == std::io::ErrorKind::TimedOut));
+        drop(server.await.unwrap());
+
+        // Crashes while it pairs.
+        let crashing = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = crashing.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (mut socket, _) = crashing.accept().await.unwrap();
+            read_payload(&mut socket).await.unwrap();
+            socket.write_all(b"OKAY").await.unwrap();
+        });
+        let err = pair(addr, phone, "012345").await.unwrap_err();
+        assert!(matches!(err, AdbError::Io(ref e) if e.kind() == std::io::ErrorKind::UnexpectedEof));
     }
 
     #[tokio::test]

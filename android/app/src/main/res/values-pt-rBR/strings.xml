@@ -83,7 +83,7 @@
     <string name="elevated_waiting_unreachable">A depuração por Wi-Fi está ativada, mas o G7 Link ainda não consegue alcançá-la. Ele continua tentando, e um PC conectado também pode iniciá-la.</string>
     <string name="elevated_starting">Iniciando…</string>
     <string name="elevated_failed">Não foi possível iniciar. Confira se a depuração por Wi-Fi está ativada e tente de novo.</string>
-    <string name="elevated_not_paired">O celular esqueceu o pareamento do G7 Link. Configure de novo.</string>
+    <string name="elevated_not_paired">O celular esqueceu o pareamento do G7 Link: o Android faz isso depois de 7 dias. Configure de novo. Com Manter este celular conectado ativado, ele dura.</string>
     <string name="elevated_start_with">Iniciar com</string>
     <string name="elevated_method_wireless">Sem fio</string>
     <string name="elevated_set_up">Configurar</string>
@@ -96,17 +96,24 @@
     <string name="elevated_shizuku_root">O Shizuku está rodando com root, e o Elevated só inicia o auxiliar como usuário shell. Inicie o Shizuku pela depuração por Wi-Fi ou use root.</string>
     <string name="elevated_open_shizuku">Abrir Shizuku</string>
     <string name="elevated_turn_off">Desligar</string>
+    <string name="elevated_keep">Manter este celular conectado</string>
+    <string name="elevated_keep_text">O Android esquece os computadores permitidos depois de 7 dias. Com isto ativado, eles continuam permitidos até você removê-los.</string>
+    <string name="elevated_keep_notice_title">O Elevated agora continua conectado</string>
+    <string name="elevated_keep_notice">O G7 Link desativou o limite de 7 dias do Android: os computadores que você permite depurar este celular continuam permitidos até você removê-los. Toque para mudar isso.</string>
     <string name="elevated_try_again">Tentar de novo</string>
     <string name="elevated_steps_title">Configurar a depuração por Wi-Fi</string>
-    <string name="elevated_steps">Códigos de uso único em notificações que o Android esconde por serem sensíveis também chegam ao PC.\n\n1. Ative as Opções do desenvolvedor: em Configurações › Sobre o telefone, toque 7 vezes em Número da versão.\n2. Em Opções do desenvolvedor, ative a Depuração por Wi-Fi (conectado a um Wi-Fi), abra a opção e toque em Parear o dispositivo com um código de pareamento.\n3. Digite o código de 6 dígitos na notificação do G7 Link, sem fechar a janela do código.</string>
+    <string name="elevated_steps">Códigos de uso único em notificações que o Android esconde por serem sensíveis também chegam ao PC.\n\n1. Ative as Opções do desenvolvedor: em Configurações › Sobre o telefone, toque 7 vezes em Número da versão.\n2. Em Opções do desenvolvedor, ative a Depuração por Wi-Fi (conectado a um Wi-Fi), abra a opção e toque em Parear o dispositivo com um código de pareamento.\n3. Digite o código de 6 dígitos na notificação do G7 Link, sem fechar a janela do código.\n\nDepois, o G7 Link desativa o limite de 7 dias do Android, então os computadores que você permite continuam permitidos até você removê-los. Em Elevated, Manter este celular conectado muda isso.</string>
+    <string name="elevated_steps_pc">Códigos de uso único em notificações que o Android esconde por serem sensíveis também chegam ao PC.\n\n1. Ative as Opções do desenvolvedor: em Configurações › Sobre o telefone, toque 7 vezes em Número da versão.\n2. Em Opções do desenvolvedor, ative a Depuração por Wi-Fi (conectado a um Wi-Fi), abra a opção e toque em Parear o dispositivo com um código de pareamento. Deixe o código na tela.\n3. No PC, abra Apps no G7 Link, escolha Parear com um código e digite o código lá. No celular, o código pode fechar antes de você digitar.\n\nSem código: ative a Depuração USB em Opções do desenvolvedor, conecte o celular ao PC e permita.\n\nDepois, o G7 Link desativa o limite de 7 dias do Android, então os computadores que você permite continuam permitidos até você removê-los. Em Elevated, Manter este celular conectado muda isso.</string>
     <string name="elevated_open_developer">Abrir as Opções do desenvolvedor</string>
     <string name="elevated_pair_title">Parear o G7 Link pela depuração por Wi-Fi</string>
     <string name="elevated_pair_text">Em Depuração por Wi-Fi, toque em Parear o dispositivo com um código de pareamento e digite o código aqui.</string>
+    <string name="elevated_pair_text_pc">Em Depuração por Wi-Fi, toque em Parear o dispositivo com um código de pareamento e deixe o código na tela. Digite-o no PC: Apps › Parear com um código no G7 Link. Aqui também funciona enquanto o código estiver aparecendo.</string>
     <string name="elevated_pair_action">Digitar código</string>
     <string name="elevated_pair_collapsed">Deslize esta notificação para baixo e toque em Digitar código.</string>
+    <string name="elevated_pair_collapsed_pc">Digite o código no PC: Apps › Parear com um código no G7 Link.</string>
     <string name="elevated_pair_hint">Código de pareamento de 6 dígitos</string>
     <string name="elevated_pairing">Pareando…</string>
-    <string name="elevated_no_dialog">O código de pareamento não está aparecendo. Em Depuração por Wi-Fi, toque em Parear o dispositivo com um código de pareamento e digite o código aqui.</string>
+    <string name="elevated_no_dialog">A janela do código no celular já tinha fechado, então o código não foi usado. Abra de novo e deixe aberta. Digite o código novo aqui ou no PC: Apps › Parear com um código no G7 Link. Com um cabo até o PC, não precisa de código.</string>
     <string name="elevated_wrong_code">Esse código não deu certo. Confira e digite de novo.</string>
     <string name="channel_mirroring">Compartilhamento de tela</string>
     <string name="channel_mirror_requests">Pedidos de compartilhamento de tela</string>
@@ -191,6 +198,8 @@
     <string name="clipboard_history_clear">Limpar histórico</string>
     <string name="clipboard_history_done">Concluído</string>
     <string name="settings_clipboard_title">Área de transferência</string>
+    <string name="clip_auto_on">O que você copia neste celular vai sozinho para o seu PC.</string>
+    <string name="clip_auto_off">No momento, o que você copia neste celular não é enviado sozinho. Depois de copiar, toque em Enviar item copiado na notificação do G7 Link.</string>
     <string name="settings_clipboard_passwords">Sincronizar senhas copiadas</string>
     <string name="settings_clipboard_passwords_hint">Envia também o que os gerenciadores de senhas marcam como privado. Sai da área de transferência do PC após um minuto e nunca é guardado no histórico.</string>
     <string name="settings_clipboard_suggestions">Sugerir ações para o texto copiado</string>
@@ -865,12 +874,12 @@
     <!-- 1. Notifications -->
     <string name="guide_notif_title">Notificações</string>
     <string name="guide_notif_summary">Veja as notificações do celular no PC, dispense-as ou responda por lá.</string>
-    <string name="guide_notif_where">Configurações › Permissões › Notificações</string>
+    <string name="guide_notif_where">Configurações › Acesso › Mostrar notificações no PC</string>
     <string name="guide_notif_needs">Acesso a notificações e opção Notificações ativada para o PC</string>
     <string name="guide_notif_need_1">Acesso a notificações do Android ativado para o G7 Link.</string>
     <string name="guide_notif_need_2">No Android 13 ou mais recente, se o app foi instalado por fora de uma loja, ative Permitir configurações restritas em Informações do app.</string>
     <string name="guide_notif_need_3">PC pareado e conectado.</string>
-    <string name="guide_notif_phone_1">Abra Configurações › Permissões › Notificações e toque em Permitir.</string>
+    <string name="guide_notif_phone_1">Abra Configurações › Acesso › Mostrar notificações no PC e toque em Permitir.</string>
     <string name="guide_notif_phone_2">Ative o G7 Link no Acesso a notificações do Android.</string>
     <string name="guide_notif_pc_1">Veja as notificações do celular na Central de notificações do PC ou na janela do G7 Link.</string>
     <string name="guide_notif_pc_2">Digite uma resposta no cartão e clique em Enviar, ou dispense para limpar nos dois dispositivos.</string>
@@ -882,11 +891,11 @@
     <!-- 2. Calls -->
     <string name="guide_calls_title">Chamadas</string>
     <string name="guide_calls_summary">Veja as chamadas recebidas no PC, atenda ou recuse e ligue para qualquer número pelo computador.</string>
-    <string name="guide_calls_where">Configurações › Permissões › Chamadas, contatos e mensagens</string>
+    <string name="guide_calls_where">Configurações › Acesso › Chamadas no PC</string>
     <string name="guide_calls_needs">Permissões de Telefone, Registro de chamadas e Contatos</string>
     <string name="guide_calls_need_1">Permissões de Telefone e Registro de chamadas concedidas no Android.</string>
     <string name="guide_calls_need_2">Permissão de Contatos concedida para mostrar nomes e fotos de quem está ligando.</string>
-    <string name="guide_calls_phone_1">Abra Configurações › Permissões › Chamadas, contatos e mensagens e toque em Permitir.</string>
+    <string name="guide_calls_phone_1">Abra Configurações › Acesso › Chamadas no PC e toque em Permitir.</string>
     <string name="guide_calls_phone_2">Use a notificação da chamada em andamento para silenciar o microfone, ativar o viva-voz ou encerrar a ligação.</string>
     <string name="guide_calls_pc_1">Atenda, recuse ou responda com um SMS pelo aviso de chamada recebida no PC.</string>
     <string name="guide_calls_pc_2">Abra Chamadas no PC para ver o histórico ou ligar para um número.</string>
@@ -913,11 +922,11 @@
     <!-- 4. Messages -->
     <string name="guide_sms_title">Mensagens</string>
     <string name="guide_sms_summary">Leia conversas, veja anexos MMS e envie mensagens pelo PC.</string>
-    <string name="guide_sms_where">Configurações › Permissões › Chamadas, contatos e mensagens</string>
+    <string name="guide_sms_where">Configurações › Acesso › Mensagens pelo PC</string>
     <string name="guide_sms_needs">Permissões de SMS e Contatos</string>
     <string name="guide_sms_need_1">Permissão de SMS concedida no Android.</string>
     <string name="guide_sms_need_2">Permissão de Contatos concedida para os nomes e fotos dos contatos.</string>
-    <string name="guide_sms_phone_1">Abra Configurações › Permissões › Chamadas, contatos e mensagens e permita Mensagens pelo PC e Contatos.</string>
+    <string name="guide_sms_phone_1">Abra Configurações › Acesso e permita Mensagens pelo PC e Contatos.</string>
     <string name="guide_sms_pc_1">Abra Mensagens no PC para ler conversas ou responder por SMS ou MMS.</string>
     <string name="guide_sms_opt_1">Permitir / Gerenciar: abre as configurações de SMS e Contatos do Android.</string>
     <string name="guide_sms_opt_2">Cache de mensagens: apague os arquivos temporários de MMS em Configurações › Recursos e dados › Dados e armazenamento.</string>
@@ -931,14 +940,14 @@
     <string name="guide_clip_needs">PC pareado; o Elevated é necessário para sincronizar automaticamente a área de transferência do celular com o PC em segundo plano</string>
     <string name="guide_clip_need_1">A sincronização da área de transferência do PC para o celular e o botão Enviar item copiado funcionam sem configuração adicional.</string>
     <string name="guide_clip_need_2">O Elevated adiciona a sincronização automática da área de transferência do celular para o PC.</string>
-    <string name="guide_clip_phone_1">Copie um texto ou uma imagem no celular e abra o G7 Link ou toque em Enviar item copiado.</string>
+    <string name="guide_clip_phone_1">Copie um texto ou uma imagem no celular. Com o Elevated, ele é enviado sozinho; sem ele, toque em Enviar item copiado na notificação, nas Configurações rápidas ou na tela Início.</string>
     <string name="guide_clip_phone_2">Toque em Histórico da área de transferência na tela Início para ver, fixar, copiar ou excluir itens recentes.</string>
     <string name="guide_clip_pc_1">Copie um texto ou uma imagem no PC para enviar à área de transferência do celular.</string>
     <string name="guide_clip_opt_1">Mostrar / Ocultar: esconde ou mostra a prévia do último item copiado na tela Início.</string>
     <string name="guide_clip_opt_2">Fixar: mantém um item no topo do histórico de 50 itens copiados.</string>
     <string name="guide_clip_opt_3">Sugerir ações para texto copiado: oferece opções para abrir links, mapas ou números recebidos do PC.</string>
     <string name="guide_clip_privacy">O histórico da área de transferência fica criptografado no dispositivo e não salva itens que gerenciadores de senhas marcam como sensíveis.</string>
-    <string name="guide_clip_limits">O Android 10 ou posterior bloqueia a leitura da área de transferência em segundo plano, a menos que você use o Elevated ou toque em Enviar item copiado.</string>
+    <string name="guide_clip_limits">O Android só permite que um app leia a área de transferência enquanto está em primeiro plano. Sem o Elevated, toque em Enviar item copiado depois de copiar.</string>
 
     <!-- 6. Send clipboard -->
     <string name="guide_tile_title">Enviar item copiado</string>
@@ -999,11 +1008,11 @@
     <!-- 10. Storage in File Explorer -->
     <string name="guide_storage_title">Armazenamento no gerenciador de arquivos</string>
     <string name="guide_storage_summary">Explore o armazenamento compartilhado ou as pastas selecionadas deste celular no gerenciador de arquivos do PC.</string>
-    <string name="guide_storage_where">Configurações › Permissões › Fotos e vídeos (e Configurações › Dispositivos)</string>
+    <string name="guide_storage_where">Configurações › Acesso › Acesso a todos os arquivos (e Configurações › PCs)</string>
     <string name="guide_storage_needs">Acesso a todos os arquivos (ou às pastas selecionadas) e opção de compartilhamento do armazenamento ativada para cada PC</string>
-    <string name="guide_storage_need_1">Acesso a todos os arquivos ou pastas selecionadas em Configurações › Permissões › Fotos e vídeos.</string>
+    <string name="guide_storage_need_1">Acesso a todos os arquivos ou pastas selecionadas em Configurações › Acesso.</string>
     <string name="guide_storage_need_2">A opção Explorar o armazenamento deste celular pelo gerenciador de arquivos precisa estar ativada para o PC em Configurações › Dispositivos.</string>
-    <string name="guide_storage_phone_1">Permita o acesso a todos os arquivos ou selecione pastas em Configurações › Permissões › Fotos e vídeos.</string>
+    <string name="guide_storage_phone_1">Permita o acesso a todos os arquivos ou selecione pastas em Configurações › Acesso.</string>
     <string name="guide_storage_phone_2">Ative o compartilhamento do armazenamento para seu PC em Configurações › Dispositivos.</string>
     <string name="guide_storage_pc_1">Abra o armazenamento do celular pelo G7 Link ou pela pasta G7Link na barra lateral do gerenciador de arquivos.</string>
     <string name="guide_storage_opt_1">Acesso a todos os arquivos / Somente pastas selecionadas: compartilhe todo o armazenamento ou apenas as pastas selecionadas pelo seletor do Android.</string>
@@ -1025,10 +1034,10 @@
     <!-- 12. Photos -->
     <string name="guide_photos_title">Fotos</string>
     <string name="guide_photos_summary">Explore no PC as fotos, capturas de tela e os vídeos do celular e salve os arquivos originais na resolução completa.</string>
-    <string name="guide_photos_where">Configurações › Permissões › Fotos e vídeos</string>
+    <string name="guide_photos_where">Configurações › Acesso › Fotos e vídeos no seu PC</string>
     <string name="guide_photos_needs">Permissão de fotos e vídeos</string>
     <string name="guide_photos_need_1">Permissão para acessar fotos e vídeos concedida no Android.</string>
-    <string name="guide_photos_phone_1">Abra Configurações › Permissões › Fotos e vídeos e toque em Permitir.</string>
+    <string name="guide_photos_phone_1">Abra Configurações › Acesso › Fotos e vídeos no seu PC e toque em Permitir.</string>
     <string name="guide_photos_pc_1">Abra Fotos no PC para ver miniaturas e copiar ou salvar os arquivos originais.</string>
     <string name="guide_photos_opt_1">Permitir todas: dá acesso à galeria inteira quando o acesso a fotos está limitado no Android 14 ou posterior.</string>
     <string name="guide_photos_privacy">As miniaturas são geradas no próprio celular, quando necessário.</string>
@@ -1061,7 +1070,7 @@
     <!-- 15. Screen mirroring -->
     <string name="guide_mirror_title">Espelhamento de tela</string>
     <string name="guide_mirror_summary">Transmita a tela e o áudio interno do celular para uma janela no PC ou veja a tela do PC no celular.</string>
-    <string name="guide_mirror_where">Configurações › Permissões › Controle pelo PC (ou Início › Controlar o PC)</string>
+    <string name="guide_mirror_where">Configurações › Acesso › Nível de acesso (ou Início › Controlar o PC)</string>
     <string name="guide_mirror_needs">PC pareado e conectado; Assist ou Elevated para controlar com mouse e teclado</string>
     <string name="guide_mirror_need_1">PC pareado e conectado.</string>
     <string name="guide_mirror_need_2">Opcional: Assist (Acessibilidade) ou Elevated para usar o mouse e o teclado do PC.</string>
@@ -1075,11 +1084,11 @@
     <!-- 16. App streams -->
     <string name="guide_apps_title">Janelas de apps</string>
     <string name="guide_apps_summary">Abra apps Android, cada um na sua própria janela no PC, enquanto a tela do celular continua independente.</string>
-    <string name="guide_apps_where">Configurações › Permissões › Controle pelo PC › Toque e teclas de verdade (depuração por Wi-Fi)</string>
+    <string name="guide_apps_where">Configurações › Acesso › Nível de acesso › Elevated (depuração por Wi-Fi)</string>
     <string name="guide_apps_needs">Elevated (depuração por Wi-Fi)</string>
     <string name="guide_apps_need_1">Elevated configurado pela depuração por Wi-Fi.</string>
     <string name="guide_apps_need_2">PC pareado e conectado.</string>
-    <string name="guide_apps_phone_1">Configure a depuração por Wi-Fi em Configurações › Permissões › Controle pelo PC.</string>
+    <string name="guide_apps_phone_1">Configure a depuração por Wi-Fi em Configurações › Acesso › Nível de acesso.</string>
     <string name="guide_apps_pc_1">Abra Janelas de apps no PC e clique em qualquer app do celular para abri-lo em uma janela própria.</string>
     <string name="guide_apps_opt_1">Fechar tudo: fecha todas as janelas de apps em tela virtual pelo aviso da tela Início.</string>
     <string name="guide_apps_privacy">As janelas de apps são transmitidas por TLS 1.3 a partir de uma tela virtual local neste celular.</string>
@@ -1138,10 +1147,10 @@
     <!-- 21. Assist -->
     <string name="guide_assist_title">Assist</string>
     <string name="guide_assist_summary">Use o mouse e o teclado do PC para tocar, deslizar e digitar no celular pelo serviço de Acessibilidade.</string>
-    <string name="guide_assist_where">Configurações › Permissões › Controle pelo PC › Usar o mouse e o teclado do PC</string>
+    <string name="guide_assist_where">Configurações › Acesso › Nível de acesso › Assist</string>
     <string name="guide_assist_needs">Serviço de acessibilidade ativado</string>
     <string name="guide_assist_need_1">Serviço de Acessibilidade do G7 Link ativado nas Configurações do Android.</string>
-    <string name="guide_assist_phone_1">Abra Configurações › Permissões › Controle pelo PC e toque em Permitir em Usar o mouse e o teclado do PC.</string>
+    <string name="guide_assist_phone_1">Abra Configurações › Acesso › Nível de acesso e toque em Permitir em Assist.</string>
     <string name="guide_assist_pc_1">Clique, arraste, role e digite na janela de espelhamento do celular no PC.</string>
     <string name="guide_assist_opt_1">Parar de digitar: encerra a digitação remota pelo teclado do PC usando o aviso da tela Início.</string>
     <string name="guide_assist_privacy">Injeta gestos e texto vindos do PC pareado; não lê o conteúdo da tela nem senhas.</string>
@@ -1150,13 +1159,14 @@
     <!-- 22. Elevated -->
     <string name="guide_elevated_title">Elevated</string>
     <string name="guide_elevated_summary">Toque e teclas de verdade, Janelas de apps, sincronização da área de transferência em segundo plano e controles durante chamadas, pela depuração por Wi-Fi.</string>
-    <string name="guide_elevated_where">Configurações › Permissões › Controle pelo PC › Toque e teclas de verdade (depuração por Wi-Fi)</string>
+    <string name="guide_elevated_where">Configurações › Acesso › Nível de acesso › Elevated (depuração por Wi-Fi)</string>
     <string name="guide_elevated_needs">Depuração por Wi-Fi</string>
     <string name="guide_elevated_need_1">Opções do desenvolvedor e Depuração por Wi-Fi ativadas.</string>
-    <string name="guide_elevated_phone_1">Abra Configurações › Permissões › Controle pelo PC e toque em Configurar em Toque e teclas de verdade.</string>
-    <string name="guide_elevated_phone_2">Em Depuração por Wi-Fi, toque em Parear o dispositivo com um código de pareamento e digite o código de 6 dígitos na notificação.</string>
+    <string name="guide_elevated_phone_1">Abra Configurações › Acesso › Nível de acesso e toque em Configurar em Elevated.</string>
+    <string name="guide_elevated_phone_2">Em Depuração por Wi-Fi, toque em Parear o dispositivo com um código de pareamento. Digite o código de 6 dígitos no PC (Apps › Parear com um código no G7 Link) ou na notificação.</string>
     <string name="guide_elevated_pc_1">Use janelas de apps, sincronização da área de transferência em segundo plano e controle com baixa latência pelo PC.</string>
     <string name="guide_elevated_opt_1">Configurar / Desligar: pareia ou para o auxiliar local da Depuração por Wi-Fi.</string>
+    <string name="guide_elevated_opt_2">Manter este celular conectado: desativa o limite de 7 dias do Android para computadores permitidos. Eles continuam permitidos até você removê-los.</string>
     <string name="guide_elevated_privacy">Funciona localmente neste celular por ADB via loopback; não usa servidor externo.</string>
     <string name="guide_elevated_limits">O primeiro pareamento pela Depuração por Wi-Fi exige Wi-Fi.</string>
 
@@ -1200,14 +1210,14 @@
     <!-- 26. Quick actions -->
     <string name="guide_quick_title">Ações rápidas</string>
     <string name="guide_quick_summary">Faça o PC tocar, bloqueie ou suspenda o PC pela tela Início ou pelo widget, e controle o Não perturbe, a lanterna e o brilho do celular pelo PC.</string>
-    <string name="guide_quick_where">Início › cartão do PC pareado (e Configurações › Permissões › Controle pelo PC)</string>
+    <string name="guide_quick_where">Início › cartão do PC pareado (e Configurações › Acesso)</string>
     <string name="guide_quick_needs">Acesso ao Não perturbe e permissão de Brilho da tela para os controles do PC no celular</string>
     <string name="guide_quick_need_1">Fazer o PC tocar, Bloquear PC, Suspender e controlar a lanterna do celular não exigem permissões extras.</string>
     <string name="guide_quick_need_2">Não perturbe e o modo silencioso exigem acesso ao Não perturbe.</string>
     <string name="guide_quick_need_3">O controle de brilho do celular exige a permissão de Brilho da tela ou o Elevated.</string>
     <string name="guide_quick_phone_1">Use Fazer o PC tocar, Bloquear PC ou Suspender no cartão do PC pareado na tela Início ou adicione o widget de ações rápidas do PC.</string>
     <string name="guide_quick_pc_1">Alterne o Não perturbe, o toque, a lanterna, o volume e o brilho do celular pelo G7 Link no PC.</string>
-    <string name="guide_quick_opt_1">Não perturbe / Brilho da tela: conceda as permissões em Configurações › Permissões › Controle pelo PC.</string>
+    <string name="guide_quick_opt_1">Não perturbe / Brilho da tela: conceda as permissões em Configurações › Acesso.</string>
     <string name="guide_quick_privacy">Os comandos são autenticados por dispositivo usando TLS 1.3.</string>
     <string name="guide_quick_limits">Bloquear e suspender o PC podem ser ligados ou desligados para cada celular em Configurações › Dispositivos no PC.</string>
 
@@ -1216,7 +1226,7 @@
     <string name="guide_away_summary">Mantenha o celular conectado ao PC por dados móveis quando estiver fora do Wi-Fi ou conecte-o por um cabo USB.</string>
     <string name="guide_away_where">Configurações › Dispositivos › Conectar usando dados móveis</string>
     <string name="guide_away_needs">Bateria sem restrições e opção Conectar usando dados móveis ativada</string>
-    <string name="guide_away_need_1">Bateria sem restrições em Configurações › Permissões › Segundo plano e bateria.</string>
+    <string name="guide_away_need_1">Bateria sem restrições em Configurações › Conexão › Continue conectado em segundo plano.</string>
     <string name="guide_away_need_2">Opção Conectar usando dados móveis ativada em Configurações › Dispositivos.</string>
     <string name="guide_away_phone_1">Ative Conectar usando dados móveis em Configurações › Dispositivos.</string>
     <string name="guide_away_pc_1">O cartão do PC mostra Conectado à distância ou Via USB, conforme a conexão ativa.</string>
@@ -1227,11 +1237,11 @@
     <!-- 28. Connection Doctor -->
     <string name="guide_doctor_title">Diagnóstico de conexão</string>
     <string name="guide_doctor_summary">Verifique as configurações de bateria em segundo plano, a ativação por dispositivo complementar e o acesso à rede local para manter o celular acessível.</string>
-    <string name="guide_doctor_where">Configurações › Permissões › Segundo plano e bateria</string>
+    <string name="guide_doctor_where">Configurações › Conexão › Continue conectado em segundo plano</string>
     <string name="guide_doctor_needs">Bateria sem restrições</string>
     <string name="guide_doctor_need_1">Uso da bateria em segundo plano sem restrições ativado.</string>
     <string name="guide_doctor_need_2">Opcional: Ativar quando o PC estiver por perto (dispositivo complementar) associado.</string>
-    <string name="guide_doctor_phone_1">Abra Configurações › Permissões › Segundo plano e bateria e permita o uso da bateria sem restrições.</string>
+    <string name="guide_doctor_phone_1">Abra Configurações › Conexão › Continue conectado em segundo plano e permita o uso da bateria sem restrições.</string>
     <string name="guide_doctor_phone_2">Se o fabricante do celular restringe apps em segundo plano, siga o guia de bateria da marca.</string>
     <string name="guide_doctor_pc_1">Abra Diagnóstico de conexão no PC para conferir a latência, as portas e o estado da conexão.</string>
     <string name="guide_doctor_opt_1">Ativar quando o PC estiver por perto: associa o PC para que o Android ative o G7 Link quando ele estiver ao alcance do BLE.</string>

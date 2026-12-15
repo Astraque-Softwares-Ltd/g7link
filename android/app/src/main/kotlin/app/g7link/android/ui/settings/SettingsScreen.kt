@@ -30,10 +30,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -77,6 +79,7 @@ import app.g7link.android.core.BackgroundAccess
 import app.g7link.android.core.Core
 import app.g7link.android.core.CoreState
 import app.g7link.android.core.Device
+import app.g7link.android.elevated.AdbExpiry
 import app.g7link.android.elevated.Elevated
 import app.g7link.android.elevated.ElevatedMethod
 import app.g7link.android.elevated.PairingNotification
@@ -437,6 +440,7 @@ fun SettingsScreen(
                 // Elevated's own row knows every way to start it.
                 G7Row(
                     label = stringResource(R.string.settings_background_clipboard_title),
+                    sublabel = stringResource(if (state.elevated) R.string.clip_auto_on else R.string.clip_auto_off),
                     icon = G7Icons.clipboard,
                     tint = tints.lavender,
                     highlighted = pulsing == "clipboard",
@@ -1169,6 +1173,16 @@ private fun ElevatedAccess() {
             Elevated.State.Starting -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         }
     }
+    if (AdbExpiry.exists && !viaShizuku && !Elevated.rootActive && method == ElevatedMethod.WirelessDebugging) {
+        val keep by AdbExpiry.keep.collectAsStateWithLifecycle()
+        G7SwitchRow(
+            label = stringResource(R.string.elevated_keep),
+            sublabel = stringResource(R.string.elevated_keep_text),
+            checked = keep,
+            onCheckedChange = AdbExpiry::set,
+            modifier = Modifier.padding(start = 36.dp),
+        )
+    }
     if (state != Elevated.State.NotSetUp && Elevated.pairedWithWirelessDebugging()) TrustedWifiNetworks(state)
     if (state == Elevated.State.Waiting || state is Elevated.State.Failed) {
         if (viaShizuku && shizukuInstalled) {
@@ -1229,10 +1243,14 @@ private fun ElevatedAccess() {
         }
     }
     if (steps) {
+        LaunchedEffect(Unit) { AdbExpiry.told() }
         AlertDialog(
             onDismissRequest = { steps = false },
             title = { Text(stringResource(R.string.elevated_steps_title)) },
-            text = { Text(stringResource(R.string.elevated_steps)) },
+            text = {
+                val text = if (PairingNotification.onPcFirst) R.string.elevated_steps_pc else R.string.elevated_steps
+                Text(stringResource(text), Modifier.verticalScroll(rememberScrollState()))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     steps = false

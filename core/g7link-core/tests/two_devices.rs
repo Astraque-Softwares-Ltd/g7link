@@ -9577,6 +9577,19 @@ async fn elevated_over_usb_is_refused_without_a_usb_connection() {
     let bad = phone.node.elevated_usb_start(pc_id, apk, token, vec!["reboot".into()], None).await;
     assert!(matches!(bad, Err(Error::Protocol(_))), "{bad:?}");
 
+    // The PC's user presses Try again: the phone is told to ask again.
+    let phone_id = phone.node.device_id();
+    pc.node.elevated_retry(phone_id).await.unwrap();
+    wait_for(&mut phone, "the PC asks to try again", |event| match event {
+        NodeEvent::ElevatedRetry { device } if *device == pc_id => Some(()),
+        _ => None,
+    })
+    .await;
+    assert_eq!(pc.node.elevated_adb_problem(&phone_id), None);
+    // A PC with no adb of its own can't pair it with a code either.
+    let paired = pc.node.elevated_pair(phone_id, "012345", None).await;
+    assert_eq!(paired, Err(g7link_core::AdbPairError::Missing));
+
     pc.node.shutdown().await;
     phone.node.shutdown().await;
 }

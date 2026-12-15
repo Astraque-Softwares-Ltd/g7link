@@ -4,10 +4,13 @@ import QtQuick.Shapes
 import app.g7link
 
 // Minimize, maximize/restore and close, drawn as crisp vector strokes. The
-// buttons are registered with the window so clicks on them don't drag it.
+// buttons are registered with a NativeWindow so clicks on them don't drag it;
+// a plain Window (the mirror's) drags from its own title instead.
 Row {
     id: buttons
-    required property NativeWindow window
+    required property var window
+    property int buttonWidth: 46
+    readonly property bool registers: typeof window.addCaptionHole === "function"
     readonly property bool maximized: window.visibility === Window.Maximized || window.visibility === Window.FullScreen
 
     // As tall as the top bar, so the glyphs line up with the page title and
@@ -20,7 +23,7 @@ Row {
         iconPath: "M 1 5 L 9 5"
         label: qsTr("Minimize")
         onActivated: buttons.window.showMinimized()
-        Component.onCompleted: buttons.window.addCaptionHole(minimize)
+        Component.onCompleted: if (buttons.registers) buttons.window.addCaptionHole(minimize)
     }
     CaptionButton {
         id: maximize
@@ -29,7 +32,7 @@ Row {
                   : "M 1 1 L 9 1 L 9 9 L 1 9 Z"
         label: buttons.maximized ? qsTr("Restore") : qsTr("Maximize")
         onActivated: buttons.window.toggleMaximized()
-        Component.onCompleted: buttons.window.maximizeButton = maximize
+        Component.onCompleted: if (buttons.registers) buttons.window.maximizeButton = maximize
     }
     CaptionButton {
         id: close
@@ -37,7 +40,7 @@ Row {
         label: qsTr("Close")
         danger: true
         onActivated: buttons.window.close()
-        Component.onCompleted: buttons.window.addCaptionHole(close)
+        Component.onCompleted: if (buttons.registers) buttons.window.addCaptionHole(close)
     }
 
     component CaptionButton: Item {
@@ -49,7 +52,7 @@ Row {
         readonly property bool pressed: tap.pressed
         signal activated
 
-        width: 46
+        width: buttons.buttonWidth
         height: buttons.height
         activeFocusOnTab: true
 

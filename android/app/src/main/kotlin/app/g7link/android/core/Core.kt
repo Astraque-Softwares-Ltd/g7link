@@ -992,6 +992,9 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         // Said once until the PC connects again: it keeps trying, and the core says so once a minute.
         val newlyNeedsUpdate = event is Event.PeerNeedsUpdate &&
             _state.value.device(event.id)?.let { !it.online && !it.needsUpdate } == true
+        // A link that's up says so again whenever its round trip changes.
+        val newlyOnline = event is Event.LinkChanged && event.link is Link.Online &&
+            _state.value.device(event.id)?.online != true
         if (event.affectsCoreState()) {
             _state.update { it.reduce(event) }
         }
@@ -1076,12 +1079,14 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     wakeTimers.remove(event.id)?.cancel()
                     retryWaitingRecordings(event.id)
                     // Plugged into a PC with USB debugging allowed: it can start Elevated.
-                    if (!Elevated.running) scope.launch(Dispatchers.IO) { Elevated.startOverUsb() }
+                    if (newlyOnline && !Elevated.running) scope.launch(Dispatchers.IO) { Elevated.startOverUsb() }
                     scope.launch(Dispatchers.Default) {
                         accent.syncNow()
                     }
                 }
             }
+            // Its user pressed Try again there.
+            is Event.ElevatedRetry -> if (!Elevated.running) scope.launch(Dispatchers.IO) { Elevated.startOverUsb() }
             is Event.DeviceAdded -> ConnectionService.start(context)
             // A PC heard of a new build: the updater checks the feed if it's for this phone.
             is Event.UpdateHint -> (context.applicationContext as? app.g7link.android.G7LinkApplication)
@@ -1891,10 +1896,6 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         }
     }
 
-    /**
-     * Automatically sends non-sensitive text copied in the background while Elevated mode is running.
-     * Skips clips G7 Link itself wrote from a PC (`PhoneClipboard.isRecentEcho`).
-     */
     /** Elevated's taps are refused: tells the PC that sent the last ones what to turn on. */
     fun onElevatedInputBlocked() {
         val (pcId, session) = PhonePlatform.lastMirrorInput ?: return
@@ -1903,6 +1904,26 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         }
     }
 
+    /** Sends a picture copied in the background while Elevated runs, as it does text. */
+    fun onElevatedImageCopied() {
+        scope.launch(Dispatchers.IO) {
+            startJob?.join()
+            val currentNode = node ?: return@launch
+            val pcs = _state.value.devices.filter { it.online }
+            if (pcs.isEmpty()) return@launch
+            val bytes = Elevated.readCopiedImage(PhoneClipboard.MAX_IMAGE_BYTES.toInt()) ?: return@launch
+            val image = (PhoneClipboard.imageFromBytes(bytes) as? PhoneClipboard.ImageResult.Ready)?.image ?: return@launch
+            for (pc in pcs) {
+                runCatching { currentNode.sendClipboardImage(pc.id, image.mime, image.bytes) }
+                    .onFailure { Log.w(TAG, "copied image not sent to ${pc.id}: ${it.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    /**
+     * Automatically sends non-sensitive text copied in the background while Elevated mode is running.
+     * Skips clips G7 Link itself wrote from a PC (`PhoneClipboard.isRecentEcho`).
+     */
     fun onElevatedClipboardChanged(text: String, html: String?) {
         if (text.isBlank() || PhoneClipboard.isRecentEcho(text, html)) return
         val now = android.os.SystemClock.elapsedRealtime()
@@ -1920,7 +1941,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             val onlinePcs = _state.value.devices.filter { it.online }
             for (pc in onlinePcs) {
                 runCatching { currentNode.sendClipboardRich(pc.id, text, html, null) }
-                    .onFailure { Log.d(TAG, "auto clipboard not sent to ${pc.id}: $it") }
+                    .onFailure { Log.w(TAG, "copied text not sent to ${pc.id}: ${it.javaClass.simpleName}") }
             }
         }
     }

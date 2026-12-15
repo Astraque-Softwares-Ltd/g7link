@@ -68,7 +68,7 @@ When you send files, folders, clipboard items, links, `Handoff` documents, or `n
 
 G7 Link mounts your phone's storage as a folder you can open in any file manager:
 
-1. On your phone, open **Settings › Permissions › Photos and videos** and either allow **All files access** or tap **Add folder** next to **Selected folders only** to pick specific folders with Android's Storage Access Framework picker.
+1. On your phone, open **Settings › Access** and either allow **All files access** or tap **Add folder** next to **Selected folders only** to pick specific folders with Android's Storage Access Framework picker.
 2. Still on your phone, open **Settings › Devices** and turn on **Browse this phone’s storage in the file manager** for your PC.
 3. On your PC, open **Settings › Devices**, select your phone, and turn on **File manager integration** (`storage`, off by default). The first time your PC connects to phone storage, your phone also shows a confirmation prompt if storage access was not enabled yet.
 

@@ -391,6 +391,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
                 crate::ble_link::on_event(&event);
                 crate::messages::on_event(&event);
                 crate::mirror::on_event(&event);
+                crate::adb_pairing::on_event(&event);
                 crate::pc_mirror::on_event(&event);
                 crate::pc_capture::on_event(&event);
                 crate::remote::on_event(&event);

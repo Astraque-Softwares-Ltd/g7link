@@ -25,7 +25,9 @@ import kotlinx.coroutines.launch
  * Where the user types wireless debugging's pairing code: Android closes
  * its pairing dialog when another app comes to the front, so the code is
  * typed into this notification's reply field instead, with the dialog
- * still open behind it.
+ * still open behind it. From Android 17 the dialog may not outlast that
+ * either, so there it sends the user to their PC first
+ * (docs/protocol/elevated-usb.md §5).
  */
 object PairingNotification {
     private const val CHANNEL = "elevated"
@@ -35,6 +37,9 @@ object PairingNotification {
     private const val RECEIVER_MS = 8_000L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Whether the code is better typed on a PC: from Android 17. */
+    val onPcFirst: Boolean get() = LoopbackAdb.preferred()
+
     /**
      * Asks for the code; false if notifications are off for the app. [collapsed]
      * is all a collapsed notification shows, and many phones keep it collapsed,
@@ -42,8 +47,9 @@ object PairingNotification {
      */
     fun show(
         context: Context,
-        text: String = context.getString(R.string.elevated_pair_text),
-        collapsed: String = context.getString(R.string.elevated_pair_collapsed),
+        text: String = context.getString(if (onPcFirst) R.string.elevated_pair_text_pc else R.string.elevated_pair_text),
+        collapsed: String =
+            context.getString(if (onPcFirst) R.string.elevated_pair_collapsed_pc else R.string.elevated_pair_collapsed),
     ): Boolean {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return false
@@ -75,9 +81,9 @@ object PairingNotification {
     /** The code the user typed. */
     class Receiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val code = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_CODE)?.toString()?.filter(Char::isDigit)
+            val code = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_CODE)?.toString()
             val app = context.applicationContext
-            if (code.isNullOrEmpty()) {
+            if (code.isNullOrBlank()) {
                 show(app)
                 return
             }
