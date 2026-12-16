@@ -21,6 +21,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.edit
 import app.g7link.android.R
+import app.g7link.android.elevated.DebuggingSettings
+import app.g7link.android.elevated.DebuggingSettings.Setting
 import app.g7link.android.elevated.Elevated
 import app.g7link.android.mirror.InputService
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,10 +50,6 @@ object BankingPause {
     private const val WAS_USB_DEBUGGING = "was_usb_debugging"
     private const val WAS_WIRELESS_DEBUGGING = "was_wireless_debugging"
     private const val WAS_ACCESSIBILITY = "was_accessibility"
-
-    private const val DEVELOPER = Settings.Global.DEVELOPMENT_SETTINGS_ENABLED
-    private const val USB_DEBUGGING = Settings.Global.ADB_ENABLED
-    private const val WIRELESS_DEBUGGING = "adb_wifi_enabled"
 
     private const val CHANNEL = "banking_pause"
     private const val NOTIFICATION_ID = 41
@@ -101,48 +99,49 @@ object BankingPause {
 
     /**
      * Turns off Developer options, USB and Wireless debugging and G7 Link's
-     * accessibility service, saving what was on first. Does nothing if
-     * already paused or not allowed.
+     * accessibility service, saving what was on first. A debugging setting
+     * G7 Link can't tell is left as it is, since it couldn't be put back
+     * ([DebuggingSettings]). Does nothing if already paused or not allowed.
      */
     @Synchronized
     fun pause(context: Context) {
         if (isPaused(context) || !canChangeSettings(context)) return
-        val resolver = context.contentResolver
         val accessibility = isAccessibilityEnabled(context)
+        val wasOn = toTurnOff(Setting.entries.associateWith { DebuggingSettings.isOn(context, it) })
         // Saved before anything changes, so a crash halfway still restores.
         prefs(context).edit(commit = true) {
             putBoolean(PAUSED, true)
-            putBoolean(WAS_DEVELOPER, global(context, DEVELOPER))
-            putBoolean(WAS_USB_DEBUGGING, global(context, USB_DEBUGGING))
-            putBoolean(WAS_WIRELESS_DEBUGGING, global(context, WIRELESS_DEBUGGING))
+            putBoolean(WAS_DEVELOPER, Setting.Developer in wasOn)
+            putBoolean(WAS_USB_DEBUGGING, Setting.Usb in wasOn)
+            putBoolean(WAS_WIRELESS_DEBUGGING, Setting.Wireless in wasOn)
             putBoolean(WAS_ACCESSIBILITY, accessibility)
         }
         _paused.value = true
         Elevated.pauseForBanking()
         app.g7link.android.mirror.MirrorService.stopCurrent()
         app.g7link.android.mirror.AppWindows.closeAllCurrent()
-        runCatching {
-            if (accessibility) setAccessibility(context, false)
-            Settings.Global.putInt(resolver, WIRELESS_DEBUGGING, 0)
-            Settings.Global.putInt(resolver, USB_DEBUGGING, 0)
-            Settings.Global.putInt(resolver, DEVELOPER, 0)
-        }.onFailure { Log.w(TAG, "couldn't pause everything", it) }
+        runCatching { if (accessibility) setAccessibility(context, false) }
+            .onFailure { Log.w(TAG, "couldn't pause everything", it) }
+        wasOn.forEach { DebuggingSettings.write(context, it, false) }
         Log.i(TAG, "paused for a banking app")
         showNotification(context)
     }
+
+    /** Which of the debugging settings to turn off, in order: those known to be on. */
+    internal fun toTurnOff(on: Map<Setting, Boolean?>): List<Setting> =
+        listOf(Setting.Wireless, Setting.Usb, Setting.Developer).filter { on[it] == true }
 
     /** Turns back on exactly what [pause] turned off. */
     @Synchronized
     fun resume(context: Context) {
         val saved = prefs(context)
         if (!saved.getBoolean(PAUSED, false)) return
-        val resolver = context.contentResolver
         // Each one on its own, and remembered until it's back on: forgetting a
         // setting that couldn't be restored would leave it off for good.
         val restores: List<Pair<String, () -> Boolean>> = listOf(
-            WAS_DEVELOPER to { Settings.Global.putInt(resolver, DEVELOPER, 1) },
-            WAS_USB_DEBUGGING to { Settings.Global.putInt(resolver, USB_DEBUGGING, 1) },
-            WAS_WIRELESS_DEBUGGING to { Settings.Global.putInt(resolver, WIRELESS_DEBUGGING, 1) },
+            WAS_DEVELOPER to { DebuggingSettings.write(context, Setting.Developer, true) },
+            WAS_USB_DEBUGGING to { DebuggingSettings.write(context, Setting.Usb, true) },
+            WAS_WIRELESS_DEBUGGING to { DebuggingSettings.write(context, Setting.Wireless, true) },
             WAS_ACCESSIBILITY to {
                 setAccessibility(context, true)
                 true
@@ -169,9 +168,6 @@ object BankingPause {
     fun restoreIfStranded(context: Context) {
         if (isPaused(context) && !isReady(context)) resume(context)
     }
-
-    private fun global(context: Context, name: String): Boolean =
-        runCatching { Settings.Global.getInt(context.contentResolver, name, 0) == 1 }.getOrDefault(false)
 
     private fun accessibilityComponent(context: Context): String =
         ComponentName(context, InputService::class.java).flattenToString()

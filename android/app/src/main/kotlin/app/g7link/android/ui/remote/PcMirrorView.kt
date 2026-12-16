@@ -120,6 +120,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.elevated.DebuggingSettings
+import app.g7link.android.elevated.Elevated
 import app.g7link.android.mirror.StreamPower
 import app.g7link.android.ui.theme.G7Keycap
 import app.g7link.android.ui.theme.G7Motion
@@ -287,9 +289,7 @@ private fun isSystemAutoRotateOn(context: Context): Boolean =
 
 /** Whether Android's Developer options are on: the switch the Screen tab's stats sit behind. */
 private fun isDeveloper(context: Context): Boolean =
-    runCatching {
-        Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
-    }.getOrDefault(false)
+    DebuggingSettings.isOn(context, DebuggingSettings.Setting.Developer) ?: Elevated.runsThroughAdb
 
 /** How a PC's screen stream stands, apart from its pictures. */
 private enum class MirrorStatus {

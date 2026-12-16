@@ -112,6 +112,11 @@ phone paired with itself, and for one that a PC started without a cable: the
 first time that happens, the phone takes it as set up, trusts the network it is
 on, and from then on turns Wireless debugging on there when a PC connects.
 
+Android 17 tells every app that Wireless debugging, USB debugging and
+Developer options are off, whatever they are. So the phone doesn't go by the
+setting there: Wireless debugging is on when adbd listens for it on the phone,
+and the helper, which runs as the shell, reads the other two.
+
 The PC remembers why it couldn't reach a phone, and gives the same answer
 without trying again for 2, 4, 8, 15 and then 30 minutes when it searched, or
 1, 5, 15 and then 30 minutes when Wireless debugging refused its key (adb

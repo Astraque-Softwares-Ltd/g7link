@@ -6,12 +6,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.database.ContentObserver
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
@@ -218,7 +215,7 @@ object Elevated {
     fun init(context: Context) {
         this.context = context.applicationContext
         AdbExpiry.init(context)
-        watchWirelessDebugging()
+        watchDebugging()
         // Shizuku's service comes after the app on a boot, and again whenever
         // it's restarted: start then, if Elevated goes through it.
         runCatching {
@@ -258,9 +255,29 @@ object Elevated {
         scope.launch { if (running) pauseIfUntrusted() else start() }
     }
 
-    /** Whether Wireless debugging is on in Developer options. */
-    fun wirelessDebuggingOn(): Boolean =
-        runCatching { Settings.Global.getInt(context.contentResolver, ADB_WIFI, 0) == 1 }.getOrDefault(false)
+    /** Whether Wireless debugging is on in Developer options, as far as G7 Link knows ([DebuggingSettings]). */
+    fun wirelessDebuggingOn(): Boolean = DebuggingSettings.isOn(context, DebuggingSettings.Setting.Wireless) == true
+
+    /**
+     * Whether Wireless debugging is on now. Android 17 doesn't tell apps, so
+     * there it's whether adbd listens for it on this phone.
+     */
+    private suspend fun wirelessDebuggingAnswers(): Boolean =
+        if (DebuggingSettings.hidden) adbdPort() != null else wirelessDebuggingOn()
+
+    /** The port adbd listens on for Wireless debugging, looked for on this phone. */
+    private suspend fun adbdPort(): Int? =
+        runCatching { LoopbackAdb.connectPort(LoopbackAdb.openPorts()) }.getOrNull()
+
+    /** [adbdPort], waited for after Wireless debugging was turned on. */
+    private suspend fun awaitAdbdPort(): Int? = withTimeoutOrNull(ADBD_START_MS) {
+        var port = adbdPort()
+        while (port == null) {
+            delay(ADBD_LOOK_MS)
+            port = adbdPort()
+        }
+        port
+    }
 
     /** Whether the user set Elevated up by pairing Wireless debugging, with G7 Link or a PC (trusted networks apply). */
     fun pairedWithWirelessDebugging(): Boolean = paired() || throughPc()
@@ -295,18 +312,29 @@ object Elevated {
         _state.value = State.Paused(network)
     }
 
-    private fun watchWirelessDebugging() {
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                val on = runCatching { Settings.Global.getInt(context.contentResolver, ADB_WIFI, 0) == 1 }.getOrDefault(false)
-                // Off, by anyone: whoever turns it on next owns it.
-                if (!on) prefs().edit { putBoolean(TURNED_ON, false) }
-                if (on && !running) onNetworkChanged()
+    private fun watchDebugging() = DebuggingSettings.watch(context) { setting, ours ->
+        input?.let { send(it, DebuggingSettings.REQUEST) }
+        if (setting == DebuggingSettings.Setting.Wireless) onWirelessDebuggingChanged(ours)
+    }
+
+    private var wirelessChange: Job? = null
+
+    /** Wireless debugging was turned on or off, by G7 Link if [ours]. */
+    private fun onWirelessDebuggingChanged(ours: Boolean) {
+        wirelessChange?.cancel()
+        wirelessChange = scope.launch {
+            val on = if (DebuggingSettings.hidden) {
+                // Turned off, adbd still answers for a moment.
+                delay(ADBD_STOP_MS)
+                awaitAdbdPort() != null
+            } else {
+                wirelessDebuggingOn()
             }
+            DebuggingSettings.note(context, DebuggingSettings.Setting.Wireless, on)
+            // Off, by anyone else: whoever turns it on next owns it.
+            if (!on && !ours) prefs().edit { putBoolean(TURNED_ON, false) }
+            if (on && !running) onNetworkChanged()
         }
-        runCatching {
-            context.contentResolver.registerContentObserver(Settings.Global.getUriFor(ADB_WIFI), false, observer)
-        }.onFailure { Log.i(TAG, "can't watch wireless debugging", it) }
     }
 
     /** Tries again later, while it can still work: set up, not running, on Wi-Fi (or through root or Shizuku). */
@@ -653,27 +681,22 @@ object Elevated {
      * It stays on while the helper runs: the helper is a shell of adbd's, which
      * ends it when Wireless debugging goes off.
      */
-    private fun turnOnWirelessDebugging() {
+    private suspend fun turnOnWirelessDebugging() {
         if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return
-        runCatching {
-            if (Settings.Global.getInt(context.contentResolver, ADB_WIFI, 0) != 1) {
-                Settings.Global.putInt(context.contentResolver, ADB_WIFI, 1)
-                prefs().edit { putBoolean(TURNED_ON, true) }
-                Thread.sleep(1500) // adbd announces itself.
-            }
-        }.onFailure { Log.i(TAG, "can't turn on wireless debugging", it) }
+        if (wirelessDebuggingAnswers()) return
+        if (!DebuggingSettings.write(context, DebuggingSettings.Setting.Wireless, true)) return
+        prefs().edit { putBoolean(TURNED_ON, true) }
+        if (DebuggingSettings.hidden) awaitAdbdPort() else delay(1500) // adbd announces itself.
     }
 
     /** Wireless debugging off again, if G7 Link turned it on (one the user turned on stays on). */
     private fun turnOffWirelessDebugging() {
         if (!prefs().getBoolean(TURNED_ON, false)) return
         if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return
-        runCatching {
-            if (Settings.Global.getInt(context.contentResolver, ADB_WIFI, 0) == 1) {
-                Settings.Global.putInt(context.contentResolver, ADB_WIFI, 0)
-            }
+        // Without looking first: Android 17 says it's off when it isn't.
+        if (DebuggingSettings.write(context, DebuggingSettings.Setting.Wireless, false)) {
             prefs().edit { putBoolean(TURNED_ON, false) }
-        }.onFailure { Log.i(TAG, "can't turn off wireless debugging", it) }
+        }
     }
 
     /** What the shell grants G7 Link once, before the helper starts (however it starts). */
@@ -743,7 +766,7 @@ object Elevated {
         val local = java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).apply { tcpNoDelay = true }
         socket = local
         val writer = OutputStreamWriter(local.outputStream, Charsets.UTF_8)
-        writer.write("$token\nH\n")
+        writer.write("$token\nH\n${DebuggingSettings.REQUEST}\n")
         writer.flush()
         input = writer
         _state.value = State.Running
@@ -755,6 +778,7 @@ object Elevated {
                 local.inputStream.bufferedReader().lineSequence().forEach { line ->
                     if (line == "BLOCKED") onInputBlocked()
                     if (line == "CLIPIMG") onImageCopied()
+                    DebuggingSettings.keep(context, line)
                     if (line.startsWith("CLIP\t")) {
                         val parts = line.split('\t')
                         val b64Text = parts.getOrNull(1).orEmpty()
@@ -889,11 +913,12 @@ object Elevated {
         val token = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
         val apk = context.applicationInfo.sourceDir
         // Found first: without it a PC searches all of the phone's ports.
-        val port = app.core.elevatedUsbStart(apk, token, grants(), wirelessDebuggingPort()) ?: return false
+        val wireless = wirelessDebuggingPort()
+        val port = app.core.elevatedUsbStart(apk, token, grants(), wireless) ?: return false
         return runCatching {
             connectSocketLocked(port, token)
             Log.i(TAG, "started through a PC's adb")
-            keepRememberingPc()
+            if (wireless != null) keepRememberingPc()
             cancelRetry()
             true
         }.getOrElse {
@@ -903,12 +928,11 @@ object Elevated {
     }
 
     /**
-     * Whether a PC that started the helper did so over Wi-Fi: Wireless
-     * debugging is on, and none of the PCs ([links]) has a cable, which it
-     * would have used.
+     * Whether a PC that started the helper with Wireless debugging on did so
+     * over Wi-Fi: none of the PCs ([links]) has a cable, which it would have used.
      */
-    internal fun isOverWifi(wirelessDebugging: Boolean, links: List<app.g7link.core.Link>): Boolean =
-        wirelessDebugging && links.none { it is app.g7link.core.Link.Online && it.usb }
+    internal fun isOverWifi(links: List<app.g7link.core.Link>): Boolean =
+        links.none { it is app.g7link.core.Link.Online && it.usb }
 
     private var rememberJob: Job? = null
 
@@ -940,15 +964,13 @@ object Elevated {
     private fun rememberPc(): Boolean {
         if (isSetUp()) return true
         val app = context.applicationContext as? app.g7link.android.G7LinkApplication ?: return false
-        // Read before Wireless debugging, which goes off with its network: one that's on is on this one.
         val network = TrustedNetworks.current(context)
         val links = app.core.state.value.devices.filter { it.online }.map { it.link }
-        if (network == null || !network.identifiable || !isOverWifi(wirelessDebuggingOn(), links)) {
+        if (network == null || !network.identifiable || !isOverWifi(links)) {
             Log.i(
                 TAG,
                 "a PC started it, not kept yet: Wi-Fi ${network != null}, router ${network?.identifiable == true}, " +
-                    "wireless debugging ${wirelessDebuggingOn()}, PCs ${links.size}, " +
-                    "by cable ${links.count { it is app.g7link.core.Link.Online && it.usb }}",
+                    "PCs ${links.size}, by cable ${links.count { it is app.g7link.core.Link.Online && it.usb }}",
             )
             return false
         }
@@ -963,8 +985,7 @@ object Elevated {
      * off, the phone isn't on Wi-Fi, or the port can't be found.
      */
     private suspend fun wirelessDebuggingPort(): Int? {
-        val on = runCatching { Settings.Global.getInt(context.contentResolver, ADB_WIFI, 0) == 1 }.getOrDefault(false)
-        if (!on || !onWifi()) return null
+        if (!onWifi() || (!DebuggingSettings.hidden && !wirelessDebuggingOn())) return null
         return runCatching {
             if (LoopbackAdb.preferred()) {
                 LoopbackAdb.connectPort(LoopbackAdb.openPorts())
@@ -1333,7 +1354,10 @@ object Elevated {
         }
     }
 
-    private const val ADB_WIFI = "adb_wifi_enabled"
+    /** How long adbd may take to listen once Wireless debugging is on, how often to look, and how long it takes to stop. */
+    private const val ADBD_START_MS = 3_000L
+    private const val ADBD_LOOK_MS = 300L
+    private const val ADBD_STOP_MS = 1_000L
     private const val DISCOVERY_MS = 10_000L
     private const val LOOPBACK_RETRY_MS = 700L
     private const val PAIR_MS = 6_000L

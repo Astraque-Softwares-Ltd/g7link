@@ -57,6 +57,8 @@ object AdbExpiry {
     /** How long the shell has to change the setting. */
     private const val WRITE_MS = 2_000L
     private const val LOOK_MS = 100L
+    /** For the helper to be gone once adb is off. */
+    private const val HELPER_STOP_MS = 2_000L
 
     /** What G7 Link remembers about the limit. */
     internal data class Memory(
@@ -167,9 +169,10 @@ object AdbExpiry {
 
     /** The setting changed: by G7 Link, or by the user in Developer options. */
     private suspend fun follow() = lock.withLock {
-        val developerOptions = runCatching {
-            Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1) != 0
-        }.getOrDefault(true)
+        // Android 17 doesn't say. Adb goes off with them, and the helper a moment later.
+        if (DebuggingSettings.hidden && limit() != 0L) delay(HELPER_STOP_MS)
+        val developerOptions =
+            DebuggingSettings.isOn(context, DebuggingSettings.Setting.Developer) ?: Elevated.runsThroughAdb
         val (change, memory) = next(limit() ?: return@withLock, load(), developerOptions)
         // What's still to do waits for Elevated.
         if (change == Change.None) save(memory)

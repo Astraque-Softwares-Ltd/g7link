@@ -14,10 +14,9 @@ class ElevatedThroughPcTest {
 
     @Test
     fun `only a PC without a cable needs Wireless debugging kept on`() {
-        assertTrue(Elevated.isOverWifi(wirelessDebugging = true, links = listOf(wifi)))
-        assertFalse(Elevated.isOverWifi(wirelessDebugging = true, links = listOf(cable)))
-        assertFalse(Elevated.isOverWifi(wirelessDebugging = true, links = listOf(wifi, cable)))
-        assertFalse(Elevated.isOverWifi(wirelessDebugging = false, links = listOf(wifi)))
+        assertTrue(Elevated.isOverWifi(listOf(wifi)))
+        assertFalse(Elevated.isOverWifi(listOf(cable)))
+        assertFalse(Elevated.isOverWifi(listOf(wifi, cable)))
     }
 
     @Test

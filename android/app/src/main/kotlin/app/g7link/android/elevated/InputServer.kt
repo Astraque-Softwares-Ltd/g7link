@@ -405,6 +405,30 @@ object InputServer {
         kotlin.system.exitProcess(0)
     }
 
+    private val debuggingReports = Any()
+
+    /** Tells the app which debugging settings are on, which Android doesn't ([DebuggingSettings]). */
+    private fun reportDebugging() {
+        val out = controlOut ?: return
+        Thread {
+            // One at a time, so the last one sent is the last one read.
+            synchronized(debuggingReports) {
+                val read = DebuggingSettings.Setting.entries.map { setting ->
+                    runCatching {
+                        val get = Runtime.getRuntime().exec(arrayOf("settings", "get", "global", setting.key))
+                        get.inputStream.bufferedReader().readText().takeIf { get.waitFor() == 0 }
+                    }.getOrNull()
+                }
+                runCatching {
+                    synchronized(out) {
+                        out.write(DebuggingSettings.report(read) + "\n")
+                        out.flush()
+                    }
+                }
+            }
+        }.start()
+    }
+
     /** Whether this connection was told its input is refused, so it's said once. */
     @Volatile private var blockedReported = false
 
@@ -923,6 +947,7 @@ object InputServer {
                 "P" -> if (display < 0) setDisplayPower(rest.trim() != "0")
                 "B" -> if (display < 0) setClipboard(rest)
                 "X" -> if (display < 0) clearClipboard(rest)
+                DebuggingSettings.REQUEST -> if (display < 0) reportDebugging()
             }
         }
 
