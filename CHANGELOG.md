@@ -4,7 +4,7 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.34 (2026-12-16)
+## 0.1.35 (2026-12-16)
 
 **Update both together** for the new pairing pop-up and Try again.
 
@@ -41,6 +41,11 @@ change things that need a step from you, and its notes say so.
 - **Elevated comes back by itself after the phone was away from home** when
   a PC starts it. Android turns Wireless debugging off when you leave, and
   G7 Link only turned it on again for a phone paired with itself.
+- **Android 17 hides the debugging settings from apps**, and G7 Link took
+  them for off. Pause for banking apps didn't turn Developer options and
+  debugging back on, and Wireless debugging could stay on in a Wi-Fi network
+  you don't trust. G7 Link now finds out what they really are. If a pause
+  already left them off, turn them on once yourself.
 - **A correct pairing code was called wrong on Android 17.** The phone tried
   it on other apps' ports when Wireless debugging's code box had already
   closed. It now tries only that box, keeps looking for it, and says when it
