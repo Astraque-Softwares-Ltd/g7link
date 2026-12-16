@@ -80,7 +80,7 @@ object Elevated {
      * A PC's adb started it over Wi-Fi, so it's set up that way: G7 Link keeps
      * Wireless debugging on for that PC on trusted networks, as it does for itself.
      */
-    private const val THROUGH_PC = "through_pc"
+    private const val THROUGH_PC = "pc_over_wifi"
     /** Set up through root (the user chose Use root) rather than Wireless debugging. */
     private const val ROOT = "root"
     /** Set up through Shizuku (the user chose Use Shizuku), see [ShizukuElevated]. */
@@ -311,9 +311,15 @@ object Elevated {
 
     /** Tries again later, while it can still work: set up, not running, on Wi-Fi (or through root or Shizuku). */
     private fun scheduleRetry() {
-        if (held || !isSetUp() || running || BankingPause.isPaused(context)) return
+        if (held || !isSetUp() || running || BankingPause.isPaused(context)) {
+            Log.i(TAG, "not trying again: held $held, set up ${isSetUp()}, running $running, paused ${BankingPause.isPaused(context)}")
+            return
+        }
         val withoutWifi = usesRoot() || (usesShizuku() && ShizukuElevated.allowed())
-        if (!withoutWifi && !onWifi()) return
+        if (!withoutWifi && !onWifi()) {
+            Log.i(TAG, "not trying again until there's Wi-Fi")
+            return
+        }
         val wait = RETRY_MS[retryAttempt.coerceAtMost(RETRY_MS.lastIndex)]
         retryAttempt++
         retryJob?.cancel()
@@ -887,7 +893,7 @@ object Elevated {
         return runCatching {
             connectSocketLocked(port, token)
             Log.i(TAG, "started through a PC's adb")
-            if (isOverWifi(wirelessDebuggingOn(), pcs.map { it.link })) rememberPc()
+            keepRememberingPc()
             cancelRetry()
             true
         }.getOrElse {
@@ -904,15 +910,52 @@ object Elevated {
     internal fun isOverWifi(wirelessDebugging: Boolean, links: List<app.g7link.core.Link>): Boolean =
         wirelessDebugging && links.none { it is app.g7link.core.Link.Online && it.usb }
 
+    private var rememberJob: Job? = null
+
+    /**
+     * [rememberPc], now or a little later: right after the app starts, the
+     * network or the PC's link may not be known yet. Only while that helper
+     * runs, which ends with the network it was started over.
+     */
+    private fun keepRememberingPc() {
+        rememberJob?.cancel()
+        rememberJob = scope.launch { keepTrying(REMEMBER_MS, goOn = { running }, attempt = ::rememberPc) }
+    }
+
+    /** Makes an [attempt] after each of [waits], until one works or it shouldn't [goOn]; whether one worked. */
+    internal suspend fun keepTrying(waits: LongArray, goOn: () -> Boolean, attempt: () -> Boolean): Boolean {
+        for (wait in waits) {
+            delay(wait)
+            if (!goOn()) return false
+            if (attempt()) return true
+        }
+        return false
+    }
+
     /**
      * A PC started the helper through Wireless debugging, which the user turned
      * on and let that PC into: Elevated is set up, and this network is theirs.
+     * False when that can't be told yet.
      */
-    private fun rememberPc() {
-        if (paired() || throughPc() || usesRoot() || usesShizuku()) return
-        val network = TrustedNetworks.current(context)?.takeIf { it.identifiable } ?: return
+    private fun rememberPc(): Boolean {
+        if (isSetUp()) return true
+        val app = context.applicationContext as? app.g7link.android.G7LinkApplication ?: return false
+        // Read before Wireless debugging, which goes off with its network: one that's on is on this one.
+        val network = TrustedNetworks.current(context)
+        val links = app.core.state.value.devices.filter { it.online }.map { it.link }
+        if (network == null || !network.identifiable || !isOverWifi(wirelessDebuggingOn(), links)) {
+            Log.i(
+                TAG,
+                "a PC started it, not kept yet: Wi-Fi ${network != null}, router ${network?.identifiable == true}, " +
+                    "wireless debugging ${wirelessDebuggingOn()}, PCs ${links.size}, " +
+                    "by cable ${links.count { it is app.g7link.core.Link.Online && it.usb }}",
+            )
+            return false
+        }
         TrustedNetworks.trust(context, network)
         prefs().edit { putBoolean(THROUGH_PC, true) }
+        Log.i(TAG, "a PC starts it over this Wi-Fi: kept")
+        return true
     }
 
     /**
@@ -1297,6 +1340,8 @@ object Elevated {
     private const val CONNECT_MS = 10_000L
     /** How long a `su` command may take; the first one waits for the root manager's prompt. */
     private const val SU_WAIT_S = 30L
+    /** Waits before each attempt to keep a PC's way in, see [keepRememberingPc]. */
+    private val REMEMBER_MS = longArrayOf(0L, 2_000L, 5_000L, 10_000L, 20_000L, 30_000L)
     /** Waits between attempts to start again; the last one repeats. */
     private val RETRY_MS = longArrayOf(2_000L, 5_000L, 10_000L, 20_000L, 40_000L, 60_000L)
 }
