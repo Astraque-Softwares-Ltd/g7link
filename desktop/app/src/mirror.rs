@@ -122,6 +122,7 @@ const OPTIONS: MirrorStart = MirrorStart {
     screen_off: false,
     watch: None,
     sound_only: false,
+    apps_only: false,
     agent: None,
 };
 /// A short burst, rather than seconds of old frames behind the user's input.
@@ -328,9 +329,9 @@ impl State {
     }
 }
 
-/// The phone's sound comes with its app windows (#121): it starts with the
-/// first one and stops with the last, unless the screen's window has it.
-fn follow_app_windows(device: DeviceId) {
+/// What app windows play is heard here (#121): it starts with the first one
+/// and stops with the last, unless the screen's window has the sound.
+pub fn follow_app_windows(device: DeviceId) {
     let (apps, screen) = state(|s| (s.has_window(&device, false), s.has_window(&device, true)));
     crate::phone_sound::for_app_windows(device, apps && !screen);
 }
@@ -1266,6 +1267,9 @@ fn request(window: Window, mut options: MirrorStart) {
         // An app window has no prompt to wait for on the phone: its first frame comes within
         // seconds, or the phone couldn't start it (its stream then ends with no picture).
         if app {
+            // Now rather than with its picture: an app that already plays when
+            // its sound is asked for makes Android start it over.
+            follow_app_windows(window.device);
             tokio::time::sleep(APP_START_TIMEOUT).await;
             let stuck = is_latest_attempt(window, attempt)
                 && state(|s| s.windows.get(&window).is_some_and(|w| w.phase == Phase::Asking));
@@ -1279,6 +1283,7 @@ fn request(window: Window, mut options: MirrorStart) {
                         "The app didn't open on the phone. Try again, or open G7 Link on the phone to check Wireless debugging."
                     ))),
                 );
+                follow_app_windows(window.device);
             }
         }
     });

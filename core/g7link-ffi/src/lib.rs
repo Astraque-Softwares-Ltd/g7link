@@ -3187,6 +3187,8 @@ pub struct MirrorOptions {
     pub screen_off: bool,
     /// Only the sound, no picture: the PC plays it without a window.
     pub sound_only: bool,
+    /// With `sound_only`: only what the apps in windows on that PC play.
+    pub apps_only: bool,
     /// The agent on the PC that uses the app: only one this phone's user is
     /// building.
     pub agent: Option<MirrorAgent>,
@@ -5265,6 +5267,7 @@ impl core::Platform for PlatformAdapter {
             stay_awake: options.stay_awake,
             screen_off: options.screen_off,
             sound_only: options.sound_only,
+            apps_only: options.apps_only,
             agent: options.agent.clone().map(|a| MirrorAgent { name: a.name, thread: a.thread }),
         };
         if self.0.mirror_requested(peer.to_string(), options) {
@@ -7183,6 +7186,7 @@ impl G7LinkNode {
             screen_off: false,
             watch,
             sound_only: false,
+            apps_only: false,
             agent: None,
         };
         self.run(async move { pc_mirror_start(node.mirror_start(id, options).await) }).await

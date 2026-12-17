@@ -235,7 +235,11 @@ impl Platform for RecordingPlatform {
         let sound = if options.audio { " with sound" } else { "" };
         let app = options.app.as_deref().map(|a| format!(" {a} as {}", options.session)).unwrap_or_default();
         let watch = options.watch.as_deref().map(|p| format!(" watching {p}")).unwrap_or_default();
-        let only = if options.sound_only { ", sound only" } else { "" };
+        let only = match (options.sound_only, options.apps_only) {
+            (true, true) => ", the app windows' sound only",
+            (true, false) => ", sound only",
+            _ => "",
+        };
         self.mirror_asks.lock().unwrap().push(format!("start {}{sound}{only}{app}{watch}", options.max_size));
         Ok(())
     }
@@ -2616,6 +2620,7 @@ async fn a_video_stream_outlasts_its_reports() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
     with_timeout("start", pc.node.mirror_start(phone_id, options)).await.unwrap();
@@ -3714,6 +3719,7 @@ async fn the_phone_sound_plays_on_the_pc_without_its_screen() {
         screen_off: false,
         watch: None,
         sound_only: true,
+        apps_only: false,
         agent: None,
     };
 
@@ -3743,8 +3749,14 @@ async fn the_phone_sound_plays_on_the_pc_without_its_screen() {
     .await;
     pair_qr(&mut pc, &mut phone).await;
     let (pc_id, phone_id) = (pc.node.device_id(), phone.node.device_id());
+    let for_apps = g7link_core::MirrorStart { apps_only: true, ..sound_only.clone() };
+    with_timeout("start for app windows", pc.node.mirror_start(phone_id, for_apps)).await.unwrap();
     with_timeout("start", pc.node.mirror_start(phone_id, sound_only)).await.unwrap();
-    assert_eq!(*phone.platform.mirror_asks.lock().unwrap(), ["start 0 with sound, sound only"]);
+    assert_eq!(
+        *phone.platform.mirror_asks.lock().unwrap(),
+        ["start 0 with sound, the app windows' sound only", "start 0 with sound, sound only"],
+        "the phone hears which sound is wanted"
+    );
 
     // The phone sends only its sound.
     let sound = Arc::new(with_timeout("open sound", phone.node.mirror_open_audio(pc_id)).await.unwrap());
@@ -3815,6 +3827,7 @@ async fn the_phone_screen_streams_to_the_pc() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
     with_timeout("start", pc.node.mirror_start(phone_id, options)).await.unwrap();
@@ -3999,6 +4012,7 @@ async fn an_agent_finds_and_uses_an_app() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent,
     };
     let claude = || Some(g7link_core::MirrorAgent { name: "Claude".into(), thread: "t1".into() });
@@ -4032,6 +4046,7 @@ async fn phone_apps_open_in_windows_of_their_own() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
 
@@ -8453,6 +8468,7 @@ async fn usb_transport_carries_features_when_wifi_unavailable() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
     with_timeout("start mirror over USB", pc.node.mirror_start(phone_id, options)).await.unwrap();
@@ -8511,6 +8527,7 @@ async fn reverse_mirror_requires_pc_consent_and_remote_input_toggle() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
 
@@ -9256,6 +9273,7 @@ async fn play_on_phone_lets_the_phone_watch_only_what_the_pc_offered() {
         screen_off: false,
         watch: Some(player.into()),
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
 
@@ -9683,6 +9701,7 @@ async fn one_time_screen_consent_ends_with_the_pairing() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        apps_only: false,
         agent: None,
     };
 

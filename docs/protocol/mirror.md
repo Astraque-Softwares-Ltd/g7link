@@ -36,7 +36,7 @@ way, so they keep their order (§4.2 there).
 RPC mirror/start   t = "mirror.start"   b = { max_size: uint, fps: uint, bitrate: uint, ? audio: bool,
                                               ? session: uint, ? app: text,
                                               ? stay_awake: bool, ? screen_off: bool, ? watch: text,
-                                              ? sound_only: bool, ? agent: { name: text, thread: text } }
+                                              ? sound_only: bool, ? apps_only: bool, ? agent: { name: text, thread: text } }
   answer: ok
 RPC mirror/apps    t = "mirror.apps"    b = {}
   answer (paged): { apps: [{ pkg: text, label: text, ? icon: bytes }] }
@@ -234,6 +234,16 @@ with the video: when either side stops mirroring, or the connection drops.
 With `sound_only` there's no video: the sound stream is all there is, and
 it ends when either side stops or the connection drops.
 
+With `sound_only` and `apps_only`, the sound is only what the apps in the
+PC's app windows (§6) play: their media and games. Everything else stays on the
+phone, these apps' calls, alarms and notifications included. The PC asks for it
+when its first app window opens and stops it with the last; which apps it is
+follows the windows, and there's silence while none is open on the phone. The
+phone never asks its user about it: it refuses instead when it can't. A phone
+that can't tell apps apart (before Android 13), or doesn't know `apps_only`
+(before 0.1.37), sends all its sound. The PC asks again without `apps_only`
+when its user turns the phone's sound on there.
+
 On Android, the sound is what apps play (media, games, and apps that don't
 say otherwise), captured with the screen share's consent and the
 permission to record audio, which the phone asks for the first time a PC
@@ -260,7 +270,7 @@ window of its own, beside whatever the phone's screen shows:
   runs that app on a display of its own and streams it like the screen,
   with no prompt (Elevated was the user's consent). Its video stream's
   config packets carry `session` (the config's CBOR gains `? session:
-  uint`). Sound isn't sent for app windows. `BAD_MESSAGE` when `app` and
+  uint`). Its sound isn't on that stream: see `apps_only` in §5. `BAD_MESSAGE` when `app` and
   `session` don't go together.
 - `mirror.input` gains `? session: uint`: input for an app window goes to
   its display. App windows take input whenever the phone offers

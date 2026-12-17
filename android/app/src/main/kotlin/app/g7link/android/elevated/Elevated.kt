@@ -1174,15 +1174,16 @@ object Elevated {
 
     /**
      * Opens a 48 kHz 16-bit stereo PCM audio stream from the Elevated helper
-     * (`InputServer` command `"A"`). Returns null if Elevated isn't running.
+     * (`InputServer` command `"A"`): all the phone plays, or with [appsOnly]
+     * what the apps in windows play. Returns null if Elevated isn't running.
      */
-    fun openAudioStream(): java.net.Socket? {
+    fun openAudioStream(appsOnly: Boolean): java.net.Socket? {
         val (port, token) = helper ?: return null
         return runCatching {
             java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).apply {
                 tcpNoDelay = true
                 val out = OutputStreamWriter(getOutputStream(), Charsets.UTF_8)
-                out.write("$token\nA\n")
+                out.write("$token\n${if (appsOnly) "A apps" else "A"}\n")
                 out.flush()
             }
         }.onFailure { Log.w(TAG, "can't open Elevated audio stream", it) }.getOrNull()

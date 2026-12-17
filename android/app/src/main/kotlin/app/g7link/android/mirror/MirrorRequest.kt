@@ -30,6 +30,8 @@ data class MirrorRequest(
     val screenOff: Boolean = false,
     /** Only the sound: the PC plays it without a window. */
     val soundOnly: Boolean = false,
+    /** With [soundOnly]: only what the apps in windows on the PC play. */
+    val appsOnly: Boolean = false,
 ) {
     fun toIntent(intent: Intent): Intent = intent
         .putExtra("pc", pcId)
@@ -40,6 +42,7 @@ data class MirrorRequest(
         .putExtra("stayAwake", stayAwake)
         .putExtra("screenOff", screenOff)
         .putExtra("soundOnly", soundOnly)
+        .putExtra("appsOnly", appsOnly)
 
     companion object {
         fun of(intent: Intent): MirrorRequest? = intent.getStringExtra("pc")?.let {
@@ -52,6 +55,7 @@ data class MirrorRequest(
                 intent.getBooleanExtra("stayAwake", false),
                 intent.getBooleanExtra("screenOff", false),
                 intent.getBooleanExtra("soundOnly", false),
+                intent.getBooleanExtra("appsOnly", false),
             )
         }
     }

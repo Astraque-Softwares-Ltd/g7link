@@ -4,6 +4,18 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+**Update both together** for this one.
+
+### Fixed
+
+- **Opening an app from the phone no longer takes the phone's music along.**
+  Only what the opened app plays is heard on the PC. Everything else stays on
+  the phone: music from another app, calls, alarms and notifications. The
+  phone's sound switch on Home still brings all of it. Before Android 13, all
+  the phone's sound still comes.
+
 ## 0.1.36 (2026-12-17)
 
 **Update both together** for agents using your apps and the quieter

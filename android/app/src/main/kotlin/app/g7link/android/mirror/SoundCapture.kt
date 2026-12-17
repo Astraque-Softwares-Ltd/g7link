@@ -30,6 +30,8 @@ import java.net.Socket
 class SoundCapture(
     private val projection: MediaProjection?,
     private val stream: MirrorStream,
+    /** Only what the apps in windows on the PC play (through Elevated, as they are). */
+    private val appsOnly: Boolean = false,
     /** Called once the sound stops (the PC stopped listening, or capture failed). */
     private val onEnded: () -> Unit = {},
 ) {
@@ -52,7 +54,8 @@ class SoundCapture(
 
     @SuppressLint("MissingPermission")
     fun start() {
-        val proj = projection
+        // Playback capture can't tell the apps in windows from the others.
+        val proj = projection.takeUnless { appsOnly }
         if (proj != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val record = runCatching {
                 val config = AudioPlaybackCaptureConfiguration.Builder(proj)
@@ -129,7 +132,7 @@ class SoundCapture(
     }
 
     private fun runElevated() {
-        val sock = Elevated.openAudioStream()
+        val sock = Elevated.openAudioStream(appsOnly)
         if (sock == null) {
             running = false
             stream.end()

@@ -62,6 +62,10 @@ class MirrorService : Service() {
     private var stayAwake: Boolean = false
     private var screenOff: Boolean = false
     private var soundOnly: Boolean = false
+    /** With [soundOnly]: only what the apps in windows on the PC play. */
+    private var appsOnly: Boolean = false
+    /** What it last started for; kept while it stops, for [replacesSound]. */
+    @Volatile private var startedFor: MirrorRequest? = null
     /** The PC's name the notification shows. */
     private var shownName: String = ""
 
@@ -102,6 +106,8 @@ class MirrorService : Service() {
         stayAwake = intent.getBooleanExtra(EXTRA_STAY_AWAKE, false)
         screenOff = intent.getBooleanExtra(EXTRA_SCREEN_OFF, false)
         soundOnly = intent.getBooleanExtra(EXTRA_SOUND_ONLY, false)
+        appsOnly = intent.getBooleanExtra(EXTRA_APPS_ONLY, false)
+        startedFor = MirrorRequest(pc, maxSize, fps, bitrate, audio, stayAwake, screenOff, soundOnly, appsOnly)
 
         if (isElevated) {
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
@@ -371,11 +377,12 @@ class MirrorService : Service() {
                 endSharing()
                 return@post
             }
-            val capture = SoundCapture(running, stream) {
+            val capture = SoundCapture(running, stream, appsOnly) {
                 // Some phones refuse the helper's capture. Screen-capture consent
                 // still works. Not when this was stopped on purpose: `sound` is gone then.
+                // And not for app windows: opening one never asks for anything.
                 val current = sound
-                if (soundOnly && running == null && current != null && !current.sentSound) askForSound(pc)
+                if (soundOnly && !appsOnly && running == null && current != null && !current.sentSound) askForSound(pc)
                 endSharing()
             }
             sound = capture
@@ -437,6 +444,7 @@ class MirrorService : Service() {
         stayAwake = false
         screenOff = false
         soundOnly = false
+        appsOnly = false
         elevatedStarting = false
         _session.value = MirrorSession()
         StreamPower.set(this, StreamPower.SCREEN, streaming = false)
@@ -482,6 +490,7 @@ class MirrorService : Service() {
         private const val EXTRA_STAY_AWAKE = "stayAwake"
         private const val EXTRA_SCREEN_OFF = "screenOff"
         private const val EXTRA_SOUND_ONLY = "soundOnly"
+        private const val EXTRA_APPS_ONLY = "appsOnly"
 
         /** The service sharing the screen now, if any. */
         @Volatile private var current: MirrorService? = null
@@ -509,6 +518,7 @@ class MirrorService : Service() {
                 .putExtra(EXTRA_STAY_AWAKE, request.stayAwake)
                 .putExtra(EXTRA_SCREEN_OFF, request.screenOff)
                 .putExtra(EXTRA_SOUND_ONLY, request.soundOnly)
+                .putExtra(EXTRA_APPS_ONLY, request.appsOnly)
             ContextCompat.startForegroundService(context, intent)
         }
 
@@ -517,7 +527,17 @@ class MirrorService : Service() {
          * the Elevated shell helper, without a `MediaProjection` consent prompt.
          */
         fun startElevated(context: Context, request: MirrorRequest): Boolean {
-            if (!app.g7link.android.elevated.Elevated.running || current != null) return false
+            if (!app.g7link.android.elevated.Elevated.running) return false
+            val running = current
+            if (running != null) {
+                if (!replacesSound(request, running.startedFor)) return false
+                // After the stop that came first, which waits its turn there too.
+                running.main.post {
+                    if (current === running) running.stopSharing()
+                    if (current == null) startElevated(context, request)
+                }
+                return true
+            }
             val intent = Intent(context, MirrorService::class.java)
                 .putExtra(EXTRA_PC, request.pcId)
                 .putExtra(EXTRA_ELEVATED, true)
@@ -528,11 +548,20 @@ class MirrorService : Service() {
                 .putExtra(EXTRA_STAY_AWAKE, request.stayAwake)
                 .putExtra(EXTRA_SCREEN_OFF, request.screenOff)
                 .putExtra(EXTRA_SOUND_ONLY, request.soundOnly)
+                .putExtra(EXTRA_APPS_ONLY, request.appsOnly)
             return runCatching {
                 ContextCompat.startForegroundService(context, intent)
                 true
             }.getOrDefault(false)
         }
+
+        /**
+         * Whether [request] only changes which sound the PC that has it [now]
+         * gets: all of it, or its app windows'. That needs no new consent, and
+         * would otherwise look like a second PC asking.
+         */
+        internal fun replacesSound(request: MirrorRequest, now: MirrorRequest?): Boolean =
+            now != null && request.soundOnly && now.soundOnly && request.pcId == now.pcId
 
         /** The PC stopped watching. */
         fun stop(pcId: String) {

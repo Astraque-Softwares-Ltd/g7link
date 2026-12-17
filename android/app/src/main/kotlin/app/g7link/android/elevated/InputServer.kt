@@ -40,6 +40,9 @@ import kotlin.concurrent.thread
  * (see [AppDisplay]); a `K` line asks for a keyframe; closing the
  * connection closes the window.
  *
+ * One whose first line is `A` gets what the phone plays, off its speaker, as
+ * raw sound; `A apps` only what the apps in windows play (see [AppSoundStream]).
+ *
  * One whose first line is `I` gets the bytes of the image copied last, after
  * the control connection was told `CLIPIMG`, and ends with them.
  */
@@ -93,6 +96,8 @@ object InputServer {
     private val unproven = Unproven<Socket>(MAX_UNPROVEN)
 
     private val windows = java.util.Collections.synchronizedSet(LinkedHashSet<AppDisplay>())
+    /** The apps in those windows, for their sound. */
+    private val openApps = OpenApps()
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var controlOut: java.io.Writer? = null
     @Volatile private var displayTurnedOff = false
@@ -498,6 +503,7 @@ object InputServer {
             client.soTimeout = 0
             if (first != null && first.startsWith("V ")) return appWindow(client, first, reader)
             if (first == "A") return streamDeviceAudio(client.getOutputStream())
+            if (first == "A apps") return streamAppSound(client.getOutputStream())
             if (first == "I") return streamCopiedImage(client.getOutputStream())
             if (first != null && first.startsWith("L ")) return appLog(client.getOutputStream(), first)
             val writer = java.io.OutputStreamWriter(client.getOutputStream(), Charsets.UTF_8)
@@ -624,6 +630,20 @@ object InputServer {
             runCatching { recorder.stop() }
             runCatching { recorder.release() }
         }
+    }
+
+    /**
+     * The sound of the apps in windows, and nothing else the phone plays,
+     * until the socket closes. Where Android can't tell apps apart (before
+     * 13), all of it, as their sound couldn't be had otherwise.
+     */
+    private fun streamAppSound(out: java.io.OutputStream) {
+        val had = try {
+            AppSoundStream(openApps::now, PolicyCapture::open).run(out)
+        } catch (_: java.io.IOException) {
+            return // Client disconnected.
+        }
+        if (!had) streamDeviceAudio(out)
     }
 
     /** How much the captured sound is turned up to make up for the submix's volume (see [SubmixLevel]). */
@@ -922,6 +942,9 @@ object InputServer {
             width, height, dpi, bitrate.coerceIn(500_000, 40_000_000), fps.coerceIn(1, 120), codec, agentInput,
         )
         windows.add(window)
+        // Before the app opens, so nothing it plays starts on the phone's speaker.
+        val uid = if (pkg == "-") null else uidOf(pkg)
+        uid?.let(openApps::opened)
         // Further lines: keyframe or resize requests; the end of them closes the window.
         Thread {
             try {
@@ -957,9 +980,15 @@ object InputServer {
             }
         } finally {
             windows.remove(window)
+            uid?.let(openApps::closed)
             window.stop()
         }
     }
+
+    /** [pkg]'s user ID, or null when Android doesn't say. */
+    private fun uidOf(pkg: String): Int? = runCatching {
+        ShellContext.get().packageManager.getPackageUid(pkg, 0).takeIf { it >= FIRST_APP_UID }
+    }.onFailure { System.err.println("no user ID for $pkg: $it") }.getOrNull()
 
     /** Process.FIRST_APPLICATION_UID: everything under it is Android's own. */
     private const val FIRST_APP_UID = 10_000

@@ -2059,6 +2059,11 @@ pub struct MirrorStart {
     /// phone that offers [`mirror::SOUND`]). The PC plays it without a window.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sound_only: bool,
+    /// With `sound_only`: only the sound of the apps in windows on the PC,
+    /// and the rest keeps playing on the phone. A phone before 0.1.37
+    /// doesn't know it and sends everything.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub apps_only: bool,
     /// An agent on the PC uses this app window ([`MirrorAct`]): the phone
     /// opens it only for an app its user is building, and says who uses it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2096,6 +2101,9 @@ impl MirrorStart {
                 && !self.stay_awake
                 && !self.screen_off
                 && self.agent.is_none();
+        }
+        if self.apps_only {
+            return false;
         }
         if self.agent.as_ref().is_some_and(|a| self.app.is_none() || !a.is_valid()) {
             return false;
@@ -8350,6 +8358,7 @@ mod tests {
             screen_off: false,
             watch: None,
             sound_only: true,
+            apps_only: false,
             agent: None,
         };
         assert!(sound.is_valid());
@@ -8361,8 +8370,16 @@ mod tests {
         let env = crate::Envelope::new(types::MIRROR_START, &sound).unwrap();
         assert!(env.body::<MirrorStart>().unwrap().sound_only);
         let screen =
-            crate::Envelope::new(types::MIRROR_START, &MirrorStart { sound_only: false, ..sound }).unwrap();
-        assert!(!screen.body::<MirrorStart>().unwrap().sound_only);
+            crate::Envelope::new(types::MIRROR_START, &MirrorStart { sound_only: false, ..sound.clone() })
+                .unwrap();
+        let screen = screen.body::<MirrorStart>().unwrap();
+        assert!(!screen.sound_only && !screen.apps_only);
+        // Only the app windows' sound: it's always said with `sound_only`.
+        let apps = MirrorStart { apps_only: true, ..sound.clone() };
+        assert!(apps.is_valid());
+        let env = crate::Envelope::new(types::MIRROR_START, &apps).unwrap();
+        assert!(env.body::<MirrorStart>().unwrap().apps_only);
+        assert!(!MirrorStart { sound_only: false, ..apps }.is_valid());
     }
 
     #[test]
@@ -9803,6 +9820,7 @@ mod tests {
             screen_off: false,
             watch: Some("Chrome".into()),
             sound_only: false,
+            apps_only: false,
             agent: None,
         };
         let claude = || MirrorAgent { name: "Claude".into(), thread: "t1a2b3".into() };

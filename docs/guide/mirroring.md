@@ -73,7 +73,7 @@ With `Elevated` on Android 11 or newer, you can run individual phone apps in sep
 3. Click any app. G7 Link creates an isolated virtual display on your phone and opens that app on your PC in its own `app window`, a separate window on your desktop.
 4. The app runs independently beside whatever is shown on your phone's physical screen, and typing from your PC does not pop up the on-screen soft keyboard on your phone.
 5. Resize the `app window` on your PC and the Android app re-lays out for the new shape, at the size it has on the phone: a smaller window shows the same app smaller, not a cramped one. The window then takes the exact shape the phone answered with. G7 Link remembers each app's window size and screen position for the next time you open it. You can open multiple `app window` instances side by side in tabs or separate windows.
-6. The phone's sound comes to your PC with its app windows, and the phone itself goes quiet. It's the phone's whole sound, so with several app windows open you hear all of them. **Play the sound on the phone** in any `app window`'s menu mutes it on the PC, and the sound stops when you close the last `app window`.
+6. What an app in an `app window` plays is heard on your PC. Everything else stays on the phone: music from another app keeps playing there, and so do calls, alarms and notifications. With several app windows open you hear all of them. Before Android 13, all the phone's sound comes to the PC instead. To hear the whole phone on your PC, turn on **Phone sound on this PC** on its Home screen. **Play the sound on the phone** in any `app window`'s menu mutes it on the PC, and the sound stops when you close the last `app window`.
 
 ### Desktop Display Mode (DeX / Desktop Mode)
 

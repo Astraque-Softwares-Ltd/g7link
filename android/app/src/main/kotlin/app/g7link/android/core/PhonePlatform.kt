@@ -154,31 +154,30 @@ internal class PhonePlatform(
     override fun contacts(query: String?, offset: UInt, limit: UInt): List<Contact> =
         contacts().list(query, offset.toInt(), limit.toInt())
 
-    override fun mirrorRequested(pcId: String, options: MirrorOptions): Boolean =
+    override fun mirrorRequested(pcId: String, options: MirrorOptions): Boolean {
         if (options.app != null) {
             // An app window opens without a tap: not while the phone is locked.
-            !PhoneLock.locked(context) && appWindows.open(pcId, options)
-        } else {
-            // Kept within what the encoder can take: a zero or huge value from
-            // the PC would only make this mirroring fail to start.
-            val request = MirrorRequest(
-                pcId,
-                options.maxSize.coerceIn(320u, 4096u).toInt(),
-                options.fps.coerceIn(1u, 120u).toInt(),
-                options.bitrate.coerceIn(500_000u, 50_000_000u).toInt(),
-                options.audio,
-                options.stayAwake,
-                options.screenOff,
-                options.soundOnly,
-            )
-            // Through Elevated it starts without a tap; while the phone is locked, it asks.
-            val withoutTap = PhoneLock.startsWithoutTap(Elevated.running, PhoneLock.locked(context), request.soundOnly)
-            if (withoutTap && MirrorService.startElevated(context, request)) {
-                true
-            } else {
-                onMirror(pcId, request)
-            }
+            return !PhoneLock.locked(context) && appWindows.open(pcId, options)
         }
+        // Kept within what the encoder can take: a zero or huge value from
+        // the PC would only make this mirroring fail to start.
+        val request = MirrorRequest(
+            pcId,
+            options.maxSize.coerceIn(320u, 4096u).toInt(),
+            options.fps.coerceIn(1u, 120u).toInt(),
+            options.bitrate.coerceIn(500_000u, 50_000_000u).toInt(),
+            options.audio,
+            options.stayAwake,
+            options.screenOff,
+            options.soundOnly,
+            options.appsOnly,
+        )
+        // An app's window opened, and its sound comes with it: never a question.
+        if (request.appsOnly) return MirrorService.startElevated(context, request)
+        // Through Elevated it starts without a tap; while the phone is locked, it asks.
+        val withoutTap = PhoneLock.startsWithoutTap(Elevated.running, PhoneLock.locked(context), request.soundOnly)
+        return (withoutTap && MirrorService.startElevated(context, request)) || onMirror(pcId, request)
+    }
 
     override fun phoneLocked(): Boolean = PhoneLock.locked(context)
 

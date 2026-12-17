@@ -233,6 +233,7 @@ pub(crate) async fn start(shared: &Shared, session: &Session, options: MirrorSta
             stay_awake = options.stay_awake,
             screen_off = options.screen_off,
             sound_only = options.sound_only,
+            apps_only = options.apps_only,
             "not asking the phone: invalid mirroring options"
         );
         return Err(Error::Protocol("invalid mirroring options".into()));
