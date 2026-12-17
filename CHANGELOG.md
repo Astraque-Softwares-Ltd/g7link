@@ -4,6 +4,64 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.1.36 (2026-12-17)
+
+**Update both together** for agents using your apps and the quieter
+Bluetooth.
+
+### Added
+
+- **Claude and Codex can try out the app you're building, on your phone.**
+  The agent opens it, looks at it, taps, types, scrolls and reads the app's
+  own log, so it can check its own work. The first time a thread wants an
+  app, it asks you. You watch it live beside the chat on the PC, where a
+  click takes the app over, and Stop is there, on every other page of G7
+  Link and in the phone's notification. The app runs on a screen of its
+  own, so your phone stays free.
+  - It works only with apps you can debug and Expo Go, and the phone checks
+    that itself. The pictures the agent gets show nothing else on the phone.
+  - It needs Elevated. "Let agents use apps you're building" turns it off
+    for one PC or phone; it's on by default.
+
+### Changed
+
+- **With the cable in, the cable is used.** A PC on both the cable and the
+  same network's Wi-Fi could be reached over the slower Wi-Fi. It switches
+  back to Wi-Fi as soon as the cable is out.
+- **Bluetooth stays quiet while the network works.** The touchpad on Auto
+  made the PC look for the phone over Bluetooth every few seconds, which
+  takes airtime from Wi-Fi. It now does that only when the network is slow
+  or gone.
+- **A request shows the whole command on the PC**, and for Codex the one
+  that really runs instead of its summary. Allow also waits a moment when
+  the next request has just taken its place, so a double click doesn't
+  approve something you haven't read.
+- **Lock, Ring and Wake on the home screen widget** say how it went, once
+  the PC has answered.
+
+### Fixed
+
+- A file isn't saved twice when the PC's or phone's "received" got lost on
+  the way.
+- The phone you picked on the PC stays picked when it goes offline or
+  another one reconnects.
+- The touchpad and the Screen tab let go of the mouse button when they
+  close in the middle of a drag.
+- Opening the phone's folder while the phone is slow no longer holds up
+  calls, notifications and the clipboard.
+- Settings: two changes at once no longer lose one, a switch that couldn't
+  be saved goes back and says why, and a file that can't be read is kept
+  aside instead of replaced. The file manager's bookmarks are safe the same
+  way.
+- When a phone sends more than 20 links within 10 seconds, the PC asks
+  before it opens the rest.
+- While a PC doesn't allow Remote or Deck, the phone keeps asking only as
+  long as that tab is open.
+- Very large pictures from the phone take much less memory on the PC.
+- Spanish has the 142 texts it was missing.
+- Elevated, pairing, LocalSend and the agents check more carefully who
+  they're talking to.
+
 ## 0.1.35 (2026-12-16)
 
 **Update both together** for the new pairing pop-up and Try again.
