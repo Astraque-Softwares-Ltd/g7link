@@ -208,13 +208,13 @@ internal class ScreenReader {
 
     /** The windows on [display] as they are now, not as they were last read. */
     private fun windows(automation: UiAutomation, display: Int): List<AccessibilityWindowInfo> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
         return automation.windowsOnAllDisplays.get(display).orEmpty()
     }
 
     /** What covers [pkg] on [display] and isn't its own. Empty when that can't be read. */
     fun covers(display: Int, pkg: String): List<Cover> {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         val automation = synchronized(lock) { connected } ?: return emptyList()
         return runCatching {
             ScreenWindow.covers(
@@ -235,7 +235,6 @@ internal class ScreenReader {
 
     /** What [pkg] shows on [display], of [w] × [h] pixels. Empty when that can't be read. */
     fun read(display: Int, pkg: String, w: Int, h: Int): List<ScreenElement> {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         val automation = synchronized(lock) { connected } ?: return emptyList()
         return runCatching {
             val windows = windows(automation, display)
