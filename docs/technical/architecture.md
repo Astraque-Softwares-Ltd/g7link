@@ -123,7 +123,7 @@ G7 Link uses `iroh` (`1.3`) to run a single QUIC + TLS 1.3 endpoint per device. 
 
 | Path | Discovery Mechanism | Transport Path | Latency & Bandwidth Profile |
 |---|---|---|---|
-| `ConnectionPath::Lan` | mDNS (`iroh-mdns-address-lookup`, service name `"g7link"`; on PCs on every LAN interface, through a patched copy in `third_party/`) + cached direct socket addresses from `peers.last_addrs` | Direct UDP QUIC between LAN IPv4/IPv6 sockets | Lowest latency, full Wi-Fi / Ethernet throughput |
+| `ConnectionPath::Lan` | mDNS (`iroh-mdns-address-lookup`, service name `"g7link"`; on PCs on every LAN interface, through a patched copy in `third_party/`) + cached direct socket addresses from `peers.last_addrs`, less the ones the device has left behind on the same network. A PC on the cable and the Wi-Fi of one network offers only the cable's address (patched `netwatch`, `third_party/netwatch/PATCH.md`) | Direct UDP QUIC between LAN IPv4/IPv6 sockets | Lowest latency, full Wi-Fi / Ethernet throughput |
 | `ConnectionPath::Usb` | `core/g7link-adb` device tracker (`127.0.0.1:5037`) forwarding to `127.0.0.1:53319` (`DEFAULT_USB_PORT`) | QUIC UDP datagrams framed over TCP (`NLQU` header in `src/usb.rs`) via `adb forward` | Zero Wi-Fi dependency, deterministic wired latency |
 | `ConnectionPath::Relay` | Opt-in **Connect over mobile data** (`away_mode = true`) enabling `n0_dns` Pkarr lookup and `RelayMode::Default` | End-to-end TLS 1.3 encrypted QUIC relayed via `iroh` DERP/relay servers | Works across cellular and different networks; subject to relay capability guards |
 

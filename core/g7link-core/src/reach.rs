@@ -292,6 +292,33 @@ fn known_ports(record: &PeerRecord) -> Vec<u16> {
     ports
 }
 
+/// Whether a device has left `addr` behind: it now announces others on the
+/// same network (`announced`, every address it has). DHCP gave it a new one,
+/// or it's on a cable there and no longer offers its Wi-Fi. Its prefix isn't
+/// known, so the same network is the same /24, or /64 for IPv6.
+fn left_behind(addr: &SocketAddr, announced: &[SocketAddr]) -> bool {
+    fn same_network(a: IpAddr, b: IpAddr) -> bool {
+        match (a, b) {
+            (IpAddr::V4(a), IpAddr::V4(b)) => a.octets()[..3] == b.octets()[..3],
+            (IpAddr::V6(a), IpAddr::V6(b)) => a.segments()[..4] == b.segments()[..4],
+            _ => false,
+        }
+    }
+    let ip = addr.ip().to_canonical();
+    if ip.is_loopback() || is_tailnet_ip(ip) {
+        return false;
+    }
+    let mut elsewhere = false;
+    for now in announced {
+        let now_ip = now.ip().to_canonical();
+        if now_ip == ip && now.port() == addr.port() {
+            return false;
+        }
+        elsewhere |= same_network(now_ip, ip);
+    }
+    elsewhere
+}
+
 /// A typed name and its lookup, per peer, for this run.
 #[derive(Default)]
 pub(crate) struct ManualAddrs {
@@ -378,6 +405,35 @@ impl Shared {
         } else {
             self.memory.set_endpoint_info(EndpointInfo::new(key).with_ip_addrs(addrs));
         }
+    }
+
+    /// `peer` announced over mDNS that `announced` are its addresses: the ones
+    /// it has left behind there ([`left_behind`]) are no longer dialed, nor
+    /// kept for later. One its session uses now stays, as it works, and so
+    /// does one the user typed.
+    pub(crate) fn forget_left_behind(&self, peer: &DeviceId, announced: &[SocketAddr]) {
+        let Ok(key) = crate::public_key(peer) else { return };
+        let Some(dialed) = self.memory.get_endpoint_info(key) else { return };
+        if !dialed.ip_addrs().any(|a| left_behind(a, announced)) {
+            return;
+        }
+        let in_use = self.session(peer).map(|s| s.remote_ip_addrs()).unwrap_or_default();
+        let gone = |a: &SocketAddr| left_behind(a, announced) && !in_use.contains(a);
+        let Ok(Some(record)) = self.store.get_peer(peer) else { return };
+        let manual = self.manual_addrs(&record);
+        if !dialed.ip_addrs().any(|a| gone(a) && !manual.contains(a)) {
+            return;
+        }
+        let kept: Vec<SocketAddr> = record.last_addrs.iter().copied().filter(|a| !gone(a)).collect();
+        if kept.len() != record.last_addrs.len()
+            && let Some(seen) = record.last_seen
+            && let Err(error) = self.store.record_seen(peer, seen, &kept)
+        {
+            tracing::warn!(%error, "failed to forget a device's old addresses");
+            return;
+        }
+        tracing::debug!(peer = %peer.short(), "dropped addresses a device has left behind");
+        self.replace_addrs(peer);
     }
 
     /// Sets the name `peer`'s typed address is (`None`: it's an IP, or
@@ -640,6 +696,35 @@ mod tests {
 
     fn sa(text: &str) -> SocketAddr {
         text.parse().unwrap()
+    }
+
+    #[test]
+    fn a_device_leaves_its_old_addresses_on_a_network_behind() {
+        let now = ["192.168.8.34:7718", "[2001:db8:1::34]:7718"].map(sa);
+        for gone in ["192.168.8.40:7718", "192.168.8.39:7718", "192.168.8.34:40314", "[2001:db8:1::40]:7718"]
+        {
+            assert!(left_behind(&sa(gone), &now), "{gone}");
+        }
+        for kept in [
+            "192.168.8.34:7718",
+            "[::ffff:192.168.8.34]:7718",
+            "[2001:db8:1::34]:7718",
+            // Another network, where it may be again.
+            "192.168.9.40:7718",
+            "10.0.0.5:7718",
+            "[2001:db8:2::40]:7718",
+            // The cable to a phone, and Tailscale: neither is announced.
+            "127.0.0.1:5000",
+            "100.64.0.7:7718",
+            "[fd7a:115c:a1e0::7]:7718",
+        ] {
+            assert!(!left_behind(&sa(kept), &now), "{kept}");
+        }
+        assert!(!left_behind(&sa("192.168.8.40:7718"), &[]), "it said nothing");
+        assert!(
+            !left_behind(&sa("192.168.8.40:7718"), &[sa("[2001:db8:1::34]:7718")]),
+            "only the other family"
+        );
     }
 
     #[test]

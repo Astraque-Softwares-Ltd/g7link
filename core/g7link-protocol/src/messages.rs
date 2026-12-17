@@ -1863,12 +1863,16 @@ pub fn is_bt_addr(addr: &str) -> bool {
 /// Body of `ble.use` (phone → PC, over the session or the Bluetooth link,
 /// docs/protocol/bluetooth.md §4.5): keep a Bluetooth link with this phone
 /// while it renews this (`on`), or stop. `ask` lets the PC ask its user when
-/// its `ble_link` toggle is off for the phone.
+/// its `ble_link` toggle is off for the phone. `wait`: the phone isn't looking
+/// for the PC now (its network does, or it looked lately), so the PC opens no
+/// connect window. A PC before 0.1.36 doesn't know it and may open one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BleUse {
     pub on: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ask: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wait: bool,
 }
 
 /// Where a phone's `ble.use` stands on the PC.
@@ -1896,8 +1900,8 @@ pub enum BleUseState {
 /// seconds the hold lasts unless renewed. With `open`, a PC from 0.1.14 also
 /// says for how many seconds its connect window for the phone stays open
 /// (`window`; 0: there's none now) and, with none, in how many seconds a
-/// renewal can open one again (`retry`). An older PC sends neither, and a
-/// phone then looks for the window as before.
+/// renewal can open one again (`retry`, left out when the phone said `wait`).
+/// An older PC sends neither, and a phone then looks for the window as before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BleUseReply {
     pub state: BleUseState,
@@ -10351,14 +10355,15 @@ mod tests {
 
     #[test]
     fn ble_use_says_where_a_hold_stands_and_reads_newer_states_as_off() {
-        let ask = BleUse { on: true, ask: true };
+        let ask = BleUse { on: true, ask: true, wait: true };
         let env = Envelope::new(types::BLE_USE, &ask).unwrap();
         assert_eq!(Envelope::from_cbor(&env.to_cbor()).unwrap().body::<BleUse>().unwrap(), ask);
-        // `ask` is left out when false, and missing reads as false.
-        let renew = Envelope::new(types::BLE_USE, &BleUse { on: true, ask: false }).unwrap();
+        // `ask` and `wait` are left out when false, and missing reads as false.
+        let plain = BleUse { on: true, ask: false, wait: false };
+        let renew = Envelope::new(types::BLE_USE, &plain).unwrap();
         let map = renew.body::<ciborium::Value>().unwrap();
-        assert!(!map.as_map().unwrap().iter().any(|(k, _)| k.as_text() == Some("ask")));
-        assert_eq!(renew.body::<BleUse>().unwrap(), BleUse { on: true, ask: false });
+        assert_eq!(map.as_map().unwrap().len(), 1, "only `on`");
+        assert_eq!(renew.body::<BleUse>().unwrap(), plain);
 
         for (state, text) in [
             (BleUseState::Linked, "linked"),

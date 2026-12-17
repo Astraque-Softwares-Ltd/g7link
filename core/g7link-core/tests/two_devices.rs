@@ -862,6 +862,8 @@ impl Platform for RecordingPlatform {
         self.capture_asks.lock().unwrap().push("shot".into());
         if self.capture_prompts.load(std::sync::atomic::Ordering::SeqCst) {
             prompt();
+            // The person takes a moment; a phone that has its answer drops the prompt.
+            std::thread::sleep(Duration::from_millis(200));
         }
         self.capture_file.lock().unwrap().clone().ok_or(PcCaptureError::Locked)
     }
@@ -1678,6 +1680,42 @@ async fn a_phone_asks_to_use_bluetooth() {
     })
     .await;
     assert!(!pc.node.ble_held(phone_id));
+    pump.abort();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_touchpad_opens_no_bluetooth_window_while_the_network_does() {
+    use g7link_core::{BLE_REMOTE_CAPABILITY, BleUseReply, BleUseState, RemoteRoute};
+
+    let (mut pc, phone) = remote_pair(&[BLE_REMOTE_CAPABILITY], &[BLE_REMOTE_CAPABILITY]).await;
+    let (pc_id, phone_id) = (pc.node.device_id(), phone.node.device_id());
+    drain(&mut pc);
+    let window = |e: &NodeEvent| matches!(e, NodeEvent::BleWanted { device } if *device == phone_id);
+    let held_only = BleUseReply { lease: Some(45), window: Some(0), ..BleUseReply::new(BleUseState::Open) };
+
+    // Auto, with a session that answers: the link is held, and no window opens.
+    for _ in 0..3 {
+        let renew = phone.node.ble_use_renew(pc_id, true);
+        assert_eq!(with_timeout("renew", renew).await.unwrap(), held_only);
+    }
+    assert!(pc.node.ble_held(phone_id));
+    assert!(!drain(&mut pc).iter().any(window));
+
+    // Bluetooth picked: one opens, but only when the phone can look for it.
+    phone.node.set_remote_route(pc_id, RemoteRoute::Bluetooth).unwrap();
+    let renew = phone.node.ble_use_renew(pc_id, false);
+    assert_eq!(with_timeout("not looking", renew).await.unwrap(), held_only);
+    assert!(!drain(&mut pc).iter().any(window));
+    let renew = phone.node.ble_use_renew(pc_id, true);
+    let reply = with_timeout("looking", renew).await.unwrap();
+    assert_eq!((reply.state, reply.window), (BleUseState::Open, Some(30)));
+    wait_for(&mut pc, "a window", |e| window(e).then_some(())).await;
+
+    // Back to Auto: a link that's up is still held.
+    phone.node.set_remote_route(pc_id, RemoteRoute::Auto).unwrap();
+    let (_on_pc, _on_phone, pump, _) = link_up(&pc, &phone, 517).await;
+    let renew = phone.node.ble_use_renew(pc_id, true);
+    assert_eq!(with_timeout("linked", renew).await.unwrap().state, BleUseState::Linked);
     pump.abort();
 }
 

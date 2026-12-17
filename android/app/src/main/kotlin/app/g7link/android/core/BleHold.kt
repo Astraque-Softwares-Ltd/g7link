@@ -11,8 +11,8 @@ import app.g7link.core.BleUseState
 /**
  * A PC's answer to `ble.use`. With `open`, a PC from 0.1.14 says how long its
  * connect window for this phone stays open ([windowSecs], 0 when there's none
- * now) and, with none, in how long a renewal can open one ([retrySecs]). An
- * older PC says neither.
+ * now) and, with none, in how long a renewal can open one ([retrySecs], null
+ * when it was told not to open one). An older PC says neither.
  */
 internal data class BleUseAnswer(
     val state: BleUseState,
@@ -22,6 +22,10 @@ internal data class BleUseAnswer(
     /** Whether there may be a window to look for: not when the PC says there's none. */
     val windowOpen: Boolean
         get() = windowSecs != 0
+
+    /** The PC holds the link and opens no window for now, as this phone asked: the network does. */
+    val notNeeded: Boolean
+        get() = state == BleUseState.OPEN && windowSecs == 0 && retrySecs == null
 }
 
 /**

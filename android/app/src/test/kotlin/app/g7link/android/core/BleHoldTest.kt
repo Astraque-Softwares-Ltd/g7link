@@ -36,6 +36,15 @@ class BleHoldTest {
     }
 
     @Test
+    fun `a pc told to wait says nothing about when`() {
+        assertTrue(BleUseAnswer(BleUseState.OPEN, windowSecs = 0).notNeeded)
+        assertFalse("its windows are spent", BleUseAnswer(BleUseState.OPEN, windowSecs = 0, retrySecs = 140).notNeeded)
+        assertFalse(BleUseAnswer(BleUseState.OPEN, windowSecs = 30).notNeeded)
+        assertFalse("an older PC", BleUseAnswer(BleUseState.OPEN).notNeeded)
+        assertFalse(BleUseAnswer(BleUseState.OFF).notNeeded)
+    }
+
+    @Test
     fun `background looks back off to every five minutes`() {
         assertEquals(
             listOf(0L, 20_000L, 40_000L, 80_000L, 300_000L, 300_000L, 300_000L),

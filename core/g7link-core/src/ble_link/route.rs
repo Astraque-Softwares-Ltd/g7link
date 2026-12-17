@@ -111,6 +111,14 @@ const HELD_FORGOTTEN: Duration = Duration::from_secs(10);
 pub(crate) const STALL_AFTER: Duration = Duration::from_millis(1500);
 const STALL_FOR: Duration = Duration::from_secs(10);
 const PINGS_LOST: u8 = 2;
+/// Auto leaves Bluetooth alone while the network does: a PC that can be
+/// connected to, and a phone looking for it, take airtime from Wi-Fi, which
+/// often shares their radio. The network is poor from the first of these
+/// median round trips, where a link may be the quicker way, until it's under
+/// the second, and only once it has been measured this many times.
+const POOR_MS: u32 = 120;
+const FINE_MS: u32 = 80;
+const POOR_SAMPLES: usize = 4;
 /// A shown round-trip time changes by at least this much.
 const SHOWN_STEP_MS: u32 = 5;
 
@@ -175,6 +183,8 @@ pub(crate) struct PeerRoute {
     active: Option<RemotePath>,
     session: Rtt,
     ble: Rtt,
+    /// The network answers slowly, or not at all ([`POOR_MS`]).
+    poor: bool,
     held_buttons: u8,
     in_flight: u8,
     last_motion: Option<Instant>,
@@ -202,6 +212,7 @@ impl PeerRoute {
             active: None,
             session: Rtt::default(),
             ble: Rtt::default(),
+            poor: false,
             held_buttons: 0,
             in_flight: 0,
             last_motion: None,
@@ -358,9 +369,21 @@ impl PeerRoute {
         }
     }
 
+    /// Whether the touchpad has no use for Bluetooth now: Auto, and the
+    /// network answers well.
+    fn network_does(&self, paths: Paths) -> bool {
+        self.route == RemoteRoute::Auto && paths.session && !self.poor
+    }
+
     /// A ping's answer on `path`, or `None` when none came in time.
     fn probed(&mut self, path: RemotePath, took: Option<Duration>, now: Instant) {
         self.sample(path, took.unwrap_or(PROBE_TIMEOUT));
+        if path == RemotePath::Session
+            && self.session.samples.len() >= POOR_SAMPLES
+            && let Some(median) = self.session.median()
+        {
+            self.poor = median >= if self.poor { FINE_MS } else { POOR_MS };
+        }
         if path == RemotePath::Ble {
             match took {
                 Some(_) => self.pings_lost = 0,
@@ -381,7 +404,10 @@ impl PeerRoute {
     /// A path went down: what was measured on it no longer says anything.
     fn path_down(&mut self, path: RemotePath) {
         match path {
-            RemotePath::Session => self.session.clear(),
+            RemotePath::Session => {
+                self.session.clear();
+                self.poor = false;
+            }
             RemotePath::Ble => {
                 self.ble.clear();
                 self.stalled_until = None;
@@ -513,6 +539,13 @@ impl Shared {
         path.ok_or(Error::Offline)
     }
 
+    /// Whether `peer`'s touchpad has no use for Bluetooth now: its route is
+    /// Auto and the network answers well.
+    pub(crate) fn network_does(&self, peer: &DeviceId) -> bool {
+        let paths = Paths { session: self.session(peer).is_some(), ble: self.ble_link(peer).is_some() };
+        self.with_route(peer, |route| route.network_does(paths)).unwrap_or(false)
+    }
+
     /// Whether this device can reach `peer` for input: a session or a link.
     pub(crate) fn input_reachable(&self, peer: &DeviceId) -> bool {
         self.session(peer).is_some() || self.ble_link(peer).is_some()
@@ -613,6 +646,7 @@ impl Shared {
             // Each visit measures afresh.
             route.session.clear();
             route.ble.clear();
+            route.poor = false;
             route.probing = Some(token.clone());
             true
         })?;
@@ -687,6 +721,43 @@ mod tests {
     use g7link_protocol::messages::MouseButton;
 
     use super::*;
+
+    #[test]
+    fn auto_has_no_use_for_bluetooth_while_the_network_answers_well() {
+        let now = Instant::now();
+        let online = Paths { session: true, ble: false };
+        let probe = |r: &mut PeerRoute, times: &[Option<u64>]| {
+            for ms in times {
+                r.probed(RemotePath::Session, ms.map(Duration::from_millis), now);
+            }
+        };
+        let mut r = route(RemoteRoute::Auto);
+        assert!(r.network_does(online), "not measured yet");
+        assert!(!r.network_does(Paths::default()), "no session");
+        probe(&mut r, &[Some(30), Some(400), Some(40), Some(35)]);
+        assert!(r.network_does(online), "a spike isn't a poor network");
+
+        // Slow: from the fourth answer in a visit, until it's well again.
+        let mut r = route(RemoteRoute::Auto);
+        probe(&mut r, &[Some(300), Some(250), Some(200)]);
+        assert!(r.network_does(online), "too early to say");
+        probe(&mut r, &[Some(220)]);
+        assert!(!r.network_does(online));
+        probe(&mut r, &[Some(100); SAMPLES]);
+        assert!(!r.network_does(online), "better, but not well");
+        probe(&mut r, &[Some(40); SAMPLES]);
+        assert!(r.network_does(online));
+
+        // No answers at all are slow ones; a new session starts over.
+        probe(&mut r, &[None; SAMPLES]);
+        assert!(!r.network_does(online));
+        r.path_down(RemotePath::Session);
+        assert!(r.network_does(online));
+
+        // Bluetooth was picked: it's wanted however the network does.
+        assert!(!route(RemoteRoute::Bluetooth).network_does(online));
+        assert!(!route(RemoteRoute::Network).network_does(online));
+    }
 
     const BOTH: Paths = Paths { session: true, ble: true };
     const SESSION: Paths = Paths { session: true, ble: false };

@@ -128,7 +128,9 @@ strip = "symbols"
 inherits = "release"
 strip = "debuginfo"
 
-# iroh's mDNS with one fix, until upstream has it: third_party/iroh-mdns-address-lookup/G7LINK.md.
+# iroh's mDNS and its list of this machine's addresses, each with a fix until
+# upstream has it: the PATCH.md in each folder.
 [patch.crates-io]
 iroh-mdns-address-lookup = { path = "third_party/iroh-mdns-address-lookup" }
+netwatch = { path = "third_party/netwatch" }
 swarm-discovery = { path = "third_party/swarm-discovery" }

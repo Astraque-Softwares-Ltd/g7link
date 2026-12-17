@@ -55,6 +55,7 @@ import app.g7link.core.AgentSessionPage
 import app.g7link.core.AgentSessionState
 import app.g7link.core.AgentThread
 import app.g7link.core.AwayReach
+import app.g7link.core.BleUseReply
 import app.g7link.core.BleUseState
 import app.g7link.core.FfiQueueStatus
 import app.g7link.core.Event
@@ -2503,7 +2504,8 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     /**
      * The touchpad's way to [pcId] (§2.3). Kept on this phone, and given to the
      * core between input ops so no gesture is split across paths. Network lets
-     * the Bluetooth hold go; Auto brings Bluetooth up quietly where it's allowed.
+     * the Bluetooth hold go; Auto brings Bluetooth up quietly where it's allowed
+     * and the network isn't enough.
      */
     fun setRemoteRoute(pcId: String, route: RemoteRoute) {
         app.g7link.android.ui.Preferences.setRemoteRoute(context, pcId, route)
@@ -2544,10 +2546,11 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
      * Bluetooth with [pcId] for the touchpad, step by step (§2.3, steps 4 to 6).
      * With [ask] the user asked for it: this phone's switch for that PC goes on
      * (picking Bluetooth is the consent) and the PC may ask its user. Without, only
-     * what's allowed already is used and nobody is asked. Nothing happens without
+     * what's allowed already is used and nobody is asked; while the network does,
+     * Auto leaves Bluetooth for later (null: nothing to show). Nothing happens without
      * the Nearby devices permission and Bluetooth on: the sheet sees to those first.
      */
-    fun useBluetooth(pcId: String, ask: Boolean): Flow<BleSetup> = flow {
+    fun useBluetooth(pcId: String, ask: Boolean): Flow<BleSetup?> = flow {
         startJob?.join()
         val current = node
         if (current == null) {
@@ -2574,7 +2577,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             return@flow
         }
         val askedAt = SystemClock.elapsedRealtime()
-        var reply = bleUseOnce(current, pcId, ask)
+        var reply = if (ask) bleUseOnce(current, pcId, ask = true) else bleUseRenew(current, pcId, look = true)
         if (ask && reply.getOrNull()?.state == BleUseState.UNAVAILABLE) {
             // The PC may not have heard yet that this phone offers Bluetooth now.
             delay(BLE_CAPABILITIES_SETTLE_MS)
@@ -2591,6 +2594,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             answer.state != BleUseState.OPEN -> emit(bleSetupAfter(answer.state, asked = ask))
             // Open while a link is already up counts as linked.
             PcBleLink.linkedTo(pcId) -> emit(BleSetup.Linked)
+            answer.notNeeded -> emit(null)
             // The PC opened its windows for this phone lately: nothing to look for until it can again.
             !answer.windowOpen -> emit(BleSetup.Later)
             else -> {
@@ -2609,11 +2613,21 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     }
 
     /** One `ble.use { on: true }` to [pcId], and what it says about the PC. */
-    private suspend fun bleUseOnce(node: G7LinkNode, pcId: String, ask: Boolean): Result<BleUseAnswer> {
+    private suspend fun bleUseOnce(node: G7LinkNode, pcId: String, ask: Boolean): Result<BleUseAnswer> =
+        bleUseAnswered(pcId) { node.bleUseReply(pcId, true, ask) }
+
+    /**
+     * As [bleUseOnce], for a touchpad that shows and nobody asking: the PC opens a
+     * window only when this phone can [look] for it now, and the core leaves that too
+     * while the route is Auto and the network answers well. Advertising and scanning
+     * take airtime from Wi-Fi, on both ends.
+     */
+    private suspend fun bleUseRenew(node: G7LinkNode, pcId: String, look: Boolean): Result<BleUseAnswer> =
+        bleUseAnswered(pcId) { node.bleUseRenew(pcId, look) }
+
+    private suspend fun bleUseAnswered(pcId: String, use: suspend () -> BleUseReply): Result<BleUseAnswer> {
         val answer = try {
-            node.bleUseReply(pcId, true, ask).let {
-                BleUseAnswer(it.state, it.windowSecs?.toInt(), it.retrySecs?.toInt())
-            }
+            use().let { BleUseAnswer(it.state, it.windowSecs?.toInt(), it.retrySecs?.toInt()) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: G7LinkException) {
@@ -2732,22 +2746,23 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
     /**
      * Renews [pcId]'s hold. When the PC has its window open and no link is up, looks
-     * for it a short while, less often after tries that came to nothing. Only a
-     * bring-up the user started shows progress: a renewal changes the row once it
-     * knows how it went, and leaves it as it was when it doesn't look.
+     * for it a short while, less often after tries that came to nothing; in between
+     * the PC is told there's no need for one. Only a bring-up the user started shows
+     * progress: a renewal changes the row once it knows how it went, and leaves it as
+     * it was when it doesn't look.
      */
     private suspend fun renewBleHold(node: G7LinkNode, pcId: String) {
         // A bring-up under way asks for itself.
         if (bleSetups[pcId]?.isActive == true) return
-        val answer = bleUseOnce(node, pcId, ask = false).getOrNull() ?: return
+        val look = bleBackoff(pcId).due(SystemClock.elapsedRealtime())
+        val answer = bleUseRenew(node, pcId, look).getOrNull() ?: return
         val step = when {
             answer.state != BleUseState.OPEN -> bleSetupAfter(answer.state, asked = false)
             PcBleLink.linkedTo(pcId) -> BleSetup.Linked.also { bleBackoff(pcId).reset() }
             // One under way (the PC's beacon asked for it) is looked at by the next renewal.
             PcBleLink.active(pcId) -> return
-            // No window now: nothing to look for until the PC can open one again.
-            !answer.windowOpen -> return
-            !bleBackoff(pcId).due(SystemClock.elapsedRealtime()) -> return
+            // No window now: nothing to look for until the PC can open one again, or the network lets up.
+            !answer.windowOpen || !look -> return
             else -> afterLinkTry(pcId, linkNow(node, pcId, BLE_HOLD_LINK_MS))
         }
         _state.update { it.withBleSetup(pcId, step) }

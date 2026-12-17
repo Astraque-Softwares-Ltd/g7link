@@ -170,7 +170,7 @@ touchpad's path changes.
 ### 4.5 Holding the link (`ble.use`)
 
 ```
-t = "ble.use"  id = n  b = { on: bool, ask?: bool }        phone → PC, session control or link
+t = "ble.use"  id = n  b = { on: bool, ask?: bool, wait?: bool }   phone → PC, session control or link
 t = "ble.use"  re = n  b = { state: text, lease?: u32, window?: u32, retry?: u32 }
 state = "linked" | "open" | "asking" | "off" | "unavailable" | "busy"
 ```
@@ -178,11 +178,18 @@ state = "linked" | "open" | "asking" | "off" | "unavailable" | "busy"
 `lease` (with `linked` and `open`) is in seconds. With `open`, a PC also says
 for how many seconds its connect window for the phone stays open (`window`,
 0 when there's none now) and, with none, in how many seconds a renewal can
-open one again (`retry`).
+open one again (`retry`, left out when the phone said `wait`).
 
 While its touchpad shows and its route is Auto or Bluetooth, a phone asks the
 PC to keep a link with it, and renews that every 20 s; a hold that isn't
-renewed ends 45 s after the last renewal (the `lease`). Unknown `state` values
+renewed ends 45 s after the last renewal (the `lease`). A renewal says
+`wait: true` when the phone isn't looking for the PC now, and the PC then
+holds the link but opens no window (`open` with `window: 0` and no `retry`):
+advertising and scanning take airtime from Wi-Fi, which often shares their
+radio on both ends. That's so between its looks (below), and on Auto while the
+network does: until the session's median round trip (§4.6) has reached 120 ms,
+and again once it's under 80 ms. `ask: true` overrides `wait`. A PC before
+0.1.36 doesn't know `wait` and opens its window. Unknown `state` values
 read as `off`. Only a phone sends it, only to a PC that offers `ble.link`;
 a PC answers:
 
@@ -195,8 +202,8 @@ a PC answers:
 - `unavailable` when it has no adapter that serves GATT (or Bluetooth is off
   there), or the phone hasn't announced `ble.link` or has no link secret.
 - `busy` while another phone's link is up.
-- `linked` (held) when the phone's link is up, `open` (held) otherwise: the
-  PC opens a window (§4.1) for the phone, 30 s long, unless the one its hold
+- `linked` (held) when the phone's link is up, `open` (held) otherwise: without
+  `wait`, the PC opens a window (§4.1) for the phone, 30 s long, unless the one its hold
   opened last is still open (the request joins it, and `window` says how long
   it has left) or the hold has opened its four (`window: 0`, below).
 
@@ -204,7 +211,7 @@ While a phone holds the link, it isn't closed when the phone's session comes
 back; the 10 s rule applies again once the hold ends. When a held link drops,
 the PC opens a window again. A hold opens at most four windows in any five
 minutes per phone (two minutes of advertising in five at worst): renewing
-every 20 s with no link, that is a window every 40 s for two and a half
+every 20 s with no link and no `wait`, that is a window every 40 s for two and a half
 minutes. Past that, only a `ble.use` with `ask: true` (the phone's user
 asked) opens one; the others are answered `open` with `window: 0` and
 `retry`, the seconds until the oldest of the four is five minutes old.

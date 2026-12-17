@@ -211,8 +211,9 @@ pub enum BleUseState {
 
 /// A PC's whole answer to `ble_use`: with `Open`, a PC from 0.1.14 also says
 /// for how many seconds its connect window stays open (`window_secs`, 0: none
-/// now) and, with none, in how many a renewal can open one (`retry_secs`).
-/// Both are `None` from an older PC.
+/// now) and, with none, in how many a renewal can open one (`retry_secs`;
+/// `None` when it was told not to open one, `ble_use_renew`). Both are `None`
+/// from an older PC.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
 pub struct BleUseReply {
     pub state: BleUseState,
@@ -6556,6 +6557,16 @@ impl G7LinkNode {
         let id = parse_id(&id)?;
         let node = self.node.clone();
         self.run(async move { Ok(node.ble_use_reply(id, on, ask).await?.into()) }).await
+    }
+
+    /// Renews [`ble_use`](Self::ble_use) for a touchpad that shows. `look`:
+    /// this phone can look for the PC's connect window now. The PC opens one
+    /// only then, and not while the route is Auto and the network answers
+    /// well: the reply is then `Open` with `window_secs` 0 and no `retry_secs`.
+    pub async fn ble_use_renew(&self, id: String, look: bool) -> Result<BleUseReply> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        self.run(async move { Ok(node.ble_use_renew(id, look).await?.into()) }).await
     }
 
     /// The app icon `key` that a `TextFieldState.icon` from PC `id` named, as

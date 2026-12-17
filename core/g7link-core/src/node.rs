@@ -2986,13 +2986,31 @@ impl Node {
     /// (`window`, 0: none now) and, with none, when a renewal can open one
     /// (`retry`).
     pub async fn ble_use_reply(&self, peer: DeviceId, on: bool, ask: bool) -> Result<crate::BleUseReply> {
+        self.send_ble_use(peer, g7link_protocol::messages::BleUse { on, ask, wait: false }).await
+    }
+
+    /// Phone: renews [`ble_use`](Self::ble_use) for a touchpad that shows.
+    /// The PC opens a connect window only when this phone can `look` for it
+    /// now and has a use for the link: not while the route is Auto and the
+    /// network answers well. With no window for that reason the reply is
+    /// `open` with `window` 0 and no `retry`.
+    pub async fn ble_use_renew(&self, peer: DeviceId, look: bool) -> Result<crate::BleUseReply> {
+        let wait = !look || self.shared.network_does(&peer);
+        self.send_ble_use(peer, g7link_protocol::messages::BleUse { on: true, ask: false, wait }).await
+    }
+
+    async fn send_ble_use(
+        &self,
+        peer: DeviceId,
+        request: g7link_protocol::messages::BleUse,
+    ) -> Result<crate::BleUseReply> {
         if !self.shared.store.is_paired(&peer)? {
             return Err(Error::NotPaired);
         }
         if !self.shared.peer_offers_ble_remote(&peer) {
             return Err(Error::Unsupported);
         }
-        let env = Envelope::new(types::BLE_USE, &g7link_protocol::messages::BleUse { on, ask })?;
+        let env = Envelope::new(types::BLE_USE, &request)?;
         let reply = if self.shared.session(&peer).is_some() {
             self.request(peer, env).await?
         } else if self.shared.ble_link(&peer).is_some() {
@@ -6159,10 +6177,13 @@ impl<T: iroh::address_lookup::AddressLookup> iroh::address_lookup::AddressLookup
     }
 }
 
-/// Notes that `info` was seen over mDNS here, so its addresses count as this network's.
+/// Notes that `info` was seen over mDNS here, so its addresses count as this
+/// network's, and the ones the device had here before are dropped.
 fn record_mdns_sighting(shared: &Shared, info: &iroh::address_lookup::EndpointInfo) -> DeviceId {
     let id = crate::device_id(&info.endpoint_id);
-    shared.remember_lan_sighting(id, info.ip_addrs().copied().collect());
+    let addrs: Vec<SocketAddr> = info.ip_addrs().copied().collect();
+    shared.forget_left_behind(&id, &addrs);
+    shared.remember_lan_sighting(id, addrs);
     id
 }
 
@@ -6824,6 +6845,42 @@ mod away_tests {
         assert_eq!(node.set_peer_address(pc, "100.64.0.7:7719").await.unwrap(), PeerAddressOutcome::Ready);
         let record = shared.store.get_peer(&pc).unwrap().unwrap();
         assert_eq!(shared.known_addrs(&record), ["192.168.1.5:40314", "100.64.0.7:7719"].map(sa));
+        node.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn an_announcement_drops_the_addresses_a_pc_left_behind() {
+        use crate::reach::PeerAddressOutcome;
+        let dir = tempfile::TempDir::new().unwrap();
+        let node = node(&dir, false).await;
+        let pc = paired_pc(&node, 23);
+        let shared = node.shared.clone();
+        let seen = ["192.168.8.40:7718", "192.168.8.39:7718", "10.0.0.5:7718"].map(sa);
+        shared.store.record_seen(&pc, 1, &seen).unwrap();
+        shared.remember_addrs(&pc, &seen);
+        let announce = |addrs: &[&str]| {
+            let key = crate::public_key(&pc).unwrap();
+            let info = iroh::address_lookup::EndpointInfo::new(key)
+                .with_ip_addrs(addrs.iter().map(|a| sa(a)).collect::<Vec<_>>());
+            record_mdns_sighting(&shared, &info);
+        };
+        let stored = || shared.store.get_peer(&pc).unwrap().unwrap().last_addrs;
+
+        announce(&[]);
+        assert_eq!(stored(), seen, "it said nothing");
+        announce(&["192.168.8.40:7718", "192.168.8.34:7718"]);
+        assert_eq!(stored(), ["192.168.8.40:7718", "10.0.0.5:7718"].map(sa), "both are its own, .39 is gone");
+
+        // On the cable only: the Wi-Fi address goes, another network's stays.
+        announce(&["192.168.8.34:7718"]);
+        assert_eq!(stored(), [sa("10.0.0.5:7718")]);
+        assert_eq!(node.dial_addrs(pc), [sa("10.0.0.5:7718")]);
+        assert_eq!(shared.store.get_peer(&pc).unwrap().unwrap().last_seen, Some(1), "not seen any later");
+
+        // One the user typed is theirs to take away.
+        assert_eq!(node.set_peer_address(pc, "192.168.8.40:7718").await.unwrap(), PeerAddressOutcome::Ready);
+        announce(&["192.168.8.34:7718"]);
+        assert!(node.dial_addrs(pc).contains(&sa("192.168.8.40:7718")));
         node.shutdown().await;
     }
 

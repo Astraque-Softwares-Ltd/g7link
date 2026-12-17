@@ -207,6 +207,7 @@ impl Shared {
                     peer = %peer.short(),
                     on = request.on,
                     ask = request.ask,
+                    wait = request.wait,
                     state = ?reply.state,
                     window = ?reply.window,
                     retry = ?reply.retry,
@@ -266,6 +267,9 @@ impl Shared {
         let lease = Some(whole_secs(LEASE));
         if self.ble_link(&peer).is_some() {
             return Ok(BleUseReply { lease, ..BleUseReply::new(BleUseState::Linked) });
+        }
+        if request.wait && !request.ask {
+            return Ok(BleUseReply { lease, window: Some(0), ..BleUseReply::new(BleUseState::Open) });
         }
         let window = lock(&self.ble.holds).window(peer, now, request.ask);
         let why = if request.ask { "the phone's user asked" } else { "a phone holds its link" };

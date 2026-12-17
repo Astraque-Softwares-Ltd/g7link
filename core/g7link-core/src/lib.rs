@@ -70,6 +70,12 @@ pub mod usb;
 pub mod webcam;
 mod wire_stats;
 
+// The rule the patched netwatch follows (third_party/netwatch/PATCH.md), here
+// for its tests: that crate's own aren't built.
+#[cfg(test)]
+#[path = "../../../third_party/netwatch/src/interfaces/beside_cable.rs"]
+mod beside_cable;
+
 pub use actions::{PC_WAKE, PowerAction};
 pub use adb_pair::AdbPairError;
 pub use agent_beside::{AgentBeside, AgentPort};
