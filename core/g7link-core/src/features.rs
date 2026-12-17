@@ -377,6 +377,9 @@ pub const DEVICE_TOGGLES: &[(&str, bool)] = &[
     // Typing replies into sessions started on this PC is opt-in, set on the
     // PC only (docs/protocol/agents.md §9).
     ("agent_reply", false),
+    // Agents on the PC use the apps this phone's user is building, each once
+    // the user allowed it in its thread. Checked on both devices.
+    ("agent_apps", true),
     // Adding agent folders from a phone without the PC asking first is
     // opt-in, set on the PC only (docs/protocol/agents.md §15).
     ("agent_folders", false),

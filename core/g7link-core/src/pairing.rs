@@ -47,6 +47,8 @@ const SAS_DECISION_TIMEOUT: Duration = Duration::from_secs(120);
 const STEP_TIMEOUT: Duration = Duration::from_secs(20);
 /// Wrong proofs tolerated before pairing mode ends.
 const MAX_FAILED_ATTEMPTS: u32 = 5;
+/// The same for every device together: the one trying picks its own ID.
+const MAX_FAILED_IN_ALL: u32 = 20;
 const DIAL_TIMEOUT: Duration = Duration::from_secs(15);
 /// How long the initiator waits for the host to store the pairing and close.
 const FINISH_TIMEOUT: Duration = Duration::from_secs(10);
@@ -133,7 +135,9 @@ impl PairingState {
         if let Some(mode) = host.as_mut() {
             let count = mode.failures_by_peer.entry(peer).or_insert(0);
             *count += 1;
-            if *count >= MAX_FAILED_ATTEMPTS {
+            let ended = *count >= MAX_FAILED_ATTEMPTS
+                || mode.failures_by_peer.values().sum::<u32>() >= MAX_FAILED_IN_ALL;
+            if ended {
                 *host = None;
                 return true;
             }
@@ -765,6 +769,22 @@ mod tests {
 
         drop(guard);
         assert!(state.begin_nearby().is_some(), "slot released after guard drops");
+    }
+
+    #[test]
+    fn failures_under_ever_new_ids_end_pairing_too() {
+        let state = PairingState::default();
+        *lock(&state.host) = Some(HostMode {
+            secret: [7; SECRET_LEN],
+            expires_at: Instant::now() + PAIRING_TTL,
+            failures_by_peer: std::collections::HashMap::new(),
+        });
+        for id in 1..MAX_FAILED_IN_ALL {
+            assert!(!state.record_failure(DeviceId([u8::try_from(id).unwrap(); 32])));
+        }
+        assert!(state.is_hosting());
+        assert!(state.record_failure(DeviceId([200; 32])));
+        assert!(!state.is_hosting());
     }
 
     #[test]

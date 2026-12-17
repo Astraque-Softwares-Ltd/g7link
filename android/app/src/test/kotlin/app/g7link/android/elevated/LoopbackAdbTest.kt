@@ -121,6 +121,18 @@ class LoopbackAdbTest {
     }
 
     @Test
+    fun `a port that didn't start the helper is tried last`() = runBlocking {
+        server(header(0x534c5453)).use { first ->
+            server(header(0x534c5453)).use { second ->
+                LoopbackAdb.doubt(first.localPort)
+                assertEquals(second.localPort, LoopbackAdb.connectPort(listOf(first.localPort, second.localPort)))
+                LoopbackAdb.doubt(first.localPort)
+                assertEquals("the only one there", first.localPort, LoopbackAdb.connectPort(listOf(first.localPort)))
+            }
+        }
+    }
+
+    @Test
     fun `the code box is known by its certificate`() = runBlocking {
         server(header(0x534c5453)).use { adbd ->
             tlsServer(CODE_BOX).use { box ->

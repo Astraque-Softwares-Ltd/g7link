@@ -22,6 +22,7 @@ import java.io.OutputStream
  * Packets written to [out] use `u32 length | u8 kind | u64 time_us | data`.
  * Kind 0 carries four u32 fields: width, height, display ID, and codec ID
  * (1: H.264, 2: H.265, 3: AV1). Kinds 1 and 2 carry frames and keyframes.
+ * Kind 3 answers an agent ([AgentScreen]): its u32 request, u8 outcome, picture.
  */
 @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "BlockedPrivateApi")
 class AppDisplay(
@@ -31,6 +32,8 @@ class AppDisplay(
     private val bitrate: Int,
     private val fps: Int,
     private val codecName: String = "h264",
+    /** Set for a window an agent uses: runs its input lines on the display (by ID). */
+    private val agentInput: ((Int, String) -> Unit)? = null,
 ) {
     private data class EncodedSurface(
         val codecName: String,
@@ -44,6 +47,12 @@ class AppDisplay(
     @Volatile private var size = Triple(width, height, dpi)
     private var lastRotationCheck = 0L
     private var display: VirtualDisplay? = null
+
+    @Volatile private var agent: AgentScreen? = null
+    private var reader: ScreenReader? = null
+    /** The encoder's surface, and the lock held while the display's surface changes. */
+    private var encoderSurface: Surface? = null
+    private val surfaceLock = Any()
 
     /** The display's ID, once made. */
     var displayId: Int = -1
@@ -75,7 +84,21 @@ class AppDisplay(
                 hideIme(displayId)
             }
             codecForKeyframes = first.codec
+            encoderSurface = first.surface
             writeConfig(data, curW, curH, displayId, first.codecName)
+            if (agentInput != null && !fullScreen) {
+                val reading = ScreenReader().also { reader = it }
+                agent = AgentScreen(
+                    pkg,
+                    covers = { reading.covers(displayId, pkg) },
+                    front = { frontPackage(displayId) },
+                    input = { line -> agentInput.invoke(displayId, line) },
+                    size = { size.first to size.second },
+                    picture = ::picture,
+                    elements = { reading.read(displayId, pkg, size.first, size.second) },
+                    answer = { id, outcome, bytes -> answer(data, id, outcome, bytes) },
+                )
+            }
             if (launcher != null) {
                 launch(pkg, displayId, launcher)
                 watchActivities(displayId)
@@ -88,37 +111,74 @@ class AppDisplay(
                 val (newW, newH, newDpi) = nextSize ?: continue
                 nextSize = null
                 if (newW == curW && newH == curH && newDpi == curDpi) continue
-                codecForKeyframes = null
-                runCatching { activeCodec.stop() }
-                runCatching { activeCodec.release() }
-                codec = null
-                runCatching { surface?.release() }
-                surface = null
-                val next = createEncoder(newW, newH)
-                codec = next.codec
-                surface = next.surface
-                codecForKeyframes = next.codec
-                made.resize(newW, newH, newDpi)
-                made.surface = next.surface
-                curW = newW
-                curH = newH
-                curDpi = newDpi
-                size = Triple(curW, curH, curDpi)
+                val next = synchronized(surfaceLock) {
+                    codecForKeyframes = null
+                    runCatching { activeCodec.stop() }
+                    runCatching { activeCodec.release() }
+                    codec = null
+                    encoderSurface = null
+                    runCatching { surface?.release() }
+                    surface = null
+                    val next = createEncoder(newW, newH)
+                    codec = next.codec
+                    surface = next.surface
+                    encoderSurface = next.surface
+                    codecForKeyframes = next.codec
+                    made.resize(newW, newH, newDpi)
+                    made.surface = next.surface
+                    curW = newW
+                    curH = newH
+                    curDpi = newDpi
+                    size = Triple(curW, curH, curDpi)
+                    next
+                }
                 writeConfig(data, curW, curH, displayId, next.codecName)
             }
         } finally {
             running = false
-            codecForKeyframes = null
-            runCatching { codec?.stop() }
-            runCatching { codec?.release() }
-            runCatching { surface?.release() }
-            display?.release()
-            display = null
+            agent?.stop()
+            agent = null
+            reader?.close()
+            reader = null
+            synchronized(surfaceLock) {
+                codecForKeyframes = null
+                encoderSurface = null
+                runCatching { codec?.stop() }
+                runCatching { codec?.release() }
+                runCatching { surface?.release() }
+                display?.release()
+                display = null
+            }
         }
     }
 
     fun stop() {
         running = false
+    }
+
+    /** A line from an agent's window (`A …`); nothing for any other window. */
+    fun act(line: String) {
+        if (agentInput == null) return
+        // The first may come while the display is still being made.
+        repeat(50) {
+            agent?.let { return it.line(line) }
+            if (!running) return
+            Thread.sleep(100)
+        }
+    }
+
+    /** What the display shows now, but for [hide]: its frames go to the picture for a moment, then to the PC again. */
+    private fun picture(hide: () -> List<Cover>): ByteArray? = synchronized(surfaceLock) {
+        val shown = display ?: return null
+        val back = encoderSurface ?: return null
+        val (w, h) = size
+        AgentScreen.capture(w, h, hide) { surface -> shown.surface = surface ?: back }
+    }
+
+    private fun answer(out: DataOutputStream, id: Int, outcome: AgentScreen.Outcome, picture: ByteArray) {
+        val bytes = java.nio.ByteBuffer.allocate(5 + picture.size).putInt(id).put(outcome.ordinal.toByte()).put(picture)
+        // The window may be going: its connection says so on the other side.
+        runCatching { write(out, KIND_ACTED, 0, bytes.array(), flush = true) }
     }
 
     /**
@@ -261,11 +321,13 @@ class AppDisplay(
         }
     }
 
-    private fun write(out: DataOutputStream, kind: Int, timeUs: Long, bytes: ByteArray) {
+    /** One packet at a time: an agent's answer goes out between the frames. */
+    private fun write(out: DataOutputStream, kind: Int, timeUs: Long, bytes: ByteArray, flush: Boolean = false) = synchronized(out) {
         out.writeInt(1 + 8 + bytes.size)
         out.writeByte(kind)
         out.writeLong(timeUs)
         out.write(bytes)
+        if (flush) out.flush()
     }
 
     private fun createMirrorDisplay(w: Int, h: Int, d: Int, surface: Surface): VirtualDisplay {
@@ -452,10 +514,28 @@ class AppDisplay(
         }
     }.getOrDefault(true)
 
+    /**
+     * The package of the activity in front on the display, "" when there is
+     * none, or null when Android doesn't say (an agent then sees nothing).
+     */
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+    private fun frontPackage(display: Int): String? = runCatching {
+        val service = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)
+            ?: return@runCatching null
+        val tasks = service.javaClass
+            .getMethod("getAllRootTaskInfosOnDisplay", Int::class.javaPrimitiveType)
+            .invoke(service, display) as List<*>
+        // Front to back.
+        val front = tasks.filterNotNull().firstOrNull { it.javaClass.getField("visible").getBoolean(it) }
+            ?: return@runCatching ""
+        (front.javaClass.getField("topActivity").get(front) as android.content.ComponentName?)?.packageName.orEmpty()
+    }.onFailure { System.err.println("what's in front isn't known: $it") }.getOrNull()
+
     companion object {
         const val KIND_CONFIG = 0
         const val KIND_FRAME = 1
         const val KIND_KEYFRAME = 2
+        const val KIND_ACTED = 3
         const val CODEC_ID_H264 = 1
         const val CODEC_ID_H265 = 2
         const val CODEC_ID_AV1 = 3

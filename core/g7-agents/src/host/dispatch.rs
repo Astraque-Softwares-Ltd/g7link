@@ -1072,6 +1072,7 @@ mod flow {
             tool_key: None,
             tool: None,
             deny_stops: false,
+            phone: None,
         }
     }
 

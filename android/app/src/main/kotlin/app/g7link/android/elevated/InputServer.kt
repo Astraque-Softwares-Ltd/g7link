@@ -20,8 +20,9 @@ import kotlin.concurrent.thread
  * real touch, scroll and key events for the app. It listens on loopback
  * (apps may not connect to the shell's Unix sockets) and serves only a
  * client that first sends the random token it was started with, which only
- * the app knows. It ends when the shell that started it goes (the app went
- * away).
+ * the app knows. The app in turn sends that token to no port before this has
+ * proved, as the shell, that the port is its own ([HelperProof]). It ends when
+ * the shell that started it goes (the app went away).
  *
  * Lines from the app, positions in pixels:
  *   D x y / M x y / U x y   finger down, moved, up
@@ -71,10 +72,14 @@ object InputServer {
     private const val AUTH_TIMEOUT_MS = 2_000
     internal const val MAX_TOKEN_CHARS = 128
     internal const val MAX_LINE_CHARS = 256 * 1024
-    private const val MAX_CLIENTS = 16
+    private const val MAX_CLIENTS = 48
+    private const val MAX_UNPROVEN = 16
     // The installed package, so a build with an applicationIdSuffix (".dev")
     // grants itself and gets the attach broadcast, not the release app.
     private const val PKG = app.g7link.android.BuildConfig.APPLICATION_ID
+
+    /** A user in what `pm list users` prints: `UserInfo{0:Owner:c13} running`. */
+    private val USER = Regex("""UserInfo\{(\d+):""")
 
     private val clientPool = java.util.concurrent.ThreadPoolExecutor(
         0,
@@ -83,6 +88,9 @@ object InputServer {
         java.util.concurrent.TimeUnit.SECONDS,
         java.util.concurrent.SynchronousQueue(),
     ) { r -> Thread(r, "g7link-input-client") }
+
+    /** The connections that haven't given the token yet. */
+    private val unproven = Unproven<Socket>(MAX_UNPROVEN)
 
     private val windows = java.util.Collections.synchronizedSet(LinkedHashSet<AppDisplay>())
     @Volatile private var serverSocket: ServerSocket? = null
@@ -99,11 +107,16 @@ object InputServer {
         } else {
             rawArg
         }
-        grantAppOps()
-        startClipboardWatcher()
-        val injector = runCatching { Injector() }.getOrElse { return fail("can't inject input: $it") }
         val server = runCatching { ServerSocket(0, 8, InetAddress.getLoopbackAddress()) }.getOrElse { return fail("can't listen: $it") }
         serverSocket = server
+        // Takes a moment, so it runs next to the rest.
+        Thread({ prove(server.localPort, token) }, "proof").apply { isDaemon = true }.start()
+        grantAppOps()
+        startClipboardWatcher()
+        val injector = runCatching { Injector() }.getOrElse {
+            runCatching { server.close() }
+            return fail("can't inject input: $it")
+        }
         println("ready ${server.localPort}")
         System.out.flush()
         // Making the system context takes a few hundred milliseconds. Made
@@ -130,13 +143,41 @@ object InputServer {
         }
         while (!server.isClosed) {
             val client = runCatching { server.accept() }.getOrNull() ?: continue
+            // Any app may connect: one that only holds connections open can't keep the app out.
+            unproven.add(client)?.let { oldest -> runCatching { oldest.close() } }
             try {
                 clientPool.execute { serve(client, token, injector) }
             } catch (_: java.util.concurrent.RejectedExecutionException) {
+                unproven.remove(client)
                 runCatching { client.close() }
             }
         }
     }
+
+    /**
+     * Tells the app that this port is the helper's ([HelperProof]): in the
+     * main user, or else in the one the app is in.
+     */
+    private fun prove(port: Int, token: String) {
+        val proof = HelperProof.of(port, token)
+        if (prove(proof, user = 0)) return
+        val users = output("pm", "list", "users")
+        if (USER.findAll(users).map { it.groupValues[1].toInt() }.filter { it != 0 }.none { prove(proof, it) }) {
+            System.err.println("the app didn't take the helper's proof")
+        }
+    }
+
+    private fun prove(proof: String, user: Int): Boolean = output(
+        "content", "call", "--user", "$user", "--uri", "content://$PKG.helper",
+        "--method", HelperProof.METHOD, "--arg", proof,
+    ).contains("${HelperProof.ACCEPTED}=true")
+
+    /** What [command] printed, "" when it didn't run. */
+    private fun output(vararg command: String): String = runCatching {
+        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+        process.outputStream.close()
+        process.inputStream.bufferedReader().use { it.readText() }.also { process.waitFor() }
+    }.getOrDefault("")
 
     private fun grantAppOps() {
         val commands = buildList {
@@ -450,13 +491,15 @@ object InputServer {
             client.soTimeout = AUTH_TIMEOUT_MS
             val reader = client.inputStream.bufferedReader()
             // Compared in constant time: the token is the only key.
-            val given = runCatching { reader.nextLine(MAX_TOKEN_CHARS) }.getOrNull() ?: return
-            if (!MessageDigest.isEqual(given.toByteArray(), token.toByteArray())) return
+            val given = runCatching { reader.nextLine(MAX_TOKEN_CHARS) }.getOrNull()
+            unproven.remove(client)
+            if (given == null || !MessageDigest.isEqual(given.toByteArray(), token.toByteArray())) return
             val first = runCatching { reader.nextLine(MAX_LINE_CHARS) }.getOrNull()
             client.soTimeout = 0
             if (first != null && first.startsWith("V ")) return appWindow(client, first, reader)
             if (first == "A") return streamDeviceAudio(client.getOutputStream())
             if (first == "I") return streamCopiedImage(client.getOutputStream())
+            if (first != null && first.startsWith("L ")) return appLog(client.getOutputStream(), first)
             val writer = java.io.OutputStreamWriter(client.getOutputStream(), Charsets.UTF_8)
             controlOut = writer
             blockedReported = false
@@ -478,6 +521,27 @@ object InputServer {
                 }
             }
         }
+    }
+
+    /**
+     * `L <uid>`: what that app logged itself, the newest last, then the end of
+     * the connection. All that Android still has: `-t` would count the lines of
+     * every app. [AgentApps][app.g7link.android.mirror.AgentApps] asks only
+     * for an app its user is building.
+     */
+    private fun appLog(out: java.io.OutputStream, request: String) {
+        val uid = request.removePrefix("L ").trim().toIntOrNull()?.takeIf { it >= FIRST_APP_UID } ?: return
+        val command = listOf("logcat", "-d", "-v", "time", "-b", "main,crash", "--uid=$uid")
+        runCatching {
+            val log = ProcessBuilder(command).redirectErrorStream(true).start()
+            log.outputStream.close()
+            try {
+                log.inputStream.copyTo(out)
+                out.flush()
+            } finally {
+                log.destroy()
+            }
+        }.onFailure { System.err.println("the app's log wasn't read: $it") }
     }
 
     /**
@@ -847,7 +911,16 @@ object InputServer {
         val pkg = parts.getOrNull(6)?.takeIf { it == "-" || PACKAGE.matches(it) } ?: return
         val codec = parts.getOrNull(7)?.takeIf { it in setOf("h264", "h265", "av1") } ?: "h264"
         if (width !in 16..4096 || height !in 16..4096 || dpi !in 72..1000) return
-        val window = AppDisplay(width, height, dpi, bitrate.coerceIn(500_000, 40_000_000), fps.coerceIn(1, 120), codec)
+        // Its own injector: the other one is the control connection's.
+        val agentInput = if (parts.getOrNull(8) == "agent" && pkg != "-") {
+            val injector = runCatching { Injector() }.getOrNull() ?: return
+            { display: Int, line: String -> injector.handle("@$display $line") }
+        } else {
+            null
+        }
+        val window = AppDisplay(
+            width, height, dpi, bitrate.coerceIn(500_000, 40_000_000), fps.coerceIn(1, 120), codec, agentInput,
+        )
         windows.add(window)
         // Further lines: keyframe or resize requests; the end of them closes the window.
         Thread {
@@ -856,6 +929,7 @@ object InputServer {
                     val line = reader.nextLine() ?: break
                     when {
                         line == "K" -> window.requestKeyframe()
+                        line.startsWith("A ") -> window.act(line)
                         line.startsWith("R ") -> {
                             val r = line.split(' ')
                             val rw = r.getOrNull(1)?.toIntOrNull()
@@ -886,6 +960,9 @@ object InputServer {
             window.stop()
         }
     }
+
+    /** Process.FIRST_APPLICATION_UID: everything under it is Android's own. */
+    private const val FIRST_APP_UID = 10_000
 
     private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
@@ -1374,5 +1451,25 @@ object InputServer {
             gamepadFd?.let(::destroy)
             gamepadFd = null
         }
+    }
+}
+
+/** The newest [max] that haven't proved themselves yet: one more takes the oldest's place. */
+internal class Unproven<T : Any>(private val max: Int) {
+    private val waiting = LinkedHashSet<T>()
+
+    /** Adds [one], and gives back the one that made room for it. */
+    @Synchronized
+    fun add(one: T): T? {
+        waiting.add(one)
+        if (waiting.size <= max) return null
+        val oldest = waiting.first()
+        waiting.remove(oldest)
+        return oldest
+    }
+
+    @Synchronized
+    fun remove(one: T) {
+        waiting.remove(one)
     }
 }

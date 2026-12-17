@@ -3274,6 +3274,7 @@ async fn run(cli: &Cli, node: &Node) -> Result<()> {
                 screen_off: false,
                 watch: None,
                 sound_only: false,
+                agent: None,
             };
             node.mirror_start(id, options).await.context("the phone didn't ask its user")?;
             println!(
@@ -3483,6 +3484,7 @@ async fn run(cli: &Cli, node: &Node) -> Result<()> {
                 screen_off: false,
                 watch: Some(player.clone()),
                 sound_only: false,
+                agent: None,
             };
             node.mirror_start(id, options).await.context("the PC didn't stream it")?;
             println!("Watching {player}; recording for {seconds} s after the first frame.");
@@ -5836,7 +5838,7 @@ mod linux_watch {
     };
 
     use anyhow::{Context, Result, anyhow};
-    use g7link_core::TaskNotify;
+    use g7link_core::{TaskNotify, instance::socket_path};
     use serde::Serialize;
 
     static REQUEST_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -5871,8 +5873,7 @@ mod linux_watch {
                 }
             }
         }
-        let sock_path = data_dir.join("instance.sock");
-        UnixStream::connect(sock_path).is_ok()
+        UnixStream::connect(socket_path(data_dir)).is_ok()
     }
 
     pub fn queue_desktop_task_notify(data_dir: &Path, device: Option<&str>, task: &TaskNotify) -> Result<()> {
@@ -5890,8 +5891,7 @@ mod linux_watch {
         drop(file);
         fs::rename(&partial, &final_path)?;
 
-        let sock_path = data_dir.join("instance.sock");
-        if let Ok(mut stream) = UnixStream::connect(&sock_path) {
+        if let Ok(mut stream) = UnixStream::connect(socket_path(data_dir)) {
             let _ = writeln!(stream, "{}", final_path.display());
             let _ = stream.flush();
         }

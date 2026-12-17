@@ -484,13 +484,22 @@ fn escape_xml(s: &str) -> String {
 }
 
 /// Upserts a G7 Link device bookmark in KDE Dolphin / freedesktop `~/.local/share/user-places.xbel`.
+/// One that's there stays where the user keeps it, and a file that isn't whole stays as it is.
 pub fn upsert_xbel_bookmarks_content(existing: &str, mount_path: &Path, device_name: &str) -> String {
-    let cleaned = remove_xbel_bookmarks_content(existing, mount_path);
     let uri = escape_xml(&format_file_uri(mount_path));
     let label = escape_xml(&format!("{} (G7 Link)", sanitize_folder_name(device_name)));
     let entry = format!(
         " <bookmark href=\"{uri}\" id=\"g7link\"><title>{label}</title><info><metadata owner=\"http://freedesktop.org\"><bookmark:icon name=\"smartphone\"/></metadata></info></bookmark>"
     );
+    // Dolphin writes the file its own way, with more about each place.
+    let (href, title) = (format!("href=\"{uri}\""), format!("<title>{label}</title>"));
+    let listed = existing.split("</bookmark>").any(|part| {
+        part.rfind("<bookmark ").is_some_and(|at| part[at..].contains(&href) && part[at..].contains(&title))
+    });
+    if listed {
+        return existing.to_owned();
+    }
+    let cleaned = remove_xbel_bookmarks_content(existing, mount_path);
 
     if let Some(close_idx) = cleaned.rfind("</xbel>") {
         let mut out = String::with_capacity(cleaned.len() + entry.len() + 2);
@@ -502,6 +511,8 @@ pub fn upsert_xbel_bookmarks_content(existing: &str, mount_path: &Path, device_n
         out.push('\n');
         out.push_str(&cleaned[close_idx..]);
         out
+    } else if !existing.trim().is_empty() {
+        existing.to_owned()
     } else {
         format!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE xbel>\n<xbel xmlns:bookmark=\"http://www.freedesktop.org/standards/desktop-bookmarks\" xmlns:kdepriv=\"http://www.kde.org/kdepriv\" xmlns:mime=\"http://www.freedesktop.org/standards/shared-mime-info\">\n{entry}\n</xbel>\n"
@@ -630,6 +641,8 @@ struct FuseState {
     path_to_ino: HashMap<String, u64>,
     meta_by_ino: HashMap<u64, InodeMeta>,
     dir_cache: HashMap<String, (Instant, Vec<StorageEntry>)>,
+    /// Counts what made `dir_cache` old: a list asked for before isn't kept.
+    changes: u64,
     handles: HashMap<u64, OpenFileHandle>,
 }
 
@@ -653,16 +666,35 @@ impl FuseState {
             path_to_ino,
             meta_by_ino,
             dir_cache: HashMap::new(),
+            changes: 0,
             handles: HashMap::new(),
         }
     }
 
     fn invalidate_all(&mut self) {
+        self.changes += 1;
         self.dir_cache.clear();
     }
 
     fn invalidate_dir(&mut self, dir_rel: &str) {
+        self.changes += 1;
         self.dir_cache.remove(dir_rel);
+    }
+
+    /// Takes in the phone's list of a folder, asked for when `changes` was `asked_at`.
+    fn listed(&mut self, dir_rel: &str, asked_at: u64, entries: &[StorageEntry]) {
+        for entry in entries {
+            let name = entry.name.trim_matches('/');
+            if !name.is_empty() && name != "." && name != ".." && !name.contains('/') {
+                self.intern_path(
+                    &join_rel_path(dir_rel, name),
+                    InodeMeta { is_dir: entry.is_dir, size: entry.size, modified_ms: entry.modified },
+                );
+            }
+        }
+        if asked_at == self.changes {
+            self.dir_cache.insert(dir_rel.to_owned(), (Instant::now(), entries.to_vec()));
+        }
     }
 
     fn intern_path(&mut self, rel_path: &str, meta: InodeMeta) -> u64 {
@@ -850,38 +882,30 @@ fn xbel_bookmarks_path() -> Option<PathBuf> {
         .map(|dir| dir.join("user-places.xbel"))
 }
 
-fn register_sidebar_bookmarks(mount_path: &Path, device_name: &str) {
-    if let Some(bookmarks_file) = gtk_bookmarks_path() {
-        if let Some(parent) = bookmarks_file.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        let existing = fs::read_to_string(&bookmarks_file).unwrap_or_default();
-        let updated = upsert_gtk_bookmarks_content(&existing, mount_path, device_name);
-        let _ = fs::write(&bookmarks_file, updated);
-    }
-    if let Some(xbel_file) = xbel_bookmarks_path() {
-        if let Some(parent) = xbel_file.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        let existing = fs::read_to_string(&xbel_file).unwrap_or_default();
-        let updated = upsert_xbel_bookmarks_content(&existing, mount_path, device_name);
-        let _ = fs::write(&xbel_file, updated);
+/// Changes a file manager's sidebar bookmarks: the user's own file, so one
+/// that can't be read is left as it is.
+fn edit_bookmarks(path: Option<PathBuf>, change: impl FnOnce(&str) -> String) {
+    let Some(path) = path else { return };
+    if let Err(error) = crate::atomic_file::edit(&path, change) {
+        tracing::warn!(%error, "leaving a file manager's bookmarks as they are");
     }
 }
 
+fn register_sidebar_bookmarks(mount_path: &Path, device_name: &str) {
+    for path in [gtk_bookmarks_path(), xbel_bookmarks_path()].into_iter().flatten() {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+    }
+    edit_bookmarks(gtk_bookmarks_path(), |text| upsert_gtk_bookmarks_content(text, mount_path, device_name));
+    edit_bookmarks(xbel_bookmarks_path(), |text| {
+        upsert_xbel_bookmarks_content(text, mount_path, device_name)
+    });
+}
+
 fn unregister_sidebar_bookmarks(mount_path: &Path) {
-    if let Some(bookmarks_file) = gtk_bookmarks_path()
-        && let Ok(existing) = fs::read_to_string(&bookmarks_file)
-    {
-        let updated = remove_gtk_bookmarks_content(&existing, mount_path);
-        let _ = fs::write(&bookmarks_file, updated);
-    }
-    if let Some(xbel_file) = xbel_bookmarks_path()
-        && let Ok(existing) = fs::read_to_string(&xbel_file)
-    {
-        let updated = remove_xbel_bookmarks_content(&existing, mount_path);
-        let _ = fs::write(&xbel_file, updated);
-    }
+    edit_bookmarks(gtk_bookmarks_path(), |text| remove_gtk_bookmarks_content(text, mount_path));
+    edit_bookmarks(xbel_bookmarks_path(), |text| remove_xbel_bookmarks_content(text, mount_path));
 }
 
 fn find_fusermount_binary() -> Option<&'static str> {
@@ -1095,44 +1119,42 @@ fn send_fuse_reply(fuse_fd: i32, unique: u64, error: i32, payload: &[u8]) {
     }
 }
 
-fn fetch_dir_entries(state: &mut FuseState, dir_rel: &str) -> Result<Vec<StorageEntry>, i32> {
-    if let Some((fetched_at, entries)) = state.dir_cache.get(dir_rel)
-        && fetched_at.elapsed() < DIR_CACHE_TTL
-    {
-        return Ok(entries.clone());
-    }
+/// What's in a folder of the phone. Nothing is locked while the phone is
+/// asked: [`on_event`] takes the same lock, and everything else in the app
+/// waits for it.
+fn fetch_dir_entries(state_arc: &Arc<Mutex<FuseState>>, dir_rel: &str) -> Result<Vec<StorageEntry>, i32> {
+    let (device, asked_at) = {
+        let state = lock(state_arc);
+        if let Some((fetched_at, entries)) = state.dir_cache.get(dir_rel)
+            && fetched_at.elapsed() < DIR_CACHE_TTL
+        {
+            return Ok(entries.clone());
+        }
+        (state.device, state.changes)
+    };
     let Some(node) = core_host::node() else {
         return Err(-libc::ENOTCONN);
     };
-    let device = state.device;
     let rel_owned = dir_rel.to_owned();
     let entries = core_host::host()
         .runtime
         .block_on(async move { node.storage_list(device, &rel_owned).await })
         .map_err(|e| storage_errno(&e))?;
-    for entry in &entries {
-        let name = entry.name.trim_matches('/');
-        if !name.is_empty() && name != "." && name != ".." && !name.contains('/') {
-            let child_rel = join_rel_path(dir_rel, name);
-            state.intern_path(
-                &child_rel,
-                InodeMeta { is_dir: entry.is_dir, size: entry.size, modified_ms: entry.modified },
-            );
-        }
-    }
-    state.dir_cache.insert(dir_rel.to_owned(), (Instant::now(), entries.clone()));
+    lock(state_arc).listed(dir_rel, asked_at, &entries);
     Ok(entries)
 }
 
-fn refresh_inode_meta(state: &mut FuseState, ino: u64) -> Result<InodeMeta, i32> {
+fn refresh_inode_meta(state_arc: &Arc<Mutex<FuseState>>, ino: u64) -> Result<InodeMeta, i32> {
     if ino == FUSE_ROOT_ID {
         return Ok(InodeMeta { is_dir: true, size: 4096, modified_ms: 0 });
     }
-    let Some(rel_path) = state.ino_to_path.get(&ino).cloned() else {
+    let Some(rel_path) = lock(state_arc).ino_to_path.get(&ino).cloned() else {
         return Err(-libc::ENOENT);
     };
     let (parent_rel, file_name) = parent_and_name(&rel_path);
-    if let Ok(entries) = fetch_dir_entries(state, parent_rel)
+    let entries = fetch_dir_entries(state_arc, parent_rel);
+    let mut state = lock(state_arc);
+    if let Ok(entries) = entries
         && let Some(found) = entries.iter().find(|e| e.name.trim_matches('/') == file_name)
     {
         let size = state.unsaved_len(ino).unwrap_or(found.size);
@@ -1355,18 +1377,18 @@ fn handle_fuse_request(
                 send_fuse_reply(fuse_fd, hdr.unique, -libc::ENOENT, &[]);
                 return true;
             };
-            let mut state = lock(state_arc);
-            let Some(parent_rel) = state.ino_to_path.get(&hdr.nodeid).cloned() else {
+            let Some(parent_rel) = lock(state_arc).ino_to_path.get(&hdr.nodeid).cloned() else {
                 send_fuse_reply(fuse_fd, hdr.unique, -libc::ENOENT, &[]);
                 return true;
             };
-            let entries = match fetch_dir_entries(&mut state, &parent_rel) {
+            let entries = match fetch_dir_entries(state_arc, &parent_rel) {
                 Ok(e) => e,
                 Err(err) => {
                     send_fuse_reply(fuse_fd, hdr.unique, err, &[]);
                     return true;
                 }
             };
+            let mut state = lock(state_arc);
             let child_rel = join_rel_path(&parent_rel, child_name);
             if let Some(found) = entries.iter().find(|e| e.name.trim_matches('/') == child_name) {
                 let mut meta =
@@ -1389,16 +1411,13 @@ fn handle_fuse_request(
                 send_fuse_reply(fuse_fd, hdr.unique, -libc::ENOENT, &[]);
             }
         }
-        FUSE_GETATTR => {
-            let mut state = lock(state_arc);
-            match refresh_inode_meta(&mut state, hdr.nodeid) {
-                Ok(meta) => {
-                    let out = state.attr_out(hdr.nodeid, &meta);
-                    send_fuse_reply(fuse_fd, hdr.unique, 0, as_bytes(&out));
-                }
-                Err(err) => send_fuse_reply(fuse_fd, hdr.unique, err, &[]),
+        FUSE_GETATTR => match refresh_inode_meta(state_arc, hdr.nodeid) {
+            Ok(meta) => {
+                let out = lock(state_arc).attr_out(hdr.nodeid, &meta);
+                send_fuse_reply(fuse_fd, hdr.unique, 0, as_bytes(&out));
             }
-        }
+            Err(err) => send_fuse_reply(fuse_fd, hdr.unique, err, &[]),
+        },
         FUSE_SETATTR => {
             let Some(setattr_in) = read_struct::<FuseSetAttrIn>(body) else {
                 send_fuse_reply(fuse_fd, hdr.unique, -libc::EINVAL, &[]);
@@ -1442,18 +1461,18 @@ fn handle_fuse_request(
                 send_fuse_reply(fuse_fd, hdr.unique, -libc::EINVAL, &[]);
                 return true;
             };
-            let mut state = lock(state_arc);
-            let Some(dir_rel) = state.ino_to_path.get(&hdr.nodeid).cloned() else {
+            let Some(dir_rel) = lock(state_arc).ino_to_path.get(&hdr.nodeid).cloned() else {
                 send_fuse_reply(fuse_fd, hdr.unique, -libc::ENOENT, &[]);
                 return true;
             };
-            let entries = match fetch_dir_entries(&mut state, &dir_rel) {
+            let entries = match fetch_dir_entries(state_arc, &dir_rel) {
                 Ok(e) => e,
                 Err(err) => {
                     send_fuse_reply(fuse_fd, hdr.unique, err, &[]);
                     return true;
                 }
             };
+            let mut state = lock(state_arc);
             let mut dirents: Vec<(u64, u32, String)> = Vec::with_capacity(entries.len() + 2);
             dirents.push((hdr.nodeid, DT_DIR, ".".into()));
             let parent_ino = state.path_to_ino.get(parent_and_name(&dir_rel).0).copied();
@@ -2113,25 +2132,17 @@ pub fn shutdown() {
 
 pub fn unregister_all() {
     shutdown();
-    if let Some(bookmarks_file) = gtk_bookmarks_path()
-        && let Ok(existing) = fs::read_to_string(&bookmarks_file)
-    {
-        let filtered: Vec<&str> = existing
+    edit_bookmarks(gtk_bookmarks_path(), |text| {
+        let kept: Vec<&str> = text
             .lines()
             .map(str::trim_end)
             .filter(|line| !line.is_empty() && !line.ends_with(" (G7 Link)"))
             .collect();
-        let updated = if filtered.is_empty() { String::new() } else { format!("{}\n", filtered.join("\n")) };
-        let _ = fs::write(&bookmarks_file, updated);
-    }
-    if let Some(xbel_file) = xbel_bookmarks_path()
-        && let Ok(existing) = fs::read_to_string(&xbel_file)
-    {
-        let updated = remove_xbel_blocks_matching(&existing, |b| {
-            b.contains("id=\"g7link\"") || b.contains("(G7 Link)</title>")
-        });
-        let _ = fs::write(&xbel_file, updated);
-    }
+        if kept.is_empty() { String::new() } else { format!("{}\n", kept.join("\n")) }
+    });
+    edit_bookmarks(xbel_bookmarks_path(), |text| {
+        remove_xbel_blocks_matching(text, |b| b.contains("id=\"g7link\"") || b.contains("(G7 Link)</title>"))
+    });
     if let Some(base) = base_sync_dir() {
         let _ = fs::remove_dir(&base);
     }
@@ -2192,11 +2203,35 @@ mod tests {
 
         // Upsert is idempotent.
         let again = upsert_xbel_bookmarks_content(&with_phone, mount, "Pixel 9 Pro");
-        assert_eq!(again.matches("href=\"file:///home/alice/G7Link/Pixel%209%20Pro\"").count(), 1);
+        assert_eq!(again, with_phone);
+        // With a second phone too: neither moves the other, so nothing is written again.
+        let other = Path::new("/home/alice/G7Link/Galaxy S24");
+        let both = upsert_xbel_bookmarks_content(&with_phone, other, "Galaxy S24");
+        assert_eq!(upsert_xbel_bookmarks_content(&both, mount, "Pixel 9 Pro"), both);
+        let renamed = upsert_xbel_bookmarks_content(&both, mount, "Work phone");
+        assert_eq!(renamed.matches("href=\"file:///home/alice/G7Link/Pixel%209%20Pro\"").count(), 1);
+        assert!(renamed.contains("Work phone (G7 Link)") && renamed.contains("Galaxy S24 (G7 Link)"));
+        // Half a file (someone is writing it) isn't replaced by ours.
+        let half = &initial[..initial.len() - 12];
+        assert_eq!(upsert_xbel_bookmarks_content(half, mount, "Pixel 9 Pro"), half);
 
         let cleaned = remove_xbel_bookmarks_content(&again, mount);
         assert!(cleaned.contains("href=\"file:///home/alice/Downloads\""));
         assert!(!cleaned.contains("Pixel%209%20Pro"));
+    }
+
+    #[test]
+    fn a_list_asked_for_before_a_change_isnt_kept() {
+        let mut state = FuseState::new(DeviceId([7; 32]));
+        let photo = StorageEntry { name: "a.jpg".into(), is_dir: false, size: 5, modified: 1 };
+        let asked_at = state.changes;
+        state.listed("DCIM", asked_at, std::slice::from_ref(&photo));
+        assert!(state.dir_cache.contains_key("DCIM") && state.path_to_ino.contains_key("DCIM/a.jpg"));
+        // The phone says its storage changed while the list was on its way.
+        let asked_at = state.changes;
+        state.invalidate_all();
+        state.listed("DCIM", asked_at, &[photo]);
+        assert!(state.dir_cache.is_empty(), "read again next time");
     }
 
     #[test]

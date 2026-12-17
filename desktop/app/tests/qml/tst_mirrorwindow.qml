@@ -215,5 +215,27 @@ Item {
             }
             verify(!win.toolActions().some((a) => a.label === "Back (right-click)"))
         }
+
+        function test_an_agents_app_is_taken_over_with_a_click_and_closing_keeps_it_going() {
+            const extra = { app: true, pkg: "com.example.habits", title: "Habits", agent: "Claude", thread: "t1",
+                            floating: true, yours: false, canControl: false }
+            const video = open(extra)
+            video.frameSize = Qt.size(720, 1600)
+            tryVerify(() => win.sized)
+            const using = findChild(win.contentItem, "agentUsing")
+            compare(using.text, "Claude is using it")
+            mouseClick(video)
+            compare(Mirror.last("setYours")[2], true)
+            compare(Mirror.count("touch") + Mirror.count("requestControl"), 0, "that click is only for taking over")
+            Mirror.windows = describe(Object.assign(extra, { yours: true, canControl: true }))
+            compare(using.text, "You're using it")
+            mouseClick(video)
+            compare(Mirror.count("touch"), 2)
+            mouseClick(findChild(win.contentItem, "agentGiveBack"))
+            compare(Mirror.last("setYours")[2], false)
+            win.close()
+            compare(Mirror.last("setFloating")[2], false)
+            compare(Mirror.count("stop") + Mirror.count("saveGeometry"), 0)
+        }
     }
 }

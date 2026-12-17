@@ -357,17 +357,12 @@ mod imp {
     }
 
     /// Injects touch, scroll, key, or text input from a phone viewing the PC screen.
+    /// The core only passes it on from a phone whose remote input is on.
     pub fn handle_input(peer: &DeviceId, session: u32, input: MirrorInput) {
         if session != g7link_core::MIRROR_SCREEN {
             return;
         }
         if active_peer() != Some(*peer) || is_watching() {
-            return;
-        }
-        let remote_input_on = core_host::node()
-            .and_then(|n| n.device_toggles(*peer).ok())
-            .is_some_and(|toggles| toggles.iter().any(|(k, v)| *k == "remote_input" && *v));
-        if !remote_input_on {
             return;
         }
         let _ = crate::input_share::enter_remote(*peer);

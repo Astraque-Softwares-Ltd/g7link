@@ -198,7 +198,13 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                 true
             }
         },
-        appWindows = AppWindows(this.context, scope, open = { pc -> mirrorOpen(pc) }, nameOf = { pc -> _state.value.nameOf(pc).orEmpty() }),
+        appWindows = AppWindows(
+            this.context,
+            scope,
+            open = { pc -> mirrorOpen(pc) },
+            nameOf = { pc -> _state.value.nameOf(pc).orEmpty() },
+            agentStopped = { pc, session -> node?.mirrorAgentStopped(pc, session) },
+        ),
         nameOf = { pc -> _state.value.nameOf(pc).orEmpty() },
         onKeyboardFromPc = { pc, on -> setKeyboardFromPc(pc, on) },
         onLockedInput = { pc, session ->
@@ -579,6 +585,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     pcToggles.micOff,
                     pcToggles.btMediaOn,
                     pcToggles.bleLinkOn,
+                    pcToggles.agentAppsOff,
                 ).withRoutes(routes, routeStates).copy(
                     sendQueue = initialQueue,
                     clipboardHistoryEnabled = clipHistEnabled,
@@ -927,6 +934,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                                         micEnabled = d.id !in pcToggles.micOff,
                                         btMedia = d.id in pcToggles.btMediaOn,
                                         bleLink = d.id in pcToggles.bleLinkOn,
+                                        agentApps = d.id !in pcToggles.agentAppsOff,
                                     )
                                 }
                             } else {
@@ -1414,8 +1422,13 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         scope.launch(Dispatchers.IO) {
             startJob?.join()
             val currentNode = node ?: return@launch
-            runCatching { currentNode.setDeviceToggle(pcId, app.g7link.android.mic.MicService.TOGGLE_NAME, enabled) }
-                .onFailure { Log.w(TAG, "can't change the microphone toggle", it) }
+            saveToggle(
+                currentNode,
+                pcId,
+                app.g7link.android.mic.MicService.TOGGLE_NAME,
+                enabled,
+                CoreState::withMicEnabled,
+            )
         }
     }
 
@@ -1428,20 +1441,51 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         scope.launch(Dispatchers.IO) {
             startJob?.join()
             val currentNode = node ?: return@launch
-            runCatching { currentNode.setDeviceToggle(pcId, BT_MEDIA_TOGGLE, on) }
-                .onFailure { Log.w(TAG, "can't change the Bluetooth media toggle", it) }
+            saveToggle(currentNode, pcId, BT_MEDIA_TOGGLE, on, CoreState::withBtMedia)
         }
     }
 
     /**
-     * Which PCs may browse this phone's storage, which may not ask for its microphone, and which
-     * it may play its media on over Bluetooth.
+     * Lets agents on [pcId] use the apps this phone's user is building, or not (on by default;
+     * each thread asks first). Turning it off closes the ones they have open.
+     */
+    fun setAgentApps(pcId: String, on: Boolean) {
+        _state.update { it.withAgentApps(pcId, on) }
+        scope.launch(Dispatchers.IO) {
+            startJob?.join()
+            val currentNode = node ?: return@launch
+            saveToggle(currentNode, pcId, AGENT_APPS_TOGGLE, on, CoreState::withAgentApps)
+            if (!on) AppWindows.stopAgents(pcId)
+        }
+    }
+
+    /**
+     * Saves [pcId]'s switch [toggle], which already shows [on]. One that can't be saved goes
+     * back to what it was ([show]) and says why, so the screen never shows what isn't so.
+     */
+    private fun saveToggle(
+        node: G7LinkNode,
+        pcId: String,
+        toggle: String,
+        on: Boolean,
+        show: (CoreState, String, Boolean) -> CoreState,
+    ) {
+        val error = runCatching { node.setDeviceToggle(pcId, toggle, on) }.exceptionOrNull() ?: return
+        Log.w(TAG, "can't change the $toggle toggle", error)
+        _state.update { show(it, pcId, !on) }
+        if (error is G7LinkException) _messages.tryEmit(describe(error))
+    }
+
+    /**
+     * Which PCs may browse this phone's storage, which may not ask for its microphone, which
+     * it may play its media on over Bluetooth, and whose agents may not use its apps.
      */
     private class PerPcToggles(
         val storageAllowed: Set<String>,
         val micOff: Set<String>,
         val btMediaOn: Set<String>,
         val bleLinkOn: Set<String>,
+        val agentAppsOff: Set<String>,
     )
 
     private fun perPcToggles(node: G7LinkNode, ids: List<String>): PerPcToggles {
@@ -1449,14 +1493,16 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         val micOff = mutableSetOf<String>()
         val btMediaOn = mutableSetOf<String>()
         val bleLinkOn = mutableSetOf<String>()
+        val agentAppsOff = mutableSetOf<String>()
         for (id in ids) {
             val toggles = runCatching { node.deviceToggles(id) }.getOrNull() ?: continue
             if (toggles.any { it.name == PhoneStorage.TOGGLE_NAME && it.enabled }) storage += id
             if (toggles.any { it.name == app.g7link.android.mic.MicService.TOGGLE_NAME && !it.enabled }) micOff += id
             if (toggles.any { it.name == BT_MEDIA_TOGGLE && it.enabled }) btMediaOn += id
             if (toggles.any { it.name == BLE_LINK_TOGGLE && it.enabled }) bleLinkOn += id
+            if (toggles.any { it.name == AGENT_APPS_TOGGLE && !it.enabled }) agentAppsOff += id
         }
-        return PerPcToggles(storage, micOff, btMediaOn, bleLinkOn)
+        return PerPcToggles(storage, micOff, btMediaOn, bleLinkOn, agentAppsOff)
     }
 
     fun clearWebcamRequest(pcId: String? = null) {
@@ -2466,8 +2512,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
     /** Sets this phone's Bluetooth toggle for [pcId] in the core, and tells the PCs what this phone offers now. */
     private suspend fun applyBleLink(node: G7LinkNode, pcId: String, on: Boolean) {
-        runCatching { node.setDeviceToggle(pcId, BLE_LINK_TOGGLE, on) }
-            .onFailure { Log.w(TAG, "can't change the Bluetooth link toggle", it) }
+        saveToggle(node, pcId, BLE_LINK_TOGGLE, on, CoreState::withBleLink)
         node.updatePower(powerLevel(), capabilities(_state.value.notificationAccess))
     }
 
@@ -2909,13 +2954,27 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
     // ---- Devices ----
 
-    fun ring(id: String, on: Boolean) = command { it.ring(id, on) }
+    /** Rings a PC, or stops; a problem goes to [say], and [onDone] is called once the PC took it. */
+    fun ring(
+        id: String,
+        on: Boolean,
+        say: (String) -> Unit = { _messages.tryEmit(it) },
+        onDone: () -> Unit = {},
+    ) = command(say) {
+        it.ring(id, on)
+        onDone()
+    }
 
     /** Tells paired PCs that `version` is out on `channel`, so they needn't wait for their next check. */
     fun announceUpdate(channel: String, version: String) = command { it.announceUpdate(channel, version) }
 
-    /** Locks a PC, or puts it to sleep; says how it went, and calls [onDone] on the main thread with whether it did. */
-    fun pcPower(id: String, sleep: Boolean, onDone: (Boolean) -> Unit = {}) {
+    /** Locks a PC, or puts it to sleep; [say]s how it went, and calls [onDone] on the main thread with whether it did. */
+    fun pcPower(
+        id: String,
+        sleep: Boolean,
+        say: (String) -> Unit = { _messages.tryEmit(it) },
+        onDone: (Boolean) -> Unit = {},
+    ) {
         scope.launch {
             var done = false
             try {
@@ -2933,7 +2992,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                         if (e is G7LinkException.Denied) context.getString(R.string.pc_actions_off, name) else describe(e)
                     }
                 }
-                _messages.tryEmit(message)
+                say(message)
             } finally {
                 withContext(NonCancellable + Dispatchers.Main) { onDone(done) }
             }
@@ -2943,8 +3002,9 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     /**
      * Sends Wake-on-LAN magic packets to a sleeping or shut-down PC and waits
      * up to ~60 s for it to connect before showing troubleshooting tips.
+     * A problem with sending them goes to [say].
      */
-    fun wake(id: String) {
+    fun wake(id: String, say: (String) -> Unit = { _messages.tryEmit(it) }) {
         wakeTimers.remove(id)?.cancel()
         _state.update { it.withWakeState(id, WakeState.Waking) }
         val timer = scope.launch(Dispatchers.IO) {
@@ -2980,7 +3040,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     is G7LinkException.Unsupported -> context.getString(R.string.wake_not_ready, name)
                     else -> describe(e)
                 }
-                _messages.tryEmit(msg)
+                say(msg)
             }
         }
     }
@@ -4922,7 +4982,6 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
     // ---- Phone storage (file manager on PC) ----
 
-    /** Turns phone storage access in the PC's file manager on or off for `pcId` (off by default). */
     /** Stops reconnecting to a paired PC by itself ("Stop reconnecting"), or starts again. */
     fun setReconnect(pcId: String, on: Boolean) {
         _state.update { it.reduce(Event.ReconnectChanged(pcId, on)) }
@@ -4930,16 +4989,21 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             startJob?.join()
             val currentNode = node ?: return@launch
             runCatching { currentNode.setReconnect(pcId, on) }
-                .onFailure { Log.w(TAG, "set reconnect failed", it) }
+                .onFailure { error ->
+                    Log.w(TAG, "set reconnect failed", error)
+                    _state.update { it.reduce(Event.ReconnectChanged(pcId, !on)) }
+                    if (error is G7LinkException) _messages.tryEmit(describe(error))
+                }
         }
     }
 
+    /** Turns phone storage access in the PC's file manager on or off for `pcId` (off by default). */
     fun setStorageEnabled(pcId: String, enabled: Boolean) {
         _state.update { it.withStorageEnabled(pcId, enabled) }
         scope.launch(Dispatchers.IO) {
             startJob?.join()
             val currentNode = node ?: return@launch
-            runCatching { currentNode.setDeviceToggle(pcId, PhoneStorage.TOGGLE_NAME, enabled) }
+            saveToggle(currentNode, pcId, PhoneStorage.TOGGLE_NAME, enabled, CoreState::withStorageEnabled)
             enqueueNotificationOp {
                 it.updatePower(powerLevel(), capabilities(_state.value.notificationAccess))
             }
@@ -5063,15 +5127,15 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         }
     }
 
-    /** Runs a command on the node, turning errors into a message. */
-    private fun command(block: suspend (G7LinkNode) -> Unit) {
+    /** Runs a command on the node, turning errors into a message for [say]. */
+    private fun command(say: (String) -> Unit = { _messages.tryEmit(it) }, block: suspend (G7LinkNode) -> Unit) {
         scope.launch {
             startJob?.join()
             val node = node ?: return@launch
             try {
                 block(node)
             } catch (e: G7LinkException) {
-                _messages.tryEmit(describe(e))
+                say(describe(e))
             }
         }
     }

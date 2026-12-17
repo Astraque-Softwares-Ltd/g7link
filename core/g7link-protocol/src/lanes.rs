@@ -179,6 +179,7 @@ pub const RPCS: &[RpcOp] = &[
     rpc(types::INPUT_APP_ICON, svc::INPUT, "app_icon", false),
     rpc(types::MIRROR_START, svc::MIRROR, "start", false),
     rpc(types::MIRROR_APPS, svc::MIRROR, "apps", true),
+    rpc(types::MIRROR_ACT, svc::MIRROR, "act", false),
     rpc(types::WEBCAM_START, svc::WEBCAM, "start", false),
     rpc(types::MIC_START, svc::MIC, "start", false),
     rpc(types::CAMERA_CAPTURE_REQUEST, svc::CAMERA, "capture.request", false),
@@ -673,7 +674,7 @@ mod tests {
             assert_eq!(rpc_by_header(op.svc, op.op), Some(*op));
             assert_ne!(op.op, OP_LANE);
         }
-        assert_eq!(RPCS.len(), 91);
+        assert_eq!(RPCS.len(), 92);
         let paged: Vec<&str> = RPCS.iter().filter(|op| op.paged).map(|op| op.t).collect();
         assert_eq!(
             paged,

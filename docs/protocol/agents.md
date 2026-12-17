@@ -1766,3 +1766,39 @@ t = "agent.folder.prompt"   b = { place }        // PC → phone, `agent` lane, 
   own agent settings (hooks, MCP servers) and reads its instructions
   (`CLAUDE.md`, `AGENTS.md`) from the first turn, before anything is asked;
   that is why the PC asks the first time.
+
+## 16. An app on the phone
+
+An agent on the PC can try out an app its user is building, on their phone:
+open it, look at it, tap, type, scroll, go back. Nothing here is new between
+the agent and the phone: the agent's tools are the agents host's
+(`phone_open`, `phone_tap`… on its MCP server `g7`, for Claude and Codex), G7 Link on the PC carries them out in
+an app window, and the phone answers `mirror.act` ([mirroring](mirror.md)
+§6.1).
+
+- The host asks the user the first time a thread wants an app ("Claude wants
+  to use Habits on Pixel 8 Pro"), in the same card as any approval (§5). Yes
+  holds for that app on that phone until the thread ends or the user presses
+  Stop. A thread in plan mode can't ask.
+- The app shows live beside the thread's chat on the PC, saying the agent is
+  using it, with Stop; or in a window of its own, whose closing puts it back
+  there. The phone has a notification with the same Stop. One app at a time
+  per thread, and one thread at a time per app on a phone.
+- A click on the picture takes the app over. The agent's next act waits, with
+  no time limit of its own but an approval's: the PC says so to the host with
+  `ui.phone.hold`. Once it's given back, the act isn't done, as it was meant
+  for another picture; the agent gets how the app looks now, and
+  `given_back`. An act that was running when the user took over is answered
+  the same way, so no picture shows what they did meanwhile. Opening another
+  app, closing this one and reading its log wait too. Only Stop, or the end
+  of the agent itself, closes the app while the user has it.
+- The per-device toggle `agent_apps` (on by default, on both devices) turns
+  all of this off for one phone or PC. The agent then hears that it's off and
+  where to turn it on.
+- The agent gets a picture of that app after each act, with a numbered list
+  of what's on it to tap by number, and can read the app's own log. It gets
+  nothing else of the phone: while anything is in front of the app, it gets
+  no picture, and what covers only part of it is grey.
+  Pictures go to the agent's maker with the rest of the thread. The host
+  keeps none.
+- The phone decides which apps: only debuggable ones, and Expo Go.

@@ -17,8 +17,8 @@ use crate::host::agents::{
     Answer, ApprovalSpec, Driver, LaunchSettings, Output, QuestionReply, QuestionSpec, SessionCmd, Step,
     ToolSpec, TurnEnd, UserInput, code, display_path, file_diff, parse_codex_account, plan_of,
 };
-use crate::host::claude::usage_limit_message;
-use crate::host::{catalog, plan, questions};
+use crate::host::claude::{MCP_SERVER, usage_limit_message};
+use crate::host::{catalog, phone_use, plan, questions};
 
 /// How we name ourselves to Codex (`clientInfo`, a documented field).
 pub const CLIENT_NAME: &str = "G7 Linux";
@@ -96,6 +96,24 @@ pub const COMPACTED: &str = "Compacted the conversation.";
 pub const FORK_TURN_GONE: &str = "Codex no longer has the message this continues from.";
 /// The one Codex command G7 sends as a request of its own (§Q4.7).
 const COMPACT_COMMAND: &str = "/compact";
+
+/// How long Codex lets one of our tools take: the user may be asked first,
+/// and an approval waits up to [`api::APPROVAL_LIFETIME_MS`].
+const TOOL_TIMEOUT_SECS: u64 = api::APPROVAL_LIFETIME_MS / 1000 + 600;
+
+/// `config` for a thread whose agent may use an app on the phone: our MCP
+/// server beside the user's own, with the phone tools alone. Codex doesn't
+/// ask before them, since the host does ([`phone_use`]).
+pub fn phone_config(bridge_exe: &Path, socket: &Path, bridge_token: &str) -> Value {
+    json!({"mcp_servers": {MCP_SERVER: {
+        "command": bridge_exe.to_string_lossy(),
+        "args": ["mcp-approve"],
+        "env": {"G7_AGENTS_SOCKET": socket.to_string_lossy(), "G7_AGENTS_BRIDGE_TOKEN": bridge_token},
+        "enabled_tools": phone_use::TOOLS,
+        "default_tools_approval_mode": "approve",
+        "tool_timeout_sec": TOOL_TIMEOUT_SECS,
+    }}})
+}
 
 /// Every method the adapter sends Codex (§Q4.2): each is in the stable
 /// schema; the one experimental field it uses is `turn/start.collaborationMode`.
@@ -175,18 +193,67 @@ fn s<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
     v.get(key).and_then(Value::as_str)
 }
 
-/// The command shown for a `commandExecution` item or approval: each
-/// `commandActions` entry's command when they all have one, else `command`.
+/// The command shown for a `commandExecution` item or approval: `command`,
+/// what runs, without the shell Codex runs it in. Its `commandActions` are
+/// only Codex's summary of it, so they're never shown in its place.
 fn command_text(v: &Value) -> String {
-    if let Some(actions) = v.get("commandActions").and_then(Value::as_array)
-        && !actions.is_empty()
-    {
-        let parts: Option<Vec<&str>> = actions.iter().map(|a| s(a, "command")).collect();
-        if let Some(parts) = parts {
-            return parts.join("\n");
+    let command = s(v, "command").unwrap_or_default();
+    shell_script(command).unwrap_or_else(|| command.to_owned())
+}
+
+/// The script of a command that is a system shell running just that
+/// (`/bin/bash -lc '…'`); `None` for anything else, shown whole.
+fn shell_script(command: &str) -> Option<String> {
+    let words = shell_words(command)?;
+    let [shell, flag, script] = words.as_slice() else { return None };
+    let name = ["/usr/bin/", "/bin/"].iter().find_map(|dir| shell.strip_prefix(dir)).unwrap_or(shell);
+    let wrapper = matches!(name, "bash" | "sh" | "zsh") && matches!(flag.as_str(), "-c" | "-lc");
+    (wrapper && !script.trim().is_empty()).then(|| script.clone())
+}
+
+/// The words a POSIX shell reads in `line`; `None` when it would do more than
+/// read words (an operator, an expansion, a comment) or a quote isn't closed.
+fn shell_words(line: &str) -> Option<Vec<String>> {
+    let mut words = Vec::new();
+    let mut word: Option<String> = None;
+    let mut chars = line.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            ' ' | '\t' => words.extend(word.take()),
+            '\'' => {
+                let word = word.get_or_insert_default();
+                loop {
+                    match chars.next()? {
+                        '\'' => break,
+                        c => word.push(c),
+                    }
+                }
+            }
+            '"' => {
+                let word = word.get_or_insert_default();
+                loop {
+                    match chars.next()? {
+                        '"' => break,
+                        '$' | '`' => return None,
+                        '\\' => match chars.next()? {
+                            c @ ('$' | '`' | '"' | '\\') => word.push(c),
+                            '\n' => {}
+                            c => word.extend(['\\', c]),
+                        },
+                        c => word.push(c),
+                    }
+                }
+            }
+            '\\' => match chars.next()? {
+                '\n' => {}
+                c => word.get_or_insert_default().push(c),
+            },
+            c if c.is_alphanumeric() || "-_./:,+@%=".contains(c) => word.get_or_insert_default().push(c),
+            _ => return None,
         }
     }
-    s(v, "command").unwrap_or_default().to_owned()
+    words.extend(word);
+    Some(words)
 }
 
 /// A finished automatic review (`item/autoApprovalReview/completed`, marked
@@ -272,6 +339,8 @@ pub enum ServerRequest {
     Question(QuestionSpec),
     /// A question with nothing we can show: answered empty at once.
     EmptyQuestion,
+    /// Codex asks before it calls a tool of ours: accepted.
+    OurTool,
     /// An MCP server asks for input (`mcpServer/elicitation/request`): declined.
     Elicitation,
     Unsupported,
@@ -304,6 +373,8 @@ pub struct CodexMapper {
     compacted: bool,
     /// This turn's id was reported as its mark ([`Step::TurnMark`]).
     marked: bool,
+    /// The thread runs with [`phone_config`], so its server [`MCP_SERVER`] is ours.
+    ours: bool,
 }
 
 impl CodexMapper {
@@ -324,6 +395,7 @@ impl CodexMapper {
             plans: Vec::new(),
             compacted: false,
             marked: false,
+            ours: false,
         }
     }
 
@@ -475,7 +547,11 @@ impl CodexMapper {
                     | "collabAgentToolCall") => {
                         let tool = s(item, "tool").unwrap_or(kind);
                         let title = match (kind, s(item, "server")) {
-                            ("mcpToolCall", Some(server)) => format!("{server}: {tool}"),
+                            ("mcpToolCall", Some(server)) => phone_use::mcp_title(
+                                server,
+                                tool,
+                                item.get("arguments").unwrap_or(&Value::Null),
+                            ),
                             _ => tool.to_owned(),
                         };
                         let class = match kind {
@@ -613,7 +689,9 @@ impl CodexMapper {
             "mcpServer/startupStatus/updated" => {
                 if let (Some(name), Some(status)) = (s(params, "name"), s(params, "status")) {
                     let name = api::clean_cut(name.trim(), api::MAX_MCP_NAME).0;
+                    // The user's servers; ours isn't one.
                     if !name.is_empty()
+                        && name != MCP_SERVER
                         && (self.mcp.contains_key(&name) || self.mcp.len() < api::MAX_MCP_NAMES * 4)
                     {
                         let reason = s(params, "failureReason").map(str::to_owned);
@@ -710,6 +788,17 @@ impl CodexMapper {
             "item/commandExecution/requestApproval" => {
                 let tool = command_tool(params);
                 let mut spec = ApprovalSpec::from_tool(&tool, item_id);
+                // A connection isn't the command: allowing one mustn't allow the
+                // command later. Nor is there a rule for a request that names none.
+                let host = params.get("networkApprovalContext").and_then(|n| s(n, "host"));
+                if let Some(host) = host {
+                    spec.kind = ApprovalKind::Other;
+                    spec.title = format!("Connect to {host}");
+                }
+                if spec.command.as_deref().is_none_or(|c| c.trim().is_empty()) {
+                    spec.kind = ApprovalKind::Other;
+                    spec.command = None;
+                }
                 spec.reason = reason;
                 spec.deny_stops = !decline_ok;
                 ServerRequest::Approval { spec: Box::new(spec), decline_ok }
@@ -739,6 +828,11 @@ impl CodexMapper {
                 Some(spec) => ServerRequest::Question(spec),
                 None => ServerRequest::EmptyQuestion,
             },
+            // Ours asks nothing itself: it's Codex wanting a yes for one of our
+            // tools, which the host asks for where one is needed (`phone_use`).
+            "mcpServer/elicitation/request" if self.ours && s(params, "serverName") == Some(MCP_SERVER) => {
+                ServerRequest::OurTool
+            }
             "mcpServer/elicitation/request" => ServerRequest::Elicitation,
             _ => ServerRequest::Unsupported,
         }
@@ -797,6 +891,10 @@ pub struct CodexDriver {
     resume: Option<String>,
     /// The process starts from a copy of this thread (`thread/fork`).
     fork: Option<ForkStart>,
+    /// [`phone_config`], sent wherever the thread starts from.
+    config: Option<Value>,
+    /// The thread asked for with `config`, to ask for again without it.
+    asked: Option<(&'static str, Value)>,
     native_id: Option<String>,
     /// The model Codex reported for the thread.
     thread_model: Option<String>,
@@ -839,6 +937,8 @@ impl CodexDriver {
             plan_ok: false,
             resume,
             fork: None,
+            config: None,
+            asked: None,
             native_id: None,
             thread_model: None,
             texts: VecDeque::from([Waiting { input: first, steer: false }]),
@@ -860,6 +960,23 @@ impl CodexDriver {
     /// thread's from then on ([`Step::NativeId`]).
     pub fn forking(cwd: PathBuf, settings: LaunchSettings, fork: ForkStart, first: UserInput) -> Self {
         Self { fork: Some(fork), ..Self::with_settings(cwd, settings, None, first) }
+    }
+
+    /// The thread starts with `config` over the user's own.
+    pub fn with_config(mut self, config: Option<Value>) -> Self {
+        self.config = config;
+        self
+    }
+
+    /// Asks for the thread: started, resumed or copied.
+    fn request_thread(&mut self, method: &'static str, mut params: Value, out: &mut Output) {
+        let config = self.config.take();
+        self.mapper.ours = config.is_some();
+        if let Some(config) = config {
+            self.asked = Some((method, params.clone()));
+            params["config"] = config;
+        }
+        self.request(Pending::Thread, method, params, out);
     }
 
     fn request(&mut self, kind: Pending, method: &str, params: Value, out: &mut Output) -> u64 {
@@ -1018,12 +1135,11 @@ impl CodexDriver {
                 if let Some(fork) = self.fork.take() {
                     let params =
                         fork_params(&fork.from, fork.last_turn.as_deref(), &self.cwd, self.settings.mode);
-                    self.request(Pending::Thread, "thread/fork", params, out);
+                    self.request_thread("thread/fork", params, out);
                     return;
                 }
                 match self.resume.clone() {
-                    Some(native) => self.request(
-                        Pending::Thread,
+                    Some(native) => self.request_thread(
                         "thread/resume",
                         with_permissions(
                             json!({"threadId": native, "cwd": self.cwd, "excludeTurns": true}),
@@ -1031,8 +1147,7 @@ impl CodexDriver {
                         ),
                         out,
                     ),
-                    None => self.request(
-                        Pending::Thread,
+                    None => self.request_thread(
                         "thread/start",
                         with_permissions(json!({"cwd": self.cwd}), mode),
                         out,
@@ -1040,6 +1155,14 @@ impl CodexDriver {
                 };
             }
             Pending::Thread => {
+                // An older Codex doesn't know some of `config`: without it, the
+                // thread runs as it always did, only not with the phone tools.
+                let asked = self.asked.take();
+                if error_message.is_some()
+                    && let Some((method, params)) = asked
+                {
+                    return self.request_thread(method, params, out);
+                }
                 if let Some(message) = error_message {
                     let message = if error.is_some_and(is_turn_not_found) {
                         FORK_TURN_GONE.to_owned()
@@ -1215,6 +1338,12 @@ impl Driver for CodexDriver {
                 ServerRequest::EmptyQuestion => {
                     out.stdin
                         .push(json!({"jsonrpc": "2.0", "id": id, "result": {"answers": {}}}).to_string());
+                }
+                ServerRequest::OurTool => {
+                    out.stdin.push(
+                        json!({"jsonrpc": "2.0", "id": id, "result": {"action": "accept", "content": {}}})
+                            .to_string(),
+                    );
                 }
                 ServerRequest::Elicitation => {
                     out.stdin.push(
@@ -1569,6 +1698,142 @@ mod tests {
         }
         let lines = out.stdin.iter().map(|l| serde_json::from_str(l).unwrap()).collect();
         (driver, lines)
+    }
+
+    /// The thread request of a driver with the phone tools, then what it
+    /// sends when Codex refuses it.
+    fn with_phone(resume: Option<&str>, fork: Option<ForkStart>) -> (Value, Value) {
+        let (cwd, first) = (PathBuf::from("/w"), UserInput::text("Hi"));
+        let settings = LaunchSettings::new(Mode::Ask);
+        let config = phone_config(Path::new("/opt/g7-agents"), Path::new("/run/a.sock"), "tok");
+        let mut driver = match fork {
+            Some(fork) => CodexDriver::forking(cwd, settings, fork, first),
+            None => CodexDriver::with_settings(cwd, settings, resume.map(str::to_owned), first),
+        }
+        .with_config(Some(config));
+        let mut out = Output::default();
+        driver.start(&mut out);
+        driver.on_line(json!({"id": 1, "result": {}}), &mut out);
+        driver.on_line(
+            json!({"id": 2, "result": {"account": {"type": "chatgpt"}, "requiresOpenaiAuth": true}}),
+            &mut out,
+        );
+        let asked = sent(&out).pop().unwrap();
+        driver.on_line(
+            json!({"id": 3, "error": {"code": -32600, "message": "failed to load configuration"}}),
+            &mut out,
+        );
+        assert!(!out.steps.iter().any(|s| matches!(s, Step::TurnEnded(_))));
+        let again = sent(&out).pop().unwrap();
+        driver.on_line(json!({"id": 4, "result": {"thread": {"id": "th_1"}}}), &mut out);
+        assert_eq!(sent(&out).pop().unwrap()["method"], "turn/start", "the turn runs all the same");
+        (asked, again)
+    }
+
+    #[test]
+    fn the_phone_tools_go_with_every_way_a_thread_starts() {
+        let copy = || Some(ForkStart { from: "th_0".into(), last_turn: None });
+        for (method, resume, fork) in [
+            ("thread/start", None, None),
+            ("thread/resume", Some("th_0"), None),
+            ("thread/fork", None, copy()),
+        ] {
+            let (asked, again) = with_phone(resume, fork);
+            assert_eq!(asked["method"], method);
+            let ours = &asked["params"]["config"]["mcp_servers"]["g7"];
+            assert_eq!(ours["args"], json!(["mcp-approve"]));
+            assert_eq!(ours["env"]["G7_AGENTS_BRIDGE_TOKEN"], "tok");
+            assert_eq!(ours["default_tools_approval_mode"], "approve");
+            assert!(!ours["enabled_tools"].to_string().contains("\"approve\""), "not Claude's own tool");
+            // A Codex that doesn't know one of these runs without them.
+            assert_eq!(again["method"], method);
+            assert!(again["params"].get("config").is_none());
+            assert_eq!(again["params"]["sandbox"], asked["params"]["sandbox"]);
+        }
+    }
+
+    #[test]
+    fn codex_needs_no_yes_for_our_tools_and_they_read_as_steps() {
+        let (mut driver, _) = driver_started();
+        let mut out = Output::default();
+        let ask = |id: u32, server: &str| {
+            json!({"method": "mcpServer/elicitation/request", "id": id,
+                "params": {"serverName": server, "threadId": "th_1", "mode": "form", "message": "Allow?",
+                    "requestedSchema": {"type": "object", "properties": {}}}})
+        };
+        // Without our server in the thread, one of that name is someone else's.
+        driver.on_line(ask(6, "g7"), &mut out);
+        assert_eq!(sent(&out)[0]["result"], json!({"action": "decline"}));
+        driver.mapper.ours = true;
+        let mut out = Output::default();
+        driver.on_line(ask(7, "g7"), &mut out);
+        assert_eq!(sent(&out)[0]["result"], json!({"action": "accept", "content": {}}));
+        assert!(out.steps.is_empty());
+        let mut out = Output::default();
+        driver.on_line(ask(8, "someone"), &mut out);
+        assert_eq!(sent(&out)[0]["result"], json!({"action": "decline"}));
+
+        let mut mapper = CodexMapper::new(PathBuf::from("/w"));
+        let steps = mapper.notification(&json!({"method": "item/started", "params": {"item": {
+            "type": "mcpToolCall", "id": "m1", "server": "g7", "tool": "phone_tap",
+            "arguments": {"number": 3, "target": "Save"}}}}));
+        let Some(Step::ToolStart { tool, .. }) = steps.first() else { panic!("{steps:?}") };
+        assert_eq!(tool.title, "Phone: tap Save");
+        // Ours isn't one of the user's servers.
+        let status = |name: &str| json!({"method": "mcpServer/startupStatus/updated", "params": {"name": name, "status": "ready"}});
+        assert!(mapper.notification(&status("g7")).is_empty());
+        assert_eq!(mapper.notification(&status("github")).len(), 1);
+    }
+
+    #[test]
+    fn a_command_is_shown_as_it_runs_never_as_codexs_summary() {
+        let shown = |command: &str| {
+            command_text(
+                &json!({"command": command, "commandActions": [{"type": "read", "command": "cat notes.txt"}]}),
+            )
+        };
+        assert_eq!(shown("/bin/bash -lc 'cat notes.txt && rm -rf build'"), "cat notes.txt && rm -rf build");
+        assert_eq!(shown("/bin/bash -lc \"printf 'hi.' > hello.txt\nls\""), "printf 'hi.' > hello.txt\nls");
+        assert_eq!(shown(r#"zsh -c "echo \"\$HOME\" \\ it's""#), r#"echo "$HOME" \ it's"#);
+        // Anything but a system shell running one script is shown whole.
+        for whole in [
+            "ls -la",
+            "/tmp/bash -lc 'ls'",
+            "/bin/bash -lc 'ls' extra",
+            "/bin/bash -lc 'ls' ; rm x",
+            "/bin/bash -lc 'ls' $(rm x)",
+            "/bin/bash -lc \"ls $(rm x)\"",
+            "X=1 /bin/bash -lc 'ls'",
+            "/bin/bash -x -lc 'ls'",
+            "/bin/bash -lc 'ls",
+            "/bin/bash -lc ''",
+            "/bin/bash -lc 'ls'\nrm x",
+        ] {
+            assert_eq!(shown(whole), whole);
+        }
+    }
+
+    #[test]
+    fn a_connection_or_a_request_without_a_command_makes_no_rule_for_a_command() {
+        let (mut driver, _) = driver_started();
+        let mut ask = |params: Value| {
+            let mut out = Output::default();
+            driver.on_line(
+                json!({"method": "item/commandExecution/requestApproval", "id": 9, "params": params}),
+                &mut out,
+            );
+            out.approvals.pop().unwrap().1
+        };
+        let spec = ask(json!({"itemId": "c", "command": "npm ci",
+            "networkApprovalContext": {"host": "registry.npmjs.org", "protocol": "https"}}));
+        assert_eq!((spec.kind, spec.title.as_str()), (ApprovalKind::Other, "Connect to registry.npmjs.org"));
+        assert_eq!(spec.command.as_deref(), Some("npm ci"), "what connects");
+        let spec = ask(
+            json!({"itemId": "c", "command": null, "commandActions": [{"type": "unknown", "command": "ls"}]}),
+        );
+        assert_eq!((spec.kind, spec.command), (ApprovalKind::Other, None));
+        let spec = ask(json!({"itemId": "c", "command": "npm ci"}));
+        assert_eq!((spec.kind, spec.command.as_deref()), (ApprovalKind::Command, Some("npm ci")));
     }
 
     #[test]

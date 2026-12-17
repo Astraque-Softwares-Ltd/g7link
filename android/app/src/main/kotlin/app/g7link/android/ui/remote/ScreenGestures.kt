@@ -301,6 +301,21 @@ internal class ScreenGestures(
         }
     }
 
+    /** The picture went away under the finger: nothing stays held on the PC, and nothing is clicked. */
+    fun cancel() {
+        if (!fingerDown) return
+        fingerDown = false
+        out.lift()
+        out.cancelHold()
+        if (holdDrag) pointer.button("left", "up")
+        letGo()
+        if (holdDrag || dragStarted) out.dragging(false)
+        holdDrag = false
+        held = false
+        isDragHold = false
+        dragStarted = false
+    }
+
     /** The finger has been down, still, for [HOLD_MS]. */
     private fun holdDue() {
         if (!fingerDown || !onPicture || maxPointers != 1 || isDragHold || held || totalMoved > tapSlop) return
@@ -499,58 +514,62 @@ internal suspend fun PointerInputScope.screenGestures(
         gestures.rightArmed = rightArmed()
         val at = firstDown.position
         gestures.down(firstDown.uptimeMillis, at.x, at.y, zoom.zoomed(), zoom.onPicture(at.x, at.y))
-        while (true) {
-            val changes = awaitPointerEvent().changes
-            var pressedCount = 0
-            var firstPressed: PointerInputChange? = null
-            var secondPressed: PointerInputChange? = null
-            var sumX = 0f
-            var sumY = 0f
-            var sumDx = 0f
-            var sumDy = 0f
-            for (i in 0 until changes.size) {
-                val c = changes[i]
-                if (c.pressed) {
-                    if (firstPressed == null) firstPressed = c else if (secondPressed == null) secondPressed = c
-                    pressedCount++
-                    sumX += c.position.x
-                    sumY += c.position.y
-                    val d = c.positionChange()
-                    sumDx += d.x
-                    sumDy += d.y
-                }
-            }
-            val first = firstPressed
-            if (pressedCount == 0 || first == null) {
-                gestures.up(if (changes.isNotEmpty()) changes[0].uptimeMillis else SystemClock.uptimeMillis())
-                break
-            }
-            val delta = first.positionChange()
-            val second = secondPressed
-            val span = if (second != null) (second.position - first.position).getDistance() else 0f
-            val consume = gestures.event(
-                timeMs = first.uptimeMillis,
-                pressed = pressedCount,
-                x = first.position.x,
-                y = first.position.y,
-                dx = delta.x,
-                dy = delta.y,
-                dtMs = first.uptimeMillis - first.previousUptimeMillis,
-                centerX = sumX / pressedCount,
-                centerY = sumY / pressedCount,
-                centerDx = sumDx / pressedCount,
-                centerDy = sumDy / pressedCount,
-                span = span,
-            )
-            when (consume) {
-                PadGestures.Consume.First -> first.consume()
-                PadGestures.Consume.All -> {
-                    for (i in 0 until changes.size) {
-                        if (changes[i].pressed) changes[i].consume()
+        try {
+            while (true) {
+                val changes = awaitPointerEvent().changes
+                var pressedCount = 0
+                var firstPressed: PointerInputChange? = null
+                var secondPressed: PointerInputChange? = null
+                var sumX = 0f
+                var sumY = 0f
+                var sumDx = 0f
+                var sumDy = 0f
+                for (i in 0 until changes.size) {
+                    val c = changes[i]
+                    if (c.pressed) {
+                        if (firstPressed == null) firstPressed = c else if (secondPressed == null) secondPressed = c
+                        pressedCount++
+                        sumX += c.position.x
+                        sumY += c.position.y
+                        val d = c.positionChange()
+                        sumDx += d.x
+                        sumDy += d.y
                     }
                 }
-                PadGestures.Consume.None -> Unit
+                val first = firstPressed
+                if (pressedCount == 0 || first == null) {
+                    gestures.up(if (changes.isNotEmpty()) changes[0].uptimeMillis else SystemClock.uptimeMillis())
+                    break
+                }
+                val delta = first.positionChange()
+                val second = secondPressed
+                val span = if (second != null) (second.position - first.position).getDistance() else 0f
+                val consume = gestures.event(
+                    timeMs = first.uptimeMillis,
+                    pressed = pressedCount,
+                    x = first.position.x,
+                    y = first.position.y,
+                    dx = delta.x,
+                    dy = delta.y,
+                    dtMs = first.uptimeMillis - first.previousUptimeMillis,
+                    centerX = sumX / pressedCount,
+                    centerY = sumY / pressedCount,
+                    centerDx = sumDx / pressedCount,
+                    centerDy = sumDy / pressedCount,
+                    span = span,
+                )
+                when (consume) {
+                    PadGestures.Consume.First -> first.consume()
+                    PadGestures.Consume.All -> {
+                        for (i in 0 until changes.size) {
+                            if (changes[i].pressed) changes[i].consume()
+                        }
+                    }
+                    PadGestures.Consume.None -> Unit
+                }
             }
+        } finally {
+            gestures.cancel()
         }
     }
 }

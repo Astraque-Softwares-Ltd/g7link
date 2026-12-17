@@ -325,6 +325,46 @@ impl Platform for RecordingPlatform {
             app("com.example.maps", "Maps", 9 * 1024),
         ])
     }
+    fn app_act(
+        &self,
+        _peer: &g7link_core::DeviceId,
+        session: u32,
+        act: g7link_core::AppAct,
+    ) -> g7link_core::MirrorActed {
+        use g7link_core::{AppAct, AppActError, MirrorActed, PhoneApp};
+        self.mirror_asks.lock().unwrap().push(format!("act {act:?} on {session}"));
+        match act {
+            AppAct::Find { app } if app == "habits" => MirrorActed {
+                app: Some(PhoneApp { pkg: "com.example.habits".into(), label: "Habits".into(), icon: None }),
+                ..Default::default()
+            },
+            AppAct::Log { app } => MirrorActed {
+                log: Some(format!("{}{app} crashed", "é".repeat(64 * 1024))),
+                ..Default::default()
+            },
+            AppAct::Find { .. } => {
+                MirrorActed { apps: vec!["Habits".into()], ..MirrorActed::failed(AppActError::NoApp) }
+            }
+            // Too big for the link: never sent.
+            AppAct::Back => MirrorActed { picture: Some(vec![1; 2 << 20]), ..Default::default() },
+            // As much as there can be, in letters of four bytes.
+            _ => MirrorActed {
+                picture: Some(vec![7; 900 * 1024]),
+                elements: vec![
+                    g7link_core::AppElement {
+                        role: "𝔹".repeat(40),
+                        text: "𝔹".repeat(400),
+                        state: "𝔹".repeat(400),
+                        x: f32::NAN,
+                        y: 7.0,
+                        ..Default::default()
+                    };
+                    400
+                ],
+                ..Default::default()
+            },
+        }
+    }
     fn sms_threads(&self, limit: u32) -> Result<Vec<g7link_core::SmsThread>, String> {
         let thread = |i: u32| g7link_core::SmsThread {
             id: i.to_string(),
@@ -2576,6 +2616,7 @@ async fn a_video_stream_outlasts_its_reports() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        agent: None,
     };
     with_timeout("start", pc.node.mirror_start(phone_id, options)).await.unwrap();
     let stream = Arc::new(with_timeout("open", phone.node.mirror_open(pc_id)).await.unwrap());
@@ -3673,6 +3714,7 @@ async fn the_phone_sound_plays_on_the_pc_without_its_screen() {
         screen_off: false,
         watch: None,
         sound_only: true,
+        agent: None,
     };
 
     // An older phone: no mirror.sound, so the request is refused, not
@@ -3773,6 +3815,7 @@ async fn the_phone_screen_streams_to_the_pc() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        agent: None,
     };
     with_timeout("start", pc.node.mirror_start(phone_id, options)).await.unwrap();
     assert_eq!(*phone.platform.mirror_asks.lock().unwrap(), ["start 1920 with sound"]);
@@ -3884,6 +3927,94 @@ async fn the_phone_screen_streams_to_the_pc() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn an_agent_finds_and_uses_an_app() {
+    use g7link_core::{AppAct, AppActError, MirrorAct};
+    let mut pc = device_with("Desktop", DeviceKind::Desktop, &[g7link_core::MIRROR_VIEW]).await;
+    let mut phone = device_with("Pixel", DeviceKind::Phone, &[g7link_core::MIRROR_CAPTURE]).await;
+    pair_qr(&mut pc, &mut phone).await;
+    let (pc_id, phone_id) = (pc.node.device_id(), phone.node.device_id());
+    let find = |app: &str| MirrorAct { session: 0, act: AppAct::Find { app: app.into() } };
+
+    let acted = pc.node.mirror_act(phone_id, find("habits")).await.unwrap();
+    assert_eq!(acted.error, Some(AppActError::NotElevated));
+    phone
+        .node
+        .update_power(
+            PowerLevel::Elevated,
+            vec![g7link_core::MIRROR_CAPTURE.into(), g7link_core::MIRROR_VIRTUAL_DISPLAY.into()],
+        )
+        .await;
+    let acted = pc.node.mirror_act(phone_id, find("habits")).await.unwrap();
+    assert_eq!(acted.app.map(|a| (a.pkg, a.label)), Some(("com.example.habits".into(), "Habits".into())));
+    let acted = pc.node.mirror_act(phone_id, find("bank")).await.unwrap();
+    assert_eq!((acted.error, acted.apps), (Some(AppActError::NoApp), vec!["Habits".to_owned()]));
+
+    // A picture as big as they come arrives; a bigger one is left out.
+    let acted = pc.node.mirror_act(phone_id, MirrorAct { session: 7, act: AppAct::Look }).await.unwrap();
+    assert_eq!(acted.picture.map(|p| p.len()), Some(900 * 1024));
+    assert_eq!(acted.elements.len(), 120);
+    let first = &acted.elements[0];
+    assert_eq!((first.text.chars().count(), first.x, first.y), (120, 0.0, 1.0));
+    // The log needs no window: it says why the last one closed.
+    let log = |app: &str| MirrorAct { session: 0, act: AppAct::Log { app: app.into() } };
+    let acted = pc.node.mirror_act(phone_id, log("com.example.habits")).await.unwrap();
+    let text = acted.log.unwrap();
+    assert!(text.len() <= 64 * 1024 && text.ends_with("com.example.habits crashed"));
+    assert!(matches!(pc.node.mirror_act(phone_id, log("habits")).await, Err(Error::Protocol(_))));
+    let acted = pc.node.mirror_act(phone_id, MirrorAct { session: 7, act: AppAct::Back }).await.unwrap();
+    assert_eq!((acted.picture, acted.error), (None, None));
+
+    // Nothing that makes no sense leaves the PC, and a phone never asks a PC.
+    let tap = |session: u32, x: f32| MirrorAct { session, act: AppAct::Tap { x, y: 0.5, long: false } };
+    assert!(matches!(pc.node.mirror_act(phone_id, tap(0, 0.5)).await, Err(Error::Protocol(_))));
+    assert!(matches!(pc.node.mirror_act(phone_id, tap(7, 1.5)).await, Err(Error::Protocol(_))));
+    assert!(phone.node.mirror_act(pc_id, tap(7, 0.5)).await.is_err());
+
+    phone.platform.phone_locked.store(true, std::sync::atomic::Ordering::SeqCst);
+    let acted = pc.node.mirror_act(phone_id, tap(7, 0.5)).await.unwrap();
+    assert_eq!(acted.error, Some(AppActError::Locked));
+    let asks = phone.platform.mirror_asks.lock().unwrap().clone();
+    assert_eq!(asks, ["act Find on 0", "act Find on 0", "act Look on 7", "act Log on 0", "act Back on 7"]);
+
+    // Stop on the phone says which window it was.
+    phone.node.mirror_notice(pc_id, 7, g7link_core::MIRROR_NOTICE_STOPPED).await.unwrap();
+    let stopped = wait_for(&mut pc, "stopped", |e| match e {
+        NodeEvent::MirrorNotice { session, code, .. } => Some((*session, code.clone())),
+        _ => None,
+    })
+    .await;
+    assert_eq!(stopped, (7, "stopped".to_owned()));
+
+    // Off on the phone for this PC, or on the PC for this phone: nothing is
+    // asked, and app windows the user opens themself still work.
+    phone.platform.phone_locked.store(false, std::sync::atomic::Ordering::SeqCst);
+    let window = |session: u32, agent: Option<g7link_core::MirrorAgent>| g7link_core::MirrorStart {
+        max_size: 1080,
+        fps: 60,
+        bitrate: 8_000_000,
+        audio: false,
+        session,
+        app: Some("com.example.habits".into()),
+        stay_awake: false,
+        screen_off: false,
+        watch: None,
+        sound_only: false,
+        agent,
+    };
+    let claude = || Some(g7link_core::MirrorAgent { name: "Claude".into(), thread: "t1".into() });
+    pc.node.mirror_start(phone_id, window(8, claude())).await.unwrap();
+    phone.node.set_device_toggle(pc_id, "agent_apps", false).unwrap();
+    assert!(matches!(pc.node.mirror_act(phone_id, find("habits")).await, Err(Error::Denied)));
+    assert!(matches!(pc.node.mirror_start(phone_id, window(9, claude())).await, Err(Error::Denied)));
+    pc.node.mirror_start(phone_id, window(10, None)).await.unwrap();
+    phone.node.set_device_toggle(pc_id, "agent_apps", true).unwrap();
+    pc.node.set_device_toggle(phone_id, "agent_apps", false).unwrap();
+    assert!(matches!(pc.node.mirror_act(phone_id, find("habits")).await, Err(Error::Denied)));
+    let after = phone.platform.mirror_asks.lock().unwrap().clone();
+    assert!(after[asks.len()..].iter().all(|a| !a.starts_with("act")), "{after:?}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn phone_apps_open_in_windows_of_their_own() {
     use g7link_core::{MirrorInput, MirrorSend, PacketKind};
     let mut pc = device_with("Desktop", DeviceKind::Desktop, &[g7link_core::MIRROR_VIEW]).await;
@@ -3901,6 +4032,7 @@ async fn phone_apps_open_in_windows_of_their_own() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        agent: None,
     };
 
     // Not Elevated yet: no apps, no app windows.
@@ -8321,6 +8453,7 @@ async fn usb_transport_carries_features_when_wifi_unavailable() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        agent: None,
     };
     with_timeout("start mirror over USB", pc.node.mirror_start(phone_id, options)).await.unwrap();
     let stream = Arc::new(with_timeout("open mirror over USB", phone.node.mirror_open(pc_id)).await.unwrap());
@@ -8378,6 +8511,7 @@ async fn reverse_mirror_requires_pc_consent_and_remote_input_toggle() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        agent: None,
     };
 
     // (a) A paired phone calling `mirror_start` against a PC is denied by default
@@ -9122,6 +9256,7 @@ async fn play_on_phone_lets_the_phone_watch_only_what_the_pc_offered() {
         screen_off: false,
         watch: Some(player.into()),
         sound_only: false,
+        agent: None,
     };
 
     // Not offered: the phone can't watch, and the PC isn't asked to share its screen.
@@ -9548,6 +9683,7 @@ async fn one_time_screen_consent_ends_with_the_pairing() {
         screen_off: false,
         watch: None,
         sound_only: false,
+        agent: None,
     };
 
     // "Allow once" lets the phone view the PC's screen during this connection

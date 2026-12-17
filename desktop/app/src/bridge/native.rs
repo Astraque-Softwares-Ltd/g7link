@@ -75,7 +75,8 @@ pub mod ffi {
         fn translate(context: &str, text: &str) -> String;
 
         /// Decodes image bytes into a byte vector: 4-byte width (LE), 4-byte height (LE), followed by ARGB32 bytes.
-        fn decode_image(bytes: &[u8]) -> UniquePtr<CxxVector<u8>>;
+        /// With `cover` above 0, a larger picture comes scaled down until its shorter side is `cover`.
+        fn decode_image(bytes: &[u8], cover: u32) -> UniquePtr<CxxVector<u8>>;
         /// Image bytes (PNG, JPEG...) as a compressed PNG, decoded once; empty
         /// when they don't decode. `fast` compresses less, in under half the
         /// time. `pixels` gets the ARGB32 bytes `decode_image` gives for the PNG.

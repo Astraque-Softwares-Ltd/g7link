@@ -938,6 +938,25 @@ pub mod calls {
         Call::new(method::UI_PHOTO_STOP, &Empty {}, unit)
     }
 
+    // ---- An app on the phone, for an agent: only to a host that offers `cap::PHONE_USE` ----
+
+    /// G7 Link answers a `ui.phone` event (G7 Link only, on the connection
+    /// that got it).
+    pub fn ui_phone_done(params: UiPhoneDoneParams) -> Call<()> {
+        Call::new(method::UI_PHONE_DONE, &params, unit)
+    }
+
+    /// The user stopped a thread's agent using an app on the phone (G7 Link only).
+    pub fn ui_phone_stop(thread_id: String) -> Call<()> {
+        Call::new(method::UI_PHONE_STOP, &UiPhoneStopParams { thread_id }, unit)
+    }
+
+    /// The user took the app over: `request` is answered once they give it
+    /// back (G7 Link only, on the connection that got it).
+    pub fn ui_phone_hold(request: String) -> Call<()> {
+        Call::new(method::UI_PHONE_HOLD, &UiPhoneHoldParams { request }, unit)
+    }
+
     // ---- The phone beside the PC (phase 5, wave 3) ----
 
     /// G7 Link shows `pane` on the phone that shows the thread beside this
@@ -1085,6 +1104,9 @@ macro_rules! with_calls {
             ui_photo(by: By) -> UiPhotoResult;
             ui_photo_done(params: UiPhotoDoneParams) -> ();
             ui_photo_stop() -> ();
+            ui_phone_done(params: UiPhoneDoneParams) -> ();
+            ui_phone_stop(thread_id: String) -> ();
+            ui_phone_hold(request: String) -> ();
             ui_beside(params: UiBesideParams) -> ();
             script_run(params: ScriptRunParams) -> ScriptRun;
             script_stop(params: ScriptStopParams) -> ScriptRun;

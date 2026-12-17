@@ -355,7 +355,7 @@ fn write_thumb(picture: &std::path::Path, bytes: &[u8]) {
         return;
     }
     use crate::sys::image;
-    let made = image::decode(bytes)
+    let made = image::decode_small(bytes, THUMB_SIDE)
         .map_err(|e| e.to_string())
         .and_then(|bitmap| {
             let square = image::scale_to(&image::crop_square(&bitmap), THUMB_SIDE);

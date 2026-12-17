@@ -4,7 +4,6 @@
 
 use std::{
     fs,
-    io::Write,
     path::{Path, PathBuf},
 };
 
@@ -185,6 +184,7 @@ fn normalize_webcam_camera(cam: &str) -> String {
 
 static CLIPBOARD_AUTO_COPY_FILES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 static COPY_PHONE_SCREENSHOTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+static STREAM_PC_AUDIO_TO_PHONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SHARE_PC_STORAGE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static FORWARD_PC_NOTIFICATIONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static FLOW_FOLLOW_CLIPBOARD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
@@ -250,7 +250,14 @@ pub fn set_open_shared_files(on: bool) {
     OPEN_SHARED_FILES.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Whether this PC's sound always plays on a phone, as chosen on this PC: what's
+/// saved. A phone, or sharing the screen with sound, starts it for now only.
+pub fn stream_pc_audio_to_phone() -> bool {
+    STREAM_PC_AUDIO_TO_PHONE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 pub fn set_stream_pc_audio_to_phone(on: bool) {
+    STREAM_PC_AUDIO_TO_PHONE.store(on, std::sync::atomic::Ordering::Relaxed);
     crate::pc_audio_stream::set_enabled(on);
     crate::deck::broadcast_live_state();
 }
@@ -911,74 +918,116 @@ impl Settings {
         crate::sys::text_focus::set_wake_chromium(self.read_browser_text);
     }
 
-    /// Loads the settings, falling back to defaults if the file is missing.
-    /// A corrupt file is set aside (not deleted) so it can be inspected.
+    /// The saved settings, to look at: defaults when they can't be read now.
+    /// Never saved back, which could put the defaults over the user's own
+    /// ([`Settings::update`]).
     pub fn load(dir: &Path) -> Settings {
+        Self::read(dir).unwrap_or_else(|e| {
+            tracing::warn!(error = %e, "can't read settings; using defaults for now");
+            Settings::default()
+        })
+    }
+
+    /// The saved settings; defaults when there are none yet. A file that isn't
+    /// settings is set aside (not deleted) so it can be inspected; one that
+    /// can't be read is an error.
+    pub fn read(dir: &Path) -> std::io::Result<Settings> {
+        match Self::parse(&Self::path(dir))? {
+            Ok(settings) => Ok(settings),
+            // Looked at again once nobody is writing it, before it's moved.
+            Err(_) => {
+                let _file = lock_file();
+                Self::read_locked(dir)
+            }
+        }
+    }
+
+    /// Changes the saved settings, and gives what they are then. The file is
+    /// read and written in one go, so a change made elsewhere at the same time
+    /// isn't lost; when it can't be read, nothing is written.
+    pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) -> std::io::Result<Settings> {
+        let _file = lock_file();
+        let saved = Self::read_locked(dir)?;
+        let mut settings = saved.clone();
+        change(&mut settings);
+        if settings != saved {
+            settings.write(dir)?;
+        }
+        Ok(settings)
+    }
+
+    /// Takes over what differs between `before` and `after`, and keeps the rest:
+    /// something else may have changed it meanwhile.
+    pub fn take_changes(&mut self, before: &Settings, after: &Settings) {
+        let fields = |settings: &Settings| match serde_json::to_value(settings) {
+            Ok(serde_json::Value::Object(fields)) => Some(fields),
+            _ => None,
+        };
+        let merged = (|| {
+            let (before, after, mut merged) = (fields(before)?, fields(after)?, fields(self)?);
+            for (name, value) in &after {
+                if before.get(name) != Some(value) {
+                    merged.insert(name.clone(), value.clone());
+                }
+            }
+            // One that's absent has no value now.
+            merged.retain(|name, _| after.contains_key(name) || !before.contains_key(name));
+            serde_json::from_value(serde_json::Value::Object(merged)).ok()
+        })();
+        *self = merged.unwrap_or_else(|| after.clone());
+    }
+
+    fn read_locked(dir: &Path) -> std::io::Result<Settings> {
         let path = Self::path(dir);
-        // Security software can hold the file for a moment. Defaults now would
-        // be saved over the user's settings, so it's tried again first.
-        let mut read = fs::read_to_string(&path);
+        match Self::parse(&path)? {
+            Ok(settings) => Ok(settings),
+            Err(e) => {
+                tracing::warn!(error = %e, "settings file is corrupt; using defaults");
+                fs::rename(&path, path.with_extension("json.corrupt"))?;
+                Ok(Settings::default())
+            }
+        }
+    }
+
+    /// What's in the file: `Err` inside when it isn't settings.
+    fn parse(path: &Path) -> std::io::Result<serde_json::Result<Settings>> {
+        // Another program can hold the file for a moment, so it's tried again
+        // before giving up.
+        let mut read = fs::read(path);
         for _ in 0..10 {
             match &read {
-                Err(e)
-                    if e.kind() != std::io::ErrorKind::NotFound
-                        && e.kind() != std::io::ErrorKind::InvalidData =>
-                {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
                     std::thread::sleep(std::time::Duration::from_millis(50));
-                    read = fs::read_to_string(&path);
+                    read = fs::read(path);
                 }
                 _ => break,
             }
         }
-        let text = match read {
-            Ok(text) => text,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Settings::default(),
-            Err(e) => {
-                tracing::warn!(error = %e, "can't read settings; using defaults");
-                return Settings::default();
-            }
-        };
-        match serde_json::from_str::<Settings>(&text) {
-            Ok(settings) => settings.sanitized(),
-            Err(e) => {
-                tracing::warn!(error = %e, "settings file is corrupt; using defaults");
-                let _ = fs::rename(&path, path.with_extension("json.corrupt"));
-                Settings::default()
-            }
+        match read {
+            Ok(bytes) => Ok(serde_json::from_slice::<Settings>(&bytes).map(Settings::sanitized)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Ok(Settings::default())),
+            Err(e) => Err(e),
         }
     }
 
-    /// Saves atomically: a crash mid-write never leaves a half-written file.
-    pub fn save(&self, dir: &Path) -> std::io::Result<()> {
-        static SAVE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _guard = SAVE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let path = Self::path(dir);
-        let tmp = path.with_extension("json.tmp");
-        {
-            let mut file = create_private_file(&tmp)?;
-            file.write_all(serde_json::to_string_pretty(self)?.as_bytes())?;
-            file.sync_all()?;
-        }
-        fs::rename(&tmp, &path)
+    /// Writes atomically: a crash mid-write never leaves a half-written file.
+    /// Only this user can read it: it holds the OBS password.
+    fn write(&self, dir: &Path) -> std::io::Result<()> {
+        crate::atomic_file::write(&Self::path(dir), serde_json::to_string_pretty(self)?.as_bytes())
+    }
+
+    /// Puts these in place of whatever is saved.
+    #[cfg(test)]
+    fn save(&self, dir: &Path) -> std::io::Result<()> {
+        let _file = lock_file();
+        self.write(dir)
     }
 }
 
-/// Creates (or truncates) a file only this user can read: settings hold the
-/// OBS password and the local API token file grants control of the app.
-pub(crate) fn create_private_file(path: &Path) -> std::io::Result<fs::File> {
-    let mut options = fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let file = options.open(path)?;
-    // The mode above only applies to a new file; an older one keeps its own.
-    {
-        use std::os::unix::fs::PermissionsExt;
-        file.set_permissions(fs::Permissions::from_mode(0o600))?;
-    }
-    Ok(file)
+/// Held from reading the settings file to having written it.
+fn lock_file() -> std::sync::MutexGuard<'static, ()> {
+    static FILE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    FILE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 #[cfg(test)]
@@ -1160,6 +1209,52 @@ mod tests {
         fs::write(dir.path().join(FILE_NAME), "{ not json").unwrap();
         assert_eq!(Settings::load(dir.path()), Settings::default());
         assert!(dir.path().join("desktop-settings.json.corrupt").exists());
+    }
+
+    #[test]
+    fn a_change_keeps_what_something_else_saved_meanwhile() {
+        let dir = tempfile::tempdir().unwrap();
+        let page = Settings::default();
+        page.save(dir.path()).unwrap();
+        // Another part of the app saves one thing…
+        Settings::update(dir.path(), |s| s.phone_mic_gain = 250).unwrap();
+        // …and the page, which never heard of it, another.
+        let changed = Settings { theme: Theme::Dracula, window_screen: Some("DP-1".into()), ..page.clone() };
+        Settings::update(dir.path(), |s| s.take_changes(&page, &changed)).unwrap();
+        let saved = Settings::read(dir.path()).unwrap();
+        assert_eq!((saved.theme, saved.phone_mic_gain), (Theme::Dracula, 250));
+        assert_eq!(saved.window_screen.as_deref(), Some("DP-1"));
+        // One with no value any more goes from the file too.
+        let back = Settings { window_screen: None, ..changed.clone() };
+        Settings::update(dir.path(), |s| s.take_changes(&changed, &back)).unwrap();
+        let saved = Settings::read(dir.path()).unwrap();
+        assert_eq!((saved.window_screen, saved.phone_mic_gain), (None, 250));
+    }
+
+    #[test]
+    fn two_changes_at_once_both_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        std::thread::scope(|threads| {
+            for _ in 0..4 {
+                threads.spawn(|| {
+                    for _ in 0..5 {
+                        Settings::update(dir.path(), |s| s.star_prompt_minutes += 1).unwrap();
+                    }
+                });
+            }
+        });
+        assert_eq!(Settings::read(dir.path()).unwrap().star_prompt_minutes, 20);
+    }
+
+    #[test]
+    fn settings_that_cant_be_read_are_never_written_over() {
+        let dir = tempfile::tempdir().unwrap();
+        // A folder by that name: there, and not readable as a file.
+        fs::create_dir(dir.path().join(FILE_NAME)).unwrap();
+        assert!(Settings::read(dir.path()).is_err());
+        assert!(Settings::update(dir.path(), |s| s.auto_copy_otp = false).is_err());
+        assert!(dir.path().join(FILE_NAME).is_dir());
+        assert_eq!(Settings::load(dir.path()), Settings::default(), "to look at, for now");
     }
 
     #[test]

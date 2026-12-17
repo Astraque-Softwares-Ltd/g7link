@@ -43,14 +43,35 @@ Item {
     readonly property bool asking: isThread && (ask.token || "").length > 0
     // It arrived while the user was typing: its buttons wait for a pause.
     readonly property bool askHeld: ask.held === true
-    readonly property bool canAllow: asking && !askHeld && !Agents.busy
-    function allowShown() {
+    readonly property bool canDeny: asking && !askHeld && !Agents.busy
+    // It took another's place a moment ago: a second click or a key held down
+    // was meant for that one, so Allow waits.
+    readonly property string dockToken: asking ? ask.token : isThread ? question.token || "" : ""
+    property string settledToken: ""
+    readonly property bool askSettling: dockToken.length > 0 && settledToken.length > 0 && dockToken !== settledToken
+    onDockTokenChanged: {
+        // What the menu offers was for the one before.
+        dockMenu.close()
+        if (settledToken.length === 0)
+            settledToken = dockToken
+        else if (dockToken !== settledToken)
+            settle.restart()
+        else
+            settle.stop()
+    }
+    Timer {
+        id: settle
+        interval: 400
+        onTriggered: page.settledToken = page.dockToken
+    }
+    readonly property bool canAllow: canDeny && !askSettling
+    function allowShown(forThread) {
         if (canAllow)
-            Agents.answer(ask.token, "allow")
+            Agents.answer(ask.token, forThread === true ? "allow_thread" : "allow")
     }
     // Ctrl+Shift+X, far from Allow so a slip never lands on it.
     function denyShown() {
-        if (canAllow)
+        if (canDeny)
             Agents.answer(ask.token, "deny")
     }
     readonly property var steps: parse(Agents.steps, [])
@@ -81,8 +102,8 @@ Item {
     // otherwise it lies over the thread.
     readonly property bool gitInline: Window.width >= 1000
     readonly property bool gitShown: gitOn && gitState.shown === true && !diffShown && !prDetailShown
-    // Source control's slot beside the transcript: its panel, or the run panel.
-    readonly property real gitWidth: (gitShown || runsShown) && gitInline ? 360 : 0
+    // Source control's slot beside the transcript: its panel, the run panel, or the app on the phone.
+    readonly property real gitWidth: (gitShown || runsShown || phoneShown) && gitInline ? 360 : 0
     function toggleGit() {
         if (page.gitOn)
             Agents.gitPanel(page.gitState.shown !== true)
@@ -94,6 +115,55 @@ Item {
     function toggleRuns() {
         if (page.runsOn)
             Agents.runPanel(page.runsState.shown !== true)
+    }
+    // The app the open thread's agent uses on a phone, live in the same slot.
+    // It shows by itself where there's room for it beside the chat.
+    readonly property var phoneApp: isThread
+        ? parse(Mirror.windows, []).find((w) => (w.agent || "").length > 0 && w.thread === Agents.openId) || ({}) : ({})
+    readonly property bool phoneOn: (phoneApp.key || "").length > 0
+    // The one the user hid, and the one they asked for, by key.
+    property string phoneHidden: ""
+    property string phoneAsked: ""
+    readonly property bool phoneShown: phoneOn && phoneApp.floating !== true && phoneHidden !== phoneApp.key
+        && (gitInline || phoneAsked === phoneApp.key) && !gitShown && !runsShown && !diffShown && !prDetailShown
+    // The one the page shows now, by key.
+    readonly property string phoneShownKey: phoneShown ? phoneApp.key : ""
+    // From the window's footer: that app's thread, with the app beside it once it's open.
+    property string phoneWanted: ""
+    function showPhone(thread, key) {
+        page.phoneWanted = key
+        page.openRow("thread", thread)
+        page.showWantedPhone()
+    }
+    function showWantedPhone() {
+        if (page.phoneWanted.length === 0 || page.phoneWanted !== page.phoneApp.key)
+            return
+        page.phoneWanted = ""
+        if (page.diffShown)
+            Agents.diffClose()
+        if (page.prDetailShown)
+            Agents.prDetailClose()
+        // Either may be waiting behind those.
+        if (page.gitState.shown === true)
+            Agents.gitPanel(false)
+        if (page.runsState.shown === true)
+            Agents.runPanel(false)
+        page.phoneHidden = ""
+        page.phoneAsked = page.phoneApp.key
+        Mirror.setFloating(page.phoneApp.key, false)
+    }
+    onPhoneAppChanged: page.showWantedPhone()
+    function togglePhone() {
+        const hide = page.phoneShown
+        page.phoneHidden = hide ? page.phoneApp.key : ""
+        page.phoneAsked = hide ? "" : page.phoneApp.key
+        if (hide)
+            return
+        if (page.gitShown)
+            Agents.gitPanel(false)
+        if (page.runsShown)
+            Agents.runPanel(false)
+        Mirror.setFloating(page.phoneApp.key, false)
     }
     // "Edit scripts…": Setup, scrolled to the folder's card.
     function editScripts(folderId) {
@@ -214,7 +284,7 @@ Item {
     // They sit beside it when they fit, unless the user hid them (Ctrl+]);
     // otherwise they fold into Details, over the transcript.
     readonly property bool inspectorInline: inspectorFits && !Agents.inspectorHidden
-    property real inspectorWidth: (isThread || isSession) && inspectorInline && !gitShown && !runsShown ? 250 : 0
+    property real inspectorWidth: (isThread || isSession) && inspectorInline && !gitShown && !runsShown && !phoneShown ? 250 : 0
     Behavior on inspectorWidth {
         enabled: !Theme.reduceMotion
         NumberAnimation {
@@ -683,7 +753,7 @@ Item {
         if (shown === "import" && (importState.selected || 0) > 0)
             return { label: qsTr("Bring in %n", "", importState.selected), keys: "", run: () => Agents.importStart("") }
         // With words in the composer, Ctrl+Enter never allows.
-        if (canAllow && composer.sayWhy && composer.hasText)
+        if (canDeny && composer.sayWhy && composer.hasText)
             return { label: qsTr("Deny and send"), keys: "Enter", run: () => composer.submit(false) }
         if (canAllow && !composer.hasText)
             return { label: qsTr("Allow"), keys: "Ctrl Enter", run: () => page.allowShown() }
@@ -704,7 +774,7 @@ Item {
         { label: qsTr("Search threads"), icon: Icons.search, keys: "Ctrl F", run: () => search.input.forceActiveFocus() },
         { label: qsTr("Stop"), icon: Icons.stopSquare, tint: Theme.tintRed, keys: "Ctrl .", enabled: page.running,
           run: () => Agents.stop() },
-        { label: qsTr("Deny"), icon: Icons.close, keys: "Ctrl Shift X", enabled: page.canAllow && !composer.hasText,
+        { label: qsTr("Deny"), icon: Icons.close, keys: "Ctrl Shift X", enabled: page.canDeny && !composer.hasText,
           run: () => page.denyShown() },
         { label: qsTr("Next thread"), icon: Icons.chevronDown, keys: "Alt ↓", enabled: page.shownRows.length > 0,
           run: () => page.stepRow(1) },
@@ -811,6 +881,7 @@ Item {
     // of Ctrl+Enter to send can never allow a command.
     Shortcut {
         sequences: ["Ctrl+Return", "Ctrl+Enter"]
+        autoRepeat: false
         enabled: page.active && page.canAllow && !composer.hasText && !linkSheet.opened && !dockMenu.opened
                  && !attachMenu.opened && !headMenu.opened && !AppController.commandPaletteOpen
         onActivated: page.allowShown()
@@ -851,7 +922,8 @@ Item {
     // in it, Enter denies and says why).
     Shortcut {
         sequence: "Ctrl+Shift+X"
-        enabled: page.active && page.canAllow && !composer.hasText && page.keysFree
+        autoRepeat: false
+        enabled: page.active && page.canDeny && !composer.hasText && page.keysFree
         onActivated: page.denyShown()
     }
     Shortcut {
@@ -1912,6 +1984,16 @@ Item {
                         height: 10
                     }
                 }
+                // The app the agent uses on a phone, beside the chat.
+                IconButton {
+                    objectName: "phoneApp"
+                    visible: page.phoneOn && !page.diffShown && !page.prDetailShown
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconPath: Icons.phone
+                    checked: page.phoneShown
+                    label: qsTr("%1 on the phone").arg(page.phoneApp.title || "")
+                    onClicked: page.togglePhone()
+                }
                 // The phone beside this PC and the pane it shows: the menu switches it (§V9.1).
                 Rectangle {
                     id: besidePill
@@ -2464,10 +2546,11 @@ Item {
                         && (page.ask.kind === "command" || page.ask.kind === "edit")
                     composerHasText: composer.hasText
                     busy: Agents.busy
+                    settling: page.askSettling
                     now: page.now
-                    onAllow: Agents.answer(page.ask.token, "allow")
-                    onDeny: Agents.answer(page.ask.token, "deny")
-                    onAllowThread: Agents.answer(page.ask.token, "allow_thread")
+                    onAllow: page.allowShown()
+                    onDeny: page.denyShown()
+                    onAllowThread: page.allowShown(true)
                     onStop: Agents.stop()
                     onOverflowRequested: (x, y) => {
                         const p = page.mapFromItem(null, x, y)
@@ -2717,7 +2800,7 @@ Item {
         Rectangle {
             id: inspector
             readonly property bool overlay: page.detailsOpen && !page.inspectorFits
-            visible: (page.isThread || page.isSession) && !page.diffShown && !page.gitShown && !page.runsShown
+            visible: (page.isThread || page.isSession) && !page.diffShown && !page.gitShown && !page.runsShown && !page.phoneShown
                      && !page.prDetailShown
                      && (page.inspectorWidth > 0 || overlay)
             anchors.top: headLine.bottom
@@ -3057,6 +3140,41 @@ Item {
                 runs: page.runsState
                 now: page.now
                 onClosed: Agents.runPanel(false)
+            }
+        }
+
+        // ---- The app the agent uses on a phone, in the same slot ----
+        Rectangle {
+            id: phonePane
+            readonly property bool overlay: !page.gitInline
+            visible: page.phoneShown
+            anchors.top: headLine.bottom
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: overlay ? Math.min(360, mainPane.width - 40) : page.gitWidth
+            color: Theme.surface
+            clip: true
+            z: 3
+            Rectangle {
+                width: 1
+                height: parent.height
+                color: Theme.line
+            }
+            // Its picture is only drawn while it shows.
+            Loader {
+                x: 1
+                width: parent.width - 1
+                height: parent.height
+                active: page.phoneShown
+                sourceComponent: AgentPhonePanel {
+                    info: page.phoneApp
+                    onClosed: {
+                        if (page.phoneApp.phase === "ended")
+                            Mirror.stop(page.phoneApp.key)
+                        else
+                            page.togglePhone()
+                    }
+                }
             }
         }
 

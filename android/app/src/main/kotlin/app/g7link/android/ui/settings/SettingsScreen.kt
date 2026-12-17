@@ -141,6 +141,7 @@ fun SettingsScreen(
     onSetMicEnabled: (pcId: String, enabled: Boolean) -> Unit = { _, _ -> },
     onSetBtMedia: (pcId: String, on: Boolean) -> Unit = { _, _ -> },
     onSetBleLink: (pcId: String, on: Boolean) -> Unit = { _, _ -> },
+    onSetAgentApps: (pcId: String, on: Boolean) -> Unit = { _, _ -> },
     startWithoutAsking: Set<String> = emptySet(),
     onSetStartWithoutAsking: (pcId: String, on: Boolean) -> Unit = { _, _ -> },
     onAddSafFolder: (Uri) -> Unit = {},
@@ -295,6 +296,12 @@ fun SettingsScreen(
                                         },
                                     )
                                 }
+                                G7SwitchRow(
+                                    label = stringResource(R.string.agent_apps_pc_toggle),
+                                    sublabel = stringResource(R.string.agent_apps_pc_hint),
+                                    checked = device.agentApps,
+                                    onCheckedChange = { on -> onSetAgentApps(device.id, on) },
+                                )
                                 G7SwitchRow(
                                     label = stringResource(R.string.start_without_asking_toggle),
                                     sublabel = stringResource(R.string.start_without_asking_hint),

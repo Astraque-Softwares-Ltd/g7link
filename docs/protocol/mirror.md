@@ -28,18 +28,25 @@ on each side.
 
 ## 2. Control messages
 
-`mirror.start` and `mirror.apps` are RPCs (`mirror/start`, `mirror/apps`,
-[protocol v1](v1.md) §4.3); the rest travel on the `mirror` lane, one each
+`mirror.start`, `mirror.apps` and `mirror.act` are RPCs (`mirror/start`,
+`mirror/apps`, `mirror/act`, [protocol v1](v1.md) §4.3); the rest travel on the `mirror` lane, one each
 way, so they keep their order (§4.2 there).
 
 ```
 RPC mirror/start   t = "mirror.start"   b = { max_size: uint, fps: uint, bitrate: uint, ? audio: bool,
                                               ? session: uint, ? app: text,
                                               ? stay_awake: bool, ? screen_off: bool, ? watch: text,
-                                              ? sound_only: bool }
+                                              ? sound_only: bool, ? agent: { name: text, thread: text } }
   answer: ok
 RPC mirror/apps    t = "mirror.apps"    b = {}
   answer (paged): { apps: [{ pkg: text, label: text, ? icon: bytes }] }
+RPC mirror/act     t = "mirror.act"     b = { session: uint, act: act }
+  act = { do: "find", app: text } / { do: "look" } / { do: "tap", x: float, y: float, long: bool }
+      / { do: "type", text: text } / { do: "scroll", x: float, y: float, dx: float, dy: float } / { do: "back" }
+      / { do: "log", app: text }
+  answer: { ? app: { pkg: text, label: text }, ? picture: bytes, ? elements: [element], ? log: text,
+            ? error: text, ? apps: [text] }
+  element = { role: text, ? text: text, ? state: text, x: float, y: float, w: float, h: float }
 
 t = "mirror.stop"      id = n   b = { ? session: uint }              // mirror lane
 t = "ok"               re = n
@@ -94,7 +101,9 @@ means 0.
   phone refuses the PC's taps and keys (Xiaomi, Redmi and POCO phones do
   until **USB debugging (Security settings)** is on), and `locked` when the
   phone is locked: it drops the PC's taps and keys until it's unlocked, and
-  says so once per lock. From a PC sharing its screen (`session` 0), `prompt`
+  says so once per lock. `stopped` says that the phone's user pressed Stop on
+  an app an agent uses (§6.1); it goes out before that window closes. From a
+  PC sharing its screen (`session` 0), `prompt`
   when it asks someone at the PC to choose the screen to share (GNOME's
   dialog; the picture comes once they do), and `no_window` when Play on
   phone ends because the player's window is gone. Not answered; either side
@@ -269,7 +278,54 @@ On Android, the Elevated helper (running as the shell user) makes a
 virtual display for each window with its display IME policy set to hide the
 soft keyboard, attaches an H.264 encoder drawing from it, and starts the app
 there; the phone shows a notification while any app window is open, with a
-button to close them all.
+button to close them all. An app an agent uses has a notification of its own
+(§6.1).
+
+### 6.1 An app an agent uses
+
+An agent on the PC (see [agents](agents.md)) can use an app the phone's user
+is building, in an app window marked as its own:
+
+- `mirror.act` with `find` and `session` 0 looks for an app by package, by
+  name, or by the one app with that text in either. It opens nothing. The
+  answer carries `app`, or `error: "no_app"` with the names it could be.
+- `mirror.start` with `app` and `agent` opens it. `agent` says who uses it:
+  its `name` ("Claude", at most 40 characters) and the `thread` it works in
+  (at most 40 bytes of letters, digits, `-` and `_`), which the phone's
+  notification names and opens. The phone checks again and answers `DENIED` unless the app is debuggable (Android marks an
+  app so when it's built to be debugged) or is Expo Go. Nothing the PC sends
+  changes that, and G7 Link itself is never one. `BAD_MESSAGE` without `app`.
+- The other acts name that window's `session`. Places are fractions of the
+  display, text is at most 4 KiB, scrolls are in wheel notches. The phone
+  does the act, lets the app settle, and answers with a `picture` (PNG or
+  JPEG, at most 900 KiB, longer side at most 1568 pixels) and `elements`:
+  what can be tapped or read on it, at most 120, each with at most 120
+  characters of `text`, its `state` ("checked", "focused, empty") and its
+  place. The text of a password field is never told. There are none when
+  Android doesn't say; the picture is enough by itself.
+- `log` with the app's package and `session` 0 answers the newest lines that
+  app logged itself, at most 64 KiB, for the same apps `find` finds. It needs
+  no window, so it also says why the last one closed.
+- Before and after each one the phone checks what is in front on that
+  display. When it isn't the app (a permission request, a share sheet,
+  another app), it answers `other_app` with no picture and does nothing;
+  only `back` still goes through. A window without `agent` is never used
+  this way.
+- What covers only part of the app and isn't the app's own (a password
+  manager's suggestions) is grey in the picture and listed first among the
+  elements as `hidden`; a tap or scroll there answers `other_app`. Where
+  Android doesn't say what covers the app (before Android 11, or while
+  another program reads the screen), the picture is as the display shows it.
+- Once the PC's user takes the app over in its window, the PC sends their
+  `mirror.input` there as for any app window, and no act until they give it
+  back.
+- Stop in the phone's notification sends the notice `stopped`, then closes
+  the window. The PC takes the agent's permission back, so it must ask again.
+- Other errors: `not_elevated`, `locked` (nothing happens while the phone is
+  locked), `closed` (the window has gone), `failed`. An unknown one means
+  `failed`. `DENIED` when mirroring or the toggle `agent_apps` is off for the
+  device. `agent_apps` is on by default and checked on both devices; turning
+  it off closes the apps agents have open there.
 
 ## 7. Latency over completeness
 

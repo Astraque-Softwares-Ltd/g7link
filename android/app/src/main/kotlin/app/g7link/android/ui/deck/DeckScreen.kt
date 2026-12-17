@@ -4,7 +4,10 @@ package app.g7link.android.ui.deck
 import app.g7link.android.ui.theme.G7Slider
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SliderDefaults
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.g7link.android.ui.theme.G7Header
 import app.g7link.android.ui.theme.G7IconButton
 import app.g7link.android.ui.theme.G7Icons
@@ -159,16 +162,20 @@ fun DeckScreen(
     }
 
     // Check remote_input access on entry and poll while denied so the banner clears
-    // as soon as the user clicks Allow on the PC.
-    LaunchedEffect(device.id, device.online) {
+    // as soon as the user clicks Allow on the PC. Only while this shows: back
+    // from elsewhere, it's asked again at once.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(device.id, device.online, lifecycleOwner) {
         if (!device.online) {
             access = Core.RemoteAccess.Offline
             return@LaunchedEffect
         }
-        access = core.remoteCheck(device.id)
-        while (access == Core.RemoteAccess.Denied && device.online) {
-            delay(1_500)
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             access = core.remoteCheck(device.id)
+            while (access == Core.RemoteAccess.Denied && device.online) {
+                delay(1_500)
+                access = core.remoteCheck(device.id)
+            }
         }
     }
 

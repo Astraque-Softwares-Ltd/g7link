@@ -16,7 +16,6 @@
 use std::{
     collections::HashMap,
     fs,
-    io::Write,
     net::SocketAddr,
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
@@ -113,14 +112,8 @@ pub fn read_token_file(data_dir: &Path) -> Option<ApiTokenFile> {
 pub fn write_token_file(data_dir: &Path, port: u16, token: &str) -> std::io::Result<PathBuf> {
     fs::create_dir_all(data_dir)?;
     let path = token_file_path_in(data_dir);
-    let tmp = path.with_extension("json.tmp");
     let data = ApiTokenFile { port, token: token.to_owned() };
-    {
-        let mut file = crate::settings::create_private_file(&tmp)?;
-        file.write_all(serde_json::to_string_pretty(&data)?.as_bytes())?;
-        file.sync_all()?;
-    }
-    fs::rename(&tmp, &path)?;
+    crate::atomic_file::write(&path, serde_json::to_string_pretty(&data)?.as_bytes())?;
     Ok(path)
 }
 
@@ -161,8 +154,11 @@ pub fn constant_time_eq(a: &str, b: &str) -> bool {
 /// Synchronizes the running localhost API server with `desktop-settings.json`.
 pub fn sync_from_settings() {
     let data_dir = crate::core_host::host().data_dir.clone();
-    let settings = Settings::load(&data_dir);
-    apply_settings(&data_dir, &settings);
+    match Settings::read(&data_dir) {
+        Ok(settings) => apply_settings(&data_dir, &settings),
+        // Not being able to read them isn't the API being switched off.
+        Err(e) => tracing::warn!(error = %e, "can't read settings; the local API stays as it is"),
+    }
 }
 
 /// Initializes the localhost API server from `settings` on startup.

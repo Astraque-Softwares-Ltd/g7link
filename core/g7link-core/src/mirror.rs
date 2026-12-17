@@ -24,8 +24,9 @@ use std::time::{Duration, Instant};
 use g7link_protocol::{
     DeviceId, Envelope, ErrorCode, PacketKind, ProtocolError,
     messages::{
-        MirrorAudioConfig, MirrorClock, MirrorConfig, MirrorInput, MirrorNotice, MirrorPower, MirrorResize,
-        MirrorSession, MirrorSound, MirrorStart, PhoneApp, PhoneApps, StreamHeader, mirror, types,
+        AppActError, MirrorAct, MirrorActed, MirrorAudioConfig, MirrorClock, MirrorConfig, MirrorInput,
+        MirrorNotice, MirrorPower, MirrorResize, MirrorSession, MirrorSound, MirrorStart, PhoneApp,
+        PhoneApps, StreamHeader, mirror, types,
     },
     read_video_packet, video_packet_header, write_frame,
 };
@@ -34,10 +35,21 @@ use tokio::sync::mpsc;
 
 use crate::{Error, Result, dispatch::Responder, events::NodeEvent, node::Shared, session::Session};
 
+/// `mirror.act` is answered once the app has settled, or had time to open.
+const ACT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(25);
+
 /// The device toggle that allows phone-to-PC mirroring for a device.
 pub(crate) const TOGGLE: &str = "mirroring";
 /// The per-device toggle that allows PC-to-phone reverse mirroring (off by default).
 pub const PC_MIRROR_TOGGLE: &str = "pc_mirror";
+
+/// The per-device toggle that lets agents on a PC use the apps a phone's user
+/// is building (`mirror.act`), on both devices.
+pub const AGENT_APPS_TOGGLE: &str = "agent_apps";
+
+fn agent_apps_allowed(shared: &Shared, peer: &DeviceId) -> bool {
+    shared.toggle_on(peer, TOGGLE) && shared.toggle_on(peer, AGENT_APPS_TOGGLE)
+}
 
 fn is_local_desktop(shared: &Shared) -> bool {
     let local = shared.local.read().unwrap_or_else(|e| e.into_inner());
@@ -344,6 +356,21 @@ pub(crate) async fn apps(shared: &Shared, session: &Session) -> Result<Vec<Phone
     Ok(apps)
 }
 
+/// An agent uses an app its user is building on the phone (`mirror.act`).
+pub(crate) async fn act(shared: &Shared, session: &Session, act: MirrorAct) -> Result<MirrorActed> {
+    if !agent_apps_allowed(shared, &session.peer) {
+        return Err(Error::Denied);
+    }
+    if !act.is_valid() {
+        return Err(Error::Protocol("invalid mirror.act".into()));
+    }
+    let env = Envelope::new(types::MIRROR_ACT, &act)?;
+    let answer = session.request(env, ACT_TIMEOUT).await?;
+    answer.expect(types::OK)?;
+    let acted: MirrorActed = answer.body()?;
+    Ok(acted.bounded())
+}
+
 /// A phone opened a video stream (its header already read). Its first
 /// packet says which mirroring it is.
 pub(crate) async fn receive(shared: Arc<Shared>, peer: DeviceId, mut send: SendStream, mut recv: RecvStream) {
@@ -546,6 +573,7 @@ pub(crate) async fn handle(
                 // Sound on its own is the phone's (a PC shares its screen).
                 None if desktop && options.sound_only => false,
                 None if desktop => pc_mirror_allowed(shared, &peer),
+                None if options.agent.is_some() => agent_apps_allowed(shared, &peer),
                 None => shared.toggle_on(&peer, TOGGLE),
             };
             let reply = if !options.is_valid() {
@@ -694,6 +722,31 @@ pub(crate) async fn handle(
                         rsp.error(ErrorCode::Internal, "the phone couldn't list its apps").await?;
                     }
                 }
+            }
+        }
+        types::MIRROR_ACT => {
+            let act: MirrorAct = env.body()?;
+            if !act.is_valid() {
+                rsp.error(ErrorCode::BadMessage, "invalid mirror.act").await?;
+            } else if is_local_desktop(shared) {
+                rsp.error(ErrorCode::Unsupported, "only a phone's apps").await?;
+            } else if !agent_apps_allowed(shared, &peer) {
+                rsp.error(ErrorCode::Denied, "agents may not use apps here").await?;
+            } else {
+                let acted = if shared.we_offer(mirror::VIRTUAL_DISPLAY) {
+                    tokio::task::spawn_blocking(move || {
+                        if platform.phone_locked() {
+                            MirrorActed::failed(AppActError::Locked)
+                        } else {
+                            platform.app_act(&peer, act.session, act.act)
+                        }
+                    })
+                    .await
+                    .unwrap_or_else(|_| MirrorActed::failed(AppActError::Failed))
+                } else {
+                    MirrorActed::failed(AppActError::NotElevated)
+                };
+                rsp.send(Envelope::new(types::OK, &acted.bounded())?).await?;
             }
         }
         _ => return Ok(false),

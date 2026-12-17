@@ -1094,6 +1094,7 @@ private fun App(
                                         onSetMicEnabled = core::setMicEnabled,
                                         onSetBtMedia = core::setBtMedia,
                                         onSetBleLink = core::setBleLink,
+                                        onSetAgentApps = core::setAgentApps,
                                         startWithoutAsking = startWithoutAsking,
                                         onSetStartWithoutAsking = { pc, on -> app.g7link.android.service.PcAutoStart.set(context, pc, on) },
                                         onAddSafFolder = core::addSafFolder,

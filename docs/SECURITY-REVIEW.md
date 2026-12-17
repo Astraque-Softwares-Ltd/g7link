@@ -88,26 +88,27 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 **Controls:**
 
-1. **One instance per data folder.** `flock` on `<data_dir>/instance.lock`, and a Unix socket at `<data_dir>/instance.sock`, inside your private data folder.
+1. **One instance per data folder.** `flock` on `<data_dir>/instance.lock`, and a Unix socket at `<data_dir>/instance.sock`, inside your private data folder. When that path is too long for a socket, it's in a folder of its own under `$XDG_RUNTIME_DIR` that only you can open (`core/g7link-core/src/instance.rs`).
 2. **Requests are files in the data folder,** which only you can write to. A malformed one is removed and ignored.
 
 ---
 
 ## Surface 5: Elevated helper
 
-**Code:** `android/app/src/main/kotlin/app/g7link/android/elevated/{InputServer,Elevated,ShizukuShell}.kt`, `core/g7link-core/src/elevated_usb.rs`, `docs/protocol/elevated-usb.md`
+**Code:** `android/app/src/main/kotlin/app/g7link/android/elevated/{InputServer,Elevated,HelperProof,ShizukuShell}.kt`, `core/g7link-core/src/elevated_usb.rs`, `docs/protocol/elevated-usb.md`
 
 **What it is:** `InputServer`, from G7 Link's own APK, run through `app_process` as Android's `shell` user (UID 2000), started over Wireless Debugging, USB `adb` or Shizuku.
 
-**Threats:** another app on the phone connecting to the helper, or commands doing more than they should.
+**Threats:** another app on the phone connecting to the helper, another app posing as the helper (or as `adbd`) to get what G7 Link sends it, or commands doing more than they should.
 
 **Controls:**
 
 1. **Loopback and a token.** Android's SELinux blocks regular apps from `shell`'s Unix sockets, so the helper listens on `127.0.0.1:<ephemeral port>`. Every connection must send a 24-byte (48 hex characters) `SecureRandom` token as its first line, compared with `MessageDigest.isEqual`, or it's closed before any command is read. The helper ends when the shell that started it goes.
-2. **Fixed commands.** Lines are parsed as fixed verbs dispatched to Android APIs: finger and wheel events, keys, text, clipboard, gamepad, display power, app windows and device audio.
-3. **A short list of shell commands.** The `C` verb runs only what's in `allowed`: expanding the notification shade, Wi-Fi, Bluetooth, hotspot, brightness `0..255`, and the grants G7 Link needs for itself, each named exactly. Anything else is rejected.
-4. **Shizuku.** `ShizukuShell` answers only G7 Link's UID and Shizuku's, and runs only its checked grants and `InputServer`. It isn't used when Shizuku runs as root.
-5. **Sensitive clips stay.** A clip marked `EXTRA_IS_SENSITIVE`, as password managers do, isn't read or sent.
+2. **The helper proves it's the shell.** G7 Link is only told a port, and any app can listen on one. So before it connects, the helper must call `HelperProofProvider` with that port and the first 16 characters of the token. Android says which user the call comes from, and only `shell` and root are accepted. Until then nothing is sent to the port: not the token, the clipboard or what's typed.
+3. **Fixed commands.** Lines are parsed as fixed verbs dispatched to Android APIs: finger and wheel events, keys, text, clipboard, gamepad, display power, app windows and device audio.
+4. **A short list of shell commands.** The `C` verb runs only what's in `allowed`: expanding the notification shade, Wi-Fi, Bluetooth, hotspot, brightness `0..255`, and the grants G7 Link needs for itself, each named exactly. Anything else is rejected.
+5. **Shizuku.** `ShizukuShell` answers only G7 Link's UID and Shizuku's, and runs only its checked grants and `InputServer`. It isn't used when Shizuku runs as root.
+6. **Sensitive clips stay.** A clip marked `EXTRA_IS_SENSITIVE`, as password managers do, isn't read or sent.
 
 **Limit:** the token is what separates other apps from shell-level input. It isn't written where other apps can read it, but anyone who already has `shell` or root on the phone can do these things anyway.
 
@@ -159,7 +160,7 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 2. **Controlling the PC.** Input into a PC needs `remote_input`, off by default, on the PC itself: `pc_mirror.rs` and `mirror.rs` check it before injecting, and `remote.rs` asks the first time. The check sits on the PC because the PC is what's being controlled. A phone doesn't apply it to itself.
 3. **What the PC advertises.** `compute_capabilities` advertises `mirror.capture` only when `pc_mirror` is on for a device or sharing is active, and `mirror.input` and `input.inject` only when `remote_input` is on for a device.
 4. **No silent toggles.** Starting a session doesn't change a device's toggles.
-5. **Off by default and set only on the PC:** streaming PC audio (`stream_pc_audio_to_phone`), forwarding PC notifications (`forward_pc_notifications_to_phone`) and sharing PC folders (`share_pc_storage`).
+5. **Off by default:** streaming PC audio (`stream_pc_audio_to_phone`, set on the PC or by a phone with `media` on). **Off by default and set only on the PC:** forwarding PC notifications (`forward_pc_notifications_to_phone`) and sharing PC folders (`share_pc_storage`).
 6. **Phone's camera and microphone.** Starting them from a PC needs a tap on the phone, except for a PC you chose under **Start the camera and microphone without asking** (Elevated, off by default).
 7. **Moving control between devices.** `input_share.rs` tracks which device the PC is controlling. Moving the cursor across a screen edge onto the phone is not built.
 

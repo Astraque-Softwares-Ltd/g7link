@@ -15,7 +15,7 @@ use std::{
 use g7link_core::{ConnectionPath, DeviceId, LinkState, Node};
 use serde::{Deserialize, Serialize};
 
-use crate::{core_host, settings, sys::confined::ConfinedDir};
+use crate::{atomic_file, core_host, settings, sys::confined::ConfinedDir};
 
 /// User-configured folder synchronization rule persisted in `settings.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,10 +96,7 @@ pub fn forget_rule(rule_id: &str) {
 }
 
 fn baselines() -> &'static Mutex<RuleBaselineMap> {
-    LAST_SYNCED.get_or_init(|| {
-        let saved = std::fs::read(baselines_path()).ok().and_then(|b| serde_json::from_slice(&b).ok());
-        Mutex::new(saved.unwrap_or_default())
-    })
+    LAST_SYNCED.get_or_init(|| Mutex::new(atomic_file::read_json(&baselines_path())))
 }
 
 fn baselines_path() -> PathBuf {
@@ -109,17 +106,8 @@ fn baselines_path() -> PathBuf {
 /// Kept across restarts, so a file removed while the app was closed is still
 /// recognised as removed rather than as one that was never synced.
 fn save_baselines() {
-    let bytes = {
-        let map = baselines().lock().unwrap_or_else(|e| e.into_inner());
-        serde_json::to_vec(&*map)
-    };
-    let path = baselines_path();
-    let tmp = path.with_extension("json.tmp");
-    let saved = bytes
-        .map_err(std::io::Error::other)
-        .and_then(|bytes| std::fs::write(&tmp, bytes))
-        .and_then(|()| std::fs::rename(&tmp, &path));
-    if let Err(error) = saved {
+    let map = baselines().lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if let Err(error) = atomic_file::write_json(&baselines_path(), &map) {
         tracing::warn!(%error, "can't save what folder sync last synced");
     }
 }

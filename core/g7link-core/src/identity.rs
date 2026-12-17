@@ -4,7 +4,7 @@
 use std::{
     fs,
     io::{self, Write},
-    path::Path,
+    path::{Path, PathBuf},
     sync::Arc,
 };
 
@@ -192,8 +192,8 @@ fn decode(bytes: &[u8], protector: &dyn KeyProtector) -> Result<SecretKey> {
 }
 
 /// Writes via a temporary file and rename, so a crash never leaves a
-/// half-written key behind.
-fn write_atomically(path: &Path, data: &[u8]) -> io::Result<()> {
+/// half-written file behind. Only this user can read it.
+pub(crate) fn write_atomically(path: &Path, data: &[u8]) -> io::Result<()> {
     let tmp = path.with_extension("tmp");
     {
         // A fresh file, private from the start: a leftover (or a link) at
@@ -210,6 +210,22 @@ fn write_atomically(path: &Path, data: &[u8]) -> io::Result<()> {
         file.sync_all()?;
     }
     fs::rename(&tmp, path)
+}
+
+/// Where [`keep_aside`] puts `path`.
+pub(crate) fn aside_path(path: &Path) -> PathBuf {
+    let mut aside = path.as_os_str().to_owned();
+    aside.push(".unreadable");
+    PathBuf::from(aside)
+}
+
+/// Moves a stored file that can't be read to `<name>.unreadable`, so the next
+/// save can't lose it.
+pub(crate) fn keep_aside(path: &Path) {
+    tracing::warn!(file = %path.display(), "can't read a stored file; keeping it aside");
+    if let Err(error) = fs::rename(path, aside_path(path)) {
+        tracing::warn!(%error, file = %path.display(), "can't keep an unreadable file aside");
+    }
 }
 
 /// The install ID a device reports to its peers ([`DeviceInfo::install_id`]): a salted

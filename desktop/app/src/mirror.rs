@@ -19,8 +19,8 @@ use std::{
 };
 
 use g7link_core::{
-    DeviceId, ElevatedAdbProblem, Error, MIRROR_SCREEN, MirrorAudioConfig, MirrorConfig, MirrorSink,
-    MirrorStart, NodeEvent,
+    DeviceId, ElevatedAdbProblem, Error, MIRROR_SCREEN, MirrorAgent, MirrorAudioConfig, MirrorConfig,
+    MirrorSink, MirrorStart, NodeEvent,
 };
 
 use crate::{
@@ -122,6 +122,7 @@ const OPTIONS: MirrorStart = MirrorStart {
     screen_off: false,
     watch: None,
     sound_only: false,
+    agent: None,
 };
 /// A short burst, rather than seconds of old frames behind the user's input.
 const BACKLOG: usize = 8;
@@ -175,6 +176,42 @@ pub struct Shown {
     /// For an app window: the app's name, and its package.
     pub app: Option<String>,
     pub pkg: Option<String>,
+    /// An agent opened it and uses it.
+    pub agent: Option<AgentUse>,
+}
+
+/// The agent that uses an app window. It shows beside the agent's chat, not
+/// in a window of its own, until the user asks for one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentUse {
+    /// "Claude".
+    pub agent: String,
+    /// Its thread on the agent host.
+    pub thread: String,
+    /// The user took the app over; the agent waits until they give it back.
+    pub yours: bool,
+    /// How many times they did.
+    pub taken: u32,
+    /// In a window of its own.
+    pub floating: bool,
+}
+
+impl AgentUse {
+    pub fn new(agent: &str, thread: &str) -> Self {
+        Self { agent: agent.to_owned(), thread: thread.to_owned(), yours: false, taken: 0, floating: false }
+    }
+}
+
+impl Shown {
+    /// An agent uses it, so the PC's mouse, keyboard and gamepad don't.
+    fn is_agents(&self) -> bool {
+        self.agent.as_ref().is_some_and(|a| !a.yours)
+    }
+
+    /// It shows, and the user may use it.
+    fn usable(&self) -> bool {
+        matches!(self.phase, Phase::Showing) && !self.is_agents()
+    }
 }
 
 /// A phone's apps that open in windows.
@@ -444,9 +481,7 @@ pub fn remember_screen_off(device: DeviceId, on: bool) {
     );
     crate::settings::set_keep_screen_off_phones(phones.clone());
     let dir = core_host::host().data_dir.clone();
-    let mut saved = crate::settings::Settings::load(&dir);
-    saved.keep_screen_off = phones;
-    if let Err(e) = saved.save(&dir) {
+    if let Err(e) = crate::settings::Settings::update(&dir, |s| s.keep_screen_off = phones) {
         tracing::warn!(error = %e, "can't save settings");
     }
     core_host::host().hub.changed(Changes::MIRROR);
@@ -797,14 +832,11 @@ fn state<T>(f: impl FnOnce(&mut State) -> T) -> T {
 fn set_phase(window: Window, phase: Phase) {
     let showing = matches!(phase, Phase::Showing);
     state(|s| {
-        if showing && s.active_window.is_none() {
+        if showing && s.active_window.is_none() && !s.windows.get(&window).is_some_and(Shown::is_agents) {
             s.active_window = Some(window);
         } else if !showing && s.active_window == Some(window) {
-            s.active_window = s
-                .windows
-                .iter()
-                .find(|(w, shown)| **w != window && matches!(shown.phase, Phase::Showing))
-                .map(|(w, _)| *w);
+            s.active_window =
+                s.windows.iter().find(|(w, shown)| **w != window && shown.usable()).map(|(w, _)| *w);
         }
         if let Some(shown) = s.windows.get_mut(&window) {
             shown.phase = phase;
@@ -915,7 +947,10 @@ pub fn start(device: DeviceId) {
     let (stay_awake, screen_off) = state(|s| {
         // The phone's screen starts as it's set to, unless app windows already turned it off.
         s.reset_screen_off(&device);
-        if s.windows.insert(window, Shown { phase: Phase::Asking, app: None, pkg: None }).is_some() {
+        if s.windows
+            .insert(window, Shown { phase: Phase::Asking, app: None, pkg: None, agent: None })
+            .is_some()
+        {
             *s.raised.entry(window).or_default() += 1;
         }
         power(s, &device)
@@ -1002,7 +1037,9 @@ pub fn start_app(device: DeviceId, pkg: String, label: String) {
         let existing = s
             .windows
             .iter()
-            .find(|(w, shown)| w.device == device && shown.pkg.as_deref() == Some(pkg.as_str()))
+            .find(|(w, shown)| {
+                w.device == device && shown.agent.is_none() && shown.pkg.as_deref() == Some(pkg.as_str())
+            })
             .map(|(w, shown)| (*w, matches!(shown.phase, Phase::Asking | Phase::Showing)));
         if let Some((window, open)) = existing {
             *s.raised.entry(window).or_default() += 1;
@@ -1016,7 +1053,8 @@ pub fn start_app(device: DeviceId, pkg: String, label: String) {
             |(window, _)| window,
         );
         s.reset_screen_off(&device);
-        s.windows.insert(window, Shown { phase: Phase::Asking, app: Some(label), pkg: Some(pkg.clone()) });
+        let shown = Shown { phase: Phase::Asking, app: Some(label), pkg: Some(pkg.clone()), agent: None };
+        s.windows.insert(window, shown);
         Some((window, power(s, &device)))
     });
     let Some((window, (stay_awake, screen_off))) = window else {
@@ -1038,6 +1076,86 @@ pub fn start_app(device: DeviceId, pkg: String, label: String) {
     );
 }
 
+/// Opens one of the phone's apps for an agent, always in a window of its own.
+pub fn start_app_for_agent(device: DeviceId, pkg: String, label: String, agent: AgentUse) -> Window {
+    let window = Window { device, session: NEXT_SESSION.fetch_add(1, Ordering::Relaxed) };
+    let who = MirrorAgent { name: agent.agent.clone(), thread: agent.thread.clone() };
+    let (stay_awake, screen_off) = state(|s| {
+        s.reset_screen_off(&device);
+        let shown =
+            Shown { phase: Phase::Asking, app: Some(label), pkg: Some(pkg.clone()), agent: Some(agent) };
+        s.windows.insert(window, shown);
+        power(s, &device)
+    });
+    let options = app_options(crate::settings::mirror_quality(), on_relay(&device));
+    ffi::video_clear(&window.key());
+    request(
+        window,
+        MirrorStart {
+            audio: false,
+            session: window.session,
+            app: Some(pkg),
+            stay_awake,
+            screen_off,
+            agent: Some(who),
+            ..options
+        },
+    );
+    window
+}
+
+fn with_agent(window: Window, change: impl FnOnce(&mut AgentUse)) {
+    let changed = state(|s| {
+        let Some(agent) = s.windows.get_mut(&window).and_then(|w| w.agent.as_mut()) else { return false };
+        let before = agent.clone();
+        change(agent);
+        *agent != before
+    });
+    if changed {
+        core_host::host().hub.changed(Changes::MIRROR);
+    }
+}
+
+/// The user takes the app an agent uses over, or gives it back.
+pub fn set_yours(window: Window, yours: bool) {
+    with_agent(window, |a| {
+        if yours && !a.yours {
+            a.taken = a.taken.wrapping_add(1);
+        }
+        a.yours = yours;
+    });
+    state(|s| {
+        if yours && s.windows.contains_key(&window) {
+            s.active_window = Some(window);
+        } else if s.active_window == Some(window) {
+            s.active_window = None;
+        }
+    });
+}
+
+/// Shows the app an agent uses in a window of its own, or beside its chat.
+pub fn set_floating(window: Window, floating: bool) {
+    with_agent(window, |a| a.floating = floating);
+}
+
+/// Whether the user has the app `window` shows instead of the agent that
+/// opened it, and how many times they took it over; `None` once it closed or
+/// is no agent's.
+pub fn taken_over(window: &Window) -> Option<(bool, u32)> {
+    state(|s| {
+        let shown = s.windows.get(window)?;
+        match shown.phase {
+            Phase::Ended(_) => None,
+            _ => shown.agent.as_ref().map(|a| (a.yours, a.taken)),
+        }
+    })
+}
+
+/// Whether `window` shows app `pkg`.
+pub fn is_app(window: &Window, pkg: &str) -> bool {
+    state(|s| s.windows.get(window).is_some_and(|w| w.pkg.as_deref() == Some(pkg)))
+}
+
 /// Reopens a mirroring window that ended (the screen or an app window).
 pub fn reopen(window: Window) {
     if window.session == MIRROR_SCREEN {
@@ -1049,6 +1167,8 @@ pub fn reopen(window: Window) {
         let shown = s.windows.get_mut(&window)?;
         let pkg = shown.pkg.clone()?;
         shown.phase = Phase::Asking;
+        // The user's own from here on.
+        shown.agent = None;
         record_recent(s, &window.device, &pkg);
         Some((pkg, power(s, &window.device)))
     });
@@ -1264,6 +1384,13 @@ pub fn on_event(event: &NodeEvent) {
                     tr!("Mirror", "The phone is locked. It takes taps and keys again once it's unlocked."),
                     Duration::from_secs(8),
                 );
+            } else if code == g7link_core::MIRROR_NOTICE_STOPPED {
+                // Stop in the phone's notification: the same as Stop here.
+                let window = Window { device: *device, session: *session };
+                if state(|s| s.windows.get(&window).is_some_and(|w| w.agent.is_some())) {
+                    stop(window);
+                    crate::agents::phone_use::closed(window);
+                }
             }
         }
         NodeEvent::Mirroring { device, session, on: true } => {
@@ -1284,7 +1411,9 @@ pub fn on_event(event: &NodeEvent) {
                     });
                 }
                 let saved = state(|s| {
-                    let pkg = s.windows.get(&window).and_then(|w| w.pkg.as_deref())?;
+                    // An agent's keeps the phone's shape: its taps land where its last picture showed.
+                    let shown = s.windows.get(&window).filter(|w| w.agent.is_none())?;
+                    let pkg = shown.pkg.as_deref()?;
                     s.saved.geometry.get(&format!("{device}/{pkg}")).copied()
                 });
                 if let Some(geom) = saved {
@@ -1581,6 +1710,9 @@ pub fn palette_apps(device: DeviceId) -> Vec<(String, String)> {
 /// The PC's mouse, keyboard, and gamepad on a mirrored screen or app window,
 /// sent in order.
 pub fn input(window: Window, input: g7link_core::MirrorInput) {
+    if state(|s| s.windows.get(&window).is_some_and(Shown::is_agents)) {
+        return;
+    }
     static QUEUE: std::sync::OnceLock<
         tokio::sync::mpsc::UnboundedSender<(Window, g7link_core::MirrorInput)>,
     > = std::sync::OnceLock::new();
@@ -1605,11 +1737,11 @@ pub fn input(window: Window, input: g7link_core::MirrorInput) {
 fn active_or_showing_window() -> Option<Window> {
     state(|s| {
         if let Some(active) = s.active_window
-            && s.windows.get(&active).is_some_and(|w| matches!(w.phase, Phase::Showing))
+            && s.windows.get(&active).is_some_and(Shown::usable)
         {
             return Some(active);
         }
-        s.windows.iter().find(|(_, shown)| matches!(shown.phase, Phase::Showing)).map(|(w, _)| *w)
+        s.windows.iter().find(|(_, shown)| shown.usable()).map(|(w, _)| *w)
     })
 }
 

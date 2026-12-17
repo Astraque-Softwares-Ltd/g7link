@@ -221,10 +221,13 @@ pub fn execute(id: &str) -> Option<PaletteUiAction> {
     }
     if id == "action:setup_walkthrough" {
         let data_dir = &core_host::host().data_dir;
-        let mut settings = Settings::load(data_dir);
-        settings.walkthrough_completed = false;
-        settings.walkthrough_step = 0;
-        let _ = settings.save(data_dir);
+        let restarted = Settings::update(data_dir, |s| {
+            s.walkthrough_completed = false;
+            s.walkthrough_step = 0;
+        });
+        if let Err(e) = restarted {
+            tracing::warn!(error = %e, "can't save settings");
+        }
         core_host::host().hub.changed(Changes::PREFS);
         return Some(PaletteUiAction::OpenWalkthrough);
     }

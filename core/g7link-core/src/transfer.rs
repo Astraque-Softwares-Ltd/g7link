@@ -1789,6 +1789,55 @@ impl Drop for IncomingTurn {
     }
 }
 
+/// The newest transfers that arrived whole. A sender that didn't hear so (its
+/// `files.done` got lost, or took too long) offers the same one again: it's
+/// told, and nothing is saved twice.
+#[derive(Debug, Default)]
+pub(crate) struct Received(std::collections::VecDeque<(DeviceId, String, blake3::Hash)>);
+
+impl Received {
+    const MAX: usize = 512;
+
+    fn add(&mut self, peer: DeviceId, offer: &FilesOffer) {
+        if self.0.len() == Self::MAX {
+            self.0.pop_front();
+        }
+        self.0.push_back((peer, offer.id.clone(), Self::names_and_sizes(offer)));
+    }
+
+    fn has(&self, peer: DeviceId, offer: &FilesOffer) -> bool {
+        self.0.iter().any(|(from, id, files)| {
+            *from == peer && *id == offer.id && *files == Self::names_and_sizes(offer)
+        })
+    }
+
+    /// An `id` names the same files every time; one that doesn't is another transfer.
+    fn names_and_sizes(offer: &FilesOffer) -> blake3::Hash {
+        let mut hasher = blake3::Hasher::new();
+        for file in &offer.files {
+            for part in [file.folder.as_deref().unwrap_or_default(), file.name.as_str()] {
+                hasher.update(&(part.len() as u64).to_le_bytes()).update(part.as_bytes());
+            }
+            hasher.update(&file.size.to_le_bytes());
+        }
+        hasher.finalize()
+    }
+}
+
+/// Answers an offer of files that are already here: nothing to send, done.
+async fn already_received(offer: &FilesOffer, send: &mut SendStream, recv: &mut RecvStream) {
+    let have = offer.files.iter().map(|f| f.size).collect();
+    let Ok(accept) = Envelope::new(files::ACCEPT, &FilesAccept { have }) else { return };
+    if write_frame(send, &accept.to_cbor()).await.is_err() {
+        return;
+    }
+    // The sender ends its side with nothing on it.
+    let _ = tokio::time::timeout(REPLY_TIMEOUT, recv.read_to_end(0)).await;
+    let _ = write_frame(send, &Envelope::empty(files::DONE).to_cbor()).await;
+    let _ = send.finish();
+    let _ = tokio::time::timeout(Duration::from_secs(2), send.stopped()).await;
+}
+
 async fn receive(shared: Arc<Shared>, peer: DeviceId, mut send: SendStream, mut recv: RecvStream) {
     let offer = match tokio::time::timeout(REPLY_TIMEOUT, read_frame(&mut recv)).await {
         Ok(Ok(Some(bytes))) => {
@@ -1809,14 +1858,19 @@ async fn receive(shared: Arc<Shared>, peer: DeviceId, mut send: SendStream, mut 
     } else if !shared.toggle_on(&peer, TOGGLE) {
         return refuse(&mut send, ErrorCode::Denied, "files are off for this device").await;
     }
+    // Before looking at what's on disk: the attempt before this one may still be writing.
+    let turn = shared.incoming_turn(&offer.id).await;
+    let received = shared.received.lock().unwrap_or_else(|e| e.into_inner()).has(peer, &offer);
+    if received {
+        tracing::debug!(id = %offer.id, "offered again after it arrived");
+        return already_received(&offer, &mut send, &mut recv).await;
+    }
     let dir = shared.incoming_dir().join(peer.to_string()).join(&offer.id);
     if let Err(e) = tokio::fs::create_dir_all(&dir).await {
         tracing::warn!(error = %e, "can't store incoming files");
         return refuse(&mut send, ErrorCode::Internal, "can't store files").await;
     }
     let part = |i: usize| dir.join(format!("{i}.part"));
-    // Before looking at what's on disk: the attempt before this one may still be writing.
-    let turn = shared.incoming_turn(&offer.id).await;
     let mut have = Vec::with_capacity(offer.files.len());
     for (i, file) in offer.files.iter().enumerate() {
         let p = part(i);
@@ -1897,6 +1951,7 @@ async fn receive(shared: Arc<Shared>, peer: DeviceId, mut send: SendStream, mut 
         }
         Ok(()) => match store(&shared, &offer, &part, &dir).await {
             Ok(saved) => {
+                shared.received.lock().unwrap_or_else(|e| e.into_inner()).add(peer, &offer);
                 let _ = write_frame(&mut send, &Envelope::empty(files::DONE).to_cbor()).await;
                 let _ = send.finish();
                 // Let the confirmation reach the sender before the stream goes.
@@ -2287,6 +2342,19 @@ fn move_file(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Removes what `peer` had sent only in part: unpaired, it can't resume it.
+pub(crate) async fn forget_incoming(dir: &Path, peer: &DeviceId) {
+    let peer = peer.to_string();
+    for path in [dir.join(&peer), dir.join("storage").join(&peer)] {
+        match tokio::fs::remove_dir_all(&path).await {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                tracing::warn!(%error, "can't remove files an unpaired device sent in part");
+            }
+            _ => {}
+        }
+    }
+}
+
 /// Deletes partly received files nobody resumed in time.
 pub(crate) fn clean_incoming(dir: &Path) {
     let is_stale = |entry: &std::fs::DirEntry| {
@@ -2404,6 +2472,31 @@ mod tests {
     }
 
     #[test]
+    fn a_transfer_that_arrived_is_known_when_its_offered_again() {
+        let (phone, other) = (DeviceId([1; 32]), DeviceId([2; 32]));
+        let offer = |id: &str, name: &str, size: u64| FilesOffer {
+            id: id.into(),
+            files: vec![FileEntry { name: name.into(), size, folder: None, blake3: None }],
+            recording: false,
+            markers: Vec::new(),
+            open_on_arrival: false,
+        };
+        let mut received = Received::default();
+        let photo = offer("one", "photo.jpg", 5);
+        assert!(!received.has(phone, &photo));
+        received.add(phone, &photo);
+        assert!(received.has(phone, &photo));
+        assert!(!received.has(other, &photo), "another device's id says nothing");
+        assert!(!received.has(phone, &offer("two", "photo.jpg", 5)), "the same photo, sent again on purpose");
+        assert!(!received.has(phone, &offer("one", "photo.jpg", 6)));
+        for i in 0..Received::MAX {
+            received.add(phone, &offer(&i.to_string(), "a", 1));
+        }
+        assert_eq!(received.0.len(), Received::MAX);
+        assert!(!received.has(phone, &photo), "the oldest goes first");
+    }
+
+    #[test]
     fn storage_writes_are_swept_one_part_file_at_a_time() {
         let dir = tempfile::tempdir().unwrap();
         let peer = dir.path().join("storage").join("peer");
@@ -2436,6 +2529,26 @@ mod tests {
         std::fs::remove_dir_all(&ls_stale).ok();
         clean_incoming(dir.path());
         assert!(!ls.exists(), "emptied localsend folder goes");
+    }
+
+    #[tokio::test]
+    async fn unpairing_takes_only_that_devices_half_received_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let (gone, kept) = (DeviceId([1; 32]), DeviceId([2; 32]));
+        for peer in [gone, kept] {
+            for folder in
+                [dir.path().join(peer.to_string()), dir.path().join("storage").join(peer.to_string())]
+            {
+                std::fs::create_dir_all(&folder).unwrap();
+                std::fs::write(folder.join("half.part"), b"half").unwrap();
+            }
+        }
+        forget_incoming(dir.path(), &gone).await;
+        assert!(!dir.path().join(gone.to_string()).exists());
+        assert!(!dir.path().join("storage").join(gone.to_string()).exists());
+        assert!(dir.path().join(kept.to_string()).join("half.part").exists());
+        assert!(dir.path().join("storage").join(kept.to_string()).join("half.part").exists());
+        forget_incoming(dir.path(), &gone).await;
     }
 
     fn filetime_backdate_dir(path: &Path, time: std::time::SystemTime) -> std::io::Result<()> {

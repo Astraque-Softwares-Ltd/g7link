@@ -9,7 +9,7 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use serde_json::Value;
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
 use tokio::sync::{mpsc, oneshot};
 
@@ -17,7 +17,7 @@ use crate::api::{
     self, AgentId, AgentInfo, ApprovalKind, AuthKind, Mode, Outcome, Phase, ThreadError, ToolClass,
     ToolStatus,
 };
-use crate::host::env;
+use crate::host::{caller, env};
 use crate::lines::{self, LineRead};
 
 /// The oldest Claude that understands our approval tool's answer.
@@ -97,6 +97,8 @@ pub struct ApprovalSpec {
     pub tool: Option<ToolSpec>,
     /// Denying it stops the turn ([`api::Approval::deny_stops`]).
     pub deny_stops: bool,
+    /// [`api::Approval::phone`].
+    pub phone: Option<api::PhoneTarget>,
 }
 
 impl ApprovalSpec {
@@ -111,6 +113,7 @@ impl ApprovalSpec {
             tool_key,
             tool: Some(tool.clone()),
             deny_stops: false,
+            phone: None,
         }
     }
 }
@@ -389,7 +392,7 @@ pub enum QuestionReply {
 pub enum AgentEvent {
     Step(Step),
     Approval {
-        spec: ApprovalSpec,
+        spec: Box<ApprovalSpec>,
         reply: oneshot::Sender<Answer>,
     },
     /// The agent asks the user (Codex's `item/tool/requestUserInput`).
@@ -707,6 +710,8 @@ pub struct AgentProcess {
     pub child: Child,
     pub stdin: Option<ChildStdin>,
     stderr_tail: Option<tokio::task::JoinHandle<String>>,
+    /// What it starts can't connect to this host as G7 Link.
+    _known: caller::Agent,
 }
 
 impl AgentProcess {
@@ -728,6 +733,7 @@ impl AgentProcess {
             .process_group(0)
             .kill_on_drop(true)
             .spawn()?;
+        let known = caller::Agent::started(child.id());
         let stdin = child.stdin.take();
         let stdout = child.stdout.take().ok_or_else(|| std::io::Error::other("no stdout"))?;
         let stderr = child.stderr.take();
@@ -750,22 +756,8 @@ impl AgentProcess {
                 }
             }
         });
-        let stderr_tail = stderr.map(|stderr| {
-            tokio::spawn(async move {
-                let mut reader = BufReader::new(stderr);
-                let mut tail = String::new();
-                let mut line = String::new();
-                while reader.read_line(&mut line).await.is_ok_and(|n| n > 0) {
-                    tail.push_str(&line);
-                    line.clear();
-                    if tail.len() > STDERR_TAIL * 2 {
-                        tail = api::tail(&tail, STDERR_TAIL).to_owned();
-                    }
-                }
-                api::tail(&tail, STDERR_TAIL).to_owned()
-            })
-        });
-        Ok((Self { child, stdin, stderr_tail }, rx))
+        let stderr_tail = stderr.map(|stderr| tokio::spawn(read_tail(stderr)));
+        Ok((Self { child, stdin, stderr_tail, _known: known }, rx))
     }
 
     /// Writes one line to stdin. `false` when stdin is closed or broken.
@@ -811,7 +803,7 @@ impl AgentProcess {
                 }
             }
         };
-        // Children it left in its group go with it.
+        // A program it left running (a dev server it was asked for) stays.
         if let Some(tail) = self.stderr_tail.take()
             && let Ok(Ok(tail)) = tokio::time::timeout(Duration::from_millis(500), tail).await
             && !tail.is_empty()
@@ -821,6 +813,22 @@ impl AgentProcess {
         }
         status.and_then(|s| s.code())
     }
+}
+
+/// The last [`STDERR_TAIL`] bytes of `stderr`, read to its end whatever is in
+/// it: an agent whose errors nobody reads would stop.
+async fn read_tail(mut stderr: impl AsyncRead + Unpin) -> String {
+    let mut tail = Vec::new();
+    let mut chunk = vec![0; STDERR_TAIL];
+    loop {
+        match stderr.read(&mut chunk).await {
+            Ok(0) | Err(_) => break,
+            Ok(read) => tail.extend_from_slice(&chunk[..read]),
+        }
+        let extra = tail.len().saturating_sub(STDERR_TAIL);
+        tail.drain(..extra);
+    }
+    api::tail(&String::from_utf8_lossy(&tail), STDERR_TAIL).to_owned()
 }
 
 /// What a driver wants done after it handled something.
@@ -958,7 +966,7 @@ async fn apply(
     }
     for (id, spec) in out.approvals.drain(..) {
         let (tx, rx) = oneshot::channel();
-        emit(AgentEvent::Approval { spec, reply: tx });
+        emit(AgentEvent::Approval { spec: Box::new(spec), reply: tx });
         let answers = answers.clone();
         tokio::spawn(async move {
             let answer = rx.await.unwrap_or(Answer::Deny(DenyReason::Cancelled));
@@ -1053,6 +1061,19 @@ pub fn file_diff(path: &str, kind: &str, move_path: Option<&str>, body: &str) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn an_odd_byte_doesnt_end_an_agents_errors() {
+        let mut said = b"caf\xe9 is closed\n".to_vec();
+        said.extend(b"then it failed\n");
+        assert_eq!(read_tail(said.as_slice()).await, "caf\u{fffd} is closed\nthen it failed\n");
+
+        let mut long = vec![b'a'; STDERR_TAIL * 3];
+        long.extend(b"the end");
+        let tail = read_tail(long.as_slice()).await;
+        assert_eq!(tail.len(), STDERR_TAIL);
+        assert!(tail.ends_with("the end"));
+    }
 
     #[test]
     fn file_changes_as_git_diffs() {

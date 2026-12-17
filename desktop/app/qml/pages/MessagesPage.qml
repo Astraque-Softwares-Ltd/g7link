@@ -166,10 +166,10 @@ Item {
         return date.toLocaleDateString(locale, pattern)
     }
 
-    // Text as HTML with its web links clickable.
+    // Text as HTML with its web links clickable. A link ends at a quote, which no address has.
     function linkified(text) {
         const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")
-        return escaped.replace(/\b(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1">$1</a>')
+        return escaped.replace(/\b(https?:\/\/[^\s<"]+[^\s<.,;:!?)\]'"])/g, '<a href="$1">$1</a>')
     }
 
     // How many texts a message takes (GSM letters: 160 in one, 153 each

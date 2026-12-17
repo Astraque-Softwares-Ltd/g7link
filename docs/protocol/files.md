@@ -110,6 +110,10 @@ else (a reset, a closed connection, a missing `done`) means it didn't.
   equals `size` and `blake3` is present, the receiver verifies its digest
   before reporting `have[i] = size`, reporting `0` on mismatch so the file is
   re-sent). A sender **MUST** use a new `id` if any file changed in between.
+- A transfer the receiver already stored can be offered again: its `files.done`
+  got lost, or came too late. The receiver remembers the last 512 it stored,
+  and answers with every `have` at its `size`, then `files.done`. It stores
+  nothing a second time.
 
 ## 4. Receiving safely
 

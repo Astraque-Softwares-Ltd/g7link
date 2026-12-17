@@ -22,6 +22,8 @@ Item {
     // The composer has words in it.
     property bool composerHasText: false
     property bool busy: false
+    // It just took another's place: Allow waits a moment.
+    property bool settling: false
     // Date.now(), ticking.
     property real now: Date.now()
 
@@ -35,7 +37,10 @@ Item {
     readonly property bool denyStops: ask.deny_stops === true
     readonly property bool isCommand: (ask.command || "").length > 0
     readonly property bool isDiff: (ask.diffDoc || "").length > 0
-    readonly property string title: ask.kind === "command" ? qsTr("%1 wants to run a command").arg(agentName)
+    // The app on a phone it asks to use.
+    readonly property var phone: ask.phone || null
+    readonly property string title: phone ? qsTr("%1 wants to use %2 on %3").arg(agentName).arg(phone.app).arg(phone.device)
+        : ask.kind === "command" ? qsTr("%1 wants to run a command").arg(agentName)
         : ask.kind === "edit" ? qsTr("%1 wants to change %2").arg(agentName).arg(ask.path || ask.title || "")
         : (ask.title || "")
     // "Claude says:" in semibold, then the reason as written: escaped, never
@@ -60,7 +65,7 @@ Item {
     readonly property var overflowActions: [
         { label: ask.kind === "command" ? qsTr("Always allow this exact command in this thread")
                                         : qsTr("Always allow edits in this thread"),
-          icon: Icons.shield, enabled: alwaysOffered && !held && !busy, run: () => dock.allowThread() },
+          icon: Icons.shield, enabled: alwaysOffered && !held && !busy && !settling, run: () => dock.allowThread() },
         { label: qsTr("Stop"), icon: Icons.stopSquare, tint: Theme.tintRed, run: () => dock.stop() }
     ].filter((a) => a.enabled !== false)
 
@@ -69,13 +74,14 @@ Item {
     implicitHeight: card.implicitHeight
     // The least the page may give it: the title, the buttons and a few lines
     // between, however short the window.
-    readonly property real floorHeight: header.height + buttons.height + 38 + 60
+    readonly property real floorHeight: header.height + buttons.height + cutHeight + 38 + 60
+    readonly property real cutHeight: cutNote.visible ? cutNote.height + 8 : 0
 
     Rectangle {
         id: card
         width: parent.width
         height: parent.height
-        implicitHeight: header.height + scroll.contentHeight + buttons.height + 38
+        implicitHeight: header.height + scroll.contentHeight + dock.cutHeight + buttons.height + 38
         radius: Theme.radiusMd
         color: Theme.surfaceContainerLow
         border.width: 1
@@ -93,7 +99,7 @@ Item {
                 y: 3
                 width: 16
                 height: 16
-                path: dock.ask.kind === "edit" ? Icons.edit : Icons.terminal
+                path: dock.phone ? Icons.phone : dock.ask.kind === "edit" ? Icons.edit : Icons.terminal
                 color: AgentPalette.needsYou
             }
             Txt {
@@ -105,7 +111,6 @@ Item {
                 text: dock.title
                 weight: 600
                 wrapMode: Text.WordWrap
-                elide: Text.ElideNone
                 maximumLineCount: 2
             }
             Txt {
@@ -140,7 +145,7 @@ Item {
             x: 12
             anchors.top: header.bottom
             anchors.topMargin: 8
-            anchors.bottom: buttons.top
+            anchors.bottom: cutNote.top
             anchors.bottomMargin: 10
             width: parent.width - 24
             contentHeight: content.height
@@ -170,6 +175,17 @@ Item {
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
                     }
+                }
+                // What saying yes means.
+                Txt {
+                    objectName: "phone"
+                    visible: dock.phone !== null
+                    width: parent.width
+                    text: dock.phone ? qsTr("It can see and use only %1 and read its log, until this thread ends. Pictures of %1 go to %2.")
+                                       .arg(dock.phone.app).arg(dock.phone.maker || dock.agentName) : ""
+                    muted: true
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
                 }
                 Rectangle {
                     objectName: "request"
@@ -220,14 +236,6 @@ Item {
                         }
                     }
                 }
-                Txt {
-                    visible: dock.ask.truncated === true
-                    width: parent.width
-                    text: qsTr("It's too long to show in full here.")
-                    role: "bodySmall"
-                    muted: true
-                    wrapMode: Text.WordWrap
-                }
             }
         }
         G7ScrollBar {
@@ -235,6 +243,24 @@ Item {
             anchors.top: scroll.top
             anchors.bottom: scroll.bottom
             anchors.right: scroll.right
+        }
+
+        // Not everything it asks for is above: said by the buttons, where
+        // it's seen however far the request is scrolled.
+        Txt {
+            id: cutNote
+            objectName: "cutNote"
+            visible: dock.ask.truncated === true
+            x: 12
+            anchors.bottom: buttons.top
+            anchors.bottomMargin: visible ? 8 : 0
+            width: parent.width - 24
+            height: visible ? implicitHeight : 0
+            text: qsTr("It's too long to show in full here.")
+            role: "bodySmall"
+            color: AgentPalette.needsYou
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
         }
 
         // Deny then Allow; a held request says why its buttons wait.
@@ -262,7 +288,7 @@ Item {
                     variant: dock.composerHasText ? "outline" : "fill"
                     size: "sm"
                     text: qsTr("Allow")
-                    enabled: !dock.held && !dock.busy
+                    enabled: !dock.held && !dock.busy && !dock.settling
                     onClicked: dock.allow()
                 }
                 Keycap {

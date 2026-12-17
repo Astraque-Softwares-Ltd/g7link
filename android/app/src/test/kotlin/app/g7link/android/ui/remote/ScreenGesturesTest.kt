@@ -307,4 +307,16 @@ class ScreenGesturesTest {
         assertEquals(emptyList<String>(), sent.sent)
         assertEquals("it still shows the controls", 1, sent.taps)
     }
+
+    @Test
+    fun aDragCutShortLetsGoOfTheButton() {
+        val (gestures, sent) = screen()
+        gestures.down(0, 50f, 60f, zoomed = false)
+        sent.holdPasses()
+        gestures.one(500, 90f, 60f, dx = 40f)
+        gestures.cancel()
+        assertEquals(listOf("left down", "dragging true", "left up", "dragging false"), sent.buttons)
+        gestures.cancel()
+        assertEquals("once only", 4, sent.buttons.size)
+    }
 }

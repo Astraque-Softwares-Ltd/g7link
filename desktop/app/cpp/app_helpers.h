@@ -60,7 +60,8 @@ rust::Vec<rust::String> system_ui_languages();
 rust::String translate(rust::Str context, rust::Str text);
 
 // Decodes image bytes (PNG, JPEG, WebP, BMP, etc.) into width, height and ARGB32 bytes.
-std::unique_ptr<std::vector<uint8_t>> decode_image(rust::Slice<const uint8_t> bytes);
+// With `cover` above 0, a larger picture comes scaled down until its shorter side is `cover`.
+std::unique_ptr<std::vector<uint8_t>> decode_image(rust::Slice<const uint8_t> bytes, uint32_t cover);
 // Image bytes as a compressed PNG, decoded once; empty when they don't decode.
 // `pixels` gets the ARGB32 bytes decode_image gives for that PNG.
 std::unique_ptr<std::vector<uint8_t>> encode_png(rust::Slice<const uint8_t> bytes, bool fast,

@@ -909,7 +909,8 @@ async fn hello_says_what_the_host_offers() {
             cap::BESIDE,
             cap::SCRIPTS,
             cap::PR_DETAIL,
-            cap::MOVE
+            cap::MOVE,
+            cap::PHONE_USE,
         ]
     );
     let too_many = HelloParams::new(ClientKind::Test, &["x"; MAX_CAPS + 1]);

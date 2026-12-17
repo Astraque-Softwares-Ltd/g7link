@@ -31,8 +31,11 @@ pub mod qobject {
         #[qml_singleton]
         /// The windows, as JSON: `[{ key, device, session, name, title,
         /// phase ("asking", "showing", "ended"), reason, canControl, sound,
-        /// app, raised }]` (`raised` goes up each time an open window is
-        /// asked for again, and the window then comes to the front).
+        /// app, raised, agent, thread, yours, floating }]` (`raised` goes up
+        /// each time an open window is asked for again, and the window then
+        /// comes to the front). `agent` ("Claude") uses the app for its
+        /// `thread`: it shows beside that chat unless `floating`, and the PC's
+        /// input goes to it only once it's `yours`.
         #[qproperty(QString, windows)]
         /// The user turned the phones' sound off on this PC.
         #[qproperty(bool, muted)]
@@ -77,6 +80,14 @@ pub mod qobject {
         /// Closes a window, ending its mirroring.
         #[qinvokable]
         fn stop(self: &Mirror, key: &QString);
+        /// The user takes over the app an agent uses, or gives it back.
+        #[qinvokable]
+        #[cxx_name = "setYours"]
+        fn set_yours(self: &Mirror, key: &QString, yours: bool);
+        /// Shows the app an agent uses in a window of its own, or beside its chat.
+        #[qinvokable]
+        #[cxx_name = "setFloating"]
+        fn set_floating(self: &Mirror, key: &QString, floating: bool);
         /// Resizes an app window's display on the phone.
         #[qinvokable]
         fn resize(self: &Mirror, key: &QString, width: u32, height: u32);
@@ -222,13 +233,11 @@ impl cxx_qt::Initialize for qobject::Mirror {
     fn initialize(self: Pin<&mut Self>) {
         super::subscribe(
             self.qt_thread(),
-            Changes::MIRROR
-                | Changes::CAPABILITIES
-                | Changes::DEVICES
-                | Changes::NOTIFICATIONS
-                | Changes::HISTORY,
+            Changes::MIRROR | Changes::CAPABILITIES | Changes::DEVICES,
             Self::refresh,
         );
+        // The recent apps are also those with notifications.
+        super::subscribe(self.qt_thread(), Changes::NOTIFICATIONS | Changes::HISTORY, Self::refresh_apps);
     }
 }
 
@@ -265,6 +274,7 @@ impl qobject::Mirror {
                     .as_deref()
                     .map(crate::icons::file_url)
                     .unwrap_or_default();
+                let agent = shown.agent;
                 let geom = (!pkg.is_empty()).then(|| mirror::geometry(&window.device, &pkg)).flatten();
                 serde_json::json!({
                     "key": window.key(),
@@ -275,9 +285,13 @@ impl qobject::Mirror {
                     "pkg": pkg,
                     "icon": icon,
                     "app": shown.app.is_some(),
+                    "agent": agent.as_ref().map(|a| a.agent.as_str()).unwrap_or_default(),
+                    "thread": agent.as_ref().map(|a| a.thread.as_str()).unwrap_or_default(),
+                    "yours": agent.as_ref().is_some_and(|a| a.yours),
+                    "floating": agent.as_ref().is_some_and(|a| a.floating),
                     "phase": phase,
                     "reason": reason,
-                    "canControl": control,
+                    "canControl": control && agent.as_ref().is_none_or(|a| a.yours),
                     // An app window has the phone's sound while it plays here (#121).
                     "sound": if window.session == MIRROR_SCREEN {
                         mirror::has_sound(&window.device)
@@ -325,7 +339,10 @@ impl qobject::Mirror {
         if self.adb_pairing.to_string() != pairing {
             self.as_mut().set_adb_pairing(QString::from(&pairing));
         }
+        self.refresh_apps();
+    }
 
+    fn refresh_apps(mut self: Pin<&mut Self>) {
         let Some(device) = super::parse_device(&self.apps_device) else { return };
         let (state, apps, error) = match mirror::apps(&device) {
             None => ("", Vec::new(), String::new()),
@@ -409,7 +426,24 @@ impl qobject::Mirror {
 
     pub fn stop(&self, key: &QString) {
         if let Some(window) = Window::parse(&String::from(key)) {
+            // One that closed by itself isn't the user stopping the agent.
+            let ended = matches!(mirror::phase(&window), Some(Phase::Ended(_)));
             mirror::stop(window);
+            if !ended {
+                crate::agents::phone_use::closed(window);
+            }
+        }
+    }
+
+    pub fn set_yours(&self, key: &QString, yours: bool) {
+        if let Some(window) = Window::parse(&String::from(key)) {
+            mirror::set_yours(window, yours);
+        }
+    }
+
+    pub fn set_floating(&self, key: &QString, floating: bool) {
+        if let Some(window) = Window::parse(&String::from(key)) {
+            mirror::set_floating(window, floating);
         }
     }
 

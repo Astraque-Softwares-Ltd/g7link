@@ -38,6 +38,8 @@ QtObject {
     }
     function stop(key) { note("stop", [key]) }
     function reopen(key) { note("reopen", [key]) }
+    function setYours(key, yours) { note("setYours", [key, yours]) }
+    function setFloating(key, floating) { note("setFloating", [key, floating]) }
     function syncClipboardOnFocus(key) {}
     function enterWindow(key) {}
     function leaveWindow() {}
@@ -45,7 +47,7 @@ QtObject {
     function press(key, name) { note("press", [key, name]) }
     function touch(key, action, x, y) { note("touch", [key, action]) }
     function scroll(key, x, y, dx, dy) {}
-    function text(key, text) {}
+    function text(key, text) { note("text", [key, text]) }
     function paste(key) {}
     function dropFiles(urls) {}
     function toggleSound() {}

@@ -14,9 +14,12 @@ use std::{
     time::Duration,
 };
 
+use g7link_core::instance::socket_path;
+
 const LOCK_FILE: &str = "instance.lock";
-const SOCKET_FILE: &str = "instance.sock";
-const MAX_SUN_PATH_LEN: usize = 100;
+/// What another launch says: requests wait, or just show the window.
+const WAKE: &str = "WAKE";
+const SHOW: &str = "SHOW";
 
 const LOCK_EX: i32 = 2;
 const LOCK_NB: i32 = 4;
@@ -45,36 +48,6 @@ pub enum Instance {
 
 fn lock_path(data_dir: &Path) -> PathBuf {
     data_dir.join(LOCK_FILE)
-}
-
-fn fnv1a_64(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3))
-}
-
-fn socket_path(data_dir: &Path) -> PathBuf {
-    use std::os::unix::ffi::OsStrExt;
-    use std::os::unix::fs::{DirBuilderExt, MetadataExt};
-
-    let direct = data_dir.join(SOCKET_FILE);
-    if direct.as_os_str().as_bytes().len() <= MAX_SUN_PATH_LEN {
-        return direct;
-    }
-    let canonical = fs::canonicalize(data_dir).unwrap_or_else(|_| data_dir.to_path_buf());
-    let hash = fnv1a_64(canonical.as_os_str().as_bytes());
-    let uid = unsafe { libc::geteuid() };
-    let base = std::env::var_os("XDG_RUNTIME_DIR")
-        .map(PathBuf::from)
-        .filter(|p| p.as_os_str().as_bytes().len() <= 64)
-        .unwrap_or_else(std::env::temp_dir);
-    let dir = base.join(format!("nl-{uid}-{hash:016x}"));
-    let _ = fs::DirBuilder::new().recursive(true).mode(0o700).create(&dir);
-    if let Ok(meta) = fs::symlink_metadata(&dir)
-        && !meta.file_type().is_symlink()
-        && meta.uid() == uid
-    {
-        return dir.join(SOCKET_FILE);
-    }
-    direct
 }
 
 /// Acquires the single-instance lock for `data_dir`, or reports that another
@@ -122,7 +95,8 @@ pub fn acquire(data_dir: &Path) -> io::Result<Instance> {
 
 /// Signals the running primary instance for `data_dir` to wake up and drain queued requests,
 /// forwarding any Wayland/X11 activation token (`XDG_ACTIVATION_TOKEN` / `DESKTOP_STARTUP_ID`).
-pub fn wake(data_dir: &Path) {
+/// `show` asks for the window even if no request waits (it couldn't be left).
+pub fn wake(data_dir: &Path, show: bool) {
     let sock_path = socket_path(data_dir);
     if let Ok(mut stream) = UnixStream::connect(sock_path) {
         let _ = stream.set_write_timeout(Some(Duration::from_millis(250)));
@@ -130,19 +104,22 @@ pub fn wake(data_dir: &Path) {
             .ok()
             .filter(|s| !s.trim().is_empty())
             .or_else(|| std::env::var("DESKTOP_STARTUP_ID").ok().filter(|s| !s.trim().is_empty()));
+        let word = if show { SHOW } else { WAKE };
         if let Some(tok) = token {
             let clean: String = tok.chars().filter(|&c| c != '\n' && c != '\r').take(256).collect();
-            let _ = writeln!(stream, "WAKE {clean}");
+            let _ = writeln!(stream, "{word} {clean}");
         } else {
-            let _ = stream.write_all(b"WAKE\n");
+            let _ = writeln!(stream, "{word}");
         }
         let _ = stream.flush();
     }
 }
 
 impl PrimaryInstance {
-    /// Calls `on_activate` on a background thread each time a secondary instance wakes us.
-    pub fn watch(&'static self, on_activate: impl Fn() + Send + 'static) {
+    /// Calls `on_activate` on a background thread each time another launch or
+    /// the CLI wakes us, with whether it asked for the window. The CLI also
+    /// connects only to see that we run, and says nothing.
+    pub fn watch(&'static self, on_activate: impl Fn(bool) + Send + 'static) {
         let Some(listener) = self.listener.lock().unwrap_or_else(|e| e.into_inner()).take() else {
             return;
         };
@@ -152,19 +129,19 @@ impl PrimaryInstance {
                     Ok(mut conn) => {
                         let _ = conn.set_read_timeout(Some(Duration::from_millis(250)));
                         let mut buf = [0u8; 320];
+                        let mut show = false;
                         if let Ok(n) = conn.read(&mut buf)
                             && n > 0
                             && let Ok(line) = std::str::from_utf8(&buf[..n])
                         {
-                            let trimmed = line.trim();
-                            if let Some(token) = trimmed.strip_prefix("WAKE ") {
-                                let token = token.trim();
-                                if !token.is_empty() {
-                                    crate::bridge::native::ffi::linux_set_activation_token(token);
-                                }
+                            let (word, token) = line.trim().split_once(' ').unwrap_or((line.trim(), ""));
+                            show = word == SHOW;
+                            let token = token.trim();
+                            if (show || word == WAKE) && !token.is_empty() {
+                                crate::bridge::native::ffi::linux_set_activation_token(token);
                             }
                         }
-                        on_activate();
+                        on_activate(show);
                     }
                     Err(e) => {
                         if matches!(
@@ -214,11 +191,16 @@ mod tests {
 
         let (tx, rx) = mpsc::channel();
         let tx = Arc::new(Mutex::new(tx));
-        primary.watch(move || {
-            let _ = tx.lock().unwrap().send(());
+        primary.watch(move |show| {
+            let _ = tx.lock().unwrap().send(show);
         });
 
-        wake(dir.path());
-        rx.recv_timeout(Duration::from_secs(2)).expect("primary woken");
+        wake(dir.path(), false);
+        assert!(!rx.recv_timeout(Duration::from_secs(2)).expect("primary woken"));
+        wake(dir.path(), true);
+        assert!(rx.recv_timeout(Duration::from_secs(2)).expect("primary woken"));
+        // The CLI looking whether we run.
+        drop(UnixStream::connect(socket_path(dir.path())).unwrap());
+        assert!(!rx.recv_timeout(Duration::from_secs(2)).expect("primary woken"));
     }
 }

@@ -892,8 +892,8 @@ fn decode_bmp(bytes: &[u8]) -> Option<Bitmap> {
 }
 
 /// `QImage` decodes to ARGB32, which is BGRA in memory on little-endian CPUs.
-fn decode_with_qt(bytes: &[u8]) -> Option<Bitmap> {
-    let decoded = crate::bridge::native::ffi::decode_image(bytes);
+fn decode_with_qt(bytes: &[u8], cover: u32) -> Option<Bitmap> {
+    let decoded = crate::bridge::native::ffi::decode_image(bytes, cover);
     let out = decoded.as_ref()?.as_slice();
     let width = u32::from_le_bytes(out.get(0..4)?.try_into().ok()?);
     let height = u32::from_le_bytes(out.get(4..8)?.try_into().ok()?);
@@ -1003,7 +1003,7 @@ pub fn decode(bytes: &[u8]) -> Result<Bitmap> {
     // Compressed PNGs (nearly all), progressive JPEGs, WebP and GIF: Qt's
     // decoders and the image format plugins every package ships. ffmpeg is
     // optional, so it's only the last resort.
-    if let Some(bmp) = decode_with_qt(bytes) {
+    if let Some(bmp) = decode_with_qt(bytes, 0) {
         return Ok(bmp);
     }
     if let Some(bmp) = decode_with_ffmpeg(bytes) {
@@ -1012,7 +1012,12 @@ pub fn decode(bytes: &[u8]) -> Result<Bitmap> {
     Err(Error::new(ErrorKind::InvalidData, "unsupported or corrupt image data"))
 }
 
-/// Scales down (never up) so neither side exceeds `max`, averaging covered pixels.
+/// `bytes` for a thumbnail of `side` pixels: a large photo is scaled as it's
+/// read, down to a shorter side of `side`, instead of held whole.
+pub fn decode_small(bytes: &[u8], side: u32) -> Result<Bitmap> {
+    decode_with_qt(bytes, side).map_or_else(|| decode(bytes), Ok)
+}
+
 /// The largest square from the middle of `bitmap`, for a slot that is always
 /// square: cut down to fit, never squeezed.
 pub fn crop_square(bitmap: &Bitmap) -> Bitmap {
@@ -1026,6 +1031,7 @@ pub fn crop_square(bitmap: &Bitmap) -> Bitmap {
     Bitmap { width: side, height: side, bgra }
 }
 
+/// Scales down (never up) so neither side exceeds `max`, averaging covered pixels.
 pub fn scale_to(bitmap: &Bitmap, max: u32) -> Bitmap {
     let longest = bitmap.width.max(bitmap.height);
     if longest <= max || max == 0 || bitmap.width == 0 || bitmap.height == 0 {
@@ -1171,6 +1177,15 @@ mod tests {
     }
 
     #[test]
+    fn a_thumbnail_is_made_from_a_picture_scaled_as_its_read() {
+        let png = encode_png(&sample_bitmap(40, 20)).unwrap();
+        let small = decode_small(&png, 10).unwrap();
+        assert_eq!((small.width, small.height), (20, 10), "covers a square of that side");
+        let same = decode_small(&png, 30).unwrap();
+        assert_eq!((same.width, same.height), (40, 20), "never enlarged");
+    }
+
+    #[test]
     fn a_jpeg_claiming_a_huge_size_is_refused_before_allocating() {
         assert!(fits(10_000, 10_000));
         assert!(!fits(10_001, 10_000));
@@ -1201,7 +1216,7 @@ mod tests {
             0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
         ];
         assert!(decode_stored_png(&PNG).is_none(), "the test image must need a real inflater");
-        let decoded = decode_with_qt(&PNG).expect("Qt decodes a compressed PNG");
+        let decoded = decode_with_qt(&PNG, 0).expect("Qt decodes a compressed PNG");
         assert_eq!((decoded.width, decoded.height), (3, 2));
         // BGRA: red, then the half-transparent blue pixel.
         assert_eq!(&decoded.bgra[0..4], &[0, 0, 255, 255]);

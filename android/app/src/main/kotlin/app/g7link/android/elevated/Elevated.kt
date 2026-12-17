@@ -71,6 +71,7 @@ object Elevated {
     enum class Reason { WrongCode, NoPairingDialog, NotPaired, RootDenied, ShizukuNotRunning, ShizukuDenied, ShizukuRoot, Other }
 
     private const val TAG = "Elevated"
+    private const val LOG_TIMEOUT_MS = 10_000
     private const val PREFS = "elevated"
     private const val PAIRED = "paired"
     /**
@@ -255,6 +256,11 @@ object Elevated {
         scope.launch { if (running) pauseIfUntrusted() else start() }
     }
 
+    /** The user opened G7 Link: what waits for its next try, perhaps minutes away, tries now. */
+    fun onAppOpened() {
+        if (!running && retryJob != null) onNetworkChanged()
+    }
+
     /** Whether Wireless debugging is on in Developer options, as far as G7 Link knows ([DebuggingSettings]). */
     fun wirelessDebuggingOn(): Boolean = DebuggingSettings.isOn(context, DebuggingSettings.Setting.Wireless) == true
 
@@ -424,18 +430,28 @@ object Elevated {
         start()
     }
 
+    /** The port [connectOverLoopback] took for Wireless debugging last. */
+    private var loopbackPort: Int? = null
+
     /**
      * Connects to wireless debugging found on 127.0.0.1 (Android 17 and later,
      * see [LoopbackAdb], and earlier when mDNS finds nothing), waiting a moment
      * for it to start listening.
      */
     private suspend fun connectOverLoopback(adb: Connection): Boolean {
+        loopbackPort = null
         val deadline = System.currentTimeMillis() + CONNECT_MS
+        var wait = LOOPBACK_RETRY_MS
         while (true) {
             val port = LoopbackAdb.connectPort(LoopbackAdb.openPorts())
-            if (port != null) return adb.connect(LoopbackAdb.HOST, port)
+            if (port != null) {
+                loopbackPort = port
+                return adb.connect(LoopbackAdb.HOST, port)
+            }
             if (System.currentTimeMillis() >= deadline) return false
-            delay(LOOPBACK_RETRY_MS)
+            // Each look tries every port on the phone: often at first, then less.
+            delay(wait)
+            wait = (wait * 2).coerceAtMost(LOOPBACK_RETRY_MAX_MS)
         }
     }
 
@@ -569,6 +585,8 @@ object Elevated {
             }
             runCatching { launch(adb) }.onFailure {
                 Log.w(TAG, "the input helper didn't start", it)
+                // Perhaps not Wireless debugging at all: the next attempt tries any other port first.
+                loopbackPort?.let(LoopbackAdb::doubt)
                 stopLocked()
                 discardConnection()
                 _state.value = State.Failed(Reason.Other)
@@ -753,6 +771,7 @@ object Elevated {
             runCatching { output.lineSequence().forEach { line -> Log.d(TAG, "helper: $line") } }
             if (shell === stream) {
                 input = null
+                helper = null
                 runCatching { socket?.close() }
                 if (_state.value == State.Running) _state.value = if (isSetUp()) State.Waiting else State.NotSetUp
                 onChange()
@@ -761,7 +780,9 @@ object Elevated {
         }.start()
     }
 
+    /** Connects to the helper on [port], once it proved it runs as the shell ([HelperProof]). */
     private fun connectSocketLocked(port: Int, token: String) {
+        check(HelperProof.await(port, token, PROOF_MS)) { "what listens on port $port didn't prove it is the helper" }
         helper = port to token
         val local = java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).apply { tcpNoDelay = true }
         socket = local
@@ -801,6 +822,7 @@ object Elevated {
             }
             if (socket === local) {
                 input = null
+                helper = null
                 shizukuActive = false
                 runCatching { local.close() }
                 if (_state.value == State.Running) _state.value = if (isSetUp()) State.Waiting else State.NotSetUp
@@ -828,7 +850,8 @@ object Elevated {
         }
     }
 
-    internal fun isAllowedAttachSenderUid(uid: Int): Boolean =
+    /** Whether [uid] is the shell (or root), which no app can run as. */
+    internal fun isShell(uid: Int): Boolean =
         uid == android.os.Process.SHELL_UID || uid == android.os.Process.ROOT_UID
 
     /** Attaches to an [InputServer] started directly from `adb shell`. */
@@ -847,8 +870,9 @@ object Elevated {
     /** Receives the loopback port and token from an [InputServer] started via `adb shell`. */
     class AttachReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // Android 14+ may say who sent this. Where it doesn't, the helper's proof decides.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                if (!isAllowedAttachSenderUid(sentFromUid)) return
+                if (sentFromUid != android.os.Process.INVALID_UID && !isShell(sentFromUid)) return
             }
             val port = intent.getIntExtra("port", 0)
             val token = intent.getStringExtra("token").orEmpty()
@@ -1241,6 +1265,7 @@ object Elevated {
      * [width] × [height] pixels at [dpi], and streams it on the returned
      * connection (packets as [AppDisplay] writes them). Null when Elevated
      * isn't running. Write "K\n" for a keyframe; close it to close the window.
+     * With [agent], it also takes an agent's actions ([AgentScreen]).
      */
     fun openApp(
         pkg: String,
@@ -1250,6 +1275,7 @@ object Elevated {
         bitrate: Int,
         fps: Int,
         codec: String = "h264",
+        agent: Boolean = false,
     ): java.net.Socket? {
         if (!PACKAGE.matches(pkg)) return null
         val (port, token) = helper ?: return null
@@ -1257,10 +1283,42 @@ object Elevated {
             java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).apply {
                 tcpNoDelay = true
                 val out = OutputStreamWriter(getOutputStream(), Charsets.UTF_8)
-                out.write("$token\nV $width $height $dpi $bitrate $fps $pkg $codec\n")
+                out.write("$token\nV $width $height $dpi $bitrate $fps $pkg $codec${if (agent) " agent" else ""}\n")
                 out.flush()
             }
         }.onFailure { Log.w(TAG, "can't open an app window", it) }.getOrNull()
+    }
+
+    /**
+     * The newest lines the app with [uid] logged itself, at most [maxBytes] of
+     * them. Null when Elevated isn't running or Android doesn't say (blocking).
+     */
+    fun appLog(uid: Int, maxBytes: Int): String? {
+        val (port, token) = helper ?: return null
+        return runCatching {
+            java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).use { socket ->
+                socket.soTimeout = LOG_TIMEOUT_MS
+                socket.getOutputStream().apply {
+                    write("$token\nL $uid\n".toByteArray())
+                    flush()
+                }
+                // The end is the newest, so only that much is kept.
+                val kept = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val read = socket.getInputStream().read(buffer)
+                    if (read < 0) break
+                    kept.write(buffer, 0, read)
+                    if (kept.size() > maxBytes * 4) {
+                        val all = kept.toByteArray()
+                        kept.reset()
+                        kept.write(all, all.size - maxBytes, maxBytes)
+                    }
+                }
+                val all = kept.toByteArray()
+                String(all, (all.size - maxBytes).coerceAtLeast(0), all.size.coerceAtMost(maxBytes), Charsets.UTF_8)
+            }
+        }.onFailure { Log.w(TAG, "can't read an app's log", it) }.getOrNull()
     }
 
     /**
@@ -1360,12 +1418,15 @@ object Elevated {
     private const val ADBD_STOP_MS = 1_000L
     private const val DISCOVERY_MS = 10_000L
     private const val LOOPBACK_RETRY_MS = 700L
+    private const val LOOPBACK_RETRY_MAX_MS = 3_000L
     private const val PAIR_MS = 6_000L
     private const val CONNECT_MS = 10_000L
+    /** How long the helper's proof may take after it said "ready"; it is usually there before. */
+    private const val PROOF_MS = 10_000L
     /** How long a `su` command may take; the first one waits for the root manager's prompt. */
     private const val SU_WAIT_S = 30L
     /** Waits before each attempt to keep a PC's way in, see [keepRememberingPc]. */
     private val REMEMBER_MS = longArrayOf(0L, 2_000L, 5_000L, 10_000L, 20_000L, 30_000L)
     /** Waits between attempts to start again; the last one repeats. */
-    private val RETRY_MS = longArrayOf(2_000L, 5_000L, 10_000L, 20_000L, 40_000L, 60_000L)
+    private val RETRY_MS = longArrayOf(2_000L, 5_000L, 10_000L, 20_000L, 40_000L, 60_000L, 120_000L, 300_000L)
 }

@@ -473,6 +473,10 @@
     <string name="hotspot_ask_title">Dein PC hat kein Internet</string>
     <string name="hotspot_ask_text">Schalte den Hotspot dieses Geräts ein, dann verbindet sich der PC damit.</string>
     <string name="hotspot_ask_open">Hotspot einschalten</string>
+    <string name="agent_apps_pc_toggle">Agenten deine Apps in Entwicklung verwenden lassen</string>
+    <string name="agent_apps_pc_hint">Claude und Codex auf diesem PC können sie öffnen und ausprobieren, sobald du es im Chat erlaubst. Sie laufen auf einem eigenen Bildschirm. Braucht Elevated.</string>
+    <string name="agent_app_title">%1$s verwendet %2$s</string>
+    <string name="agent_app_text">Auf einem eigenen Bildschirm. Deiner bleibt frei.</string>
     <string name="start_without_asking_toggle">Kamera und Mikrofon ohne Nachfrage starten</string>
     <string name="start_without_asking_hint">Wenn dieser PC fragt, schalten sie sich sofort ein, ohne Tippen auf dem Telefon. Braucht Elevated. Ohne Elevated fragt das Telefon wie gewohnt.</string>
     <string name="pc_address_title">Adresse</string>

@@ -6,7 +6,7 @@ use std::pin::Pin;
 
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::{QByteArray, QHash, QHashPair_i32_QByteArray, QList, QModelIndex, QString, QVariant};
-use g7link_core::{ConnectionPath, DeviceKind, LinkState, PowerLevel};
+use g7link_core::{ConnectionPath, DeviceId, DeviceKind, LinkState, PowerLevel};
 
 use super::{Edit, diff};
 use crate::{
@@ -241,6 +241,10 @@ impl qobject::DeviceList {
     fn refresh(mut self: Pin<&mut Self>) {
         let new: Vec<Row> =
             core_host::host().hub.read(|s| s.devices.iter().cloned().map(Row::from_device).collect());
+        let shown = |rows: &[Row]| -> Vec<(DeviceId, bool)> {
+            rows.iter().map(|d| (d.id, matches!(d.link, LinkState::Online { .. }))).collect()
+        };
+        let (before, now) = (shown(&self.rows), shown(&new));
         let root = QModelIndex::default();
         for edit in diff(&self.rows, &new, |d| d.id) {
             match edit {
@@ -271,6 +275,10 @@ impl qobject::DeviceList {
         }
         let count = self.rows.len() as i32;
         self.set_count(count);
+        // Once the rows are in place, so nothing reads another phone's by the new number.
+        if before != now {
+            super::app::devices_shown(before, now);
+        }
     }
 
     pub fn data(&self, index: &QModelIndex, role: i32) -> QVariant {

@@ -432,7 +432,7 @@ pub(crate) fn ended(dest: &CaptureDest, request_id: &str, ended: Ended) {
 }
 
 /// The picture in a file only this user can read, for `image.add_path`.
-async fn write(bytes: Vec<u8>, ext: &'static str) -> std::io::Result<control::PastedImage> {
+pub(super) async fn write(bytes: Vec<u8>, ext: &'static str) -> std::io::Result<control::PastedImage> {
     if bytes.len() as u64 > api::MAX_IMAGE_FILE {
         return Err(std::io::Error::other("too large"));
     }
@@ -448,7 +448,7 @@ async fn write(bytes: Vec<u8>, ext: &'static str) -> std::io::Result<control::Pa
     written
 }
 
-async fn add(client: &Client, path: String) -> Result<ImageRef, &'static str> {
+pub(super) async fn add(client: &Client, path: String) -> Result<ImageRef, &'static str> {
     client.image_add_path(path).await.map_err(|e| match e.code() {
         Some(ErrorCode::BadRequest) => "type",
         Some(ErrorCode::Limit) => "size",

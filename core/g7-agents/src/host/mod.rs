@@ -7,6 +7,7 @@ pub mod agents;
 pub mod attachments;
 pub mod awake;
 pub mod bridge;
+pub mod caller;
 pub mod catalog;
 pub mod claude;
 pub mod codex;
@@ -22,6 +23,7 @@ pub mod git;
 pub mod marks;
 pub mod notify;
 pub mod phone;
+pub mod phone_use;
 pub mod places;
 pub mod plan;
 pub mod ports;
@@ -297,6 +299,8 @@ struct ClientSlot {
     handoff: bool,
     /// G7 Link that said `photo`: it may get the `ui.photo` event.
     photo: bool,
+    /// G7 Link that said `phone_use`: it may get the `ui.phone` event.
+    phone_use: bool,
     /// G7 Link that said `beside`: it gets the `ui.beside` event.
     beside: bool,
     /// It said `scripts`: it gets the `script.progress` event.
@@ -322,6 +326,7 @@ impl ClientSlot {
             presence: false,
             handoff: false,
             photo: false,
+            phone_use: false,
             beside: false,
             scripts: false,
             watching: None,
@@ -480,6 +485,11 @@ impl Hub {
         self.lock().iter().filter(|(_, s)| s.photo).map(|(id, _)| *id).max()
     }
 
+    /// The G7 Link connection a phone request goes to: the newest that said `phone_use`.
+    pub(crate) fn phone_use_link(&self) -> Option<u64> {
+        self.lock().iter().filter(|(_, s)| s.phone_use).map(|(id, _)| *id).max()
+    }
+
     /// Sends `event` to connection `client` alone; whether it is still connected.
     pub(crate) fn send_to(&self, client: u64, event: &Event) -> bool {
         let clients = self.lock();
@@ -582,6 +592,16 @@ impl Hub {
         slot.handoff = handoff;
         slot.photo = photo;
         clients.insert(id, slot);
+        id
+    }
+
+    /// G7 Link, with a phone an agent may use an app on.
+    #[cfg(test)]
+    pub(crate) fn test_phone_link(&self) -> u64 {
+        let id = self.test_link(false, false);
+        if let Some(slot) = self.lock().get_mut(&id) {
+            slot.phone_use = true;
+        }
         id
     }
 
@@ -714,6 +734,7 @@ pub struct Host {
     limit_alarm: std::sync::atomic::AtomicBool,
     /// The phone photo on its way (`ui.photo`).
     pub(crate) photos: Mutex<phone::Photos>,
+    phone_use: Mutex<phone_use::PhoneUse>,
     /// The threads whose ports are looked at (§V9.2).
     pub(crate) ports: Mutex<ports::Watch>,
     pub awake: awake::Awake,
@@ -851,6 +872,7 @@ pub async fn serve(config: Config, stop: impl std::future::Future<Output = ()>) 
         keep_awake: std::sync::atomic::AtomicBool::new(settings.keep_awake),
         limit_alarm: std::sync::atomic::AtomicBool::new(settings.limit_alarm),
         photos: Mutex::new(phone::Photos::default()),
+        phone_use: Mutex::new(phone_use::PhoneUse::load(&config.data_dir)),
         ports: Mutex::new(ports::Watch::default()),
         awake: awake::Awake::spawn(awake_source, settings.keep_awake, awake::release_delay()),
         usage: Mutex::new(usage::Usage::new(Duration::from_millis(LIMITS_EVENT_MS))),
@@ -937,7 +959,11 @@ pub async fn serve(config: Config, stop: impl std::future::Future<Output = ()>) 
         let host = host.clone();
         tokio::spawn(async move {
             loop {
-                let Ok((stream, _)) = listener.accept().await else { continue };
+                let Ok((stream, _)) = listener.accept().await else {
+                    // Out of open files, say, which fails again at once: give them time to close.
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                    continue;
+                };
                 let host = host.clone();
                 tokio::spawn(async move { host.connection(stream).await });
             }
@@ -1060,10 +1086,10 @@ impl Host {
     }
 
     async fn connection(self: Arc<Self>, stream: UnixStream) {
-        match stream.peer_cred() {
-            Ok(cred) if cred.uid() == client::euid() => {}
+        let pid = match stream.peer_cred() {
+            Ok(cred) if cred.uid() == client::euid() => cred.pid(),
             _ => return,
-        }
+        };
         let (read, write) = stream.into_split();
         let outbox = Arc::new(Outbox::new());
         let writer = tokio::spawn(write_loop(outbox.clone(), write));
@@ -1105,7 +1131,7 @@ impl Host {
                 }
             };
             let Some(current) = role.clone() else {
-                match self.hello(client_id, &outbox, request) {
+                match self.hello(client_id, pid, &outbox, request) {
                     Some(r) => {
                         // A person's client: sessions on this PC are looked for, at most hourly.
                         if matches!(r, Role::Client(ClientKind::Launcher | ClientKind::Link, _)) {
@@ -1192,6 +1218,7 @@ impl Host {
         outbox.close();
         self.hub.lock().remove(&client_id);
         self.photo_closed(client_id);
+        self.phone_link_closed(client_id);
         // What it said of presence goes with it, and what it viewed.
         self.hub.lock_presence().closed(client_id);
         self.presence_changed();
@@ -1202,14 +1229,21 @@ impl Host {
         }
         if let Some(Role::Bridge { thread_id, generation }) = role {
             self.bridge_closed(&thread_id, generation);
+            self.phone_close(&thread_id, Some(generation));
         }
         let _ = writer.await;
         self.clients.fetch_sub(1, Ordering::SeqCst);
         self.touch();
     }
 
-    /// The first request. `None` closes the connection.
-    fn hello(&self, client_id: u64, outbox: &Arc<Outbox>, request: Request) -> Option<Role> {
+    /// The first request, from process `pid`. `None` closes the connection.
+    fn hello(
+        &self,
+        client_id: u64,
+        pid: Option<i32>,
+        outbox: &Arc<Outbox>,
+        request: Request,
+    ) -> Option<Role> {
         if request.method != method::HELLO {
             Self::reply(outbox, request.id, Err(RpcError::new(ErrorCode::BadRequest, "say hello first")));
             return None;
@@ -1253,6 +1287,15 @@ impl Host {
                 );
                 return None;
             }
+            (None, kind) if caller::is_an_agents(pid) => {
+                tracing::warn!(?kind, ?pid, "refused a program an agent started");
+                Self::reply(
+                    outbox,
+                    request.id,
+                    Err(RpcError::new(ErrorCode::Denied, "a program an agent started can't connect")),
+                );
+                return None;
+            }
             (None, kind) => Role::Client(kind, Caps::of(&params)),
         };
         let (kind, caps) = match &role {
@@ -1263,10 +1306,15 @@ impl Host {
         slot.presence = matches!(role, Role::Client(..)) && params.has(cap::PRESENCE);
         slot.handoff = kind == ClientKind::Link && params.has(cap::HANDOFF);
         slot.photo = kind == ClientKind::Link && params.has(cap::PHOTO);
+        slot.phone_use = kind == ClientKind::Link && params.has(cap::PHONE_USE);
         slot.beside = kind == ClientKind::Link && params.has(cap::BESIDE);
         slot.scripts = params.has(cap::SCRIPTS);
         let presence = slot.presence && slot.shows_threads();
+        let phone_use = slot.phone_use;
         self.hub.lock().insert(client_id, slot);
+        if phone_use {
+            self.phone_link_opened();
+        }
         let result = HelloResult {
             version: API_VERSION,
             host_version: env!("CARGO_PKG_VERSION").into(),
@@ -1305,6 +1353,14 @@ impl Host {
                     let p: BridgeCancelParams = parse(params)?;
                     self.bridge_cancel(thread_id, *generation, &p.tool_use_id);
                     Ok(json!({}))
+                }
+                method::BRIDGE_TOOLS => to_value(&BridgeToolsResult { phone: self.phone_offered() }),
+                method::BRIDGE_PHONE => {
+                    let p: BridgePhoneParams = parse(params)?;
+                    if p.tool.len() > MAX_BRIDGE_TOOL_NAME || p.tool_use_id.len() > MAX_BRIDGE_TOOL_USE_ID {
+                        return Err(RpcError::new(ErrorCode::BadRequest, "field too long"));
+                    }
+                    to_value(&self.bridge_phone(thread_id, *generation, p).await)
                 }
                 _ => Err(RpcError::new(ErrorCode::BadRequest, "a bridge may only ask")),
             };
@@ -1650,6 +1706,22 @@ impl Host {
             }
             method::UI_PHOTO_STOP => {
                 self.ui_photo_stop(kind, client_id)?;
+                Ok(json!({}))
+            }
+            // An app on the phone, for an agent.
+            method::UI_PHONE_DONE => {
+                let p: UiPhoneDoneParams = parse(params)?;
+                self.ui_phone_done(kind, client_id, p).await?;
+                Ok(json!({}))
+            }
+            method::UI_PHONE_STOP => {
+                let p: UiPhoneStopParams = parse(params)?;
+                self.ui_phone_stop(kind, &p.thread_id)?;
+                Ok(json!({}))
+            }
+            method::UI_PHONE_HOLD => {
+                let p: UiPhoneHoldParams = parse(params)?;
+                self.ui_phone_hold(kind, client_id, &p.request)?;
                 Ok(json!({}))
             }
             // The phone beside the PC (phase 5, wave 3).
@@ -2130,6 +2202,7 @@ fn test_host_with(
         keep_awake: std::sync::atomic::AtomicBool::new(true),
         limit_alarm: std::sync::atomic::AtomicBool::new(true),
         photos: Mutex::new(phone::Photos::default()),
+        phone_use: Mutex::default(),
         ports: Mutex::new(ports::Watch::default()),
         awake: awake::Awake::spawn(awake::Source::Off, true, awake::release_delay()),
         usage: Mutex::new(usage::Usage::new(Duration::from_millis(LIMITS_EVENT_MS))),

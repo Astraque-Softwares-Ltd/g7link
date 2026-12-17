@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
 import app.g7link.android.clipboard.SendActivity
@@ -64,32 +65,23 @@ class PcWidgetProvider : AppWidgetProvider() {
             val pcName = pc?.name?.takeIf { it.isNotBlank() }
                 ?: context.getString(R.string.your_pc)
 
+            // The app's own messages show only while it's open.
+            val say: (String) -> Unit = { text ->
+                ContextCompat.getMainExecutor(app).execute { Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+            }
+
             when (action) {
                 ACTION_RING_PC -> {
                     if (pc != null && !pc.online) return
-                    app.core.ring(pcId, true)
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.widget_pc_ringing_toast, pcName),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    app.core.ring(pcId, true, say) { say(app.getString(R.string.widget_pc_ringing_toast, pcName)) }
                 }
                 ACTION_LOCK_PC -> {
                     if (pc != null && !pc.online) return
-                    app.core.pcPower(pcId, sleep = false)
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.pc_locked, pcName),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    app.core.pcPower(pcId, sleep = false, say)
                 }
                 ACTION_WAKE_PC -> {
-                    app.core.wake(pcId)
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.widget_pc_waking_toast, pcName),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    say(app.getString(R.string.widget_pc_waking_toast, pcName))
+                    app.core.wake(pcId, say)
                 }
                 ACTION_MEDIA_PLAY_PAUSE -> {
                     val media = app.core.pcMedia

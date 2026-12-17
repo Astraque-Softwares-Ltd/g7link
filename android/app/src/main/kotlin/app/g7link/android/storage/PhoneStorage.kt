@@ -762,6 +762,7 @@ class PhoneStorage(
         internal fun isValidDirPath(path: String): Boolean =
             path.isEmpty() || isValidPath(path)
 
+        /** The phone's storage takes `android/DATA` for `Android/data`, so [blocked] is compared whatever the case. */
         internal fun isInsideRoot(canonRoot: File, blocked: List<File>, candidate: File): Boolean {
             val rootPath = canonRoot.path
             val candPath = candidate.path
@@ -770,7 +771,9 @@ class PhoneStorage(
             if (!underRoot) return false
             for (b in blocked) {
                 val bp = runCatching { b.canonicalPath }.getOrDefault(b.absolutePath)
-                if (candPath == bp || candPath.startsWith("$bp${File.separator}")) {
+                if (candPath.equals(bp, ignoreCase = true) ||
+                    candPath.startsWith("$bp${File.separator}", ignoreCase = true)
+                ) {
                     return false
                 }
             }
@@ -786,7 +789,7 @@ class PhoneStorage(
             val prefix = if (candPath.endsWith(File.separator)) candPath else "$candPath${File.separator}"
             for (b in blocked) {
                 val bp = runCatching { b.canonicalPath }.getOrDefault(b.absolutePath)
-                if (bp == candPath || bp.startsWith(prefix)) {
+                if (bp.equals(candPath, ignoreCase = true) || bp.startsWith(prefix, ignoreCase = true)) {
                     return true
                 }
             }

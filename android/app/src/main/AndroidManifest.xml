@@ -285,6 +285,13 @@
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
+        <!-- The Elevated helper calls it to show it runs as the shell; it checks that too. -->
+        <provider
+            android:name=".elevated.HelperProofProvider"
+            android:authorities="${applicationId}.helper"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
         <!-- Opening received files on Android 8–9 (later versions use MediaStore),
              and images from a PC on the clipboard. -->
         <provider
@@ -374,7 +381,7 @@
             android:name=".elevated.PairingNotification$Receiver"
             android:exported="false" />
 
-        <!-- Connects to an InputServer started from adb shell (shell UID only). -->
+        <!-- Connects to an InputServer started from adb shell, once it proved it runs as the shell. -->
         <receiver
             android:name=".elevated.Elevated$AttachReceiver"
             android:exported="true"

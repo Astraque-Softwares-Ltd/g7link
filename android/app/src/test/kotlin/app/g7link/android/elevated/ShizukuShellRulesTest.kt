@@ -56,9 +56,9 @@ class ShizukuShellRulesTest {
 
     @Test
     fun attachSenderUidAndBoundedReaderRejectUntrustedOrOversizedInput() {
-        assertTrue(Elevated.isAllowedAttachSenderUid(android.os.Process.SHELL_UID))
-        assertTrue(Elevated.isAllowedAttachSenderUid(android.os.Process.ROOT_UID))
-        assertFalse(Elevated.isAllowedAttachSenderUid(10234))
+        assertTrue(Elevated.isShell(android.os.Process.SHELL_UID))
+        assertTrue(Elevated.isShell(android.os.Process.ROOT_UID))
+        assertFalse(Elevated.isShell(10234))
 
         val okReader = java.io.StringReader("hello\r\nworld\n")
         with(InputServer) {

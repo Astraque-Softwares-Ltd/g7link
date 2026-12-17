@@ -20,6 +20,7 @@
 #include <QtGui/QGuiApplication>
 #include <QtGui/QIcon>
 #include <QtGui/QImage>
+#include <QtGui/QImageReader>
 #include <QtGui/QPixmap>
 #include <QtGui/QPixmapCache>
 #include <QtQml/QQmlApplicationEngine>
@@ -36,6 +37,7 @@
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QSystemTrayIcon>
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -346,15 +348,27 @@ rust::String translate(rust::Str context, rust::Str text)
 
 // Bytes go into a std::vector in one copy: a rust::Vec grows a byte at a time
 // through calls into Rust, half a second for a 12 MP photo's pixels.
-std::unique_ptr<std::vector<uint8_t>> decode_image(rust::Slice<const uint8_t> bytes)
+std::unique_ptr<std::vector<uint8_t>> decode_image(rust::Slice<const uint8_t> bytes, uint32_t cover)
 {
     auto result = std::make_unique<std::vector<uint8_t>>();
     if (bytes.empty())
         return result;
-    QImage img;
-    if (!img.loadFromData(bytes.data(), static_cast<int>(bytes.size())))
+    QByteArray data = QByteArray::fromRawData(reinterpret_cast<const char *>(bytes.data()),
+                                              static_cast<qsizetype>(bytes.size()));
+    QBuffer buffer(&data);
+    if (!buffer.open(QIODevice::ReadOnly))
         return result;
-    const QImage argb = img.convertToFormat(QImage::Format_ARGB32);
+    QImageReader reader(&buffer);
+    const int side = static_cast<int>(cover);
+    const QSize size = reader.size();
+    // A JPEG is scaled as it's read, so a photo's thumbnail never holds the whole photo.
+    if (side > 0 && std::min(size.width(), size.height()) > side)
+        reader.setScaledSize(size.scaled(side, side, Qt::KeepAspectRatioByExpanding));
+    QImage img = reader.read();
+    if (img.isNull())
+        return result;
+    // Moved in, it's converted in place where the two take the same room.
+    const QImage argb = std::move(img).convertToFormat(QImage::Format_ARGB32);
     const uint32_t width = static_cast<uint32_t>(argb.width());
     const uint32_t height = static_cast<uint32_t>(argb.height());
     const size_t byteCount = static_cast<size_t>(argb.sizeInBytes());

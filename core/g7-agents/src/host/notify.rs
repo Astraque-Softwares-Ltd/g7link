@@ -25,7 +25,7 @@ const MAX_BODY_LINE: usize = 160;
 pub enum Note {
     Approval {
         thread: ThreadInfo,
-        approval: Approval,
+        approval: Box<Approval>,
     },
     /// The approval was answered elsewhere, expired or cancelled.
     ApprovalGone {
@@ -164,6 +164,35 @@ fn readable_error(message: &str) -> String {
     match message.split_once("|resets_ms=") {
         Some((text, _)) => format!("{text}."),
         None => message.to_owned(),
+    }
+}
+
+/// The key sent for a button. Allow and Deny name the request they were shown
+/// for: the notification may show another by the time a click arrives.
+fn action_key(key: &str, token: Option<&str>) -> String {
+    match (key, token) {
+        ("allow" | "deny", Some(token)) => format!("{key}:{token}"),
+        _ => key.to_owned(),
+    }
+}
+
+/// What a click on the button `key` does, on a notification whose Open shows
+/// `opens`.
+fn clicked(key: &str, opens: Option<&str>) -> Option<NoteAction> {
+    let answer = |token: &str, allow| {
+        (!token.is_empty()).then(|| NoteAction::Answer { token: token.to_owned(), allow })
+    };
+    if let Some(token) = key.strip_prefix("allow:") {
+        return answer(token, true);
+    }
+    if let Some(token) = key.strip_prefix("deny:") {
+        return answer(token, false);
+    }
+    let thread_id = opens?.to_owned();
+    match key {
+        "stop" => Some(NoteAction::Stop { thread_id }),
+        "default" | "open" => Some(NoteAction::Open { thread_id }),
+        _ => None,
     }
 }
 
@@ -423,7 +452,11 @@ async fn handle_note(
         return;
     };
     let replaces = by_thread.get(&thread_id).map_or(0, |s| s.id);
-    let actions: Vec<&str> = rendered.actions.iter().flat_map(|(k, l)| [*k, *l]).collect();
+    let actions: Vec<String> = rendered
+        .actions
+        .iter()
+        .flat_map(|(key, label)| [action_key(key, rendered.token.as_deref()), (*label).to_owned()])
+        .collect();
     let mut hints: HashMap<&str, DbusValue<'_>> = HashMap::new();
     hints.insert("urgency", DbusValue::U8(if rendered.critical { 2 } else { 1 }));
     hints.insert("desktop-entry", DbusValue::from("g7link"));
@@ -472,15 +505,7 @@ fn signal_action(
         "ActionInvoked" => {
             let (id, key) = msg.body().deserialize::<(u32, String)>().ok()?;
             let shown = by_thread.get(by_id.get(&id)?)?;
-            let token = shown.token.clone();
-            let thread_id = shown.opens.clone();
-            match key.as_str() {
-                "allow" => Some(NoteAction::Answer { token: token?, allow: true }),
-                "deny" => Some(NoteAction::Answer { token: token?, allow: false }),
-                "stop" => Some(NoteAction::Stop { thread_id: thread_id? }),
-                "default" | "open" => Some(NoteAction::Open { thread_id: thread_id? }),
-                _ => None,
-            }
+            clicked(&key, shown.opens.as_deref())
         }
         "NotificationClosed" => {
             let (id, _reason) = msg.body().deserialize::<(u32, u32)>().ok()?;
@@ -564,6 +589,7 @@ mod tests {
             expires_ms: 0,
             item_id: None,
             deny_stops: false,
+            phone: None,
         }
     }
 
@@ -571,13 +597,28 @@ mod tests {
     fn a_short_command_can_be_allowed_deny_first() {
         let note = Note::Approval {
             thread: thread(Origin::phone("p", "Pixel")),
-            approval: approval(ApprovalKind::Command, Some("cargo test"), None),
+            approval: Box::new(approval(ApprovalKind::Command, Some("cargo test"), None)),
         };
         let r = render(&note).unwrap();
         assert_eq!(r.summary, "Codex needs you in g7linux");
         assert_eq!(r.body, "cargo test\nStarted from Pixel.");
         assert_eq!(r.actions, [("default", "Open"), ("deny", "Deny"), ("allow", "Allow")]);
         assert!(r.critical);
+    }
+
+    #[test]
+    fn a_click_answers_the_request_its_button_was_shown_for() {
+        let key = action_key("allow", Some("t1"));
+        assert_eq!(clicked(&key, None), Some(NoteAction::Answer { token: "t1".into(), allow: true }));
+        let key = action_key("deny", Some("t1"));
+        assert_eq!(clicked(&key, Some("x")), Some(NoteAction::Answer { token: "t1".into(), allow: false }));
+        for bare in ["allow", "deny", "allow:", "deny:"] {
+            assert_eq!(clicked(bare, Some("x")), None, "{bare} names no request");
+        }
+        assert_eq!(action_key("default", Some("t1")), "default");
+        assert_eq!(clicked("default", Some("x")), Some(NoteAction::Open { thread_id: "x".into() }));
+        assert_eq!(clicked("stop", Some("x")), Some(NoteAction::Stop { thread_id: "x".into() }));
+        assert_eq!(clicked("default", None), None, "nothing to open");
     }
 
     #[test]
@@ -588,13 +629,14 @@ mod tests {
             approval(ApprovalKind::Command, Some("a\nb"), None),
             approval(ApprovalKind::Edit, None, Some("src/main.rs")),
         ] {
-            let r = render(&Note::Approval { thread: thread(Origin::launcher()), approval: a }).unwrap();
+            let r = render(&Note::Approval { thread: thread(Origin::launcher()), approval: Box::new(a) })
+                .unwrap();
             assert!(!r.actions.iter().any(|(k, _)| *k == "allow"));
             assert!(r.actions.iter().any(|(k, _)| *k == "open"));
         }
         let edit = render(&Note::Approval {
             thread: thread(Origin::launcher()),
-            approval: approval(ApprovalKind::Edit, None, Some("src/main.rs")),
+            approval: Box::new(approval(ApprovalKind::Edit, None, Some("src/main.rs"))),
         })
         .unwrap();
         assert_eq!(edit.body, "Edit src/main.rs");

@@ -3187,6 +3187,150 @@ pub struct MirrorOptions {
     pub screen_off: bool,
     /// Only the sound, no picture: the PC plays it without a window.
     pub sound_only: bool,
+    /// The agent on the PC that uses the app: only one this phone's user is
+    /// building.
+    pub agent: Option<MirrorAgent>,
+}
+
+/// The agent an app window is for.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MirrorAgent {
+    /// "Claude".
+    pub name: String,
+    /// Its thread on the PC.
+    pub thread: String,
+}
+
+/// What an agent on a PC does with an app this phone's user is building
+/// (docs/protocol/mirror.md). Places are fractions of its window.
+#[derive(Clone, PartialEq, uniffi::Enum)]
+pub enum AppAct {
+    /// Finds an app by its name or package; opens nothing.
+    Find {
+        app: String,
+    },
+    Look,
+    Tap {
+        x: f32,
+        y: f32,
+        long: bool,
+    },
+    Type {
+        text: String,
+    },
+    Scroll {
+        x: f32,
+        y: f32,
+        dx: f32,
+        dy: f32,
+    },
+    Back,
+    /// What the app with this package logged itself, open or not.
+    Log {
+        app: String,
+    },
+}
+
+impl std::fmt::Debug for AppAct {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AppAct")
+    }
+}
+
+impl From<core::AppAct> for AppAct {
+    fn from(act: core::AppAct) -> Self {
+        match act {
+            core::AppAct::Find { app } => Self::Find { app },
+            core::AppAct::Look => Self::Look,
+            core::AppAct::Tap { x, y, long } => Self::Tap { x, y, long },
+            core::AppAct::Type { text } => Self::Type { text },
+            core::AppAct::Scroll { x, y, dx, dy } => Self::Scroll { x, y, dx, dy },
+            core::AppAct::Back => Self::Back,
+            core::AppAct::Log { app } => Self::Log { app },
+        }
+    }
+}
+
+/// Something on the app's picture, as Android describes it to accessibility
+/// services. Places are fractions of the picture.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct AppElement {
+    /// "button", "field", "text"…
+    pub role: String,
+    pub text: String,
+    /// "checked", "focused", "disabled"…, separated by ", ".
+    pub state: String,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+/// How it went.
+#[derive(Clone, PartialEq, uniffi::Enum)]
+pub enum AppActed {
+    Found {
+        pkg: String,
+        label: String,
+    },
+    /// The app's picture afterwards (a PNG or a JPEG, at most 900 KiB), and
+    /// what's on it, if Android says.
+    Picture {
+        data: Vec<u8>,
+        elements: Vec<AppElement>,
+    },
+    /// The newest lines of the app's own log.
+    Log {
+        text: String,
+    },
+    /// No such app, or not one this phone's user is building; the ones there
+    /// are, by name.
+    NoApp {
+        apps: Vec<String>,
+    },
+    /// Something else is in front of the app.
+    OtherApp,
+    /// The app isn't open any more.
+    Closed,
+    Failed,
+}
+
+impl std::fmt::Debug for AppActed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AppActed")
+    }
+}
+
+impl From<AppActed> for core::MirrorActed {
+    fn from(acted: AppActed) -> Self {
+        use core::AppActError as E;
+        match acted {
+            AppActed::Found { pkg, label } => {
+                Self { app: Some(core::PhoneApp { pkg, label, icon: None }), ..Self::default() }
+            }
+            AppActed::Picture { data, elements } => Self {
+                picture: Some(data),
+                elements: elements
+                    .into_iter()
+                    .map(|e| core::AppElement {
+                        role: e.role,
+                        text: e.text,
+                        state: e.state,
+                        x: e.x,
+                        y: e.y,
+                        w: e.w,
+                        h: e.h,
+                    })
+                    .collect(),
+                ..Self::default()
+            },
+            AppActed::Log { text } => Self { log: Some(text), ..Self::default() },
+            AppActed::NoApp { apps } => Self { apps, ..Self::failed(E::NoApp) },
+            AppActed::OtherApp => Self::failed(E::OtherApp),
+            AppActed::Closed => Self::failed(E::Closed),
+            AppActed::Failed => Self::failed(E::Failed),
+        }
+    }
 }
 
 /// An app a PC can open in a window (docs/protocol/mirror.md).
@@ -4908,6 +5052,10 @@ pub trait Platform: Send + Sync {
     fn camera_capture_cancelled(&self, pc_id: String, request_id: String);
     /// A PC asked for the apps it may open in windows (launchable ones).
     fn phone_apps(&self) -> Vec<PhoneApp>;
+    /// An agent on a PC finds an app this phone's user is building, or uses
+    /// the one in its window (`session`, opened with `MirrorOptions.agent`).
+    /// Answers once the app settled: up to a few seconds.
+    fn app_act(&self, pc_id: String, session: u32, act: AppAct) -> AppActed;
     /// A PC asked for the latest conversations, newest first.
     fn sms_threads(&self, limit: u32) -> Vec<SmsThread>;
     /// The default SMS app's package name, sent with the conversations so a
@@ -5117,6 +5265,7 @@ impl core::Platform for PlatformAdapter {
             stay_awake: options.stay_awake,
             screen_off: options.screen_off,
             sound_only: options.sound_only,
+            agent: options.agent.clone().map(|a| MirrorAgent { name: a.name, thread: a.thread }),
         };
         if self.0.mirror_requested(peer.to_string(), options) {
             Ok(())
@@ -5196,6 +5345,9 @@ impl core::Platform for PlatformAdapter {
             .into_iter()
             .map(|a| core::PhoneApp { pkg: a.pkg, label: a.label, icon: a.icon })
             .collect())
+    }
+    fn app_act(&self, peer: &DeviceId, session: u32, act: core::AppAct) -> core::MirrorActed {
+        self.0.app_act(peer.to_string(), session, act.into()).into()
     }
     fn sms_app(&self) -> Option<String> {
         self.0.sms_app()
@@ -6985,6 +7137,17 @@ impl G7LinkNode {
         .await
     }
 
+    /// This phone's user pressed Stop on the app window `session` that an
+    /// agent on the PC uses: the agent must ask again. Sent before it closes.
+    pub async fn mirror_agent_stopped(&self, pc_id: String, session: u32) -> Result<()> {
+        let id = parse_id(&pc_id)?;
+        let node = self.node.clone();
+        self.run(async move {
+            node.mirror_notice(id, session, core::MIRROR_NOTICE_STOPPED).await.map_err(Into::into)
+        })
+        .await
+    }
+
     /// Tells a paired PC that mirroring or remote keyboard input on `session` has stopped (`mirror.stop`).
     pub async fn mirror_stop(&self, pc_id: String, session: u32) -> Result<()> {
         let id = parse_id(&pc_id)?;
@@ -7020,6 +7183,7 @@ impl G7LinkNode {
             screen_off: false,
             watch,
             sound_only: false,
+            agent: None,
         };
         self.run(async move { pc_mirror_start(node.mirror_start(id, options).await) }).await
     }

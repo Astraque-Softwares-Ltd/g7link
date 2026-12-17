@@ -5,7 +5,8 @@
 //! PC's browser; a copied link, video, or address can be handed off to the
 //! phone from the tray or Command Palette; a phone can lock this PC or put it
 //! to sleep. A link a phone sent waits behind a notification with Open,
-//! unless its user shared it from the phone's share sheet.
+//! unless its user shared it from the phone's share sheet: those open right
+//! away, up to more than anyone shares at once.
 
 use crate::i18n::tr;
 use g7link_core::{
@@ -42,6 +43,10 @@ const MAX_WAITING_PER_PHONE: usize = 5;
 /// A link nobody answered stops waiting after this long: the notification
 /// server may let its notification go without saying so.
 const WAITING_FOR: Duration = Duration::from_secs(15 * 60);
+/// The shared links one phone may open in [`SHARED_WITHIN`]: all that waited
+/// while this PC was off, but not a flood. Further ones wait for Open.
+const MAX_SHARED: usize = 20;
+const SHARED_WITHIN: Duration = Duration::from_secs(10);
 /// The most of a link its notification shows.
 const SHOWN_LINK_CHARS: usize = 300;
 
@@ -54,6 +59,24 @@ struct Waiting {
 
 static WAITING: Mutex<Vec<Waiting>> = Mutex::new(Vec::new());
 static NEXT_KEY: AtomicU64 = AtomicU64::new(1);
+/// The shared links opened lately: whose, and when.
+static SHARED: Mutex<Vec<(DeviceId, Instant)>> = Mutex::new(Vec::new());
+
+/// Opens a link `peer`'s user shared with this PC themselves.
+pub fn open_shared(peer: DeviceId, url: &str) -> Result<(), String> {
+    let right_away =
+        opens_right_away(&mut SHARED.lock().unwrap_or_else(PoisonError::into_inner), peer, Instant::now());
+    if right_away { open_here(url) } else { ask_to_open(peer, url) }
+}
+
+fn opens_right_away(shared: &mut Vec<(DeviceId, Instant)>, peer: DeviceId, now: Instant) -> bool {
+    shared.retain(|(_, at)| now.duration_since(*at) < SHARED_WITHIN);
+    if shared.iter().filter(|(from, _)| *from == peer).count() >= MAX_SHARED {
+        return false;
+    }
+    shared.push((peer, now));
+    true
+}
 
 /// Opens a link a phone sent (`http://`, `https://`, or `geo:`), in the default browser.
 pub fn open_here(url: &str) -> Result<(), String> {
@@ -342,6 +365,20 @@ mod tests {
         assert_eq!(expire(&mut list, now + WAITING_FOR), ["a0"]);
         assert_eq!(list.len(), 4);
         assert!(has_room(&list, &DeviceId([1; 32])));
+    }
+
+    #[test]
+    fn a_flood_of_shared_links_is_asked_about() {
+        let (now, phone) = (Instant::now(), DeviceId([1; 32]));
+        let mut shared = Vec::new();
+        assert!(
+            (0..MAX_SHARED).all(|_| opens_right_away(&mut shared, phone, now)),
+            "what waited while it was off"
+        );
+        assert!(!opens_right_away(&mut shared, phone, now));
+        assert!(opens_right_away(&mut shared, DeviceId([2; 32]), now), "another phone isn't held up");
+        assert!(opens_right_away(&mut shared, phone, now + SHARED_WITHIN));
+        assert_eq!(shared.len(), 1);
     }
 
     #[test]

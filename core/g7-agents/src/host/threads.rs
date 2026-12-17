@@ -1432,6 +1432,11 @@ impl Host {
             }
             AgentId::Codex => {
                 let resume = entry.info.native_id.clone();
+                // Claude's bridge is always there; Codex's only carries the phone tools.
+                let token = self.phone_offered().then(|| random_hex(16));
+                let config = token
+                    .as_ref()
+                    .map(|t| codex::phone_config(&self.config.bridge_exe, &self.config.socket, t));
                 AgentProcess::spawn(bin, &["app-server".to_owned()], &cwd, &child_env).map(
                     |(process, lines)| {
                         pid = process.child.id();
@@ -1439,7 +1444,9 @@ impl Host {
                         let driver = match entry.pending_fork.as_deref().and_then(fork::codex_fork_start) {
                             Some(start) => codex::CodexDriver::forking(cwd, settings, start, input),
                             None => codex::CodexDriver::with_settings(cwd, settings, resume, input),
-                        };
+                        }
+                        .with_config(config);
+                        bridge_token = token;
                         let thread = thread_id.to_owned();
                         tokio::spawn(agents::run_session(
                             process, lines, driver, thread, generation, rx, events,
@@ -1629,6 +1636,7 @@ impl Host {
                 let thread = thread_id.to_owned();
                 tokio::spawn(async move { images.remove_thread(&thread).await });
             }
+            self.phone_thread_gone(thread_id);
             self.hub.broadcast(&Event::ThreadRemoved(ThreadRemovedEvent { thread_id: thread_id.to_owned() }));
             notify(self, Note::Removed { thread_id: thread_id.to_owned() });
             if self.source.forget_thread(thread_id) {
@@ -1827,7 +1835,7 @@ impl Host {
             }
             _ if !current => {}
             AgentEvent::Approval { spec, reply } => {
-                self.request_approval(&mut reg, thread_id, generation, spec, reply, None);
+                self.request_approval(&mut reg, thread_id, generation, *spec, reply, None);
             }
             AgentEvent::Question { spec, reply } => {
                 self.request_question(&mut reg, thread_id, generation, spec, reply, None);
@@ -2755,7 +2763,7 @@ impl Host {
 
     // ---- Approvals ----
 
-    fn request_approval(
+    pub(crate) fn request_approval(
         self: &Arc<Self>,
         reg: &mut Registry,
         thread_id: &str,
@@ -2839,6 +2847,7 @@ impl Host {
             expires_ms: now + lifetime,
             item_id,
             deny_stops: spec.deny_stops,
+            phone: spec.phone,
         };
         entry.info.pending = u32::try_from(pending_count + 1).unwrap_or(u32::MAX);
         entry.set_state(State::Waiting);
@@ -2849,7 +2858,7 @@ impl Host {
             notify_unless_viewed(
                 self,
                 thread_id,
-                Note::Approval { thread: entry.info.clone(), approval: approval.clone() },
+                Note::Approval { thread: entry.info.clone(), approval: Box::new(approval.clone()) },
             );
         }
         let order = reg.next_order;
@@ -2943,7 +2952,7 @@ impl Host {
                 notify_unless_viewed(
                     self,
                     &thread_id,
-                    Note::Approval { thread: entry.info.clone(), approval },
+                    Note::Approval { thread: entry.info.clone(), approval: Box::new(approval) },
                 );
             }
             None => notify(self, Note::ApprovalGone { thread_id, token: token.to_owned() }),
@@ -3201,6 +3210,10 @@ impl Host {
             }
             let reply = rx.await.unwrap_or(QuestionReply::Cancelled);
             return crate::host::questions::claude_reply(&p.input, &reply);
+        }
+        // Asked about when it opens an app (`phone_use`), in every mode.
+        if p.tool_name.starts_with(crate::host::phone_use::CLAUDE_PREFIX) {
+            return BridgeAskResult::allow();
         }
         let (tx, rx) = oneshot::channel();
         {
@@ -3682,6 +3695,7 @@ mod tests {
                 group: None,
             }),
             deny_stops: false,
+            phone: None,
         }
     }
 
@@ -3696,6 +3710,7 @@ mod tests {
             tool_key: None,
             tool: None,
             deny_stops: false,
+            phone: None,
         }
     }
 

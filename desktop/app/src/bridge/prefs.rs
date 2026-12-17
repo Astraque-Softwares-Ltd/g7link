@@ -493,6 +493,10 @@ impl cxx_qt::Initialize for qobject::Preferences {
         );
         crate::recordings::init(&settings);
 
+        // What the page shows of the file: later, only what changes is written.
+        *WRITTEN.lock().unwrap_or_else(|e| e.into_inner()) =
+            Some(Written { seq: 0, settings: self.current_settings() });
+
         // Save after any change (connected after loading, so loading doesn't
         // rewrite the file).
         self.as_mut().on_theme_changed(|p| p.save()).release();
@@ -696,10 +700,9 @@ impl cxx_qt::Initialize for qobject::Preferences {
                 let token_path = crate::local_api::token_file_path();
                 p.as_mut()
                     .set_local_api_token_path(QString::from(&token_path.to_string_lossy().into_owned()));
-                let settings = p.current_settings();
-                let _ = settings.save(&core_host::host().data_dir);
-                crate::local_api::sync_from_settings();
-                save_in_background(settings);
+                if write_changes(next_save(), &p.current_settings()) {
+                    crate::local_api::sync_from_settings();
+                }
             })
             .release();
         self.as_mut()
@@ -707,10 +710,9 @@ impl cxx_qt::Initialize for qobject::Preferences {
                 let token_path = crate::local_api::token_file_path();
                 p.as_mut()
                     .set_local_api_token_path(QString::from(&token_path.to_string_lossy().into_owned()));
-                let settings = p.current_settings();
-                let _ = settings.save(&core_host::host().data_dir);
-                crate::local_api::sync_from_settings();
-                save_in_background(settings);
+                if write_changes(next_save(), &p.current_settings()) {
+                    crate::local_api::sync_from_settings();
+                }
             })
             .release();
         self.as_mut()
@@ -763,8 +765,11 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().on_g7_island_notifications_changed(|p| p.save()).release();
         self.as_mut()
             .on_stream_pc_audio_to_phone_changed(|p| {
-                crate::settings::set_stream_pc_audio_to_phone(p.stream_pc_audio_to_phone);
-                p.save();
+                // Already so: this only follows what was started or stopped for now.
+                if p.stream_pc_audio_to_phone != crate::pc_audio_stream::is_enabled() {
+                    crate::settings::set_stream_pc_audio_to_phone(p.stream_pc_audio_to_phone);
+                    p.save();
+                }
             })
             .release();
         self.as_mut()
@@ -811,7 +816,8 @@ impl qobject::Preferences {
         if *self.stream_pc_audio_to_phone() != on {
             self.as_mut().set_stream_pc_audio_to_phone(on);
         }
-        let disk = Settings::load(&core_host::host().data_dir);
+        // Not being able to read them isn't the user having picked the defaults.
+        let Ok(disk) = Settings::read(&core_host::host().data_dir) else { return };
         let disk_theme = QString::from(disk.theme.as_str());
         let disk_mode = QString::from(match disk.color_mode {
             ColorMode::System => "system",
@@ -819,16 +825,24 @@ impl qobject::Preferences {
             ColorMode::Dark => "dark",
         });
         let disk_step = i32::from(disk.walkthrough_step.min(6));
-        if *self.theme() != disk_theme {
+        // Only what something else saved: a change made here may still be on its
+        // way to the file, and the file's older value mustn't undo it.
+        let last = WRITTEN.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|w| w.settings.clone());
+        let same = |field: fn(&Settings, &Settings) -> bool| last.as_ref().is_some_and(|l| field(l, &disk));
+        let theme_same = same(|l, d| l.theme == d.theme);
+        let mode_same = same(|l, d| l.color_mode == d.color_mode);
+        let step_same = same(|l, d| l.walkthrough_step.min(6) == d.walkthrough_step.min(6));
+        let completed_same = same(|l, d| l.walkthrough_completed == d.walkthrough_completed);
+        if !theme_same && *self.theme() != disk_theme {
             self.as_mut().set_theme(disk_theme);
         }
-        if *self.color_mode() != disk_mode {
+        if !mode_same && *self.color_mode() != disk_mode {
             self.as_mut().set_color_mode(disk_mode);
         }
-        if *self.walkthrough_step() != disk_step {
+        if !step_same && *self.walkthrough_step() != disk_step {
             self.as_mut().set_walkthrough_step(disk_step);
         }
-        if *self.walkthrough_completed() != disk.walkthrough_completed {
+        if !completed_same && *self.walkthrough_completed() != disk.walkthrough_completed {
             self.as_mut().set_walkthrough_completed(disk.walkthrough_completed);
         }
         // Only read: writing this snapshot back could undo a save that came
@@ -887,8 +901,7 @@ impl qobject::Preferences {
         if *self.window_maximized() != maximized {
             self.as_mut().set_window_maximized(maximized);
         }
-        let settings = self.current_settings();
-        let _ = settings.save(&core_host::host().data_dir);
+        write_changes(next_save(), &self.current_settings());
     }
 
     pub fn obs_port(&self) -> i32 {
@@ -1160,7 +1173,7 @@ impl qobject::Preferences {
             g7_island_media: p.g7_island_media,
             g7_island_notifications: p.g7_island_notifications,
             automation_rules: crate::settings::automation_rules(),
-            stream_pc_audio_to_phone: p.stream_pc_audio_to_phone,
+            stream_pc_audio_to_phone: crate::settings::stream_pc_audio_to_phone(),
             share_pc_storage: p.share_pc_storage,
             forward_pc_notifications_to_phone: p.forward_pc_notifications_to_phone,
             away_mode: p.away_mode,
@@ -1187,23 +1200,49 @@ impl qobject::Preferences {
     }
 }
 
+/// The page's settings as they last went to the file, and which save that was.
+struct Written {
+    seq: u64,
+    settings: Settings,
+}
+
+static WRITTEN: Mutex<Option<Written>> = Mutex::new(None);
+
+fn next_save() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    NEXT.fetch_add(1, Ordering::SeqCst) + 1
+}
+
+/// Writes what changed on the page since it last did, and leaves what other
+/// parts of the app saved meanwhile. Whether it's in the file now: a failed
+/// write goes in with the next one.
+fn write_changes(seq: u64, settings: &Settings) -> bool {
+    let dir = &core_host::host().data_dir;
+    let mut written = WRITTEN.lock().unwrap_or_else(|e| e.into_inner());
+    let last = written.get_or_insert_with(|| Written { seq: 0, settings: Settings::load(dir) });
+    if last.seq > seq {
+        return false; // A newer save already ran, with this one's changes.
+    }
+    match Settings::update(dir, |saved| saved.take_changes(&last.settings, settings)) {
+        Ok(_) => {
+            *last = Written { seq, settings: settings.clone() };
+            true
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "can't save preferences");
+            false
+        }
+    }
+}
+
 /// Saves off the UI thread (the write is flushed to disk, which can take a
 /// moment), newest settings last even when changes come in quick succession.
 fn save_in_background(settings: Settings) {
-    static NEXT: AtomicU64 = AtomicU64::new(0);
-    static WRITTEN: Mutex<u64> = Mutex::new(0);
-    let seq = NEXT.fetch_add(1, Ordering::SeqCst) + 1;
+    let seq = next_save();
     let save = move |settings: Settings| {
-        let mut written = WRITTEN.lock().unwrap_or_else(|e| e.into_inner());
-        if *written > seq {
-            return; // A newer save already ran.
-        }
-        if let Err(e) = settings.save(&core_host::host().data_dir) {
-            tracing::warn!(error = %e, "can't save preferences");
-        } else {
+        if write_changes(seq, &settings) {
             crate::local_api::sync_from_settings();
         }
-        *written = seq;
     };
     let fallback = settings.clone();
     if let Err(e) = std::thread::Builder::new().name("save-preferences".into()).spawn(move || save(settings))

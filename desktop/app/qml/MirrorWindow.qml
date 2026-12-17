@@ -34,11 +34,18 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
     readonly property int titleBarHeight: 40
-    readonly property int barHeight: visibility === Window.FullScreen ? 0 : titleBarHeight
+    // The agent that uses this app ("Claude"), if one does.
+    readonly property string agentName: info.agent || ""
+    readonly property int agentBarHeight: agentName.length > 0 && phase !== "ended" ? 36 : 0
+    // An app the user opened: the phone follows this window's size, and it
+    // opens where it was left. An agent's keeps the phone's shape, so its
+    // taps land where its last picture showed.
+    readonly property bool followsSize: info.app === true && agentName.length === 0
+    readonly property int barHeight: (visibility === Window.FullScreen ? 0 : titleBarHeight) + agentBarHeight
     readonly property int pictureHeight: Math.max(1, height - barHeight)
     readonly property int minimumPicture: 220
     minimumWidth: 220
-    minimumHeight: minimumPicture + titleBarHeight
+    minimumHeight: minimumPicture + titleBarHeight + agentBarHeight
 
     readonly property size frame: video.frameSize
     // Full screen and maximized windows keep the size the desktop gave them.
@@ -62,7 +69,7 @@ Window {
         interval: 300
         repeat: false
         onTriggered: {
-            if (!win.info.app || !win.sized)
+            if (!win.followsSize || !win.sized)
                 return
             if (win.ownSize)
                 Mirror.saveGeometry(win.mirrorKey, win.x, win.y, win.width, win.pictureHeight)
@@ -76,7 +83,7 @@ Window {
         interval: 300
         repeat: false
         onTriggered: {
-            if (win.info.app && win.sized && win.ownSize)
+            if (win.followsSize && win.sized && win.ownSize)
                 Mirror.saveGeometry(win.mirrorKey, win.x, win.y, win.width, win.pictureHeight)
         }
     }
@@ -153,7 +160,7 @@ Window {
         setSize(Math.round(w * fit * grow), Math.round(h * fit * grow))
         if (turned)
             placeRight(wasWidth)
-        if (info.app) {
+        if (followsSize) {
             Mirror.saveGeometry(mirrorKey, x, y, width, pictureHeight)
             resizeTimer.restart()
         }
@@ -168,17 +175,17 @@ Window {
         if (!sized || !readyForResize)
             return
         shapeSoon(450)
-        if (info.app)
+        if (followsSize)
             resizeTimer.restart()
     }
 
     onWidthChanged: noteResize()
     onHeightChanged: noteResize()
-    onXChanged: if (info.app && sized && readyForResize) moveTimer.restart()
-    onYChanged: if (info.app && sized && readyForResize) moveTimer.restart()
+    onXChanged: if (followsSize && sized && readyForResize) moveTimer.restart()
+    onYChanged: if (followsSize && sized && readyForResize) moveTimer.restart()
     onVisibilityChanged: if (ownSize) shapeSoon(450)
     onPhaseChanged: {
-        if (phase === "showing" && info.app && sized)
+        if (phase === "showing" && followsSize && sized)
             resizeTimer.restart()
         // Typing goes to the picture again, not to the hidden Try again button.
         if (phase === "showing")
@@ -230,7 +237,7 @@ Window {
             return
         }
         const avail = availableSize()
-        if (info.app && (info.savedWidth || 0) >= minimumWidth && (info.savedHeight || 0) >= minimumPicture) {
+        if (followsSize && (info.savedWidth || 0) >= minimumWidth && (info.savedHeight || 0) >= minimumPicture) {
             // Where the user left this app's window; the phone is told that
             // size, and the window follows the shape it answers with.
             const w = Math.min(Math.round(avail.width * 0.95), info.savedWidth)
@@ -249,7 +256,7 @@ Window {
                 Math.max(minimumPicture, Math.round(frame.height * scale)))
         sized = true
         placeRight(0)
-        if (info.app)
+        if (followsSize)
             Mirror.saveGeometry(mirrorKey, x, y, width, pictureHeight)
     }
     // Phone-shaped, within the screen, until the first picture.
@@ -263,7 +270,12 @@ Window {
     }
 
     onClosing: {
-        if (info.app && sized && ownSize)
+        // The agent goes on: its app shows beside the chat again.
+        if (agentName.length > 0 && phase !== "ended") {
+            Mirror.setFloating(mirrorKey, false)
+            return
+        }
+        if (followsSize && sized && ownSize)
             Mirror.saveGeometry(mirrorKey, x, y, width, pictureHeight)
         Mirror.stop(mirrorKey)
     }
@@ -274,8 +286,8 @@ Window {
         objectName: "titleBar"
         anchors.left: parent.left
         anchors.right: parent.right
-        height: win.barHeight
-        visible: win.barHeight > 0
+        height: win.visibility === Window.FullScreen ? 0 : win.titleBarHeight
+        visible: height > 0
         color: Theme.surface
         topLeftRadius: win.ownSize ? 10 : 0
         topRightRadius: topLeftRadius
@@ -357,6 +369,19 @@ Window {
         }
     }
 
+    // ---- The agent using the app, and Stop ----
+    AgentPhoneBar {
+        objectName: "agentBar"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: titleBar.bottom
+        height: win.agentBarHeight
+        visible: height > 0
+        mirrorKey: win.mirrorKey
+        agent: win.agentName
+        yours: win.info.yours === true
+    }
+
     // ---- The phone's screen: everything under the title bar ----
     Item {
         id: phoneScreen
@@ -370,22 +395,25 @@ Window {
             color: "black"
         }
 
-        VideoView {
+        PhonePicture {
             id: video
             anchors.fill: parent
-            stream: win.mirrorKey
-            windowIcon: win.info.icon || ""
             focus: true
-            acceptsText: win.phase === "showing" && win.canControl
-            // The emoji picker and input methods give finished text here
-            // instead of as key presses.
-            onTextCommitted: (text) => Mirror.text(win.mirrorKey, text)
-
-            // Where on the phone's screen a point in the window is (0 to 1).
-            function at(x, y) {
-                const r = pictureRect()
-                return { x: (x - r.x) / Math.max(1, r.width), y: (y - r.y) / Math.max(1, r.height),
-                         inside: x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height }
+            mirrorKey: win.mirrorKey
+            windowIcon: win.info.icon || ""
+            live: win.phase === "showing"
+            canControl: win.canControl
+            onRefused: (clicked) => {
+                // An agent has the app: a click takes it over.
+                if (win.agentName.length > 0) {
+                    if (clicked)
+                        Mirror.setYours(win.mirrorKey, true)
+                    return
+                }
+                hintClose.closed = false
+                if (clicked)
+                    hintPulse.restart()
+                Mirror.requestControl(win.mirrorKey)
             }
 
             DropArea {
@@ -422,57 +450,6 @@ Window {
                 }
             }
 
-            // The mouse: left is a finger, right is Back, middle is Home.
-            MouseArea {
-                anchors.fill: parent
-                enabled: win.phase === "showing"
-                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                cursorShape: win.canControl ? Qt.PointingHandCursor : Qt.ArrowCursor
-                property bool down: false
-                property double lastMove: 0
-                onPressed: (mouse) => {
-                    video.forceActiveFocus()
-                    if (!win.canControl) {
-                        hintClose.closed = false
-                        hintPulse.restart()
-                        Mirror.requestControl(win.mirrorKey)
-                        return
-                    }
-                    const p = video.at(mouse.x, mouse.y)
-                    if (mouse.button === Qt.RightButton) { Mirror.press(win.mirrorKey, "back"); return }
-                    if (mouse.button === Qt.MiddleButton) { Mirror.press(win.mirrorKey, "home"); return }
-                    if (!p.inside) return
-                    down = true
-                    Mirror.touch(win.mirrorKey, "down", p.x, p.y)
-                }
-                onPositionChanged: (mouse) => {
-                    if (!down || !win.canControl) return
-                    // About 60 a second is plenty for a finger.
-                    const now = Date.now()
-                    if (now - lastMove < 16) return
-                    lastMove = now
-                    const p = video.at(mouse.x, mouse.y)
-                    Mirror.touch(win.mirrorKey, "move", p.x, p.y)
-                }
-                onReleased: (mouse) => {
-                    if (!down) return
-                    down = false
-                    if (!win.canControl) return
-                    const p = video.at(mouse.x, mouse.y)
-                    Mirror.touch(win.mirrorKey, "up", p.x, p.y)
-                }
-                onWheel: (wheel) => {
-                    if (!win.canControl) {
-                        hintClose.closed = false
-                        Mirror.requestControl(win.mirrorKey)
-                        return
-                    }
-                    const p = video.at(wheel.x, wheel.y)
-                    if (p.inside)
-                        Mirror.scroll(win.mirrorKey, p.x, p.y, -wheel.angleDelta.x / 120, -wheel.angleDelta.y / 120)
-                }
-            }
-
             // The keyboard: shortcuts for screenshots and recording work even
             // without remote control; text and navigation keys go to the phone.
             Keys.onPressed: (event) => {
@@ -503,57 +480,7 @@ Window {
                     event.accepted = true
                     return
                 }
-                if (!win.canControl)
-                    return
-                if (Preferences.enterSends && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-                    // A plain Enter presses the app's Send; with a modifier, a new line.
-                    if (event.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
-                        Mirror.text(win.mirrorKey, "\n")
-                    else
-                        Mirror.press(win.mirrorKey, "send")
-                    event.accepted = true
-                    return
-                }
-                const keys = {}
-                keys[Qt.Key_Escape] = "back"
-                keys[Qt.Key_Back] = "back"
-                keys[Qt.Key_Home] = "home"
-                keys[Qt.Key_Return] = "enter"
-                keys[Qt.Key_Enter] = "enter"
-                keys[Qt.Key_Backspace] = "backspace"
-                keys[Qt.Key_Delete] = "delete"
-                keys[Qt.Key_Left] = "left"
-                keys[Qt.Key_Right] = "right"
-                keys[Qt.Key_Up] = "up"
-                keys[Qt.Key_Down] = "down"
-                keys[Qt.Key_Tab] = "tab"
-                // Copy, cut and select all on the phone; what's copied there
-                // comes back with the clipboard.
-                const edits = {}
-                edits[Qt.Key_C] = "copy"
-                edits[Qt.Key_X] = "cut"
-                edits[Qt.Key_A] = "select_all"
-                const ctrlOnly = (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.ShiftModifier | Qt.MetaModifier))
-                    === Qt.ControlModifier
-                if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) {
-                    Mirror.paste(win.mirrorKey)
-                    event.accepted = true
-                } else if (ctrlOnly && edits[event.key] !== undefined) {
-                    Mirror.press(win.mirrorKey, edits[event.key])
-                    event.accepted = true
-                } else if (keys[event.key] !== undefined) {
-                    Mirror.press(win.mirrorKey, keys[event.key])
-                    event.accepted = true
-                } else if (event.text.length > 0 && event.text.charCodeAt(0) >= 32
-                           && (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
-                               // AltGr (@ on a French keyboard, say) can arrive as Ctrl+Alt.
-                               // A plain letter, digit or space with Ctrl+Alt is a shortcut:
-                               // Qt gives Ctrl+Alt+2 the text "2" even without AltGr.
-                               || ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.AltModifier)
-                                   && !/^[A-Za-z0-9 ]$/.test(event.text)))) {
-                    Mirror.text(win.mirrorKey, event.text)
-                    event.accepted = true
-                }
+                event.accepted = video.typeKey(event)
             }
         }
 

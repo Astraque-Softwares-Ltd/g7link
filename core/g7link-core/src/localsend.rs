@@ -51,7 +51,7 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     Error, Result, TimelineKind,
     events::NodeEvent,
-    identity::{KeyProtector, open_stored},
+    identity::{KeyProtector, keep_aside, open_stored, write_atomically},
     node::Shared,
     timeline::NewTimelineEntry,
     transfer::{
@@ -84,6 +84,14 @@ const SESSION_IDLE: Duration = Duration::from_secs(30 * 60);
 const MAX_CONNECTIONS: usize = 64;
 /// Transfers from one address waiting for the user's answer at once.
 const MAX_PROMPTS_PER_IP: usize = 3;
+/// What a device says of itself when it registers is a few short strings.
+const MAX_REGISTER_BYTES: u64 = 64 * 1024;
+/// Characters kept of a name a device gives itself, its model or its kind.
+const MAX_NAME: usize = 64;
+/// A fingerprint is a SHA-256 in hex; the longest one looked at.
+const MAX_FINGERPRINT: usize = 128;
+/// Announces answered at once.
+const MAX_ANSWERS: usize = 16;
 
 /// A LocalSend device discovered on the local network.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,6 +105,66 @@ pub struct LocalSendPeer {
     pub port: u16,
     /// `"https"` or `"http"`.
     pub protocol: String,
+}
+
+impl LocalSendPeer {
+    /// With its names short enough to show and keep; `None` when it has no
+    /// name, or says a fingerprint no certificate has.
+    fn tidied(mut self) -> Option<Self> {
+        if self.fingerprint.len() > MAX_FINGERPRINT {
+            return None;
+        }
+        self.alias = short_name(&self.alias);
+        self.device_model = self.device_model.map(|model| short_name(&model));
+        self.device_type = short_name(&self.device_type);
+        (!self.alias.is_empty()).then_some(self)
+    }
+}
+
+/// A name another device gave itself, fit to show: no control characters, and
+/// not too long.
+pub(crate) fn short_name(said: &str) -> String {
+    let shown: String = said.trim().chars().filter(|c| !c.is_control()).take(MAX_NAME).collect();
+    shown.trim_end().to_owned()
+}
+
+/// The devices found on the network. Anyone on it can make up any number of
+/// them, so the ones heard from longest ago make room.
+#[derive(Debug, Default)]
+struct Peers(HashMap<DeviceId, (LocalSendPeer, Instant)>);
+
+impl Peers {
+    const MAX: usize = 128;
+    const MAX_PER_IP: usize = 8;
+
+    fn get(&self, id: &DeviceId) -> Option<&LocalSendPeer> {
+        self.0.get(id).map(|(peer, _)| peer)
+    }
+
+    /// Whether that changed anything.
+    fn insert(&mut self, peer: LocalSendPeer) -> bool {
+        let now = Instant::now();
+        if let Some((known, heard)) = self.0.get_mut(&peer.id) {
+            *heard = now;
+            let changed = *known != peer;
+            *known = peer;
+            return changed;
+        }
+        let crowded = self.0.values().filter(|(p, _)| p.ip == peer.ip).count() >= Self::MAX_PER_IP;
+        if crowded || self.0.len() >= Self::MAX {
+            let oldest = self
+                .0
+                .iter()
+                .filter(|(_, (p, _))| !crowded || p.ip == peer.ip)
+                .min_by_key(|(_, (_, heard))| *heard)
+                .map(|(id, _)| *id);
+            if let Some(id) = oldest {
+                self.0.remove(&id);
+            }
+        }
+        self.0.insert(peer.id, (peer, now));
+        true
+    }
 }
 
 /// Derives a deterministic G7 Link [`DeviceId`] for a LocalSend peer from its
@@ -270,13 +338,15 @@ pub(crate) struct LocalSendState {
     identity: LocalSendIdentity,
     server_tls: Arc<ServerConfig>,
     client_tls: Arc<ClientConfig>,
-    peers: Mutex<HashMap<DeviceId, LocalSendPeer>>,
+    peers: Mutex<Peers>,
     running: Mutex<Option<RunningState>>,
     pending_approvals: Mutex<HashMap<String, PendingApproval>>,
     sessions: Mutex<HashMap<String, Arc<Mutex<UploadSession>>>>,
     /// Known peers whose claimed new address is being checked: a flood of
     /// announces makes one check at a time per peer, not one per announce.
     confirming: Mutex<std::collections::HashSet<DeviceId>>,
+    /// Where an announce is being answered now: at most [`MAX_ANSWERS`], one each.
+    answering: Mutex<std::collections::HashSet<(String, u16)>>,
 }
 
 /// A transfer waiting for the user's answer, and the address that asked.
@@ -298,13 +368,17 @@ impl std::fmt::Debug for LocalSendState {
 impl LocalSendState {
     pub fn open(data_dir: &Path, protector: Arc<dyn KeyProtector>, configured_port: u16) -> Result<Self> {
         let state_path = data_dir.join(STATE_FILE);
-        let (mut stored, was_plain): (StoredLocalSendState, bool) = match fs::read(&state_path) {
+        let found: Option<(StoredLocalSendState, bool)> = match fs::read(&state_path) {
             Ok(saved) => open_stored(protector.as_ref(), &saved)
                 .ok()
-                .and_then(|(plain, was_plain)| Some((serde_json::from_slice(&plain).ok()?, was_plain)))
-                .unwrap_or_default(),
-            Err(_) => (StoredLocalSendState::default(), false),
+                .and_then(|(plain, was_plain)| Some((serde_json::from_slice(&plain).ok()?, was_plain))),
+            Err(e) if e.kind() == ErrorKind::NotFound => Some((StoredLocalSendState::default(), false)),
+            Err(_) => None,
         };
+        let (mut stored, was_plain) = found.unwrap_or_else(|| {
+            keep_aside(&state_path);
+            (StoredLocalSendState::default(), false)
+        });
 
         let identity = match decode_stored_identity(&stored) {
             Some(id) => {
@@ -343,7 +417,8 @@ impl LocalSendState {
             identity,
             server_tls,
             client_tls,
-            peers: Mutex::new(HashMap::new()),
+            peers: Mutex::default(),
+            answering: Mutex::default(),
             running: Mutex::new(None),
             pending_approvals: Mutex::new(HashMap::new()),
             sessions: Mutex::new(HashMap::new()),
@@ -389,7 +464,7 @@ impl LocalSendState {
 
     pub fn peers(&self) -> Vec<LocalSendPeer> {
         let mut list: Vec<LocalSendPeer> =
-            self.peers.lock().unwrap_or_else(|e| e.into_inner()).values().cloned().collect();
+            self.peers.lock().unwrap_or_else(|e| e.into_inner()).0.values().map(|(p, _)| p.clone()).collect();
         list.sort_by(|a, b| {
             a.alias.cmp(&b.alias).then_with(|| a.ip.cmp(&b.ip)).then_with(|| a.port.cmp(&b.port))
         });
@@ -401,7 +476,7 @@ impl LocalSendState {
     }
 
     pub fn has_peer(&self, id: &DeviceId) -> bool {
-        self.peers.lock().unwrap_or_else(|e| e.into_inner()).contains_key(id)
+        self.peers.lock().unwrap_or_else(|e| e.into_inner()).get(id).is_some()
     }
 
     pub fn peer_name(&self, id: &DeviceId) -> Option<String> {
@@ -412,12 +487,13 @@ impl LocalSendState {
         if peer.fingerprint == self.identity.fingerprint {
             return false;
         }
+        let Some(peer) = peer.tidied() else { return false };
         let changed = {
-            let mut map = self.peers.lock().unwrap_or_else(|e| e.into_inner());
-            if downgrades(map.get(&peer.id), &peer) {
+            let mut peers = self.peers.lock().unwrap_or_else(|e| e.into_inner());
+            if downgrades(peers.get(&peer.id), &peer) {
                 return false;
             }
-            map.insert(peer.id, peer.clone()).as_ref() != Some(&peer)
+            peers.insert(peer)
         };
         if changed {
             shared.emit(NodeEvent::LocalSendChanged);
@@ -428,18 +504,19 @@ impl LocalSendState {
     /// Records a peer from what it said of itself, unverified: an announce, a
     /// register or an upload request. A peer already known keeps its address;
     /// true when the update claimed another one.
-    pub fn upsert_unverified_peer(&self, shared: &Shared, mut peer: LocalSendPeer) -> bool {
+    pub fn upsert_unverified_peer(&self, shared: &Shared, peer: LocalSendPeer) -> bool {
         if peer.fingerprint == self.identity.fingerprint {
             return false;
         }
+        let Some(mut peer) = peer.tidied() else { return false };
         let (changed, moved) = {
-            let mut map = self.peers.lock().unwrap_or_else(|e| e.into_inner());
-            let known = map.get(&peer.id);
+            let mut peers = self.peers.lock().unwrap_or_else(|e| e.into_inner());
+            let known = peers.get(&peer.id);
             if downgrades(known, &peer) {
                 return false;
             }
             let moved = keep_known_address(known, &mut peer);
-            (map.insert(peer.id, peer.clone()).as_ref() != Some(&peer), moved)
+            (peers.insert(peer), moved)
         };
         if changed {
             shared.emit(NodeEvent::LocalSendChanged);
@@ -618,7 +695,7 @@ impl LocalSendState {
             running.cancel.cancel();
         }
         self.receiving.store(false, Ordering::SeqCst);
-        self.peers.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        self.peers.lock().unwrap_or_else(|e| e.into_inner()).0.clear();
         for (_, pending) in self.pending_approvals.lock().unwrap_or_else(|e| e.into_inner()).drain() {
             let _ = pending.answer.send(false);
         }
@@ -805,10 +882,19 @@ async fn handle_udp_packet(shared: &Arc<Shared>, data: &[u8], src: SocketAddr) {
 
     let is_announce = dto.announce.or(dto.announcement).unwrap_or(false);
     if is_announce && shared.localsend.receiving() {
+        let at = (ip.clone(), port);
+        {
+            let mut answering = shared.localsend.answering.lock().unwrap_or_else(|e| e.into_inner());
+            // One left out announces itself again.
+            if answering.len() >= MAX_ANSWERS || !answering.insert(at.clone()) {
+                return;
+            }
+        }
         // Over HTTPS the callback checks the certificate, and moves the peer.
         let shared = shared.clone();
         tokio::spawn(async move {
             let _ = send_register_callback(&shared, &ip, port, &protocol, &fingerprint).await;
+            shared.localsend.answering.lock().unwrap_or_else(|e| e.into_inner()).remove(&at);
         });
     } else if moved {
         confirm_new_address(shared, peer);
@@ -1031,6 +1117,10 @@ async fn handle_incoming_connection(
             let _ = write_http_response(&mut stream, 200, "OK", Some("application/json"), &body).await;
         }
         ("POST", "/api/localsend/v2/register" | "/api/localsend/v1/register") => {
+            if head.content_length.is_some_and(|n| n > MAX_REGISTER_BYTES) {
+                let _ = write_http_response(&mut stream, 413, "Payload Too Large", None, &[]).await;
+                return;
+            }
             let Ok(body) = read_http_body(&mut stream, &head).await else { return };
             if let Ok(dto) = serde_json::from_slice::<MulticastDto>(&body)
                 && dto.fingerprint != shared.localsend.identity.fingerprint
@@ -1109,7 +1199,7 @@ async fn handle_prepare_upload(
         .map(|p| if p.eq_ignore_ascii_case("http") { "http" } else { "https" })
         .unwrap_or("https")
         .to_owned();
-    let alias = if req.info.alias.trim().is_empty() { ip.clone() } else { req.info.alias.trim().to_owned() };
+    let alias = Some(short_name(&req.info.alias)).filter(|a| !a.is_empty()).unwrap_or_else(|| ip.clone());
     let peer_id = peer_device_id(&req.info.fingerprint, &ip, port);
     let peer = LocalSendPeer {
         id: peer_id,
@@ -2416,10 +2506,7 @@ fn save_stored_state(
     fs::create_dir_all(data_dir)?;
     let plain = serde_json::to_vec(state).map_err(|e| Error::Internal(e.to_string()))?;
     let sealed = protector.protect(&plain)?;
-    let path = data_dir.join(STATE_FILE);
-    let tmp = path.with_extension("enc.tmp");
-    fs::write(&tmp, &sealed)?;
-    fs::rename(&tmp, &path)?;
+    write_atomically(&data_dir.join(STATE_FILE), &sealed)?;
     Ok(())
 }
 
@@ -2604,6 +2691,39 @@ mod tests {
     }
 
     #[test]
+    fn made_up_devices_have_short_names_and_make_room() {
+        let mut long = peer_at("192.168.1.20", 1, "https");
+        long.alias = format!(" \u{7}{}", "n".repeat(5000));
+        long.device_model = Some("m".repeat(5000));
+        let tidy = long.clone().tidied().unwrap();
+        assert_eq!(tidy.alias, "n".repeat(MAX_NAME));
+        assert_eq!(tidy.device_model.map(|m| m.len()), Some(MAX_NAME));
+        long.fingerprint = "f".repeat(MAX_FINGERPRINT + 1);
+        assert!(long.tidied().is_none());
+
+        let named = |ip: String, fingerprint: String| {
+            let mut peer = peer_at(&ip, 1, "https");
+            peer.id = peer_device_id(&fingerprint, &ip, 1);
+            peer.fingerprint = fingerprint;
+            peer
+        };
+        let mut peers = Peers::default();
+        let real = named("192.168.1.20".into(), "real".into());
+        assert!(peers.insert(real.clone()));
+        assert!(!peers.insert(real.clone()), "nothing new");
+        // One address claiming to be many only replaces its own.
+        for i in 0..1000 {
+            peers.insert(named("192.168.1.66".into(), format!("fake{i}")));
+        }
+        assert_eq!(peers.0.len(), 1 + Peers::MAX_PER_IP);
+        assert!(peers.get(&real.id).is_some());
+        for i in 0..1000 {
+            peers.insert(named(format!("10.0.{}.{}", i / 200, i % 200), format!("other{i}")));
+        }
+        assert_eq!(peers.0.len(), Peers::MAX);
+    }
+
+    #[test]
     fn an_unverified_update_keeps_a_known_peers_address() {
         let known = peer_at("192.168.1.20", LOCALSEND_DEFAULT_PORT, "https");
         // A new peer is learned where it says it is.
@@ -2630,6 +2750,17 @@ mod tests {
         assert!(room_to_ask([a, a, b, b, b].into_iter(), a));
         assert!(!room_to_ask([a, a, a].into_iter(), a));
         assert!(room_to_ask([a, a, a].into_iter(), b));
+    }
+
+    #[test]
+    fn an_identity_that_cant_be_read_is_kept_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(STATE_FILE);
+        fs::write(&path, b"{\"enabled\": ").unwrap();
+        let state = LocalSendState::open(dir.path(), Arc::new(PlainKeyProtector), 0).unwrap();
+        assert_eq!(fs::read(crate::identity::aside_path(&path)).unwrap(), b"{\"enabled\": ");
+        let again = LocalSendState::open(dir.path(), Arc::new(PlainKeyProtector), 0).unwrap();
+        assert_eq!(again.fingerprint(), state.fingerprint(), "the new one is kept from then on");
     }
 
     #[cfg(target_os = "linux")]

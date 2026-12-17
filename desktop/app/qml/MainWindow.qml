@@ -436,6 +436,23 @@ NativeWindow {
 
     function openPairing() { pairingSheet.open() }
 
+    // The app an agent uses on a phone, unless the page shows it already.
+    readonly property var agentPhone: {
+        let app = null
+        try {
+            app = JSON.parse(Mirror.windows).find(w => (w.agent || "").length > 0 && w.phase !== "ended") || null
+        } catch (e) {}
+        return app && window.pageItem && window.pageItem.phoneShownKey === app.key ? null : app
+    }
+    function showAgentPhone() {
+        const app = window.agentPhone
+        if (!app)
+            return
+        window.page = "agents"
+        if (pageLoader.item && pageLoader.item.showPhone)
+            pageLoader.item.showPhone(app.thread, app.key)
+    }
+
     // Window background: the theme's surface.
     Rectangle {
         anchors.fill: parent
@@ -807,7 +824,7 @@ NativeWindow {
             }
             Txt {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: text.length > 0 && footer.width > 760
+                visible: text.length > 0 && footer.width > (agentPhoneNote.visible ? 1080 : 760)
                 text: window.linkText
                 role: "bodySmall"
                 muted: true
@@ -844,8 +861,16 @@ NativeWindow {
                     onClicked: AppController.stopPcMirror()
                 }
             }
+            AgentPhoneNote {
+                id: agentPhoneNote
+                anchors.verticalCenter: parent.verticalCenter
+                info: window.agentPhone
+                room: footerRight.x - footerLeft.x - x - footerLeft.spacing
+                onShowRequested: window.showAgentPhone()
+            }
         }
         Row {
+            id: footerRight
             anchors.right: parent.right
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter

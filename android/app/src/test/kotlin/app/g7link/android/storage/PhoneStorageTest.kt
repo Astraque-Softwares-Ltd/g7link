@@ -141,6 +141,19 @@ class PhoneStorageTest {
     }
 
     @Test
+    fun blockedFoldersAreBlockedHoweverTheyreWritten() {
+        val root = File("/storage/emulated/0")
+        val blocked = listOf(File(root, "Android/data"))
+        assertFalse(PhoneStorage.isInsideRoot(root, blocked, File(root, "Android/data/app/x")))
+        assertFalse(PhoneStorage.isInsideRoot(root, blocked, File(root, "android/DATA")))
+        assertFalse(PhoneStorage.isInsideRoot(root, blocked, File(root, "ANDROID/Data/app/x")))
+        assertTrue(PhoneStorage.isInsideRoot(root, blocked, File(root, "Android/database")))
+        assertTrue(PhoneStorage.isInsideRoot(root, blocked, File(root, "Android/media")))
+        assertTrue(PhoneStorage.containsBlockedDir(File(root, "ANDROID"), blocked))
+        assertFalse(PhoneStorage.containsBlockedDir(File(root, "Download"), blocked))
+    }
+
+    @Test
     fun blocksDeletingOrMovingAncestorsOfBlockedDirectoriesAndSymlinksToBlockedTargets() {
         val temp = Files.createTempDirectory("g7link-storage-ancestor-test").toFile()
         try {

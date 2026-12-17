@@ -214,7 +214,8 @@ data class OpenSession(
 /**
  * A thread's requests are answered one at a time: [shown] in full, "[position]
  * of [total]", and [more] others waiting. [held]: it came while you were
- * typing, so its buttons wait until you pause (contract §P8.2).
+ * typing, so its buttons wait until you pause (contract §P8.2). [settling]: it
+ * took another's place a moment ago, so Allow waits ([AgentDock.settling]).
  */
 @Immutable
 data class AskQueue(
@@ -223,6 +224,7 @@ data class AskQueue(
     val position: Int = 1,
     val total: Int = more + 1,
     val held: Boolean = false,
+    val settling: Boolean = false,
 )
 
 /**

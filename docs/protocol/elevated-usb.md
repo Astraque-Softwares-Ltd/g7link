@@ -42,7 +42,9 @@ The phone waits up to 95 seconds for the answer. The PC:
 4. Answers `ok` with that port, or an error.
 
 The phone connects to the helper on `127.0.0.1:<port>` with the token, as when
-it starts the helper itself. The helper runs while the PC holds its adb shell:
+it starts the helper itself, and only once the helper has proved to the app
+that it runs as the shell user and holds that port. A port in an answer is
+never enough by itself. The helper runs while the PC holds its adb shell:
 until the phone asks again, the USB tunnel ends (or, without a cable, the
 network or Wireless debugging goes), or the PC's node stops.
 

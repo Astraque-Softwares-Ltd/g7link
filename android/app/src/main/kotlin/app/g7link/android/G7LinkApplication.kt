@@ -87,6 +87,7 @@ class G7LinkApplication : Application(), DefaultLifecycleObserver {
         pendingStopJob?.cancel()
         pendingStopJob = null
         core.start()
+        Elevated.onAppOpened()
     }
 
     override fun onStop(owner: LifecycleOwner) {

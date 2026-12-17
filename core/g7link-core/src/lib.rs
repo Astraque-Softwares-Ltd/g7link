@@ -38,6 +38,8 @@ mod events;
 pub mod features;
 pub mod handoff;
 mod identity;
+#[cfg(not(target_os = "android"))]
+pub mod instance;
 #[cfg(target_os = "linux")]
 mod keyring;
 mod lane;
@@ -148,17 +150,17 @@ pub use g7link_protocol::messages::{media_actions, media_limits, media_loop, med
 pub use g7link_protocol::{
     DeviceId, PacketKind,
     messages::{
-        AudioOutputDevice, Battery, CLIP_MAX_BYTES, CallControls, CallLogEntry, CallSim, CallSims, CallState,
-        CameraCaptureCancel, CameraCaptureMode, CameraCaptureOk, CameraCaptureRequest,
-        CameraCaptureResultMeta, Contact, ContactNumber, DeviceInfo, DeviceKind, LivePoint, LiveSegment,
-        MediaPlayer, MirrorAudioConfig, MirrorConfig, MirrorInput, MirrorPower, MirrorResize, MirrorStart,
-        Notification, NotificationAction, NotificationChatMessage, NotificationConversation,
-        NotificationLive, PcAudioSet, PcClipKind, PcWakeInfo, PhoneApp, PhoneToggleSet, PhoneToggleValue,
-        PhoneToggles, PhotoAlbum, PhotoItem, PhotoNew as Photo, PhotoThumb, PowerLevel, ScreenCorners,
-        ScreenRect, ScreenShape, SmsAttachment, SmsMessage, SmsPart, SmsThread, StorageChanged,
-        StorageDelete, StorageEntries, StorageEntry, StorageList, StorageMkdir, StorageRead, StorageReadMeta,
-        StorageRename, StorageWriteAccept, StorageWriteDone, StorageWriteOffer, TaskNotify, TouchAction,
-        WatchFile, WebcamConfig, WebcamStart,
+        AppAct, AppActError, AppElement, AudioOutputDevice, Battery, CLIP_MAX_BYTES, CallControls,
+        CallLogEntry, CallSim, CallSims, CallState, CameraCaptureCancel, CameraCaptureMode, CameraCaptureOk,
+        CameraCaptureRequest, CameraCaptureResultMeta, Contact, ContactNumber, DeviceInfo, DeviceKind,
+        LivePoint, LiveSegment, MediaPlayer, MirrorAct, MirrorActed, MirrorAgent, MirrorAudioConfig,
+        MirrorConfig, MirrorInput, MirrorPower, MirrorResize, MirrorStart, Notification, NotificationAction,
+        NotificationChatMessage, NotificationConversation, NotificationLive, PcAudioSet, PcClipKind,
+        PcWakeInfo, PhoneApp, PhoneToggleSet, PhoneToggleValue, PhoneToggles, PhotoAlbum, PhotoItem,
+        PhotoNew as Photo, PhotoThumb, PowerLevel, ScreenCorners, ScreenRect, ScreenShape, SmsAttachment,
+        SmsMessage, SmsPart, SmsThread, StorageChanged, StorageDelete, StorageEntries, StorageEntry,
+        StorageList, StorageMkdir, StorageRead, StorageReadMeta, StorageRename, StorageWriteAccept,
+        StorageWriteDone, StorageWriteOffer, TaskNotify, TouchAction, WatchFile, WebcamConfig, WebcamStart,
         calls::{
             CONTROL as CALLS_CONTROL, DIAL as CALLS_DIAL, IN_CALL as CALLS_IN_CALL, LOG as CALLS_LOG,
             SHOW as CALLS_SHOW, SIMS as CALLS_SIMS, STATE as CALLS_STATE,
@@ -178,8 +180,8 @@ pub use g7link_protocol::{
             CAPTURE as MIRROR_CAPTURE, H264 as MIRROR_H264, H265 as MIRROR_H265, HEVC as MIRROR_HEVC,
             INPUT as MIRROR_INPUT, LISTEN as MIRROR_LISTEN, MAX_TEXT_BYTES as MIRROR_MAX_TEXT_BYTES,
             NOTICE_INPUT_BLOCKED as MIRROR_NOTICE_INPUT_BLOCKED, NOTICE_LOCKED as MIRROR_NOTICE_LOCKED,
-            PCM as MIRROR_PCM, SCREEN as MIRROR_SCREEN, SOUND as MIRROR_SOUND, VIEW as MIRROR_VIEW,
-            VIRTUAL_DISPLAY as MIRROR_VIRTUAL_DISPLAY,
+            NOTICE_STOPPED as MIRROR_NOTICE_STOPPED, PCM as MIRROR_PCM, SCREEN as MIRROR_SCREEN,
+            SOUND as MIRROR_SOUND, VIEW as MIRROR_VIEW, VIRTUAL_DISPLAY as MIRROR_VIRTUAL_DISPLAY,
         },
         mirror_keys, notify_limits, parse_mac,
         photos::{
@@ -220,7 +222,7 @@ pub use localsend::{
 };
 pub use media::{ArtFormat, BT_MEDIA_TOGGLE, MediaAction, MediaError};
 pub use mic::{MicSink, TOGGLE as MIC_TOGGLE};
-pub use mirror::{MirrorSend, MirrorSink, MirrorStream, PC_MIRROR_TOGGLE};
+pub use mirror::{AGENT_APPS_TOGGLE, MirrorSend, MirrorSink, MirrorStream, PC_MIRROR_TOGGLE};
 pub use node::{DataRetentionCounts, Node, PeerDiagnostics};
 pub use notifications::{NotificationError, SHOW as NOTIFY_SHOW};
 pub use palette::{RolePalette, ThemeScheme, extract_artwork_scheme_rgba};

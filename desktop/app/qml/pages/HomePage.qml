@@ -158,13 +158,6 @@ Item {
     onCurrentDeviceIdChanged: AppController.watchHomeSummary(visible ? currentDeviceId : "")
     onVisibleChanged: AppController.watchHomeSummary(visible ? currentDeviceId : "")
     Component.onDestruction: AppController.watchHomeSummary("")
-    Connections {
-        target: DeviceList
-        function onCountChanged() {
-            if (page.current >= DeviceList.count)
-                page.current = Math.max(0, DeviceList.count - 1)
-        }
-    }
 
     function relativeTime(unixSeconds) {
         if (!unixSeconds)

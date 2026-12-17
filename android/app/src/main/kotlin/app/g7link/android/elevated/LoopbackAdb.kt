@@ -114,8 +114,20 @@ internal object LoopbackAdb {
         return connected || loopback()
     }
 
+    /** Ports that answered as adbd does and then didn't start the helper. */
+    private val doubted = ConcurrentHashMap.newKeySet<Int>()
+
+    /** Tries [port] only after any other from now on: another app may be answering there. */
+    fun doubt(port: Int) {
+        doubted += port
+    }
+
     /** adbd's port for connecting, among [open]. */
-    suspend fun connectPort(open: List<Int>): Int? = find(open.filterNot(::hadCodeBox), Listener.Debugging)
+    suspend fun connectPort(open: List<Int>): Int? {
+        doubted.retainAll(open.toSet())
+        val (last, first) = open.filterNot(::hadCodeBox).partition { it in doubted }
+        return find(first, Listener.Debugging) ?: find(last, Listener.Debugging)
+    }
 
     /** The port of the code box on the screen, among [open]; null when none is open. */
     suspend fun codeBoxPort(open: List<Int>): Int? = find(open, Listener.CodeBox)

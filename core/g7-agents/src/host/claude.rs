@@ -335,7 +335,7 @@ pub fn tool_spec(name: &str, input: &Value, cwd: &Path) -> ToolSpec {
         _ => {
             let detail = input.to_string();
             let title = match mcp_parts(name) {
-                Some((server, tool)) => format!("{server}: {tool}"),
+                Some((server, tool)) => crate::host::phone_use::mcp_title(server, tool, input),
                 None => name.to_owned(),
             };
             ToolSpec {
@@ -2203,6 +2203,9 @@ pub(crate) mod tests {
         assert_eq!(spec.detail.unwrap().len(), api::MAX_TOOL_DETAIL);
         assert_eq!(mcp_parts("mcp__a__b__c"), Some(("a", "b__c")));
         assert_eq!(mcp_parts("mcp__x"), None);
+        let tap =
+            tool_spec("mcp__g7__phone_tap", &json!({"x": 1, "y": 2, "target": "Save"}), Path::new("/w"));
+        assert_eq!((tap.title.as_str(), tap.class), ("Phone: tap Save", ToolClass::Mcp));
         assert_eq!(tool_spec("ToolSearch", &json!({}), Path::new("/w")).class, ToolClass::Other);
     }
 

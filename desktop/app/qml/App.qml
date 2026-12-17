@@ -82,7 +82,8 @@ QtObject {
     function syncMirrorWindows() {
         let keys = []
         try {
-            keys = JSON.parse(Mirror.windows).map(w => w.key)
+            // An app an agent uses shows beside its chat, until the user asks for a window.
+            keys = JSON.parse(Mirror.windows).filter(w => !w.agent || w.floating).map(w => w.key)
         } catch (e) {}
         const current = app.openMirrors
         for (const k of Object.keys(current)) {

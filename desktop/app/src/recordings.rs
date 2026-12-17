@@ -76,13 +76,12 @@ fn active_config() -> (PathBuf, RecordingFormat) {
         (Some(_), None) => true,
         _ => false,
     };
-    if disk_is_newer {
-        drop(cfg);
-        let loaded = Settings::load(data_dir);
-        let folder = effective_folder(loaded.recordings_folder.as_deref());
-        return (folder, loaded.recordings_format);
+    let (folder, format) = (cfg.folder.clone(), cfg.format);
+    drop(cfg);
+    if disk_is_newer && let Ok(saved) = Settings::read(data_dir) {
+        return (effective_folder(saved.recordings_folder.as_deref()), saved.recordings_format);
     }
-    (effective_folder(cfg.folder.as_deref()), cfg.format)
+    (effective_folder(folder.as_deref()), format)
 }
 
 /// Formats a recording's base name (`Recording 2026-10-07 14.32`).

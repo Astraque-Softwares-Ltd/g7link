@@ -28,6 +28,8 @@ import app.g7link.android.toggles.PhoneToggles
 import app.g7link.android.webcam.WebcamRequest
 import app.g7link.android.webcam.WebcamRequests
 import app.g7link.android.webcam.WebcamService
+import app.g7link.core.AppAct
+import app.g7link.core.AppActed
 import app.g7link.core.CallCommand
 import app.g7link.core.CallLogEntry
 import app.g7link.core.Contact
@@ -278,6 +280,8 @@ internal class PhonePlatform(
     }
 
     override fun phoneApps(): List<PhoneApp> = AppWindows.list(context)
+
+    override fun appAct(pcId: String, session: UInt, act: AppAct): AppActed = appWindows.act(pcId, session, act)
 
     override fun smsThreads(limit: UInt): List<SmsThread> = sms().threads(limit.toInt())
 

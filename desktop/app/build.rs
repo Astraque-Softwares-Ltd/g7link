@@ -48,6 +48,9 @@ const QML: &[&str] = &[
     "qml/components/AgentModeMenu.qml",
     "qml/components/AgentModePicker.qml",
     "qml/components/AgentModelPicker.qml",
+    "qml/components/AgentPhoneBar.qml",
+    "qml/components/AgentPhoneNote.qml",
+    "qml/components/AgentPhonePanel.qml",
     "qml/components/AgentPickRow.qml",
     "qml/components/AgentPlanCard.qml",
     "qml/components/AgentPlaceTree.qml",
@@ -104,6 +107,7 @@ const QML: &[&str] = &[
     "qml/components/NotificationItem.qml",
     "qml/components/NowPlaying.qml",
     "qml/components/PairPhoneSheet.qml",
+    "qml/components/PhonePicture.qml",
     "qml/components/PopupMenu.qml",
     "qml/components/QrCode.qml",
     "qml/components/RelaySheet.qml",
@@ -375,6 +379,21 @@ fn compile_translations() {
     }
 }
 
+/// A QML file that isn't in the module builds, and then the page that uses it
+/// doesn't open: better that the build stops.
+fn check_every_qml_file_is_listed(dir: &Path) {
+    println!("cargo:rerun-if-changed={}", dir.display());
+    for entry in fs::read_dir(dir).unwrap_or_else(|e| panic!("can't list {}: {e}", dir.display())) {
+        let path = entry.unwrap_or_else(|e| panic!("can't list {}: {e}", dir.display())).path();
+        if path.is_dir() {
+            check_every_qml_file_is_listed(&path);
+        } else if path.extension().is_some_and(|e| e == "qml") {
+            let listed = QML.iter().chain(QML_SINGLETONS).any(|f| Path::new(f) == path);
+            assert!(listed, "{} isn't in build.rs's QML list", path.display());
+        }
+    }
+}
+
 fn main() {
     println!("cargo::rustc-check-cfg=cfg(linux_ffmpeg_video)");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
@@ -383,6 +402,7 @@ fn main() {
     for qml in QML.iter().chain(QML_SINGLETONS.iter()) {
         println!("cargo:rerun-if-changed={qml}");
     }
+    check_every_qml_file_is_listed(Path::new("qml"));
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
         compile_translations();
     }

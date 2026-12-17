@@ -18,7 +18,8 @@ import org.json.JSONObject
  * and access point only to apps with location access, which G7 Link doesn't
  * ask for, so it goes by what any app sees: the routers' addresses (an IPv6
  * router's link-local address usually comes from its hardware address) and
- * the DNS domain the network hands out.
+ * the DNS domain the network hands out. Another network can look the same; there
+ * Android, which does see the access point, asks before Wireless debugging goes on.
  */
 data class WifiNetwork(
     val ipv4Gateways: Set<String>,

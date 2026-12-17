@@ -312,13 +312,11 @@ fn remember(device: &DeviceId, phone: AdbPhone) {
     if !settings::set_adb_phone(&device.to_string(), phone) {
         return;
     }
-    static WRITING: Mutex<()> = Mutex::new(());
     let spawned = std::thread::Builder::new().name("save-adb-phones".into()).spawn(|| {
-        let _writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
         let dir = &core_host::host().data_dir;
-        let mut saved = settings::Settings::load(dir);
-        saved.adb_phones = settings::adb_phones();
-        if let Err(e) = saved.save(dir) {
+        // Looked up as it's written: the latest goes in, whichever thread is last.
+        let saved = settings::Settings::update(dir, |s| s.adb_phones = settings::adb_phones());
+        if let Err(e) = saved {
             tracing::warn!(error = %e, "can't save which phones were asked to pair");
         }
     });

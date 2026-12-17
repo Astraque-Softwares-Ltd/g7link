@@ -192,6 +192,8 @@ pub(crate) struct Shared {
     /// tell the one running to stop.
     #[allow(clippy::type_complexity)]
     pub(crate) incoming_turns: Mutex<HashMap<String, (Arc<tokio::sync::Mutex<()>>, CancellationToken)>>,
+    /// Transfers that arrived whole, for senders that never heard so.
+    pub(crate) received: Mutex<transfer::Received>,
     /// Consecutive direct/QUIC dial failures per peer since last connected.
     dial_failures: Mutex<HashMap<DeviceId, u32>>,
     /// The last capability matrix emitted per device, to emit only changes.
@@ -822,13 +824,16 @@ impl Shared {
         self.debug_refuse_paths.load(std::sync::atomic::Ordering::Relaxed)
     }
 
+    /// Whether `toggle` is on for `peer`. Off when that can't be read: the
+    /// default would bring back one the user turned off.
     pub fn toggle_on(&self, peer: &DeviceId, toggle: &str) -> bool {
-        self.store
-            .toggle(peer, toggle)
-            .ok()
-            .flatten()
-            .or_else(|| features::toggle_default(toggle))
-            .unwrap_or(false)
+        match self.store.toggle(peer, toggle) {
+            Ok(set) => set.or_else(|| features::toggle_default(toggle)).unwrap_or(false),
+            Err(error) => {
+                tracing::warn!(%error, toggle, "can't read a toggle; taking it as off");
+                false
+            }
+        }
     }
 
     /// The capabilities this device offers right now.
@@ -1191,7 +1196,7 @@ impl Shared {
         if self.store.is_paired(&peer).unwrap_or(false) {
             return;
         }
-        let device = DiscoveredDevice { id: peer, name };
+        let device = found_device(peer, name.as_deref());
         let is_new = lock(&self.discovered).insert(peer, device.clone()).as_ref() != Some(&device);
         if is_new {
             self.emit(NodeEvent::Discovered(device));
@@ -1516,6 +1521,7 @@ impl Shared {
         for (id, _) in &dropped_queue {
             transfer::cleanup_staging_id(self, id);
         }
+        transfer::forget_incoming(&self.incoming_dir(), peer).await;
         if let Some(sup) = lock(&self.supervisors).remove(peer) {
             sup.cancel.cancel();
         }
@@ -2380,6 +2386,7 @@ impl Node {
             lan_discovery: Mutex::new(None),
             name_on_lan: std::sync::atomic::AtomicBool::new(false),
             incoming_turns: Mutex::new(HashMap::new()),
+            received: Mutex::default(),
             dial_failures: Mutex::new(HashMap::new()),
             matrices: Mutex::new(HashMap::new()),
             away_mode: std::sync::atomic::AtomicBool::new(config.away_mode),
@@ -3999,6 +4006,14 @@ impl Node {
     pub async fn mirror_start(&self, peer: DeviceId, options: crate::MirrorStart) -> Result<()> {
         let session = self.connected(&peer)?;
         crate::mirror::start(&self.shared, &session, options).await
+    }
+
+    /// An agent on this PC finds an app the phone's user is building, or
+    /// uses the one open in its window ([`crate::MirrorStart::agent`]).
+    /// `Error::Unsupported` from a phone that can't.
+    pub async fn mirror_act(&self, peer: DeviceId, act: crate::MirrorAct) -> Result<crate::MirrorActed> {
+        let session = self.connected(&peer)?;
+        crate::mirror::act(&self.shared, &session, act).await
     }
 
     /// Stops showing a phone's screen or app window (`mirroring`), and
@@ -6177,6 +6192,12 @@ impl<T: iroh::address_lookup::AddressLookup> iroh::address_lookup::AddressLookup
     }
 }
 
+/// A device that isn't paired, with the name it says it has: anyone nearby can
+/// say anything.
+fn found_device(id: DeviceId, name: Option<&str>) -> DiscoveredDevice {
+    DiscoveredDevice { id, name: name.map(crate::localsend::short_name).filter(|name| !name.is_empty()) }
+}
+
 /// Notes that `info` was seen over mDNS here, so its addresses count as this
 /// network's, and the ones the device had here before are dropped.
 fn record_mdns_sighting(shared: &Shared, info: &iroh::address_lookup::EndpointInfo) -> DeviceId {
@@ -6295,8 +6316,8 @@ fn install_mdns(shared: &Arc<Shared>, fast: bool) -> Result<()> {
                         shared.wake_supervisor(&id);
                         continue;
                     }
-                    let device =
-                        DiscoveredDevice { id, name: endpoint_info.user_data().map(|d| d.to_string()) };
+                    let name = endpoint_info.user_data().map(|d| d.to_string());
+                    let device = found_device(id, name.as_deref());
                     let is_new =
                         lock(&shared.discovered).insert(id, device.clone()).as_ref() != Some(&device);
                     if is_new {
@@ -7066,6 +7087,16 @@ mod away_tests {
         assert_eq!(Ports::load(dir.path()).map(|p| p.v4), Some(port), "the port file names the bound port");
         node.shutdown().await;
         drop(held);
+    }
+
+    #[test]
+    fn a_found_devices_name_is_tidied() {
+        let id = DeviceId([1; 32]);
+        let shown = |said: &str| found_device(id, Some(said)).name;
+        assert_eq!(shown(" Bee's phone\n\u{7}").as_deref(), Some("Bee's phone"));
+        assert_eq!(shown(&"é".repeat(500)).map(|name| name.chars().count()), Some(64));
+        assert_eq!(shown("\u{1b}\n"), None);
+        assert_eq!(found_device(id, None).name, None);
     }
 
     #[test]

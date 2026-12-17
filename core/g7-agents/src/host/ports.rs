@@ -107,13 +107,13 @@ fn open_regular(path: &Path) -> Option<File> {
 }
 
 /// At most `limit` bytes of `path`, read from the opened file.
-fn read_head(path: &Path, limit: u64) -> Option<Vec<u8>> {
+pub(super) fn read_head(path: &Path, limit: u64) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     open_regular(path)?.take(limit).read_to_end(&mut out).ok()?;
     Some(out)
 }
 
-fn read_stat(dir: &Path) -> Option<procs::Stat> {
+pub(super) fn read_stat(dir: &Path) -> Option<procs::Stat> {
     let bytes = read_head(&dir.join("stat"), MAX_STAT)?;
     procs::parse_stat(&String::from_utf8_lossy(&bytes))
 }

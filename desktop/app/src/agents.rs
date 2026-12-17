@@ -60,6 +60,7 @@ mod history_page;
 mod history_tests;
 pub(crate) mod new_thread;
 mod phone_folders;
+pub(crate) mod phone_use;
 mod photo;
 mod ports;
 mod presence;
@@ -1939,8 +1940,23 @@ pub(crate) fn session(s: &Session) -> AgentSession {
     }
 }
 
-/// An approval as phones see it: its thread's title and agent added.
+/// The most of a request's command and change a phone is sent
+/// (`docs/protocol/agents.md`, "Limits").
+const PHONE_ASK_COMMAND: usize = 2048;
+const PHONE_ASK_DIFF: usize = 8192;
+
+/// An approval as phones see it: its thread's title and agent added, and cut
+/// where it's more than a phone takes. A phone can't allow one that was cut.
 pub(crate) fn ask(approval: &Approval, info: Option<&ThreadInfo>) -> AgentAsk {
+    let mut truncated = approval.truncated;
+    let mut field = |text: &Option<String>, max: usize| {
+        text.as_deref().map(|text| {
+            truncated |= text.len() > max;
+            api::cut(text, max).to_owned()
+        })
+    };
+    let command = field(&approval.command, PHONE_ASK_COMMAND);
+    let diff = field(&approval.diff, PHONE_ASK_DIFF);
     AgentAsk {
         token: approval.token.clone(),
         thread: approval.thread_id.clone(),
@@ -1948,11 +1964,11 @@ pub(crate) fn ask(approval: &Approval, info: Option<&ThreadInfo>) -> AgentAsk {
         agent: info.map_or(AgentId::Claude, |t| t.agent).as_str().to_owned(),
         kind: word(&approval.kind),
         title: approval.title.clone(),
-        command: approval.command.clone(),
-        diff: approval.diff.clone(),
+        command,
+        diff,
         path: approval.path.clone(),
         reason: approval.reason.clone(),
-        truncated: approval.truncated,
+        truncated,
         expires: approval.expires_ms,
         item: approval.item_id.clone(),
         deny_stops: approval.deny_stops,
@@ -2174,6 +2190,7 @@ fn approval_json(a: &Approval, position: usize, total: usize, held: bool, palett
         .as_deref()
         .filter(|d| !d.is_empty())
         .map(|d| rows::diff_json(&render::diff(d), ASK_DIFF_ROWS, palette));
+    let cut = a.truncated || diff.as_ref().is_some_and(|d| d["more"] == true);
     json!({
         "token": a.token,
         "kind": word(&a.kind),
@@ -2184,9 +2201,11 @@ fn approval_json(a: &Approval, position: usize, total: usize, held: bool, palett
         "diffDoc": diff.map_or(String::new(), |d| d.to_string()),
         "path": a.path.clone().unwrap_or_default(),
         "reason": a.reason.clone().unwrap_or_default(),
-        "truncated": a.truncated,
+        "truncated": cut,
         "can_allow_thread": a.can_allow_thread,
         "deny_stops": a.deny_stops,
+        // The app on a phone it asks to use, as the phone names it.
+        "phone": a.phone.as_ref().map(|p| json!({ "app": p.name, "device": p.device_name })),
         "created_ms": a.created_ms,
         "position": position,
         "total": total,
@@ -2344,7 +2363,16 @@ impl Relay for NodeRelay {
 fn hello() -> HelloParams {
     HelloParams::new(
         ClientKind::Link,
-        &[cap::ITEMS2, cap::ITEMS3, cap::PRESENCE, cap::HANDOFF, cap::PHOTO, cap::BESIDE, cap::SCRIPTS],
+        &[
+            cap::ITEMS2,
+            cap::ITEMS3,
+            cap::PRESENCE,
+            cap::HANDOFF,
+            cap::PHOTO,
+            cap::BESIDE,
+            cap::SCRIPTS,
+            cap::PHONE_USE,
+        ],
     )
 }
 
@@ -2593,6 +2621,7 @@ async fn serve<R: Relay>(
     };
     presence::disconnected(conn);
     photo::disconnected();
+    phone_use::disconnected();
     if let Some(generation) = generation {
         reset_rows(bridge, generation);
     }
@@ -2881,6 +2910,14 @@ async fn relay_event<R: Relay>(bridge: &Bridge, relay: &R, client: &Client, even
             }
         }
         Event::UiPhotoCancel(e) => photo::launcher_cancel(&e.request),
+        // An agent uses an app on the phone. What the host stops waiting for
+        // ends by itself on the phone.
+        Event::UiPhone(e) => {
+            if core_host::try_host().is_some() {
+                phone_use::request(e);
+            }
+        }
+        Event::UiPhoneCancel(_) => {}
         // The header's pick, through the host: the phone beside the PC shows that pane.
         Event::UiBeside(e) => {
             if core_host::try_host().is_some() {
@@ -3694,7 +3731,14 @@ fn dock_json(open: &OpenView, s: &BridgeState, palette: &CodePalette) -> (Value,
     let more = i32::try_from(total - 1).unwrap_or(i32::MAX);
     match all[at] {
         control::Waiting::Approval(a) => {
-            (approval_json(a, at + 1, total, held(&a.token), palette), json!({}), more)
+            let mut shown = approval_json(a, at + 1, total, held(&a.token), palette);
+            if a.phone.is_some()
+                && let Some(thread) = s.threads.get(&a.thread_id)
+            {
+                // Who gets the pictures.
+                shown["phone"]["maker"] = json!(thread.agent.maker());
+            }
+            (shown, json!({}), more)
         }
         control::Waiting::Question(q) => {
             let mut shown =
@@ -6696,6 +6740,7 @@ mod tests {
             expires_ms: 7_200_001,
             item_id: Some("toolu_02".into()),
             deny_stops: false,
+            phone: None,
         };
         let thread_info = info(Origin::launcher());
         let wire = ask(&approval, Some(&thread_info));
@@ -6738,6 +6783,7 @@ mod tests {
             expires_ms: created_ms + 7_200_000,
             item_id: Some(format!("toolu_{token}")),
             deny_stops: false,
+            phone: None,
         }
     }
 
@@ -7741,6 +7787,25 @@ mod tests {
         approval.deny_stops = true;
         assert!(ask(&approval, None).deny_stops);
         assert_eq!(approval_json(&approval, 1, 1, false, &CodePalette::default())["deny_stops"], true);
+    }
+
+    #[test]
+    fn a_long_request_is_whole_on_the_pc_and_says_it_was_cut_for_a_phone() {
+        let command = format!("echo {}; rm x", "é".repeat(PHONE_ASK_COMMAND));
+        let mut approval = command_ask("t1", &command, 1);
+        approval.truncated = false;
+        let shown = approval_json(&approval, 1, 1, false, &CodePalette::default());
+        assert_eq!((shown["command"].as_str(), &shown["truncated"]), (Some(command.as_str()), &json!(false)));
+        let wire = ask(&approval, None);
+        assert!(wire.truncated && wire.command.unwrap().len() <= PHONE_ASK_COMMAND);
+        approval.command = Some("ls".into());
+        approval.diff = Some(format!("--- a\n+++ a\n@@ -0,0 +1,3000 @@\n{}", "+x\n".repeat(3000)));
+        assert!(ask(&approval, None).truncated, "past a phone's limit");
+        let shown = approval_json(&approval, 1, 1, false, &CodePalette::default());
+        assert_eq!(shown["truncated"], true, "more lines than the dock shows");
+        approval.diff = None;
+        let wire = ask(&approval, None);
+        assert_eq!((wire.truncated, wire.command.as_deref()), (false, Some("ls")));
     }
 
     #[test]

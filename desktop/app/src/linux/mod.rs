@@ -331,6 +331,20 @@ pub fn session_locked() -> bool {
     })
 }
 
+/// [`session_locked`], but when logind doesn't answer, what it said last: one
+/// missed answer neither opens a locked PC nor stops a phone typing on an
+/// unlocked one. For what must never happen on a locked PC.
+pub fn still_locked() -> bool {
+    static LAST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    match input::lock_state() {
+        Some(locked) => {
+            LAST.store(locked, std::sync::atomic::Ordering::Relaxed);
+            locked
+        }
+        None => LAST.load(std::sync::atomic::Ordering::Relaxed),
+    }
+}
+
 /// Runs `f` outside any active Tokio runtime context so `zbus::blocking` calls
 /// (which use `zbus`'s internal Tokio `Runtime::block_on` when compiled with
 /// the `tokio` feature) never panic with "Cannot start a runtime from within a

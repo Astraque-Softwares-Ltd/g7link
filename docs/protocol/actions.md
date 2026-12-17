@@ -79,7 +79,8 @@ notification "<phone> sent a link" with the link's host on the first line
 only when the user clicks **Open**. Clicking the notification itself or
 dismissing it drops the link. At most 5 links per phone wait like this;
 more are dropped with `INTERNAL` and logged, and a link nobody answered
-stops waiting after 15 minutes. A `user_shared` link opens right away.
+stops waiting after 15 minutes. A `user_shared` link opens right away, up to
+20 per phone within 10 seconds; further ones are asked about like the rest.
 
 A PC opens `http`/`https` links in its default browser and converts `geo:`
 URIs to an HTTPS map search URL. When the Android app is in the foreground, it

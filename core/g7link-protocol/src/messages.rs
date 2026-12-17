@@ -161,6 +161,7 @@ pub mod types {
     pub const MIRROR_RESIZE: &str = "mirror.resize";
     pub const MIRROR_INPUT: &str = "mirror.input";
     pub const MIRROR_APPS: &str = "mirror.apps";
+    pub const MIRROR_ACT: &str = "mirror.act";
     pub const MIRROR_NOTICE: &str = "mirror.notice";
     pub const MIRROR_CLOCK: &str = "mirror.clock";
 
@@ -1971,6 +1972,18 @@ pub mod mirror {
     pub const MAX_APPS: usize = 500;
     /// An app's icon (PNG), at most.
     pub const MAX_ICON_BYTES: usize = 8 * 1024;
+    /// A picture in a `mirror.act` answer, at most: it fits one frame.
+    pub const MAX_PICTURE_BYTES: usize = 900 * 1024;
+    /// An app's name or package in a `mirror.act`, in bytes.
+    pub const MAX_APP_NAME: usize = 800;
+    /// Names in a `mirror.act` answer, at most.
+    pub const MAX_APP_NAMES: usize = 30;
+    /// What's on the picture of a `mirror.act` answer, at most, and each
+    /// one's text: with the picture they fit one frame.
+    pub const MAX_ELEMENTS: usize = 120;
+    pub const MAX_ELEMENT_TEXT: usize = 120;
+    /// An app's own log in a `mirror.act` answer: its newest lines.
+    pub const MAX_LOG_BYTES: usize = 64 * 1024;
     /// `mirror.notice`: the phone refuses the PC's taps and keys (on Xiaomi,
     /// until USB debugging (Security settings) is on).
     pub const NOTICE_INPUT_BLOCKED: &str = "input_blocked";
@@ -1978,6 +1991,11 @@ pub mod mirror {
     /// the phone is locked, so it takes no taps or keys and opens no app
     /// windows until it's unlocked.
     pub const NOTICE_LOCKED: &str = "locked";
+    /// `mirror.notice`, before an app window an agent uses closes: the phone's
+    /// user pressed Stop, so the agent must ask again.
+    pub const NOTICE_STOPPED: &str = "stopped";
+    /// An agent's name, as [`super::MirrorAgent`] gives it, in characters.
+    pub const MAX_AGENT_NAME: usize = 40;
     /// `mirror.notice` (PC → phone, `session` 0): the PC asks someone at it
     /// to choose the screen to share (GNOME's dialog); the picture comes once
     /// they do.
@@ -2041,6 +2059,29 @@ pub struct MirrorStart {
     /// phone that offers [`mirror::SOUND`]). The PC plays it without a window.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sound_only: bool,
+    /// An agent on the PC uses this app window ([`MirrorAct`]): the phone
+    /// opens it only for an app its user is building, and says who uses it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent: Option<MirrorAgent>,
+}
+
+/// The agent an app window is for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MirrorAgent {
+    /// "Claude".
+    pub name: String,
+    /// Its thread on the PC, which the phone's notification opens.
+    pub thread: String,
+}
+
+impl MirrorAgent {
+    pub fn is_valid(&self) -> bool {
+        !self.name.trim().is_empty()
+            && self.name.chars().count() <= mirror::MAX_AGENT_NAME
+            && !self.name.chars().any(char::is_control)
+            && (1..=agent::MAX_ID_BYTES).contains(&self.thread.len())
+            && self.thread.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    }
 }
 
 impl MirrorStart {
@@ -2053,7 +2094,11 @@ impl MirrorStart {
                 && self.app.is_none()
                 && self.watch.is_none()
                 && !self.stay_awake
-                && !self.screen_off;
+                && !self.screen_off
+                && self.agent.is_none();
+        }
+        if self.agent.as_ref().is_some_and(|a| self.app.is_none() || !a.is_valid()) {
+            return false;
         }
         let watch_ok = self
             .watch
@@ -2180,6 +2225,193 @@ pub enum TouchAction {
     Down,
     Move,
     Up,
+}
+
+/// Body of `mirror.act`: an agent on the PC finds an app its user is
+/// building, or uses the one open in its window (`session`, started with
+/// [`MirrorStart::agent`]). Answered with [`MirrorActed`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MirrorAct {
+    /// The window; [`mirror::SCREEN`] for [`AppAct::Find`] and
+    /// [`AppAct::Log`], which need none.
+    #[serde(default)]
+    pub session: u32,
+    pub act: AppAct,
+}
+
+/// What the agent does. Places are fractions of the window, as in
+/// [`MirrorInput`].
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "do", rename_all = "lowercase")]
+pub enum AppAct {
+    Find {
+        app: String,
+    },
+    Look,
+    Tap {
+        x: f32,
+        y: f32,
+        long: bool,
+    },
+    Type {
+        text: String,
+    },
+    Scroll {
+        x: f32,
+        y: f32,
+        dx: f32,
+        dy: f32,
+    },
+    Back,
+    /// What the app with this package logged itself, open or not.
+    Log {
+        app: String,
+    },
+}
+
+/// Never prints typed text (protocol v1 §11).
+impl std::fmt::Debug for AppAct {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            AppAct::Find { .. } => "Find",
+            AppAct::Look => "Look",
+            AppAct::Tap { .. } => "Tap",
+            AppAct::Type { .. } => "Type",
+            AppAct::Scroll { .. } => "Scroll",
+            AppAct::Back => "Back",
+            AppAct::Log { .. } => "Log",
+        })
+    }
+}
+
+impl MirrorAct {
+    pub fn is_valid(&self) -> bool {
+        let on_screen = |v: f32| v.is_finite() && (0.0..=1.0).contains(&v);
+        let notches = |v: f32| v.is_finite() && v.abs() <= 100.0;
+        let window = self.session != mirror::SCREEN;
+        match &self.act {
+            AppAct::Find { app } => !window && (1..=mirror::MAX_APP_NAME).contains(&app.len()),
+            AppAct::Log { app } => !window && is_package_name(app),
+            AppAct::Look | AppAct::Back => window,
+            AppAct::Tap { x, y, .. } => window && on_screen(*x) && on_screen(*y),
+            AppAct::Type { text } => window && (1..=mirror::MAX_TEXT_BYTES).contains(&text.len()),
+            AppAct::Scroll { x, y, dx, dy } => {
+                window && on_screen(*x) && on_screen(*y) && notches(*dx) && notches(*dy)
+            }
+        }
+    }
+}
+
+/// Something on a window's picture that can be tapped or read, as Android
+/// describes it to accessibility services. Places are fractions of it.
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AppElement {
+    /// "button", "field", "text"…
+    pub role: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub text: String,
+    /// "checked", "focused", "disabled"…, separated by ", ".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub state: String,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+/// Never prints what the app shows.
+impl std::fmt::Debug for AppElement {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AppElement")
+    }
+}
+
+/// Body of the answer to `mirror.act`: `error`, or the app found, or its
+/// log, or the window's picture after the act.
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct MirrorActed {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<PhoneApp>,
+    /// A PNG or a JPEG, at most [`mirror::MAX_PICTURE_BYTES`].
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "serde_bytes")]
+    pub picture: Option<Vec<u8>>,
+    /// With `picture`: what's on it, in the app's own order. Empty when Android
+    /// doesn't say.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub elements: Vec<AppElement>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub log: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<AppActError>,
+    /// With [`AppActError::NoApp`]: the apps it could be, by name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub apps: Vec<String>,
+}
+
+impl std::fmt::Debug for MirrorActed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MirrorActed")
+            .field("app", &self.app)
+            .field("picture", &self.picture.as_ref().map(Vec::len))
+            .field("elements", &self.elements.len())
+            .field("log", &self.log.as_ref().map(String::len))
+            .field("error", &self.error)
+            .finish_non_exhaustive()
+    }
+}
+
+impl MirrorActed {
+    pub fn failed(error: AppActError) -> Self {
+        Self { error: Some(error), ..Self::default() }
+    }
+
+    /// Within the limits, whatever the phone sent.
+    pub fn bounded(mut self) -> Self {
+        let cut = |s: &str| -> String { s.chars().take(100).collect() };
+        self.app = self.app.filter(|a| is_package_name(&a.pkg)).map(|a| PhoneApp {
+            label: cut(&a.label),
+            icon: None,
+            pkg: a.pkg,
+        });
+        self.picture = self.picture.filter(|p| (1..=mirror::MAX_PICTURE_BYTES).contains(&p.len()));
+        self.apps.truncate(mirror::MAX_APP_NAMES);
+        self.apps = self.apps.iter().map(|a| cut(a)).collect();
+        self.elements.truncate(mirror::MAX_ELEMENTS);
+        let place = |v: f32| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
+        for e in &mut self.elements {
+            e.role = e.role.chars().take(20).collect();
+            e.text = e.text.chars().take(mirror::MAX_ELEMENT_TEXT).collect();
+            e.state = e.state.chars().take(60).collect();
+            (e.x, e.y, e.w, e.h) = (place(e.x), place(e.y), place(e.w), place(e.h));
+        }
+        self.log = self.log.map(|log| {
+            // The end of it: the newest lines.
+            let mut from = log.len().saturating_sub(mirror::MAX_LOG_BYTES);
+            while !log.is_char_boundary(from) {
+                from += 1;
+            }
+            log[from..].to_owned()
+        });
+        self
+    }
+}
+
+/// Why a `mirror.act` did nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppActError {
+    /// Elevated isn't running.
+    NotElevated,
+    Locked,
+    /// No such app, or not one its user is building.
+    NoApp,
+    /// Something else is in front of the app: its user's to deal with.
+    OtherApp,
+    /// The window isn't open any more.
+    Closed,
+    /// Anything else, and a word from a newer phone.
+    #[serde(other)]
+    Failed,
 }
 
 /// Keys `mirror.input` can send.
@@ -8118,6 +8350,7 @@ mod tests {
             screen_off: false,
             watch: None,
             sound_only: true,
+            agent: None,
         };
         assert!(sound.is_valid());
         assert!(!MirrorStart { audio: false, ..sound.clone() }.is_valid(), "the sound is the point");
@@ -9570,10 +9803,28 @@ mod tests {
             screen_off: false,
             watch: Some("Chrome".into()),
             sound_only: false,
+            agent: None,
         };
+        let claude = || MirrorAgent { name: "Claude".into(), thread: "t1a2b3".into() };
         assert!(screen.is_valid());
         // Watching is of the PC's screen session only, never with an app.
         assert!(!MirrorStart { session: 3, ..screen.clone() }.is_valid());
+        assert!(
+            !MirrorStart { agent: Some(claude()), ..screen.clone() }.is_valid(),
+            "an agent uses an app, not the screen"
+        );
+        let window =
+            MirrorStart { session: 3, app: Some("com.example.app".into()), watch: None, ..screen.clone() };
+        assert!(MirrorStart { agent: Some(claude()), ..window.clone() }.is_valid());
+        for odd in [
+            MirrorAgent { name: " ".into(), ..claude() },
+            MirrorAgent { name: "a\nb".into(), ..claude() },
+            MirrorAgent { name: "a".repeat(41), ..claude() },
+            MirrorAgent { thread: String::new(), ..claude() },
+            MirrorAgent { thread: "../x".into(), ..claude() },
+        ] {
+            assert!(!MirrorStart { agent: Some(odd), ..window.clone() }.is_valid());
+        }
         assert!(
             !MirrorStart { session: 3, app: Some("com.example.app".into()), ..screen.clone() }.is_valid()
         );

@@ -113,6 +113,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.g7link.android.R
 import app.g7link.android.ble.PcBleLink
 import app.g7link.android.core.Core
@@ -294,16 +295,19 @@ fun RemoteScreen(
     }
 
     // Check access on entry and poll while denied so the prompt banner clears
-    // as soon as the user clicks Allow on the PC.
-    LaunchedEffect(device.id, device.inputReachable) {
+    // as soon as the user clicks Allow on the PC. Only while this shows: back
+    // from elsewhere, it's asked again at once.
+    LaunchedEffect(device.id, device.inputReachable, lifecycleOwner) {
         if (!device.inputReachable) {
             access = Core.RemoteAccess.Offline
             return@LaunchedEffect
         }
-        access = core.remoteCheck(device.id)
-        while (access == Core.RemoteAccess.Denied && device.inputReachable) {
-            delay(1_500)
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             access = core.remoteCheck(device.id)
+            while (access == Core.RemoteAccess.Denied && device.inputReachable) {
+                delay(1_500)
+                access = core.remoteCheck(device.id)
+            }
         }
     }
 

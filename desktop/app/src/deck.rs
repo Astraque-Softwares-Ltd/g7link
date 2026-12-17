@@ -248,12 +248,11 @@ pub fn handle_set_audio(peer: &DeviceId, volume: Option<u8>, muted: Option<bool>
         if level == g7link_core::deck::PHONE_SPEAKER_OFF || level == g7link_core::deck::PHONE_SPEAKER_ON {
             let on = level == g7link_core::deck::PHONE_SPEAKER_ON;
             crate::pc_audio_stream::set_target(on.then_some(*peer));
-            crate::pc_audio_stream::set_enabled(on);
-            let dir = &core_host::host().data_dir;
-            let mut s = crate::settings::Settings::load(dir);
-            s.stream_pc_audio_to_phone = on;
-            let _ = s.save(dir);
             crate::settings::set_stream_pc_audio_to_phone(on);
+            let dir = &core_host::host().data_dir;
+            if let Err(e) = crate::settings::Settings::update(dir, |s| s.stream_pc_audio_to_phone = on) {
+                tracing::warn!(error = %e, "can't save settings");
+            }
             core_host::host().hub.changed(Changes::PREFS);
             return Ok(());
         }

@@ -155,4 +155,30 @@ class PadGesturesTest {
         assertTrue(sent.sent.contains("move 55,60 still"))
         assertTrue(sent.sent.contains("move 80,60"))
     }
+
+    @Test
+    fun aDragCutShortLetsGoOfTheButton() {
+        val (gestures, sent) = pad()
+        gestures.down(0, 50f, 60f, scrollLocked = false)
+        gestures.up(80)
+        gestures.down(160, 50f, 60f, scrollLocked = false)
+        gestures.one(180, 80f, 60f, dx = 30f)
+        gestures.cancel()
+        assertEquals(listOf("left down", "dragging true", "left up", "dragging false"), sent.buttons)
+        gestures.cancel()
+        assertEquals("once only", 4, sent.buttons.size)
+    }
+
+    @Test
+    fun aTouchCutShortClicksNothing() {
+        val (gestures, sent) = pad()
+        gestures.down(0, 50f, 60f, scrollLocked = false)
+        gestures.cancel()
+        assertEquals(emptyList<String>(), sent.buttons)
+        // After a whole tap there's nothing to cut short: the button lets go by itself.
+        gestures.down(600, 50f, 60f, scrollLocked = false)
+        gestures.up(660)
+        gestures.cancel()
+        assertEquals(listOf("left down"), sent.buttons)
+    }
 }

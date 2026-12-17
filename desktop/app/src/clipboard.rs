@@ -165,7 +165,7 @@ fn make_thumbs(node: Node, ids: Vec<String>) {
         for id in ids {
             let url = node
                 .clipboard_history_image(&id)
-                .and_then(|(_, bytes)| crate::sys::image::decode(&bytes).ok())
+                .and_then(|(_, bytes)| crate::sys::image::decode_small(&bytes, THUMB_SIZE).ok())
                 .and_then(|bitmap| {
                     crate::sys::image::encode_png(&crate::sys::image::scale_to(&bitmap, THUMB_SIZE)).ok()
                 })

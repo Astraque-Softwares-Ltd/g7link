@@ -233,8 +233,9 @@ SlideAction  = "next" | "previous" | "start" | "stop" | "black"
   burst 120; 500 `input.event` requests/s with burst 500, which voice
   typing's runs of backspaces need).
 - Implementations **MUST NOT** log typed `text` ([protocol v1](v1.md) §11).
-- While the PC session is locked, the PC drops `text`, `key` and `slide`
-  input, so a phone can't type into the unlock prompt. Pointer moves, button
+- While the PC session is locked (as its login service said last), the PC
+  drops `text`, `key` and `slide` input, so a phone can't type into the unlock
+  prompt. Pointer moves, button
   presses and scrolling still work, and so do the media and volume keys
   (`volume_up`, `volume_down`, `volume_mute`, `play_pause`, `next_track`,
   `prev_track`) without modifiers. The same holds for typing from a mirrored

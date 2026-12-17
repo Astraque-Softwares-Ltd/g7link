@@ -220,6 +220,8 @@ data class Device(
     val storageEnabled: Boolean = false,
     /** Whether this PC may ask for this phone's microphone (on by default). */
     val micEnabled: Boolean = true,
+    /** Whether agents on this PC may use the apps this phone's user is building (on by default; each thread asks). */
+    val agentApps: Boolean = true,
     /** Whether this phone may play its media on this PC over Bluetooth (off by default; the PC keeps the same). */
     val btMedia: Boolean = false,
     /** Whether this phone and this PC may use Bluetooth when they share no network (off by default). */
@@ -276,6 +278,9 @@ const val PHONE_SPEAKER_OUTPUT = "g7link:phone_speaker"
 /** The device toggle that lets this phone play its media on a PC over Bluetooth. */
 const val BT_MEDIA_TOGGLE = "bt_media"
 const val BLE_LINK_TOGGLE = "ble_link"
+
+/** Agents on a PC use the apps this phone's user is building (`AGENT_APPS_TOGGLE` in the core). */
+const val AGENT_APPS_TOGGLE = "agent_apps"
 
 /** The capability matrix's row for a PC's coding agents (`agent.host` there, `agent.remote` here). */
 const val AGENTS_FEATURE = "input.agents"
@@ -394,6 +399,7 @@ data class CoreState(
         micOff: Set<String> = emptySet(),
         btMediaOn: Set<String> = emptySet(),
         bleLinkOn: Set<String> = emptySet(),
+        agentAppsOff: Set<String> = emptySet(),
     ): CoreState {
         val prevById = devices.associateBy { it.id }
         return copy(
@@ -406,6 +412,7 @@ data class CoreState(
                     micEnabled = p.id !in micOff,
                     btMedia = p.id in btMediaOn,
                     bleLink = p.id in bleLinkOn,
+                    agentApps = p.id !in agentAppsOff,
                     route = prev?.route ?: RemoteRoute.AUTO,
                 )
             }.sortedWith(deviceOrder),
@@ -445,6 +452,8 @@ data class CoreState(
     fun withBtMedia(id: String, on: Boolean): CoreState = update(id) { it.copy(btMedia = on) }
 
     fun withBleLink(id: String, on: Boolean): CoreState = update(id) { it.copy(bleLink = on) }
+
+    fun withAgentApps(id: String, on: Boolean): CoreState = update(id) { it.copy(agentApps = on) }
 
     fun withStorageEnabled(id: String, enabled: Boolean): CoreState =
         update(id) { it.copy(storageEnabled = enabled) }.copy(

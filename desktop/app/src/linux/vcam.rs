@@ -87,19 +87,9 @@ pub fn find_v4l2loopback_in_sysfs(sysfs_root: &Path, dev_root: &Path) -> Option<
                 candidates.push((1, dev_name, dev_node));
             }
         }
+        // Never one by another name: that's a real camera, or another app's.
         candidates.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-        if let Some((_, _, node)) = candidates.into_iter().next() {
-            return Some(node);
-        }
-    }
-
-    if sysfs_root.join("module/v4l2loopback").exists() {
-        for idx in 0..16 {
-            let dev = dev_root.join(format!("video{idx}"));
-            if dev.exists() {
-                return Some(dev);
-            }
-        }
+        return candidates.into_iter().next().map(|(_, _, node)| node);
     }
     None
 }
@@ -479,6 +469,11 @@ mod tests {
 
         let found = find_v4l2loopback_in_sysfs(&sysfs, &dev);
         assert_eq!(found, Some(dev.join("video1")));
+
+        // Without one of its own it takes no other, the module loaded or not.
+        fs::create_dir_all(sysfs.join("module/v4l2loopback")).unwrap();
+        fs::write(v1.join("name"), "OBS Virtual Camera\n").unwrap();
+        assert_eq!(find_v4l2loopback_in_sysfs(&sysfs, &dev), None);
     }
 
     #[test]

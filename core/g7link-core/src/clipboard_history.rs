@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     Error,
-    identity::{KeyProtector, open_stored},
+    identity::{KeyProtector, aside_path, keep_aside, open_stored, write_atomically},
     otp,
 };
 
@@ -209,15 +209,20 @@ impl std::fmt::Debug for ClipboardHistoryStore {
 impl ClipboardHistoryStore {
     /// Opens the clipboard history store in `data_dir`, decrypting any existing
     /// history with `protector` and purging unpinned clips older than 7 days.
+    /// One that can't be read is kept aside, and a new one started.
     pub fn open(data_dir: &Path, protector: Arc<dyn KeyProtector>) -> Self {
         let index_path = data_dir.join(INDEX_FILE);
-        let (state, was_plain) = match fs::read(&index_path) {
+        let found = match fs::read(&index_path) {
             Ok(stored) => open_stored(protector.as_ref(), &stored)
                 .ok()
-                .and_then(|(plain, was_plain)| Some((parse_stored_state(&plain)?, was_plain)))
-                .unwrap_or_default(),
-            Err(_) => (StoredState::default(), false),
+                .and_then(|(plain, was_plain)| Some((parse_stored_state(&plain)?, was_plain))),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Some((StoredState::default(), false)),
+            Err(_) => None,
         };
+        let (state, was_plain) = found.unwrap_or_else(|| {
+            keep_aside(&index_path);
+            (StoredState::default(), false)
+        });
         let store = Self { data_dir: data_dir.to_path_buf(), protector, state: Mutex::new(state) };
         {
             let mut s = store.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -499,6 +504,10 @@ impl ClipboardHistoryStore {
             let _ = fs::remove_dir_all(&images_dir);
         }
         let index_path = self.data_dir.join(INDEX_FILE);
+        match fs::remove_file(aside_path(&index_path)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
+        }
         if s.enabled {
             if index_path.exists() {
                 fs::remove_file(&index_path)?;
@@ -572,10 +581,7 @@ impl ClipboardHistoryStore {
         fs::create_dir_all(&self.data_dir)?;
         let plain = serde_json::to_vec(state).map_err(|e| Error::Internal(e.to_string()))?;
         let sealed = self.protector.protect(&plain)?;
-        let path = self.data_dir.join(INDEX_FILE);
-        let tmp = path.with_extension("enc.tmp");
-        fs::write(&tmp, &sealed)?;
-        fs::rename(&tmp, &path)?;
+        write_atomically(&self.data_dir.join(INDEX_FILE), &sealed)?;
         Ok(())
     }
 }
@@ -623,6 +629,20 @@ mod tests {
         fn unprotect(&self, sealed: &[u8]) -> std::io::Result<Vec<u8>> {
             Ok(sealed.iter().map(|b| b ^ 0xA5).collect())
         }
+    }
+
+    #[test]
+    fn a_history_that_cant_be_read_is_kept_aside_until_cleared() {
+        let dir = tempfile::tempdir().unwrap();
+        let index = dir.path().join(INDEX_FILE);
+        fs::write(&index, b"not a history").unwrap();
+        let store = ClipboardHistoryStore::open(dir.path(), Arc::new(XorKeyProtector));
+        assert!(store.list(None).is_empty());
+        assert!(store.record_text("copied after that", "Pixel", true));
+        assert_eq!(fs::read(aside_path(&index)).unwrap(), b"not a history");
+
+        store.clear().unwrap();
+        assert!(!aside_path(&index).exists(), "clearing takes the old clips too");
     }
 
     #[test]

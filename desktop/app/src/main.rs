@@ -122,7 +122,7 @@ impl Platform for DesktopPlatform {
         links::power(action)
     }
     fn open_link(&self, from: &g7link_core::DeviceId, url: &str, user_shared: bool) -> Result<(), String> {
-        if user_shared { links::open_here(url) } else { links::ask_to_open(*from, url) }
+        if user_shared { links::open_shared(*from, url) } else { links::ask_to_open(*from, url) }
     }
     fn media_command(
         &self,
@@ -556,10 +556,11 @@ fn main() -> ExitCode {
         Ok(Instance::Primary(primary)) => Some(&*Box::leak(Box::new(primary))),
         Ok(Instance::Secondary) => {
             // Without the request, the running instance still shows itself.
-            if let Err(e) = launch::queue(&data_dir, &request) {
+            let left = launch::queue(&data_dir, &request);
+            if let Err(e) = &left {
                 tracing::warn!(error = %e, "can't pass the request on");
             }
-            single_instance::wake(&data_dir);
+            single_instance::wake(&data_dir, left.is_err());
             tracing::info!("already running; passed the request on");
             return ExitCode::SUCCESS;
         }
@@ -632,10 +633,10 @@ fn main() -> ExitCode {
     );
     let updated_from = updater::note_running_version(&data_dir);
     if updated_from.is_some() {
-        let mut saved = settings::Settings::load(&data_dir);
-        if saved.ask_for_star_after_update()
-            && let Err(e) = saved.save(&data_dir)
-        {
+        let asked = settings::Settings::update(&data_dir, |s| {
+            s.ask_for_star_after_update();
+        });
+        if let Err(e) = asked {
             tracing::warn!(error = %e, "can't save settings");
         }
     }
@@ -649,9 +650,8 @@ fn main() -> ExitCode {
         // would leave Nightly as soon as it took a release.
         let channel = version::Channel::parse(&settings.update_channel).unwrap_or_else(|| {
             let own = updater::channel();
-            let mut saved = settings::Settings::load(&data_dir);
-            saved.update_channel = own.as_str().into();
-            if let Err(e) = saved.save(&data_dir) {
+            let kept = settings::Settings::update(&data_dir, |s| s.update_channel = own.as_str().into());
+            if let Err(e) = kept {
                 tracing::warn!(error = %e, "can't save settings");
             }
             own
@@ -705,9 +705,9 @@ fn main() -> ExitCode {
 
     if let Some(instance) = instance {
         let data_dir = data_dir.clone();
-        instance.watch(move || {
+        instance.watch(move |show| {
             let requests = launch::drain(&data_dir);
-            if requests.is_empty() {
+            if show && requests.is_empty() {
                 bridge::app::request_activation();
             }
             requests.into_iter().for_each(send_to::handle);

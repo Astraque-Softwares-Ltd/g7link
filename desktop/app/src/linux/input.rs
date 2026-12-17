@@ -1309,7 +1309,7 @@ fn session_locked_cached() -> bool {
     {
         return locked;
     }
-    let locked = super::session_locked();
+    let locked = super::still_locked();
     if let Ok(mut state) = LOCK_STATE.lock() {
         *state = Some((Instant::now(), locked));
     }

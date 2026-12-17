@@ -105,7 +105,7 @@ impl Drop for Shooting {
 /// Takes a screenshot for `peer`: put on this PC's clipboard, and saved for
 /// the core to send. Waits while the portal asks the user.
 pub fn shot(peer: DeviceId, prompt: CapturePrompt) -> Result<PathBuf, PcCaptureError> {
-    if sys::session_locked() {
+    if sys::still_locked() {
         return Err(PcCaptureError::Locked);
     }
     if SHOOTING.swap(true, Ordering::SeqCst) {
@@ -211,7 +211,7 @@ fn forget(stop: &Arc<AtomicBool>) {
 /// Starts recording the screen and its sound for `peer`; returns once it
 /// records. Waits while the portal asks the user.
 pub fn record_start(peer: DeviceId, prompt: CapturePrompt) -> Result<(), PcCaptureError> {
-    if sys::session_locked() {
+    if sys::still_locked() {
         return Err(PcCaptureError::Locked);
     }
     let stop = Arc::new(AtomicBool::new(false));

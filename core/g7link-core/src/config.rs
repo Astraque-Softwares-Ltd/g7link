@@ -399,6 +399,19 @@ pub trait Platform: Send + Sync + 'static {
         Err("this device doesn't open apps in windows".into())
     }
 
+    /// An agent on a PC finds an app this phone's user is building, or reads
+    /// its log (`session` 0), or uses the one in its window (started
+    /// with [`MirrorStart::agent`](crate::MirrorStart)). May take a few
+    /// seconds: the app's picture is taken once it settles.
+    fn app_act(
+        &self,
+        _peer: &g7link_protocol::DeviceId,
+        _session: u32,
+        _act: crate::AppAct,
+    ) -> crate::MirrorActed {
+        crate::MirrorActed::failed(crate::AppActError::Failed)
+    }
+
     /// This phone's latest conversations, newest first (a PC asked).
     fn sms_threads(&self, _limit: u32) -> Result<Vec<crate::SmsThread>, String> {
         Err("this device has no messages".into())

@@ -250,12 +250,22 @@ object AgentDock {
      */
     fun editedUnder(queue: AskQueue?): String? = queue?.shown?.token
 
+    /** How long Allow waits once a request took another's place in the dock. */
+    const val SETTLE_MS = 400L
+
     /**
-     * Whether Allow can be pressed: at once, unless the request is held or an
-     * answer is on its way, or the PC cut it (the phone wasn't sent all of it).
+     * Whether the dock just changed to [shown] from [settled], another request
+     * or question that stood there: a tap now may be meant for that one.
+     */
+    fun settling(settled: String?, shown: String?): Boolean = settled != null && shown != null && shown != settled
+
+    /**
+     * Whether Allow can be pressed: at once, unless the request is held, it
+     * just took another's place, an answer is on its way, or the PC cut it
+     * (the phone wasn't sent all of it).
      */
     fun canAllow(queue: AskQueue, answering: Boolean): Boolean =
-        !queue.held && !answering && !queue.shown.truncated
+        !queue.held && !queue.settling && !answering && !queue.shown.truncated
 
     /** Whether Deny can be pressed. */
     fun canDeny(queue: AskQueue, answering: Boolean): Boolean = !queue.held && !answering

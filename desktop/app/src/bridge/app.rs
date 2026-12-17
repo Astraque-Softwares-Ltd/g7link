@@ -583,7 +583,6 @@ pub struct AppControllerRust {
     guide_doc_title: QString,
     guide_doc_body: QString,
     highlight_target: QString,
-    last_online_count: usize,
     last_tray_tooltip: String,
     tray: Option<tray::Tray>,
 }
@@ -1109,9 +1108,7 @@ fn dispatch_jump_task(qt: &CxxQtThread<qobject::AppController>, action: String) 
         // Test hooks for screenshot automation; debug builds only.
         "open-home" if cfg!(debug_assertions) => {
             let dir = &core_host::host().data_dir;
-            let mut st = crate::settings::Settings::load(dir);
-            st.walkthrough_completed = true;
-            let _ = st.save(dir);
+            let _ = crate::settings::Settings::update(dir, |st| st.walkthrough_completed = true);
             core_host::host().hub.changed(Changes::PREFS);
             object.as_mut().set_current_page(QString::from("home"));
             object.activate_requested();
@@ -1130,10 +1127,10 @@ fn dispatch_jump_task(qt: &CxxQtThread<qobject::AppController>, action: String) 
         s if cfg!(debug_assertions) && s.starts_with("walkthrough-step:") => {
             if let Ok(step) = s["walkthrough-step:".len()..].parse::<u8>() {
                 let dir = &core_host::host().data_dir;
-                let mut st = crate::settings::Settings::load(dir);
-                st.walkthrough_completed = false;
-                st.walkthrough_step = step.min(6);
-                let _ = st.save(dir);
+                let _ = crate::settings::Settings::update(dir, |st| {
+                    st.walkthrough_completed = false;
+                    st.walkthrough_step = step.min(6);
+                });
                 core_host::host().hub.changed(Changes::PREFS);
                 object.activate_requested();
             }
@@ -1154,7 +1151,6 @@ fn dispatch_jump_task(qt: &CxxQtThread<qobject::AppController>, action: String) 
         s if cfg!(debug_assertions) && s.starts_with("theme:") => {
             let mode = &s["theme:".len()..];
             let dir = &core_host::host().data_dir;
-            let mut st = crate::settings::Settings::load(dir);
             // `<theme>` or `<theme>-dark` / `<theme>-light`; plain names are light.
             use crate::settings::{ColorMode, Theme};
             let (name, color) = match mode.rsplit_once('-') {
@@ -1162,9 +1158,10 @@ fn dispatch_jump_task(qt: &CxxQtThread<qobject::AppController>, action: String) 
                 Some((name, "light")) => (name, Some(ColorMode::Light)),
                 _ => (mode, None),
             };
-            st.theme = Theme::from_str_lossy(name);
-            st.color_mode = color.unwrap_or(ColorMode::Light);
-            let _ = st.save(dir);
+            let _ = crate::settings::Settings::update(dir, |st| {
+                st.theme = Theme::from_str_lossy(name);
+                st.color_mode = color.unwrap_or(ColorMode::Light);
+            });
             core_host::host().hub.changed(Changes::PREFS);
             object.activate_requested();
         }
@@ -1258,14 +1255,12 @@ fn ring_device(device: DeviceId, on: bool) {
 impl qobject::AppController {
     fn refresh(mut self: Pin<&mut Self>) {
         let hub = &core_host::host().hub;
-        let current_idx = *self.current_device();
         let (
             status,
             devices,
             ringing,
             ringing_devices,
             online,
-            current_is_online,
             caps_version,
             toggles_version,
             battery,
@@ -1313,10 +1308,6 @@ impl qobject::AppController {
                 crate::pc_mirror::active_peer().map(|id| s.name_of(&id).unwrap_or_else(|| id.short()));
             let connected: Vec<_> =
                 s.devices.iter().filter(|d| matches!(d.link, LinkState::Online { .. })).collect();
-            let current_is_online = usize::try_from(current_idx)
-                .ok()
-                .and_then(|i| s.devices.get(i))
-                .is_some_and(|d| matches!(d.link, LinkState::Online { .. }));
             // With one phone connected, the tray shows its battery and signal strength.
             let battery = match connected.as_slice() {
                 [one] => one.battery.as_ref().map(|b| format_tray_device_summary(&one.info.name, b)),
@@ -1338,7 +1329,6 @@ impl qobject::AppController {
                 ringing,
                 ringing_devices,
                 connected.len(),
-                current_is_online,
                 s.matrices_version,
                 s.toggles_version,
                 battery,
@@ -1356,14 +1346,6 @@ impl qobject::AppController {
                 waiting_count,
             )
         });
-        let prev_online = self.rust().last_online_count;
-        self.as_mut().rust_mut().last_online_count = online;
-        let should_reset_current = (online > prev_online
-            && (!current_is_online || current_idx < 0 || (current_idx as usize) >= devices))
-            || (devices > 0 && (current_idx < 0 || (current_idx as usize) >= devices));
-        if should_reset_current {
-            self.as_mut().set_current_device(0);
-        }
         let (status_text, error) = match &status {
             CoreStatus::Starting => ("starting", String::new()),
             CoreStatus::Ready { device_id, name } => {
@@ -1983,6 +1965,9 @@ impl qobject::AppController {
         }
         if name_str == "storage" {
             crate::storage::sync();
+        }
+        if name_str == g7link_core::AGENT_APPS_TOGGLE && !on {
+            crate::agents::phone_use::switched_off(id);
         }
         if name_str == g7link_core::BT_MEDIA_TOGGLE && !on {
             crate::sys::bt_hfp::recheck_phone_media();
@@ -3054,6 +3039,35 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
     (title, body)
 }
 
+/// The phone list on screen went from `before` to `now` (each phone, and
+/// whether it's online): the one selected stays selected, wherever it is now.
+pub(super) fn devices_shown(before: Vec<(DeviceId, bool)>, now: Vec<(DeviceId, bool)>) {
+    if let Some(qt) = controller() {
+        let _ = qt.queue(move |object| {
+            let row = selected_row(&before, &now, *object.current_device());
+            if row != *object.current_device() {
+                object.set_current_device(row);
+            }
+        });
+    }
+}
+
+/// The row to select in `now` when `current` was in `before`: the same phone's,
+/// or the first one's when it's offline and others are back after none was
+/// (online ones come first).
+fn selected_row(before: &[(DeviceId, bool)], now: &[(DeviceId, bool)], current: i32) -> i32 {
+    let any_online = |phones: &[(DeviceId, bool)]| phones.iter().any(|(_, online)| *online);
+    let back = any_online(now) && !any_online(before);
+    let current = usize::try_from(current).ok();
+    let selected = current.and_then(|row| before.get(row));
+    selected
+        .and_then(|(id, _)| now.iter().position(|(phone, _)| phone == id))
+        .or(current)
+        .filter(|row| now.get(*row).is_some_and(|(_, online)| *online || !back))
+        .and_then(|row| i32::try_from(row).ok())
+        .unwrap_or(0)
+}
+
 /// The phone selected in the app. A taskbar task shows no name, so it acts
 /// on this one and never on another that happens to be online.
 fn selected_device(current_device_idx: i32) -> Option<DeviceId> {
@@ -3530,16 +3544,13 @@ fn settle_badges(device: DeviceId, opened: Option<crate::badges::Page>) {
     }
 }
 
-/// Writes [`crate::settings::pages_seen`] off the calling thread, the
-/// latest last.
+/// Writes [`crate::settings::pages_seen`] off the calling thread: as they are
+/// once it's their turn, so the latest is last.
 fn save_pages_seen() {
-    static WRITING: Mutex<()> = Mutex::new(());
     let spawned = std::thread::Builder::new().name("save-pages-seen".into()).spawn(|| {
-        let _writing = WRITING.lock().unwrap_or_else(|e| e.into_inner());
         let dir = &core_host::host().data_dir;
-        let mut settings = crate::settings::Settings::load(dir);
-        settings.pages_seen = crate::settings::pages_seen();
-        if let Err(e) = settings.save(dir) {
+        let saved = crate::settings::Settings::update(dir, |s| s.pages_seen = crate::settings::pages_seen());
+        if let Err(e) = saved {
             tracing::warn!(error = %e, "can't save when Messages and Calls were looked at");
         }
     });
@@ -3884,6 +3895,30 @@ fn feature_state_map(state: Option<FeatureState>) -> QMap<QMapPair_QString_QVari
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_selected_phone_stays_selected_when_the_list_sorts_again() {
+        let [a, b, c] = [1, 2, 3].map(|n| DeviceId([n; 32]));
+        // B connects and goes above A, which is selected.
+        assert_eq!(selected_row(&[(a, true), (b, false)], &[(b, true), (a, true)], 0), 1);
+        // A drops for a moment and goes below B.
+        assert_eq!(selected_row(&[(a, true), (b, true)], &[(b, true), (a, false)], 0), 1);
+        assert_eq!(selected_row(&[(b, true), (a, false)], &[(a, true), (b, true)], 1), 0);
+        // All were offline and another than the one selected connects: that one.
+        assert_eq!(selected_row(&[(a, false), (b, false)], &[(b, true), (a, false)], 0), 0);
+        // Picked though another was online: C connecting changes nothing.
+        assert_eq!(
+            selected_row(&[(a, true), (b, false), (c, false)], &[(a, true), (c, true), (b, false)], 1),
+            2
+        );
+        // One is unpaired: the one selected, or else whichever took its place.
+        assert_eq!(selected_row(&[(a, true), (b, true), (c, true)], &[(b, true), (c, true)], 2), 1);
+        assert_eq!(selected_row(&[(a, true), (b, true)], &[(a, true)], 1), 0);
+        assert_eq!(selected_row(&[(a, true)], &[], 0), 0);
+        // The first list, and a row there isn't.
+        assert_eq!(selected_row(&[], &[(a, false), (b, false)], 0), 0);
+        assert_eq!(selected_row(&[(a, true)], &[(a, true)], -1), 0);
+    }
 
     #[test]
     fn a_busy_device_is_worth_another_try_and_an_old_one_needs_updating() {

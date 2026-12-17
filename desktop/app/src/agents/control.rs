@@ -2120,6 +2120,7 @@ mod tests {
             expires_ms: created_ms + 1,
             item_id: None,
             deny_stops: false,
+            phone: None,
         }
     }
 

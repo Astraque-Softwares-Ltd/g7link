@@ -248,6 +248,14 @@ async fn notify_parent_changed(shared: &Arc<Shared>, path: &str) {
     notify_changed(shared, parent_dir_of(path).to_owned()).await;
 }
 
+/// A folder's `entries` as they're sent, from `offset` on (a long list goes in
+/// parts): folders first, then by name whatever its case.
+fn listed(entries: Vec<StorageEntry>, offset: usize) -> Vec<StorageEntry> {
+    let mut entries: Vec<StorageEntry> = entries.into_iter().filter_map(StorageEntry::sanitized).collect();
+    entries.sort_by_cached_key(|e| (!e.is_dir, e.name.to_lowercase(), e.name.clone()));
+    entries.into_iter().skip(offset).collect()
+}
+
 /// Handles incoming `storage.*` messages on the control stream.
 pub(crate) async fn handle(
     shared: &Arc<Shared>,
@@ -272,23 +280,15 @@ pub(crate) async fn handle(
             shared.storage.lock().unwrap_or_else(|e| e.into_inner()).record_open_folder(peer, &req.path);
             let platform = shared.platform.clone();
             let path = req.path;
-            let res = tokio::task::spawn_blocking(move || platform.storage_list(&path))
-                .await
-                .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
+            let offset = usize::try_from(req.offset).unwrap_or(usize::MAX);
+            // Sorted there too: a folder of thousands would hold up what else this thread does.
+            let res = tokio::task::spawn_blocking(move || {
+                platform.storage_list(&path).map(|entries| listed(entries, offset))
+            })
+            .await
+            .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
             match res {
-                Ok(raw_entries) => {
-                    let mut entries: Vec<StorageEntry> =
-                        raw_entries.into_iter().filter_map(StorageEntry::sanitized).collect();
-                    // Sort directories first, then case-insensitively by name.
-                    entries.sort_by(|a, b| {
-                        b.is_dir
-                            .cmp(&a.is_dir)
-                            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
-                            .then_with(|| a.name.cmp(&b.name))
-                    });
-                    // From `offset`, all of them: a long list goes in parts.
-                    let entries: Vec<StorageEntry> =
-                        entries.into_iter().skip(usize::try_from(req.offset).unwrap_or(usize::MAX)).collect();
+                Ok(entries) => {
                     rsp.paged(StorageEntries { entries, more: false }).await?;
                 }
                 Err(err) => {
@@ -1269,6 +1269,24 @@ fn system_time_ms(t: Option<SystemTime>) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn folders_come_first_then_names_whatever_their_case() {
+        let entry = |name: &str, is_dir| StorageEntry { name: name.into(), size: 1, modified: 0, is_dir };
+        let names = |offset| {
+            let all = vec![
+                entry("b.txt", false),
+                entry("Zoo", true),
+                entry("A.txt", false),
+                entry("art", true),
+                entry("a.txt", false),
+            ];
+            listed(all, offset).into_iter().map(|e| e.name).collect::<Vec<_>>()
+        };
+        assert_eq!(names(0), ["art", "Zoo", "A.txt", "a.txt", "b.txt"]);
+        assert_eq!(names(3), ["a.txt", "b.txt"]);
+        assert!(names(9).is_empty());
+    }
 
     #[test]
     fn renames_never_replace_a_file_and_trash_keeps_both() {

@@ -255,6 +255,31 @@ Item {
             dock.composerHasText = false
             dock.ask = root.request("a", true)
             verify(!allow.enabled && !deny.enabled && !keys.visible)
+            dock.ask = root.request("a")
+            // Another took its place under the pointer: Allow waits, Deny doesn't.
+            dock.settling = true
+            verify(!allow.enabled && deny.enabled)
+            dock.settling = false
+            verify(allow.enabled)
+        }
+
+        function test_a_phone_request_says_who_gets_the_pictures() {
+            dock.ask = Object.assign(root.request("a"), { phone: { app: "Habits", device: "Pixel 8 Pro", maker: "OpenAI" } })
+            compare(dock.title, "Codex wants to use Habits on Pixel 8 Pro")
+            verify(findChild(dock, "phone").text.endsWith("Pictures of Habits go to OpenAI."))
+            dock.ask = root.request("a")
+        }
+
+        function test_a_cut_request_says_so_beside_the_buttons() {
+            const note = findChild(dock, "cutNote")
+            const deny = findChild(dock, "deny")
+            dock.ask = root.request("a")
+            verify(!note.visible)
+            dock.ask = Object.assign(root.request("a"), { command: "echo hi\n".repeat(200), truncated: true })
+            verify(note.visible)
+            const bottom = note.mapToItem(dock, 0, note.height).y
+            verify(bottom <= deny.mapToItem(dock, 0, 0).y && bottom > dock.height / 2, "never scrolled out of sight")
+            dock.ask = root.request("a")
         }
     }
 }

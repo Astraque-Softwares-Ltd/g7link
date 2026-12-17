@@ -278,6 +278,17 @@ class AgentDockTest {
     }
 
     @Test
+    fun `Allow waits a moment once a request took another's place, Deny doesn't`() {
+        assertTrue(AgentDock.settling(settled = "a", shown = "b"))
+        assertFalse("the first one to show", AgentDock.settling(settled = null, shown = "a"))
+        assertFalse(AgentDock.settling(settled = "a", shown = "a"))
+        assertFalse(AgentDock.settling(settled = "a", shown = null))
+        val swapped = queue().copy(settling = true)
+        assertFalse(AgentDock.canAllow(swapped, answering = false))
+        assertTrue(AgentDock.canDeny(swapped, answering = false))
+    }
+
+    @Test
     fun `Deny says it stops the turn only for a request whose denial does, and is still offered`() {
         assertFalse(AgentDock.denyStops(queue()))
         val stops = AskQueue(shown = ask("a1", 10_000L).copy(agent = "codex", denyStops = true), more = 0)

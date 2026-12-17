@@ -203,8 +203,10 @@ fun AgentThreadScreen(
     }
     // One at a time in the dock: a request or a question, the one asked first (contract §Q6.1).
     val dock = remember(agents.asks, agents.questions, threadId, heldTokens) { agents.dockShown(threadId) { it in heldTokens } }
-    val queue = (dock as? DockShown.Approval)?.queue
     val questionQueue = (dock as? DockShown.Question)?.queue
+    val approval = (dock as? DockShown.Approval)?.queue
+    val settling = rememberSettling(threadId, approval?.shown?.token ?: questionQueue?.shown?.token)
+    val queue = if (settling) approval?.copy(settling = true) else approval
 
     // ---- The rows (contract §P6.1): made off the main thread whenever their input changes ----
     var openKeys by rememberSaveable(threadId, stateSaver = OPEN_KEYS) { mutableStateOf(emptySet<String>()) }
@@ -385,7 +387,8 @@ fun AgentThreadScreen(
         }
     }
     val answer: (Boolean) -> Unit = answer@{ allow ->
-        val ask = queue?.shown ?: return@answer
+        if (queue == null || (allow && queue.settling)) return@answer
+        val ask = queue.shown
         scope.launch {
             val result = core.agentAnswer(device.id, ask.token, allow)
             if (result is AgentCall.Failed) {
@@ -1952,6 +1955,17 @@ private fun PlanStepRow(step: AgentPlanStep) {
             color = if (step.status == AgentPlanStatus.IN_PROGRESS) scheme.onSurface else scheme.onSurfaceVariant,
         )
     }
+}
+
+/** [AgentDock.settling] for what the dock of [threadId] shows; off again after [AgentDock.SETTLE_MS]. */
+@Composable
+private fun rememberSettling(threadId: String, shown: String?): Boolean {
+    var settled by remember(threadId) { mutableStateOf(shown) }
+    LaunchedEffect(threadId, shown) {
+        if (AgentDock.settling(settled, shown) || (settled != null && shown == null)) delay(AgentDock.SETTLE_MS)
+        settled = shown
+    }
+    return AgentDock.settling(settled, shown)
 }
 
 /**
