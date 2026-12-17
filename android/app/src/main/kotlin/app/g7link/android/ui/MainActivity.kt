@@ -908,7 +908,7 @@ private fun App(
                                         onStopRinging = core::stopRinging,
                                         onPairNew = { pairing = true },
                                         onRefresh = core::refresh,
-                                        onPower = core::pcPower,
+                                        onPower = { id, sleep, onDone -> core.pcPower(id, sleep, onDone = onDone) },
                                         onWake = core::wake,
                                         onSetReconnect = core::setReconnect,
                                         onRemote = { id ->
