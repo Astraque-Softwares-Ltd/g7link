@@ -1,8 +1,8 @@
 # swarm-discovery, patched
 
 This is [swarm-discovery](https://crates.io/crates/swarm-discovery) 0.6.3 by
-Roland Kuhn (Apache-2.0, see `LICENSE.Apache_2.0`), with two changes, marked
-"G7 Link patch" in the source. Upstream 0.6.6 still has both problems.
+Roland Kuhn (Apache-2.0, see `LICENSE.Apache_2.0`), with three changes, marked
+"G7 Link patch" in the source. Upstream 0.6.6 still has the first two problems.
 
 ## The changes
 
@@ -17,6 +17,11 @@ Roland Kuhn (Apache-2.0, see `LICENSE.Apache_2.0`), with two changes, marked
   A receiver now ends when the guardian lets go of it, which it does when its
   interface is removed; the guardian keeps going when such a receiver ends,
   and keeps the main receivers' references so they never end that way.
+- `src/socket.rs`: started without a network, the main IPv4 socket couldn't
+  join the multicast group on a default route that wasn't there yet, and was
+  dropped without a word: nothing was heard over IPv4 until the next start.
+  It's kept now, and joins with each interface that's added. While there is
+  no IPv4 to send on, IPv6 is used.
 
 The tests and examples are upstream's and need its dev-dependencies, so they
 aren't built here.

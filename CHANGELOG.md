@@ -4,6 +4,16 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Fixed
+
+- **The phone and PC find each other on Wi-Fi again after a restart.** When the
+  phone started before its Wi-Fi was connected, G7 Link never searched the
+  network afterwards, and only Tailscale or Bluetooth could bring it back. The
+  same happened after Wi-Fi was turned off and on. It also searches the Wi-Fi
+  now while Tailscale is on, instead of Tailscale's own network.
+
 ## 0.1.37 (2026-12-18)
 
 **Update both together** for this one.

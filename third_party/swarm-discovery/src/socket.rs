@@ -149,12 +149,21 @@ pub fn socket_v4(interface_addr: Option<Ipv4Addr>) -> Result<UdpSocket, SocketEr
     // on further interfaces is instead set up by
     // `Sockets::join_group_on_main_v4`, which joins the group per interface on
     // this main wildcard socket.
-    socket
-        .join_multicast_v4(&MDNS_IPV4, &interface_addr.unwrap_or(Ipv4Addr::UNSPECIFIED))
-        .map_err(|source| SocketError::JoinMulticast {
-            domain: IP::Ipv4,
-            source,
-        })?;
+    if let Err(source) =
+        socket.join_multicast_v4(&MDNS_IPV4, &interface_addr.unwrap_or(Ipv4Addr::UNSPECIFIED))
+    {
+        // G7 Link patch: without a default route (no network yet, as right
+        // after a phone starts) the main socket is kept all the same, and
+        // joins the group with each interface that comes up. Upstream gave it
+        // up, and never heard anything over IPv4 until the next start.
+        if interface_addr.is_some() {
+            return Err(SocketError::JoinMulticast {
+                domain: IP::Ipv4,
+                source,
+            });
+        }
+        tracing::debug!("no default interface to join multicast on yet: {source}");
+    }
 
     // Pin multicast egress to the requested interface. Binding to the
     // interface address alone does not reliably select the outgoing
@@ -451,7 +460,17 @@ impl Sockets {
                 }
             };
             if let Err(e) = socket.send_to(&bytes, (addr, MDNS_PORT)).await {
-                tracing::warn!("error sending mDNS: {}", e);
+                // G7 Link patch: the main IPv4 socket is there without an IPv4
+                // network too, so IPv6 gets its turn.
+                let over_v6 = match (&mode, &self.v6) {
+                    (Mode::Any, Some(v6)) if addr.is_ipv4() => {
+                        v6.send_to(&bytes, (MDNS_IPV6, MDNS_PORT)).await.is_ok()
+                    }
+                    _ => false,
+                };
+                if !over_v6 {
+                    tracing::debug!("error sending mDNS: {}", e);
+                }
             } else {
                 tracing::debug!(
                     q = msg.queries.len(),

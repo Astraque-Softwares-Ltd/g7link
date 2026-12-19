@@ -186,6 +186,8 @@ pub(crate) struct Shared {
     /// The running mDNS's task and whether it asks often (`install_mdns`);
     /// `None` without LAN discovery.
     lan_discovery: Mutex<Option<(CancellationToken, bool)>>,
+    /// The interface each LAN address was last seen on ([`search_again_on_new_cards`]).
+    lan_cards: Mutex<HashMap<std::net::Ipv4Addr, u32>>,
     /// Whether this device's mDNS record carries its name (`announced_name`).
     name_on_lan: std::sync::atomic::AtomicBool,
     /// Per incoming transfer: whose turn it is on its part files, and how to
@@ -2384,6 +2386,7 @@ impl Node {
             paired_localsend: Mutex::new(HashMap::new()),
             update_hints: Mutex::new(HashMap::new()),
             lan_discovery: Mutex::new(None),
+            lan_cards: Mutex::default(),
             name_on_lan: std::sync::atomic::AtomicBool::new(false),
             incoming_turns: Mutex::new(HashMap::new()),
             received: Mutex::default(),
@@ -2740,7 +2743,11 @@ impl Node {
     pub async fn network_changed(&self) {
         self.shared.endpoint.network_change().await;
         let shared = self.shared.clone();
-        let _ = tokio::task::spawn_blocking(move || shared.refresh_gateways()).await;
+        let _ = tokio::task::spawn_blocking(move || {
+            shared.refresh_gateways();
+            search_again_on_new_cards(&shared);
+        })
+        .await;
         self.shared.reach_network_changed();
         self.shared.nudge_reconnect();
         // Each session's heartbeat pings now and judges by its own rule:
@@ -6210,6 +6217,7 @@ fn record_mdns_sighting(shared: &Shared, info: &iroh::address_lookup::EndpointIn
 
 /// Announces this device on the LAN and watches for others.
 fn start_lan_discovery(shared: &Arc<Shared>) -> Result<()> {
+    note_cards(&mut lock(&shared.lan_cards), &lan_cards());
     install_mdns(shared, false)
 }
 
@@ -6265,9 +6273,8 @@ fn install_mdns(shared: &Arc<Shared>, fast: bool) -> Result<()> {
         MDNS_SLOW
     });
     // Every LAN interface, not just the one the OS picks for multicast, which
-    // on a PC is often a container bridge, virtual machine or VPN adapter (#148). Not on phones:
-    // mDNS on mobile data would only wake the radio.
-    #[cfg(not(target_os = "android"))]
+    // on a PC is often a container bridge, virtual machine or VPN adapter (#148),
+    // and on a phone its VPN (Tailscale) or mobile data.
     let builder = builder.multicast_interfaces(is_mdns_interface);
     let mdns = builder.build(shared.endpoint.id()).map_err(crate::error::net)?;
     let lookups = shared.endpoint.address_lookup().map_err(crate::error::net)?;
@@ -6342,46 +6349,94 @@ fn install_mdns(shared: &Arc<Shared>, fast: bool) -> Result<()> {
     Ok(())
 }
 
-/// Whether mDNS should run on the interface with this address: anything but
-/// loopback, link-local (no DHCP lease) and Tailscale, which carries no
-/// multicast. Public-numbered LANs stay in (#131).
-#[cfg(not(target_os = "android"))]
+/// Starts mDNS again when one of this device's LAN addresses is on another
+/// interface than before. Its sockets are tied to interfaces, not addresses:
+/// Wi-Fi turned off and on is a new one, usually with the same address, and
+/// the search would stay on the one that's gone.
+fn search_again_on_new_cards(shared: &Arc<Shared>) {
+    let Some(fast) = lock(&shared.lan_discovery).as_ref().map(|(_, fast)| *fast) else { return };
+    if !note_cards(&mut lock(&shared.lan_cards), &lan_cards()) {
+        return;
+    }
+    let _runtime = shared.runtime.enter();
+    if let Err(e) = install_mdns(shared, fast) {
+        tracing::warn!(error = %e, "can't search the network again");
+    }
+}
+
+/// Remembers which interface has which address, and says whether one moved.
+/// An address that's gone for now stays: it may come back on a new interface.
+fn note_cards(seen: &mut HashMap<std::net::Ipv4Addr, u32>, now: &[(std::net::Ipv4Addr, u32)]) -> bool {
+    const MAX_CARDS: usize = 64;
+    if seen.len() > MAX_CARDS {
+        seen.retain(|ip, _| now.iter().any(|(here, _)| here == ip));
+    }
+    let mut moved = false;
+    for &(ip, card) in now {
+        moved |= seen.insert(ip, card).is_some_and(|before| before != card);
+    }
+    moved
+}
+
+/// This device's addresses that mDNS runs on, each with its interface.
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn lan_cards() -> Vec<(std::net::Ipv4Addr, u32)> {
+    let interfaces = netdev::get_interfaces();
+    interfaces
+        .iter()
+        .flat_map(|nic| nic.ipv4.iter().map(|net| (net.addr(), nic.index)))
+        .filter(|(ip, _)| is_lan_ip(*ip) && interface_carries_multicast(*ip, &interfaces))
+        .collect()
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+fn lan_cards() -> Vec<(std::net::Ipv4Addr, u32)> {
+    Vec::new()
+}
+
+/// Whether mDNS should run on the interface with this address.
 fn is_mdns_interface(ip: std::net::Ipv4Addr) -> bool {
+    is_lan_ip(ip) && carries_multicast(ip)
+}
+
+/// Anything but loopback, link-local (no DHCP lease) and Tailscale, which
+/// carries no multicast. Public-numbered LANs stay in (#131).
+fn is_lan_ip(ip: std::net::Ipv4Addr) -> bool {
     !ip.is_loopback()
         && !ip.is_link_local()
         && !ip.is_unspecified()
         && !crate::session::is_tailnet_ip(std::net::IpAddr::V4(ip))
-        && carries_multicast(ip)
 }
 
 /// On Linux, also leave out interfaces without the MULTICAST flag, such as
 /// WireGuard and other point-to-point tunnels: every mDNS send on them fails
 /// (WireGuard answers ENOKEY), and swarm-discovery logs an error for each one
-/// on every round.
-#[cfg(target_os = "linux")]
+/// on every round. On Android every point-to-point interface is left out: that's
+/// mobile data, which has the flag, and where mDNS would only wake the radio.
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn carries_multicast(ip: std::net::Ipv4Addr) -> bool {
     interface_carries_multicast(ip, &netdev::get_interfaces())
 }
 
-#[cfg(all(not(target_os = "linux"), not(target_os = "android")))]
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 fn carries_multicast(_ip: std::net::Ipv4Addr) -> bool {
     true
 }
 
 /// An address no interface reports (it may just have gone away) stays in, as
 /// before this check.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn interface_carries_multicast(ip: std::net::Ipv4Addr, interfaces: &[netdev::Interface]) -> bool {
     interfaces
         .iter()
         .find(|nic| nic.ipv4.iter().any(|net| net.addr() == ip))
-        .is_none_or(netdev::Interface::is_multicast)
+        .is_none_or(|nic| nic.is_multicast() && !(cfg!(target_os = "android") && nic.is_point_to_point()))
 }
 
 #[cfg(all(test, target_os = "linux"))]
 mod mdns_interface_tests {
-    use super::interface_carries_multicast;
-    use std::net::Ipv4Addr;
+    use super::{interface_carries_multicast, note_cards};
+    use std::{collections::HashMap, net::Ipv4Addr};
 
     fn nic(addr: Ipv4Addr, flags: libc::c_int) -> netdev::Interface {
         let mut nic = netdev::Interface::dummy();
@@ -6400,6 +6455,17 @@ mod mdns_interface_tests {
         ];
         assert!(interface_carries_multicast(lan, &interfaces));
         assert!(!interface_carries_multicast(wireguard, &interfaces));
+    }
+
+    #[test]
+    fn an_address_on_a_new_card_is_noticed_once() {
+        let (home, cable) = (Ipv4Addr::new(192, 168, 8, 10), Ipv4Addr::new(10, 0, 0, 5));
+        let mut seen = HashMap::new();
+        assert!(!note_cards(&mut seen, &[(home, 47)]), "the first time is no move");
+        assert!(!note_cards(&mut seen, &[(home, 47), (cable, 3)]));
+        assert!(!note_cards(&mut seen, &[]), "Wi-Fi off");
+        assert!(note_cards(&mut seen, &[(home, 52)]), "on again, as another card");
+        assert!(!note_cards(&mut seen, &[(home, 52)]));
     }
 
     #[test]
