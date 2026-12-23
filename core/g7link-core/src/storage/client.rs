@@ -12,9 +12,9 @@ use bytes::Bytes;
 use g7link_protocol::{
     Envelope,
     messages::{
-        StorageDelete, StorageEntries, StorageEntry, StorageList, StorageMkdir, StorageRead, StorageReadMeta,
-        StorageRename, StorageWriteAccept, StorageWriteDone, StorageWriteOffer, StreamHeader,
-        is_valid_storage_dir_path, is_valid_storage_id, is_valid_storage_path,
+        StorageDelete, StorageEntries, StorageEntry, StorageExpect, StorageList, StorageMkdir, StorageRead,
+        StorageReadMeta, StorageRename, StorageWriteAccept, StorageWriteDone, StorageWriteOffer,
+        StreamHeader, is_valid_storage_dir_path, is_valid_storage_id, is_valid_storage_path,
         storage::{self, READ as STORAGE_READ, WRITE as STORAGE_WRITE},
         types,
     },
@@ -22,7 +22,7 @@ use g7link_protocol::{
 };
 use iroh::endpoint::RecvStream;
 
-use super::{CHUNK_SIZE, STREAM_TIMEOUT, pc_allows, peer_offers};
+use super::{CHUNK_SIZE, STREAM_TIMEOUT, StorageListing, pc_allows, peer_offers};
 use crate::{
     Error, Result,
     node::Shared,
@@ -42,7 +42,7 @@ pub(crate) async fn list(
     shared: &Arc<Shared>,
     session: &Arc<Session>,
     path: String,
-) -> Result<Vec<StorageEntry>> {
+) -> Result<StorageListing> {
     if !is_valid_storage_dir_path(&path) {
         return Err(Error::Protocol("invalid storage directory path".into()));
     }
@@ -53,18 +53,22 @@ pub(crate) async fn list(
         return Err(Error::Denied);
     }
     // Page by page: a folder of thousands of photos doesn't fit one answer.
-    let mut all: Vec<StorageEntry> = Vec::new();
+    let mut all = StorageListing::default();
     loop {
-        let offset = all.len() as u64;
+        let offset = all.entries.len() as u64;
         let req = Envelope::new(types::STORAGE_LIST, &StorageList { path: path.clone(), offset })?;
         let body: StorageEntries = session.request_paged(req, REQUEST_TIMEOUT).await?;
         let got = body.entries.len();
-        all.extend(body.entries);
-        if !body.more || got == 0 || all.len() >= MAX_LISTED {
+        all.entries.extend(body.entries);
+        all.incomplete |= body.incomplete;
+        if !body.more || got == 0 || all.entries.len() >= MAX_LISTED {
+            // What it stops short of isn't in the list either.
+            all.incomplete |= body.more;
             break;
         }
     }
-    Ok(all.into_iter().filter_map(StorageEntry::sanitized).collect())
+    all.entries = all.entries.into_iter().filter_map(StorageEntry::sanitized).collect();
+    Ok(all)
 }
 
 pub(crate) async fn mkdir(shared: &Arc<Shared>, session: &Arc<Session>, path: String) -> Result<()> {
@@ -108,8 +112,9 @@ pub(crate) async fn delete(
     session: &Arc<Session>,
     path: String,
     confirmed: bool,
+    expect: Option<StorageExpect>,
 ) -> Result<()> {
-    let body = StorageDelete { path, confirmed };
+    let body = StorageDelete { path, confirmed, expect };
     if !body.is_valid() {
         return Err(Error::Protocol("invalid storage delete path".into()));
     }
@@ -164,7 +169,8 @@ pub(crate) async fn open_read_stream(
     Ok((meta, recv))
 }
 
-/// Uploads `source` to `path` on `session` with resumable upload ID `id`.
+/// Uploads `source` to `path` on `session` with resumable upload ID `id`, only
+/// over what `expect` says when it's given.
 /// If `stop_after` is `Some(limit)`, stops sending after `limit` total bytes
 /// (used by tests to simulate an interrupted upload before resuming).
 pub(crate) async fn write_with_id(
@@ -173,7 +179,7 @@ pub(crate) async fn write_with_id(
     id: String,
     path: String,
     source: FileSource,
-    modified: Option<i64>,
+    expect: Option<StorageExpect>,
     stop_after: Option<u64>,
 ) -> Result<StorageWriteDone> {
     if !is_valid_storage_id(&id) || !is_valid_storage_path(&path) {
@@ -207,7 +213,7 @@ pub(crate) async fn write_with_id(
         .await
         .map_err(|e| Error::Internal(e.to_string()))??;
 
-    let offer = StorageWriteOffer { id, path, size, modified: modified.or(file_mtime), blake3: Some(digest) };
+    let offer = StorageWriteOffer { id, path, size, modified: file_mtime, blake3: Some(digest), expect };
     if !offer.is_valid() {
         return Err(Error::Protocol("invalid storage write offer".into()));
     }

@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.os.FileObserver
 import android.os.storage.StorageManager
@@ -20,12 +21,13 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import app.g7link.core.FileToSend
 import app.g7link.core.StorageEntry
+import app.g7link.core.StorageExpect
 import app.g7link.core.StorageFailure
+import app.g7link.core.StorageListing
 import app.g7link.core.StorageReadFile
 import app.g7link.core.StorageWriteDone
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.nio.file.Files
 
 /**
@@ -48,46 +50,33 @@ class PhoneStorage(
 ) {
     private val context = context.applicationContext
     private val observers = LinkedHashMap<String, FileObserver>()
+    private val leftOvers = LeftOverUploads()
 
-    /** Lists entries in `path` (`""` for the root). */
-    fun list(path: String): List<StorageEntry> {
+    /** What `path` holds (`""` for the root), and whether something in it couldn't be read. */
+    fun list(path: String): StorageListing {
         if (!isValidDirPath(path)) {
             throw StorageFailure.Invalid("invalid directory path")
         }
         if (hasAllFilesAccess(context)) {
-            val volumes = removableVolumes()
+            val mounted = mountedVolumes()
+            val volumes = mounted.orEmpty()
             val (root, rel) = locate(volumes, path)
             val blocked = blockedDirs(context, root)
             val dir = resolveExistingInRoot(root, blocked, rel, allowRoot = true)
             if (!dir.isDirectory) throw StorageFailure.NotFound()
             watchDirectory(path, dir)
-            val children = dir.listFiles() ?: throw StorageFailure.Denied()
             val canonRoot = runCatching { root.canonicalFile }.getOrElse { throw StorageFailure.NotFound() }
-            val out = ArrayList<StorageEntry>(children.size + volumes.size)
-            if (path.isEmpty()) {
-                for (volume in volumes) {
-                    out.add(
-                        StorageEntry(name = volume.name, size = 0uL, modified = volume.dir.lastModified(), isDir = true),
-                    )
-                }
+            val listing = readFolder(dir, isShown = { isInsideRoot(canonRoot, blocked, it) })
+            // A card pulled out meanwhile takes its files with it: they weren't deleted.
+            if (root != sharedRoot() && removableVolumes().none { it.dir == root }) throw StorageFailure.NotFound()
+            if (path.isNotEmpty()) return listing
+            val cards = volumes.map {
+                StorageEntry(name = it.name, size = 0uL, modified = it.dir.lastModified(), isDir = true)
             }
-            for (child in children) {
-                val name = child.name
-                if (!isValidName(name) || name.startsWith(".g7link")) continue
-                val canon = runCatching { child.canonicalFile }.getOrNull() ?: continue
-                if (!isInsideRoot(canonRoot, blocked, canon)) continue
-                val isDir = canon.isDirectory
-                if (!isDir && !canon.isFile) continue
-                out.add(
-                    StorageEntry(
-                        name = name,
-                        size = if (isDir) 0uL else canon.length().coerceAtLeast(0L).toULong(),
-                        modified = canon.lastModified(),
-                        isDir = isDir,
-                    ),
-                )
-            }
-            return out
+            return StorageListing(
+                entries = cards + listing.entries,
+                incomplete = listing.incomplete || mounted == null,
+            )
         }
         val folders = safFolders(context)
         if (folders.isEmpty()) throw StorageFailure.Unsupported()
@@ -118,8 +107,11 @@ class PhoneStorage(
         return openReadSaf(folders, path)
     }
 
-    /** Commits a staged upload at `stagedPath` into `path` (`storage.write`). */
-    fun write(path: String, stagedPath: String, modified: Long?): StorageWriteDone {
+    /**
+     * Commits a staged upload at `stagedPath` into `path` (`storage.write`),
+     * when `expect` is given only over what it says.
+     */
+    fun write(path: String, stagedPath: String, modified: Long?, expect: StorageExpect?): StorageWriteDone {
         if (!isValidPath(path)) {
             throw StorageFailure.Invalid("invalid destination path")
         }
@@ -131,6 +123,8 @@ class PhoneStorage(
             val (root, rel) = locate(removableVolumes(), path)
             val blocked = blockedDirs(context, root)
             val dest = resolveTargetInRoot(root, blocked, rel)
+            // Before a folder is made for it.
+            if (expect != null) requireExpected(lookAt(dest), expect)
             val parent = dest.parentFile ?: throw StorageFailure.Denied()
             if (!parent.exists() && !parent.mkdirs() && !parent.isDirectory) {
                 throw StorageFailure.Failed("cannot create parent folder")
@@ -140,19 +134,14 @@ class PhoneStorage(
             if (!isInsideRoot(canonRoot, blocked, canonParent)) {
                 throw StorageFailure.Denied()
             }
-            moveOrCopy(staged, dest)
-            if (modified != null && modified >= 0L) {
-                dest.setLastModified(modified)
-            }
+            leftOvers.clear(parent)
+            placeUpload(staged, dest, modified, expect, inGallery = isInGallery(dest), space = freeSpace(parent))
             MediaScannerConnection.scanFile(context, arrayOf(dest.absolutePath), null, null)
-            return StorageWriteDone(
-                size = dest.length().coerceAtLeast(0L).toULong(),
-                modified = modified ?: dest.lastModified(),
-            )
+            return writtenAs(runCatching { lookAt(dest) }.getOrNull())
         }
         val folders = safFolders(context)
         if (folders.isEmpty()) throw StorageFailure.Unsupported()
-        return writeSaf(folders, path, staged, modified)
+        return writeSaf(folders, path, staged, expect)
     }
 
     /** Creates a directory (and any missing parents) at `path` (`storage.mkdir`). */
@@ -231,9 +220,10 @@ class PhoneStorage(
      *
      * Media files indexed by Android's `MediaStore` on Android 11+ are moved to
      * the system trash (`IS_TRASHED = 1`) when possible; otherwise deletion
-     * requires `confirmed = true` from the PC.
+     * requires `confirmed = true` from the PC. When `expect` is given, only
+     * what it says is deleted.
      */
-    fun delete(path: String, confirmed: Boolean) {
+    fun delete(path: String, confirmed: Boolean, expect: StorageExpect?) {
         if (!isValidPath(path)) {
             throw StorageFailure.Invalid("invalid delete path")
         }
@@ -246,12 +236,15 @@ class PhoneStorage(
             if (containsBlockedDir(targetCanon, blocked)) {
                 throw StorageFailure.Denied()
             }
+            if (expect != null) requireExpected(lookAt(target), expect)
             if (!isSymlink(target) && target.isFile && isMediaFile(target) && moveToMediaStoreTrash(target)) {
                 return
             }
             if (!confirmed) {
                 throw StorageFailure.Denied()
             }
+            // Looking for it in the gallery took a moment.
+            if (expect != null) requireExpected(lookAt(target), expect)
             if (!deleteTreeSafely(target, canonRoot, blocked)) {
                 throw StorageFailure.Failed("delete failed")
             }
@@ -261,15 +254,18 @@ class PhoneStorage(
         val folders = safFolders(context)
         if (folders.isEmpty()) throw StorageFailure.Unsupported()
         if (!confirmed) throw StorageFailure.Denied()
-        deleteSaf(folders, path)
+        deleteSaf(folders, path, expect)
     }
 
     /**
      * Mounted SD cards and USB drives, each with its name at the root. A name
      * that a folder in internal storage already has gets a number after it.
      */
-    private fun removableVolumes(): List<Volume> {
-        val manager = context.getSystemService(StorageManager::class.java) ?: return emptyList()
+    private fun removableVolumes(): List<Volume> = mountedVolumes().orEmpty()
+
+    /** [removableVolumes], or null when Android didn't say. */
+    private fun mountedVolumes(): List<Volume>? {
+        val manager = context.getSystemService(StorageManager::class.java) ?: return null
         val internal = sharedRoot()
         val found = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -283,7 +279,7 @@ class PhoneStorage(
                     manager.getStorageVolume(File(dir))?.let { it to File(dir) }
                 }
             }
-        }.getOrDefault(emptyList())
+        }.getOrNull() ?: return null
         val removable = found.filter { (volume, _) -> volume.isRemovable && volume.isReadable() }
         return volumeNames(removable.map { (volume, dir) -> volume.getDescription(context) to dir }) { name ->
             File(internal, name).exists()
@@ -346,24 +342,6 @@ class PhoneStorage(
         }.getOrDefault(false)
     }
 
-    private fun moveOrCopy(staged: File, dest: File) {
-        if (dest.exists() && dest.isDirectory) {
-            throw StorageFailure.Invalid("destination is a directory")
-        }
-        if (staged.renameTo(dest)) return
-        try {
-            FileInputStream(staged).use { input ->
-                FileOutputStream(dest).use { output ->
-                    input.copyTo(output)
-                    output.fd.sync()
-                }
-            }
-            staged.delete()
-        } catch (e: Exception) {
-            throw StorageFailure.Failed(e.message ?: "write failed")
-        }
-    }
-
     // ---- SAF (Storage Access Framework) fallback ----
 
     private fun splitSafPath(folders: List<SafFolder>, path: String): Pair<SafFolder, List<String>> {
@@ -382,17 +360,7 @@ class PhoneStorage(
         return currentDocId
     }
 
-    private data class SafDocMeta(
-        val docId: String,
-        val name: String,
-        val mime: String,
-        val size: Long,
-        val modified: Long,
-    ) {
-        val isDir: Boolean get() = mime == DocumentsContract.Document.MIME_TYPE_DIR
-    }
-
-    private fun listSafChildren(treeUri: Uri, parentDocId: String): List<SafDocMeta> {
+    private fun listSafChildren(treeUri: Uri, parentDocId: String): SafChildren {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId)
         val projection = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
@@ -401,24 +369,17 @@ class PhoneStorage(
             DocumentsContract.Document.COLUMN_SIZE,
             DocumentsContract.Document.COLUMN_LAST_MODIFIED,
         )
-        val result = ArrayList<SafDocMeta>()
-        context.contentResolver.query(childrenUri, projection, null, null, null)?.use { c ->
-            while (c.moveToNext()) {
-                val id = c.getString(0) ?: continue
-                val name = c.getString(1) ?: continue
-                val mime = c.getString(2) ?: "application/octet-stream"
-                val size = if (c.isNull(3)) 0L else c.getLong(3)
-                val modified = if (c.isNull(4)) 0L else c.getLong(4)
-                if (isValidName(name) && !name.startsWith(".g7link")) {
-                    result.add(SafDocMeta(id, name, mime, size, modified))
-                }
-            }
+        return context.contentResolver.query(childrenUri, projection, null, null, null)?.use { c ->
+            // Set by an app that is still fetching the folder, or couldn't.
+            val extras = c.extras ?: Bundle.EMPTY
+            val partial = extras.getBoolean(DocumentsContract.EXTRA_LOADING) ||
+                extras.getString(DocumentsContract.EXTRA_ERROR) != null
+            readSafChildren(c, partial)
         } ?: throw StorageFailure.Denied()
-        return result
     }
 
     private fun findChildSafDoc(treeUri: Uri, parentDocId: String, name: String): SafDocMeta? =
-        listSafChildren(treeUri, parentDocId).firstOrNull { it.name == name }
+        listSafChildren(treeUri, parentDocId).docs.firstOrNull { it.name == name }
 
     private fun querySafDocMeta(treeUri: Uri, docId: String): SafDocMeta {
         val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
@@ -440,22 +401,22 @@ class PhoneStorage(
         throw StorageFailure.NotFound()
     }
 
-    private fun listSaf(folders: List<SafFolder>, path: String): List<StorageEntry> {
+    private fun listSaf(folders: List<SafFolder>, path: String): StorageListing {
         if (path.isEmpty()) {
-            return folders.map {
+            val entries = folders.map {
                 StorageEntry(name = it.name, size = 0uL, modified = 0L, isDir = true)
             }
+            return StorageListing(entries = entries, incomplete = false)
         }
         val (folder, sub) = splitSafPath(folders, path)
-        val docId = resolveSafDocId(folder.uri, sub)
-        return listSafChildren(folder.uri, docId).map {
-            StorageEntry(
-                name = it.name,
-                size = if (it.isDir) 0uL else it.size.coerceAtLeast(0L).toULong(),
-                modified = it.modified,
-                isDir = it.isDir,
-            )
+        val children = try {
+            listSafChildren(folder.uri, resolveSafDocId(folder.uri, sub))
+        } catch (_: SecurityException) {
+            throw StorageFailure.Denied()
+        } catch (_: RuntimeException) {
+            throw StorageFailure.Failed("couldn't read the folder")
         }
+        return StorageListing(entries = children.docs.map { it.toEntry() }, incomplete = children.incomplete)
     }
 
     private fun openReadSaf(folders: List<SafFolder>, path: String): StorageReadFile {
@@ -500,13 +461,30 @@ class PhoneStorage(
         folders: List<SafFolder>,
         path: String,
         staged: File,
-        modified: Long?,
+        expect: StorageExpect?,
     ): StorageWriteDone {
         val (folder, sub) = splitSafPath(folders, path)
         if (sub.isEmpty()) throw StorageFailure.Invalid("cannot overwrite root folder")
-        val parentDocId = ensureSafDir(folder.uri, sub.dropLast(1))
+        val parentDocId = if (expect?.file == null) {
+            ensureSafDir(folder.uri, sub.dropLast(1))
+        } else {
+            // A file that's expected is in a folder: without one, it was deleted.
+            try {
+                resolveSafDocId(folder.uri, sub.dropLast(1))
+            } catch (_: StorageFailure.NotFound) {
+                throw StorageFailure.Conflict()
+            }
+        }
         val fileName = sub.last()
-        val existing = findChildSafDoc(folder.uri, parentDocId, fileName)
+        val siblings = listSafChildren(folder.uri, parentDocId)
+        val existing = siblings.docs.firstOrNull { it.name == fileName }
+        if (expect != null) {
+            if (existing == null && siblings.incomplete) throw StorageFailure.Failed("couldn't read what's there")
+            requireExpected(existing?.toEntry(), expect)
+        }
+        if (surelyTooLarge(staged.length(), replaced = existing?.size ?: 0L, free = safFreeBytes(folder.uri))) {
+            throw StorageFailure.NoSpace()
+        }
         val targetUri = if (existing != null) {
             if (existing.isDir) throw StorageFailure.Invalid("destination is a directory")
             DocumentsContract.buildDocumentUriUsingTree(folder.uri, existing.docId)
@@ -524,18 +502,26 @@ class PhoneStorage(
                 context.contentResolver.openOutputStream(targetUri, "wt")?.use { output ->
                     input.copyTo(output)
                     output.flush()
+                    requireStored(output)
                 } ?: throw StorageFailure.Failed("cannot open SAF output stream")
             }
-        } catch (e: StorageFailure) {
-            throw e
         } catch (e: Exception) {
-            throw StorageFailure.Failed(e.message ?: "SAF write failed")
+            // What there is of a new file would look like a whole one to a PC that syncs the folder.
+            if (expect != null && existing == null) {
+                runCatching { DocumentsContract.deleteDocument(context.contentResolver, targetUri) }
+            }
+            throw e as? StorageFailure ?: StorageFailure.Failed(e.message ?: "SAF write failed")
         }
-        val size = staged.length().coerceAtLeast(0L).toULong()
-        return StorageWriteDone(
-            size = size,
-            modified = modified ?: System.currentTimeMillis(),
-        )
+        // A picked folder can't be told a file's date.
+        val written = runCatching { querySafDocMeta(folder.uri, DocumentsContract.getDocumentId(targetUri)) }
+        return writtenAs(written.getOrNull()?.toEntry())
+    }
+
+    /** The most that may be free for a picked folder on the phone or an SD card; not known for another app's. */
+    private fun safFreeBytes(treeUri: Uri): Long? {
+        if (treeUri.authority != "com.android.externalstorage.documents") return null
+        val volume = DocumentsContract.getTreeDocumentId(treeUri).substringBefore(':')
+        return freeSpace(if (volume == "primary") sharedRoot() else File("/storage", volume))?.most
     }
 
     private fun mkdirSaf(folders: List<SafFolder>, path: String) {
@@ -559,11 +545,13 @@ class PhoneStorage(
             ?: throw StorageFailure.Failed("SAF rename failed")
     }
 
-    private fun deleteSaf(folders: List<SafFolder>, path: String) {
+    private fun deleteSaf(folders: List<SafFolder>, path: String, expect: StorageExpect?) {
         val (folder, sub) = splitSafPath(folders, path)
         if (sub.isEmpty()) throw StorageFailure.Denied()
-        val docId = resolveSafDocId(folder.uri, sub)
-        val docUri = DocumentsContract.buildDocumentUriUsingTree(folder.uri, docId)
+        val parentDocId = resolveSafDocId(folder.uri, sub.dropLast(1))
+        val doc = findChildSafDoc(folder.uri, parentDocId, sub.last()) ?: throw StorageFailure.NotFound()
+        if (expect != null) requireExpected(doc.toEntry(), expect)
+        val docUri = DocumentsContract.buildDocumentUriUsingTree(folder.uri, doc.docId)
         if (!DocumentsContract.deleteDocument(context.contentResolver, docUri)) {
             throw StorageFailure.Failed("SAF delete failed")
         }

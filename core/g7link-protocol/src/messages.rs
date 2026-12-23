@@ -5649,6 +5649,10 @@ pub struct StorageEntries {
     /// More entries follow: ask again with `offset` past these.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub more: bool,
+    /// Something in the folder couldn't be read and isn't in the list. It may
+    /// still be there: what's missing here isn't known to be deleted.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub incomplete: bool,
 }
 
 /// Body of `storage.read` on a `storage/read` stream (`docs/protocol/storage.md` §4.1).
@@ -5694,6 +5698,9 @@ pub struct StorageWriteOffer {
     pub modified: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blake3: Option<String>,
+    /// Write only if this is what's at `path` once everything arrived.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expect: Option<StorageExpect>,
 }
 
 impl std::fmt::Debug for StorageWriteOffer {
@@ -5711,6 +5718,7 @@ impl StorageWriteOffer {
             && is_valid_storage_path(&self.path)
             && self.modified.is_none_or(|m| m >= 0)
             && self.blake3.as_deref().is_none_or(is_valid_blake3_hex)
+            && self.expect.is_none_or(|expect| expect.is_valid())
     }
 }
 
@@ -5770,6 +5778,9 @@ pub struct StorageDelete {
     pub path: String,
     #[serde(default)]
     pub confirmed: bool,
+    /// Delete only if this is what's at `path`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expect: Option<StorageExpect>,
 }
 
 impl std::fmt::Debug for StorageDelete {
@@ -5780,7 +5791,7 @@ impl std::fmt::Debug for StorageDelete {
 
 impl StorageDelete {
     pub fn is_valid(&self) -> bool {
-        is_valid_storage_path(&self.path)
+        is_valid_storage_path(&self.path) && self.expect.is_none_or(|expect| expect.is_valid())
     }
 }
 
@@ -5801,6 +5812,9 @@ impl StorageChanged {
         is_valid_storage_dir_path(&self.path)
     }
 }
+
+mod storage_expect;
+pub use storage_expect::*;
 
 // ---- Agents (docs/protocol/agents.md) ----
 
@@ -9859,10 +9873,28 @@ mod tests {
         assert_eq!(dir_entry.size, 0);
         assert_eq!(dir_entry.modified, 0);
 
-        let entries = StorageEntries { entries: vec![entry, dir_entry], more: false };
-        let env = Envelope::new(types::OK, &entries).unwrap();
-        let back: StorageEntries = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
-        assert_eq!(back, entries);
+        // As it was before `incomplete`.
+        #[derive(Debug, PartialEq, Serialize, Deserialize)]
+        struct EntriesBefore {
+            entries: Vec<StorageEntry>,
+        }
+        for incomplete in [false, true] {
+            let entries = StorageEntries {
+                entries: vec![entry.clone(), dir_entry.clone()],
+                incomplete,
+                ..Default::default()
+            };
+            let sent = Envelope::new(types::OK, &entries).unwrap().to_cbor();
+            let env = Envelope::from_cbor(&sent).unwrap();
+            assert_eq!(env.body::<StorageEntries>().unwrap(), entries);
+            let before: EntriesBefore = env.body().unwrap();
+            assert_eq!(before.entries, entries.entries);
+            // A whole listing is sent, and understood, just as it was.
+            let sent_before = Envelope::new(types::OK, &before).unwrap().to_cbor();
+            assert_eq!(sent == sent_before, !incomplete);
+            let back: StorageEntries = Envelope::from_cbor(&sent_before).unwrap().body().unwrap();
+            assert!(!back.incomplete);
+        }
 
         let read = StorageRead { path: "DCIM/photo.jpg".into(), offset: 4096, length: Some(65536) };
         assert!(read.is_valid());
@@ -9876,6 +9908,7 @@ mod tests {
             size: 512,
             modified: Some(1_750_000_000_000),
             blake3: None,
+            expect: None,
         };
         assert!(write.is_valid());
         assert!(!format!("{write:?}").contains("notes.txt"));

@@ -64,13 +64,17 @@ pub(crate) async fn handle(
             let offset = usize::try_from(req.offset).unwrap_or(usize::MAX);
             // Sorted there too: a folder of thousands would hold up what else this thread does.
             let res = tokio::task::spawn_blocking(move || {
-                platform.storage_list(&path).map(|entries| listed(entries, offset))
+                platform.storage_listing(&path).map(|listing| StorageEntries {
+                    entries: listed(listing.entries, offset),
+                    more: false,
+                    incomplete: listing.incomplete,
+                })
             })
             .await
             .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
             match res {
                 Ok(entries) => {
-                    rsp.paged(StorageEntries { entries, more: false }).await?;
+                    rsp.paged(entries).await?;
                 }
                 Err(err) => {
                     let (code, msg) = err.into_code_and_msg();
@@ -156,9 +160,13 @@ pub(crate) async fn handle(
             let platform = shared.platform.clone();
             let path = req.path.clone();
             let confirmed = req.confirmed;
-            let res = tokio::task::spawn_blocking(move || platform.storage_delete(&path, confirmed))
-                .await
-                .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
+            let expect = req.expect;
+            let res = tokio::task::spawn_blocking(move || match expect {
+                Some(expect) => platform.storage_delete_expecting(&path, confirmed, expect),
+                None => platform.storage_delete(&path, confirmed),
+            })
+            .await
+            .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
             match res {
                 Ok(()) => {
                     rsp.send(Envelope::empty(types::OK)).await?;
@@ -461,9 +469,13 @@ pub(crate) async fn serve_write(
     let dest_path = offer.path.clone();
     let staged = part_path.clone();
     let modified = offer.modified;
-    let res = tokio::task::spawn_blocking(move || platform.storage_write(&dest_path, &staged, modified))
-        .await
-        .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
+    let expect = offer.expect;
+    let res = tokio::task::spawn_blocking(move || match expect {
+        Some(expect) => platform.storage_write_expecting(&dest_path, &staged, modified, expect),
+        None => platform.storage_write(&dest_path, &staged, modified),
+    })
+    .await
+    .unwrap_or_else(|e| Err(StorageError::Failed(e.to_string())));
     let _ = tokio::fs::remove_file(&part_path).await;
 
     match res {

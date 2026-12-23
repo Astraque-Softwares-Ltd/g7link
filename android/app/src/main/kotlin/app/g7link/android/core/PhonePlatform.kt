@@ -48,7 +48,8 @@ import app.g7link.core.PhotoItem
 import app.g7link.core.PhotoThumb
 import app.g7link.core.NotificationFailure
 import app.g7link.core.Platform
-import app.g7link.core.StorageEntry
+import app.g7link.core.StorageExpect
+import app.g7link.core.StorageListing
 import app.g7link.core.StorageReadFile
 import app.g7link.core.StorageWriteDone
 import app.g7link.core.TaskNotify
@@ -299,18 +300,23 @@ internal class PhonePlatform(
     override fun setPhoneToggle(id: String, value: PhoneToggleValue): Boolean =
         toggles().set(id, value)
 
-    override fun storageList(path: String): List<StorageEntry> = storage().list(path)
+    override fun storageList(path: String): StorageListing = storage().list(path)
 
     override fun storageOpenRead(path: String): StorageReadFile = storage().openRead(path)
 
-    override fun storageWrite(path: String, stagedPath: String, modified: Long?): StorageWriteDone =
-        storage().write(path, stagedPath, modified)
+    override fun storageWrite(
+        path: String,
+        stagedPath: String,
+        modified: Long?,
+        expect: StorageExpect?,
+    ): StorageWriteDone = storage().write(path, stagedPath, modified, expect)
 
     override fun storageMkdir(path: String) = storage().mkdir(path)
 
     override fun storageRename(from: String, to: String) = storage().rename(from, to)
 
-    override fun storageDelete(path: String, confirmed: Boolean) = storage().delete(path, confirmed)
+    override fun storageDelete(path: String, confirmed: Boolean, expect: StorageExpect?) =
+        storage().delete(path, confirmed, expect)
 
     override fun dismissNotification(key: String) {
         val listener = NotificationListener.instance ?: throw NotificationFailure.Unsupported()

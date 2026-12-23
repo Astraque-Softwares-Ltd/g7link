@@ -5518,12 +5518,24 @@ impl Node {
 
     // ---- Phone storage (PC file manager) ----
 
-    /// Lists a directory on a connected phone (`storage.list`).
+    /// Lists a directory on a connected phone (`storage.list`), as far as the
+    /// phone could read it. To tell what was deleted, ask
+    /// [`storage_listing`](Self::storage_listing).
     pub async fn storage_list(
         &self,
         peer: DeviceId,
         path: impl Into<String>,
     ) -> Result<Vec<crate::StorageEntry>> {
+        Ok(self.storage_listing(peer, path).await?.entries)
+    }
+
+    /// Lists a directory on a connected phone (`storage.list`), and says
+    /// whether something in it couldn't be read.
+    pub async fn storage_listing(
+        &self,
+        peer: DeviceId,
+        path: impl Into<String>,
+    ) -> Result<crate::StorageListing> {
         let session = self.connected(&peer)?;
         crate::storage::list(&self.shared, &session, path.into()).await
     }
@@ -5616,6 +5628,26 @@ impl Node {
         .await
     }
 
+    /// [`storage_write`](Self::storage_write), only if `path` is still what
+    /// `expect` says when the whole upload has arrived. Otherwise what's there
+    /// stays, the upload is dropped, and this is [`Error::Conflict`].
+    /// A phone from before this check writes it as `storage_write` does.
+    ///
+    /// [`Error::Conflict`]: crate::Error::Conflict
+    pub async fn storage_write_expecting(
+        &self,
+        peer: DeviceId,
+        path: impl Into<String>,
+        source: &std::path::Path,
+        expect: crate::StorageExpect,
+    ) -> Result<crate::StorageWriteDone> {
+        let session = self.connected(&peer)?;
+        let source = crate::FileSource::Path(source.to_path_buf());
+        let id = crate::storage::new_upload_id();
+        crate::storage::write_with_id(&self.shared, &session, id, path.into(), source, Some(expect), None)
+            .await
+    }
+
     /// Creates a directory at `path` on a connected phone (`storage.mkdir`).
     pub async fn storage_mkdir(&self, peer: DeviceId, path: impl Into<String>) -> Result<()> {
         let session = self.connected(&peer)?;
@@ -5641,7 +5673,25 @@ impl Node {
         confirmed: bool,
     ) -> Result<()> {
         let session = self.connected(&peer)?;
-        crate::storage::delete(&self.shared, &session, path.into(), confirmed).await
+        crate::storage::delete(&self.shared, &session, path.into(), confirmed, None).await
+    }
+
+    /// [`storage_delete`](Self::storage_delete), only if `path` is still what
+    /// `expect` says. Otherwise it stays, and this is [`Error::Conflict`], or
+    /// [`Error::NotFound`] when nothing is there anymore. A phone from before
+    /// this check deletes it as `storage_delete` does.
+    ///
+    /// [`Error::Conflict`]: crate::Error::Conflict
+    /// [`Error::NotFound`]: crate::Error::NotFound
+    pub async fn storage_delete_expecting(
+        &self,
+        peer: DeviceId,
+        path: impl Into<String>,
+        confirmed: bool,
+        expect: crate::StorageExpect,
+    ) -> Result<()> {
+        let session = self.connected(&peer)?;
+        crate::storage::delete(&self.shared, &session, path.into(), confirmed, Some(expect)).await
     }
 
     /// Notifies connected PCs that have `path` open in their file manager that its

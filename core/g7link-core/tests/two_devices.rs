@@ -99,6 +99,8 @@ struct RecordingPlatform {
     pc_audio_outputs: Mutex<Vec<String>>,
     tasks: Mutex<Vec<g7link_core::TaskNotify>>,
     storage: Mutex<Option<g7link_core::FolderStorage>>,
+    /// Whether something in `storage` can't be read.
+    storage_incomplete: std::sync::atomic::AtomicBool,
     /// What a phone asked of this PC's screen: `shot`, `record`, `stop`.
     capture_asks: Mutex<Vec<String>>,
     /// The file a screenshot or a stopped recording is saved to; without one
@@ -864,6 +866,10 @@ impl Platform for RecordingPlatform {
         let guard = self.storage.lock().unwrap();
         let storage = guard.as_ref().ok_or(g7link_core::StorageError::Unsupported)?;
         storage.list(path)
+    }
+    fn storage_listing(&self, path: &str) -> Result<g7link_core::StorageListing, g7link_core::StorageError> {
+        let incomplete = self.storage_incomplete.load(std::sync::atomic::Ordering::SeqCst);
+        Ok(g7link_core::StorageListing { entries: self.storage_list(path)?, incomplete })
     }
     fn storage_open_read(
         &self,
@@ -5706,6 +5712,17 @@ async fn phone_storage_lists_reads_ranges_writes_resumes_mutates_and_enforces_se
     assert_eq!(doc_entries[0].size, 16);
     assert!(!doc_entries[0].is_dir);
 
+    // The phone says when it couldn't read all of it, and what it could read is still listed.
+    for incomplete in [false, true] {
+        phone.platform.storage_incomplete.store(incomplete, std::sync::atomic::Ordering::SeqCst);
+        let listing =
+            with_timeout("list it again", pc.node.storage_listing(phone_id, "Documents")).await.unwrap();
+        assert_eq!(listing.incomplete, incomplete);
+        assert_eq!(listing.entries, doc_entries);
+        let listed = with_timeout("browse it", pc.node.storage_list(phone_id, "Documents")).await.unwrap();
+        assert_eq!(listed, doc_entries);
+    }
+
     // Full read and ranged read (`offset` + `length`).
     let (meta_full, bytes_full) =
         with_timeout("read full", pc.node.storage_read(phone_id, "Documents/readme.txt", 0, None))
@@ -5852,6 +5869,74 @@ async fn phone_storage_lists_reads_ranges_writes_resumes_mutates_and_enforces_se
             Err(Error::Denied | Error::NotFound)
         ));
     }
+}
+
+/// What the PC would expect of `name` in the phone's folder `folder`, as it's listed now.
+async fn as_listed(
+    pc: &TestDevice,
+    phone: g7link_core::DeviceId,
+    folder: &str,
+    name: &str,
+) -> g7link_core::StorageExpect {
+    let listing = with_timeout("list", pc.node.storage_listing(phone, folder)).await.unwrap();
+    let entry = listing.entries.iter().find(|entry| entry.name == name).unwrap();
+    g7link_core::StorageExpect::file(entry.size, entry.modified)
+}
+
+/// A write or a delete that says what it expects doesn't take an edit made on
+/// the phone in the meantime with it.
+#[tokio::test(flavor = "multi_thread")]
+async fn phone_files_that_changed_meanwhile_are_left_alone() {
+    use g7link_core::{FolderStorage, STORAGE_MOUNT, STORAGE_READ, STORAGE_WRITE, StorageExpect};
+
+    let mut pc = device_with("Desktop", DeviceKind::Desktop, &[STORAGE_MOUNT]).await;
+    let mut phone = device_with("Pixel", DeviceKind::Phone, &[STORAGE_READ, STORAGE_WRITE]).await;
+    let shared = tempfile::tempdir().unwrap();
+    let notes = shared.path().join("notes.txt");
+    std::fs::write(&notes, b"as synced").unwrap();
+    *phone.platform.storage.lock().unwrap() = Some(FolderStorage::new(shared.path()));
+    pair_qr(&mut pc, &mut phone).await;
+    let (pc_id, phone_id) = (pc.node.device_id(), phone.node.device_id());
+    phone.node.set_device_toggle(pc_id, "storage", true).unwrap();
+    let sources = tempfile::tempdir().unwrap();
+    let source = sources.path().join("notes.txt");
+    std::fs::write(&source, b"written on the PC").unwrap();
+    let write = async |path: &str, expect: StorageExpect| {
+        with_timeout("write", pc.node.storage_write_expecting(phone_id, path, &source, expect)).await
+    };
+    let delete = async |path: &str, confirmed: bool, expect: StorageExpect| {
+        with_timeout("delete", pc.node.storage_delete_expecting(phone_id, path, confirmed, expect)).await
+    };
+
+    // Edited after the PC looked, or there where the PC saw nothing.
+    let synced = as_listed(&pc, phone_id, "", "notes.txt").await;
+    std::fs::write(&notes, b"edited on the phone").unwrap();
+    for expect in [synced, StorageExpect::NOTHING] {
+        assert!(matches!(write("notes.txt", expect).await, Err(Error::Conflict)));
+        assert!(matches!(delete("notes.txt", true, expect).await, Err(Error::Conflict)));
+    }
+    assert_eq!(std::fs::read(&notes).unwrap(), b"edited on the phone");
+    // The uploads that weren't put in place are gone.
+    let staged = phone.dir.path().join("incoming/storage").join(pc_id.to_string());
+    assert_eq!(std::fs::read_dir(staged).unwrap().count(), 0);
+
+    // Untouched since the PC looked.
+    let edited = as_listed(&pc, phone_id, "", "notes.txt").await;
+    write("notes.txt", edited).await.unwrap();
+    assert_eq!(std::fs::read(&notes).unwrap(), b"written on the PC");
+    write("New/notes.txt", StorageExpect::NOTHING).await.unwrap();
+    assert_eq!(std::fs::read(shared.path().join("New/notes.txt")).unwrap(), b"written on the PC");
+
+    // Deleting still has to be confirmed.
+    let new = as_listed(&pc, phone_id, "New", "notes.txt").await;
+    assert!(matches!(delete("New/notes.txt", false, new).await, Err(Error::Denied)));
+    delete("New/notes.txt", true, new).await.unwrap();
+    assert!(!shared.path().join("New/notes.txt").exists());
+
+    // Deleted on the phone, it isn't brought back.
+    assert!(matches!(delete("New/notes.txt", true, new).await, Err(Error::NotFound)));
+    assert!(matches!(write("New/notes.txt", new).await, Err(Error::Conflict)));
+    assert!(!shared.path().join("New/notes.txt").exists());
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -3650,6 +3650,15 @@ pub struct StorageEntry {
     pub is_dir: bool,
 }
 
+/// What a folder in this phone's storage holds (`storage.list`).
+#[derive(Clone, PartialEq, Eq, uniffi::Record)]
+pub struct StorageListing {
+    pub entries: Vec<StorageEntry>,
+    /// Something in the folder couldn't be read and isn't in `entries`, though
+    /// it may still be there. A PC then deletes nothing of its own for it.
+    pub incomplete: bool,
+}
+
 /// An opened file on this phone ready for ranged reading (`storage.read`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct StorageReadFile {
@@ -3657,6 +3666,28 @@ pub struct StorageReadFile {
     pub size: u64,
     /// Unix milliseconds.
     pub modified: i64,
+}
+
+/// What a PC expects at a path in this phone's storage when it writes or
+/// deletes there: `file`, or nothing when that's null.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct StorageExpect {
+    pub file: Option<StorageStamp>,
+}
+
+/// What tells one state of a file from another, as in its [`StorageEntry`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct StorageStamp {
+    pub size: u64,
+    /// Unix milliseconds, never negative; 0 when the time wasn't known.
+    pub modified: i64,
+}
+
+impl From<core::StorageExpect> for StorageExpect {
+    fn from(expect: core::StorageExpect) -> Self {
+        let file = expect.file.map(|file| StorageStamp { size: file.size, modified: file.modified });
+        StorageExpect { file }
+    }
 }
 
 /// Result of writing a file into this phone's storage (`storage.write`).
@@ -3978,6 +4009,7 @@ private_debug!(
     PhotoItem,
     PhotoThumb,
     StorageEntry,
+    StorageListing,
     ClipboardHistoryEntry,
     TimelineEntry,
     FfiQueueItem
@@ -4037,6 +4069,8 @@ impl From<core::Error> for G7LinkError {
             }
             core::Error::Unsupported => G7LinkError::Unsupported,
             core::Error::NotFound => G7LinkError::NotFound,
+            // Only for a write or delete that says what it expects: a PC's.
+            core::Error::Conflict => G7LinkError::Internal { reason: core::Error::Conflict.to_string() },
             core::Error::TooLarge => G7LinkError::TooLarge,
             core::Error::Busy => G7LinkError::Busy,
             core::Error::QueueFull(reason) => G7LinkError::QueueFull { reason },
@@ -4903,6 +4937,9 @@ pub enum StorageFailure {
     Invalid { reason: String },
     #[error("not enough space")]
     NoSpace,
+    /// What's there isn't what the PC expects, so it was left as it is.
+    #[error("changed in the meantime")]
+    Conflict,
     #[error("not available")]
     Unsupported,
     #[error("failed: {reason}")]
@@ -4922,6 +4959,7 @@ impl From<StorageFailure> for core::StorageError {
             StorageFailure::Denied => core::StorageError::Denied,
             StorageFailure::Invalid { reason } => core::StorageError::Invalid(reason),
             StorageFailure::NoSpace => core::StorageError::NoSpace,
+            StorageFailure::Conflict => core::StorageError::Conflict,
             StorageFailure::Unsupported => core::StorageError::Unsupported,
             StorageFailure::Failed { reason } => core::StorageError::Failed(reason),
         }
@@ -5095,24 +5133,33 @@ pub trait Platform: Send + Sync {
     /// `"bluetooth"`). False if the phone couldn't.
     fn set_phone_toggle(&self, id: String, value: PhoneToggleValue) -> bool;
     /// A PC asked to list a folder in this phone's storage (`""` is root).
-    fn storage_list(&self, path: String) -> Result<Vec<StorageEntry>, StorageFailure>;
+    fn storage_list(&self, path: String) -> Result<StorageListing, StorageFailure>;
     /// A PC asked to open a file in this phone's storage for ranged reading.
     fn storage_open_read(&self, path: String) -> Result<StorageReadFile, StorageFailure>;
     /// A PC finished uploading a file to `staged_path`: move/copy it into
-    /// `path` in this phone's storage.
+    /// `path` in this phone's storage. With `expect`, only if that's what is
+    /// at `path` right before; otherwise it fails with `Conflict`.
     fn storage_write(
         &self,
         path: String,
         staged_path: String,
         modified: Option<i64>,
+        expect: Option<StorageExpect>,
     ) -> Result<StorageWriteDone, StorageFailure>;
     /// A PC asked to create a folder at `path` in this phone's storage.
     fn storage_mkdir(&self, path: String) -> Result<(), StorageFailure>;
     /// A PC asked to rename or move `from` to `to` in this phone's storage.
     fn storage_rename(&self, from: String, to: String) -> Result<(), StorageFailure>;
     /// A PC asked to delete `path` in this phone's storage (`confirmed`: the
-    /// PC user confirmed permanent deletion if trash isn't available).
-    fn storage_delete(&self, path: String, confirmed: bool) -> Result<(), StorageFailure>;
+    /// PC user confirmed permanent deletion if trash isn't available). With
+    /// `expect`, only if that's what is there right before; otherwise it fails
+    /// with `Conflict`.
+    fn storage_delete(
+        &self,
+        path: String,
+        confirmed: bool,
+        expect: Option<StorageExpect>,
+    ) -> Result<(), StorageFailure>;
 }
 
 /// Encrypts the device key at rest (Android: a Keystore key).
@@ -5551,9 +5598,10 @@ impl core::Platform for PlatformAdapter {
         };
         if self.0.set_phone_toggle(id.to_owned(), value) { Ok(()) } else { Err("the phone couldn't".into()) }
     }
-    fn storage_list(&self, path: &str) -> Result<Vec<core::StorageEntry>, core::StorageError> {
-        let items = self.0.storage_list(path.to_owned())?;
-        Ok(items
+    fn storage_listing(&self, path: &str) -> Result<core::StorageListing, core::StorageError> {
+        let listing = self.0.storage_list(path.to_owned())?;
+        let entries = listing
+            .entries
             .into_iter()
             .map(|e| core::StorageEntry {
                 name: e.name,
@@ -5561,7 +5609,8 @@ impl core::Platform for PlatformAdapter {
                 modified: e.modified,
                 is_dir: e.is_dir,
             })
-            .collect())
+            .collect();
+        Ok(core::StorageListing { entries, incomplete: listing.incomplete })
     }
     fn storage_open_read(&self, path: &str) -> Result<core::StorageReadFile, core::StorageError> {
         let file = self.0.storage_open_read(path.to_owned())?;
@@ -5574,8 +5623,19 @@ impl core::Platform for PlatformAdapter {
         staged: &std::path::Path,
         modified: Option<i64>,
     ) -> Result<core::StorageWriteDone, core::StorageError> {
-        let staged_str = staged.to_string_lossy().into_owned();
-        let done = self.0.storage_write(path.to_owned(), staged_str, modified)?;
+        let staged = staged.to_string_lossy().into_owned();
+        let done = self.0.storage_write(path.to_owned(), staged, modified, None)?;
+        Ok(core::StorageWriteDone { size: done.size, modified: done.modified })
+    }
+    fn storage_write_expecting(
+        &self,
+        path: &str,
+        staged: &std::path::Path,
+        modified: Option<i64>,
+        expect: core::StorageExpect,
+    ) -> Result<core::StorageWriteDone, core::StorageError> {
+        let staged = staged.to_string_lossy().into_owned();
+        let done = self.0.storage_write(path.to_owned(), staged, modified, Some(expect.into()))?;
         Ok(core::StorageWriteDone { size: done.size, modified: done.modified })
     }
     fn storage_mkdir(&self, path: &str) -> Result<(), core::StorageError> {
@@ -5585,7 +5645,15 @@ impl core::Platform for PlatformAdapter {
         Ok(self.0.storage_rename(from.to_owned(), to.to_owned())?)
     }
     fn storage_delete(&self, path: &str, confirmed: bool) -> Result<(), core::StorageError> {
-        Ok(self.0.storage_delete(path.to_owned(), confirmed)?)
+        Ok(self.0.storage_delete(path.to_owned(), confirmed, None)?)
+    }
+    fn storage_delete_expecting(
+        &self,
+        path: &str,
+        confirmed: bool,
+        expect: core::StorageExpect,
+    ) -> Result<(), core::StorageError> {
+        Ok(self.0.storage_delete(path.to_owned(), confirmed, Some(expect.into()))?)
     }
     fn mirror_sink(&self, peer: &DeviceId, session: u32) -> Option<Arc<dyn core::MirrorSink>> {
         if session != core::MIRROR_SCREEN {

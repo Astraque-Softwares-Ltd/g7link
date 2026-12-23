@@ -20,6 +20,9 @@ pub enum ErrorCode {
     /// The opener of an RPC stream gave up on it: it resets its send side and
     /// stops its receive side with this code.
     Cancelled,
+    /// What the request would replace or remove isn't what the requester said
+    /// it expects there; it's left as it is.
+    Conflict,
     /// A code this implementation doesn't know yet (forward compatibility).
     Other(String),
 }
@@ -37,6 +40,7 @@ impl ErrorCode {
             ErrorCode::Internal => "INTERNAL",
             ErrorCode::NotFound => "NOT_FOUND",
             ErrorCode::Cancelled => "CANCELLED",
+            ErrorCode::Conflict => "CONFLICT",
             ErrorCode::Other(code) => code,
         }
     }
@@ -53,6 +57,8 @@ impl ErrorCode {
             ErrorCode::Busy => 7,
             ErrorCode::NotFound => 9,
             ErrorCode::Cancelled => 10,
+            // 11 to 13 are services' own stream codes.
+            ErrorCode::Conflict => 14,
             ErrorCode::Internal | ErrorCode::Other(_) => 8,
         }
     }
@@ -79,6 +85,7 @@ impl FromStr for ErrorCode {
             "INTERNAL" => ErrorCode::Internal,
             "NOT_FOUND" => ErrorCode::NotFound,
             "CANCELLED" => ErrorCode::Cancelled,
+            "CONFLICT" => ErrorCode::Conflict,
             other => ErrorCode::Other(other.to_owned()),
         })
     }
@@ -136,9 +143,19 @@ mod tests {
 
     #[test]
     fn codes_round_trip_and_tolerate_unknown_values() {
-        for code in ["UNSUPPORTED", "UNPAIRED", "DENIED", "VERSION_TOO_OLD", "NOT_FOUND", "BUSY", "CANCELLED"]
-        {
-            assert_eq!(code.parse::<ErrorCode>().unwrap().as_str(), code);
+        for code in [
+            "UNSUPPORTED",
+            "UNPAIRED",
+            "DENIED",
+            "VERSION_TOO_OLD",
+            "NOT_FOUND",
+            "BUSY",
+            "CANCELLED",
+            "CONFLICT",
+        ] {
+            let parsed = code.parse::<ErrorCode>().unwrap();
+            assert_eq!(parsed.as_str(), code);
+            assert!(!matches!(parsed, ErrorCode::Other(_)), "{code}");
         }
         assert_eq!("FUTURE_CODE".parse::<ErrorCode>().unwrap(), ErrorCode::Other("FUTURE_CODE".into()));
     }
@@ -156,6 +173,7 @@ mod tests {
             ErrorCode::Internal,
             ErrorCode::NotFound,
             ErrorCode::Cancelled,
+            ErrorCode::Conflict,
         ];
         let mut seen: Vec<u32> = codes.iter().map(ErrorCode::close_code).collect();
         seen.sort_unstable();

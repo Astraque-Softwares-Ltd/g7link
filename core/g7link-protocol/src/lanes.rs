@@ -485,7 +485,7 @@ paged!(SmsMessages, SmsMessage, messages);
 paged!(PhotoAlbumsList, PhotoAlbum, albums);
 paged!(PhotoItems, PhotoItem, items);
 paged!(PhotoThumbsList, PhotoThumb, thumbs);
-paged!(StorageEntries, StorageEntry, entries, flag: more);
+paged!(StorageEntries, StorageEntry, entries, flag: more, flag: incomplete);
 paged!(PhoneApps, PhoneApp, apps);
 paged!(AgentThreads, AgentThread, threads);
 paged!(AgentSessions, AgentSession, sessions);
@@ -901,6 +901,7 @@ mod tests {
                 })
                 .collect(),
             more: true,
+            incomplete: true,
         };
         let (_, parts) = round_trip(entries, 2048);
         assert!(parts > 1);

@@ -605,6 +605,12 @@ pub trait Platform: Send + Sync + 'static {
         Err(crate::StorageError::Unsupported)
     }
 
+    /// [`storage_list`](Self::storage_list), and whether something in the
+    /// folder couldn't be read. This is what a paired device is answered with.
+    fn storage_listing(&self, path: &str) -> Result<crate::StorageListing, crate::StorageError> {
+        Ok(crate::StorageListing { entries: self.storage_list(path)?, incomplete: false })
+    }
+
     /// Open a file in this phone's shared storage for ranged reading (`storage.read`).
     fn storage_open_read(&self, _path: &str) -> Result<crate::StorageReadFile, crate::StorageError> {
         Err(crate::StorageError::Unsupported)
@@ -619,6 +625,24 @@ pub trait Platform: Send + Sync + 'static {
         _modified: Option<i64>,
     ) -> Result<crate::StorageWriteDone, crate::StorageError> {
         Err(crate::StorageError::Unsupported)
+    }
+
+    /// [`storage_write`](Self::storage_write), only if `path` is still what
+    /// `expect` says right before: otherwise [`StorageError::Conflict`], and
+    /// what's there stays.
+    ///
+    /// [`StorageError::Conflict`]: crate::StorageError::Conflict
+    fn storage_write_expecting(
+        &self,
+        path: &str,
+        staged: &std::path::Path,
+        modified: Option<i64>,
+        expect: crate::StorageExpect,
+    ) -> Result<crate::StorageWriteDone, crate::StorageError> {
+        if !expect.matches(crate::storage::entry_at(self, path)?.as_ref()) {
+            return Err(crate::StorageError::Conflict);
+        }
+        self.storage_write(path, staged, modified)
     }
 
     /// Create directory `path` in this phone's shared storage (`storage.mkdir`).
@@ -636,6 +660,25 @@ pub trait Platform: Send + Sync + 'static {
     /// requires `confirmed == true`.
     fn storage_delete(&self, _path: &str, _confirmed: bool) -> Result<(), crate::StorageError> {
         Err(crate::StorageError::Unsupported)
+    }
+
+    /// [`storage_delete`](Self::storage_delete), only if `path` is still what
+    /// `expect` says right before: otherwise [`StorageError::Conflict`], or
+    /// [`StorageError::NotFound`] when nothing is there.
+    ///
+    /// [`StorageError::Conflict`]: crate::StorageError::Conflict
+    /// [`StorageError::NotFound`]: crate::StorageError::NotFound
+    fn storage_delete_expecting(
+        &self,
+        path: &str,
+        confirmed: bool,
+        expect: crate::StorageExpect,
+    ) -> Result<(), crate::StorageError> {
+        let found = crate::storage::entry_at(self, path)?.ok_or(crate::StorageError::NotFound)?;
+        if !expect.matches(Some(&found)) {
+            return Err(crate::StorageError::Conflict);
+        }
+        self.storage_delete(path, confirmed)
     }
 
     /// Where a phone's webcam video stream goes on this PC when it starts

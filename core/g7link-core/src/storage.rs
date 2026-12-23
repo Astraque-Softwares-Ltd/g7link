@@ -17,14 +17,15 @@ use std::{
 };
 
 pub use g7link_protocol::messages::{
-    StorageChanged, StorageDelete, StorageEntries, StorageEntry, StorageList, StorageMkdir, StorageRead,
-    StorageReadMeta, StorageRename, StorageWriteAccept, StorageWriteDone, StorageWriteOffer,
-    is_valid_storage_dir_path, is_valid_storage_id, is_valid_storage_name, is_valid_storage_path,
+    StorageChanged, StorageDelete, StorageEntries, StorageEntry, StorageExpect, StorageList, StorageMkdir,
+    StorageRead, StorageReadMeta, StorageRename, StorageStamp, StorageWriteAccept, StorageWriteDone,
+    StorageWriteOffer, is_valid_storage_dir_path, is_valid_storage_id, is_valid_storage_name,
+    is_valid_storage_path,
     storage::{MOUNT as STORAGE_MOUNT, READ as STORAGE_READ, WRITE as STORAGE_WRITE},
 };
 use g7link_protocol::{DeviceId, Envelope, ErrorCode, messages::types};
 
-use crate::{NodeEvent, Result, node::Shared, transfer::FileSource};
+use crate::{NodeEvent, Platform, Result, node::Shared, transfer::FileSource};
 
 pub(crate) use client::{delete, list, mkdir, new_upload_id, open_read_stream, rename, write_with_id};
 pub use folder::FolderStorage;
@@ -48,6 +49,8 @@ pub enum StorageError {
     Denied,
     Invalid(String),
     NoSpace,
+    /// What's there isn't what was expected.
+    Conflict,
     Unsupported,
     Failed(String),
 }
@@ -59,10 +62,20 @@ impl StorageError {
             StorageError::Denied => (ErrorCode::Denied, "access denied".into()),
             StorageError::Invalid(m) => (ErrorCode::BadMessage, m),
             StorageError::NoSpace => (ErrorCode::Busy, "not enough space".into()),
+            StorageError::Conflict => (ErrorCode::Conflict, "it changed in the meantime".into()),
             StorageError::Unsupported => (ErrorCode::Unsupported, "storage not available".into()),
             StorageError::Failed(m) => (ErrorCode::Internal, m),
         }
     }
+}
+
+/// What a folder holds (`storage.list`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct StorageListing {
+    pub entries: Vec<StorageEntry>,
+    /// Something in the folder couldn't be read and isn't in `entries`. It may
+    /// still be there: what's missing here isn't known to be deleted.
+    pub incomplete: bool,
 }
 
 /// An opened file on the phone ready for ranged reading (`storage.read`).
@@ -198,6 +211,24 @@ fn serves_phone_storage(shared: &Shared) -> bool {
         shared.local.read().unwrap_or_else(|e| e.into_inner()).device.kind,
         g7link_protocol::messages::DeviceKind::Phone | g7link_protocol::messages::DeviceKind::Tablet
     )
+}
+
+/// What `platform` lists at `path`, if anything is there.
+pub(crate) fn entry_at<P: Platform + ?Sized>(
+    platform: &P,
+    path: &str,
+) -> std::result::Result<Option<StorageEntry>, StorageError> {
+    let listing = match platform.storage_listing(parent_dir_of(path)) {
+        Ok(listing) => listing,
+        // No folder, so nothing in it.
+        Err(StorageError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let name = path.rsplit('/').next().unwrap_or(path);
+    match listing.entries.into_iter().find(|entry| entry.name == name) {
+        None if listing.incomplete => Err(StorageError::Failed("couldn't read what's there".into())),
+        found => Ok(found),
+    }
 }
 
 fn parent_dir_of(path: &str) -> &str {

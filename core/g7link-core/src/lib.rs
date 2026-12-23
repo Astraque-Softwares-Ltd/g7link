@@ -160,8 +160,9 @@ pub use g7link_protocol::{
         PcWakeInfo, PhoneApp, PhoneToggleSet, PhoneToggleValue, PhoneToggles, PhotoAlbum, PhotoItem,
         PhotoNew as Photo, PhotoThumb, PowerLevel, ScreenCorners, ScreenRect, ScreenShape, SmsAttachment,
         SmsMessage, SmsPart, SmsThread, StorageChanged, StorageDelete, StorageEntries, StorageEntry,
-        StorageList, StorageMkdir, StorageRead, StorageReadMeta, StorageRename, StorageWriteAccept,
-        StorageWriteDone, StorageWriteOffer, TaskNotify, TouchAction, WatchFile, WebcamConfig, WebcamStart,
+        StorageExpect, StorageList, StorageMkdir, StorageRead, StorageReadMeta, StorageRename, StorageStamp,
+        StorageWriteAccept, StorageWriteDone, StorageWriteOffer, TaskNotify, TouchAction, WatchFile,
+        WebcamConfig, WebcamStart,
         calls::{
             CONTROL as CALLS_CONTROL, DIAL as CALLS_DIAL, IN_CALL as CALLS_IN_CALL, LOG as CALLS_LOG,
             SHOW as CALLS_SHOW, SIMS as CALLS_SIMS, STATE as CALLS_STATE,
@@ -234,7 +235,7 @@ pub use remote::{
     SlideAction, remote_keys,
 };
 pub use session::{is_lan_ip, is_tailnet_ip};
-pub use storage::{FolderStorage, StorageError, StorageReadFile, TOGGLE as STORAGE_TOGGLE};
+pub use storage::{FolderStorage, StorageError, StorageListing, StorageReadFile, TOGGLE as STORAGE_TOGGLE};
 pub use store::{
     CHAT_KEPT_IDLE_SECS, CHAT_RETIRED_GRACE_SECS, ChatMessageRecord, ChatThreadRecord,
     MAX_CHAT_MESSAGES_PER_THREAD, MAX_CHAT_THREADS_PER_PEER, MAX_QUEUE_ACTIVE_BYTES, MAX_QUEUE_ACTIVE_ITEMS,

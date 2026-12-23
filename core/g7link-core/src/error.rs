@@ -28,6 +28,9 @@ pub enum Error {
     Unsupported,
     #[error("it no longer exists")]
     NotFound,
+    /// It isn't what the caller said it expects there, and was left as it is.
+    #[error("it changed in the meantime")]
+    Conflict,
     #[error("too large to send")]
     TooLarge,
     #[error("the other device has too much in flight")]
@@ -62,6 +65,7 @@ impl From<ProtocolError> for Error {
                 ErrorCode::Unpaired => Error::NotPaired,
                 ErrorCode::Unsupported => Error::Unsupported,
                 ErrorCode::NotFound => Error::NotFound,
+                ErrorCode::Conflict => Error::Conflict,
                 ErrorCode::VersionTooOld => Error::VersionTooOld { side: Side::Local },
                 other => Error::Protocol(format!("{other}: {msg}")),
             },
