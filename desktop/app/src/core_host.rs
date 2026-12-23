@@ -403,6 +403,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
                 crate::battery::on_event(&event);
                 crate::update_relay::on_event(&event);
                 crate::storage::on_event(&event);
+                crate::folder_sync::on_event(&event);
                 crate::webcam::on_event(&event);
                 crate::agents::on_event(&event);
                 crate::phone_mic::on_event(&event);

@@ -76,7 +76,8 @@ Item {
         list.push({ label: qsTr("Connection Doctor"), icon: Icons.doctor, tint: Theme.tintBlue, run: () => AppController.runDoctor() })
         list.push({ label: qsTr("Open logs"), icon: Icons.folder, tint: Theme.tintAmber,
                     run: () => Qt.openUrlExternally(AppController.logsUrl()) })
-        list.push({ label: qsTr("Sync folders now"), icon: Icons.refresh, tint: Theme.tintAmber, run: () => Preferences.syncFoldersNow() })
+        list.push({ label: qsTr("Sync folders now"), icon: Icons.refresh, tint: Theme.tintAmber,
+                    run: () => { page.currentSection = "files_sync"; Preferences.syncFoldersNow() } })
         if (page.selectedDeviceId.length > 0)
             list.push({ label: qsTr("Add a synced folder"), icon: Icons.plus, tint: Theme.tintAmber,
                         run: () => { page.currentSection = "files_sync"; folderSyncSheet.openFor(page.selectedDeviceId) } })
@@ -1828,6 +1829,7 @@ Item {
                                     size: "sm"
                                     iconPath: Icons.refresh
                                     text: qsTr("Sync now")
+                                    busy: Preferences.folderSyncBusy
                                     onClicked: Preferences.syncFoldersNow()
                                 }
                                 Button {

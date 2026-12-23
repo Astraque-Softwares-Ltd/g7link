@@ -147,6 +147,8 @@ pub mod qobject {
         #[qproperty(i32, star_prompt_minutes)]
         /// JSON array of configured `FolderSyncRule` items.
         #[qproperty(QString, folder_sync_rules_json)]
+        /// Whether a "Sync now" for the synced folders waits or runs.
+        #[qproperty(bool, folder_sync_busy)]
         /// JSON array of configured `AutomationRule` items.
         #[qproperty(QString, automation_rules_json)]
         /// Identifier or name of the monitor where the main window was last placed.
@@ -373,6 +375,7 @@ pub struct PreferencesRust {
     star_prompt_updated: bool,
     star_prompt_minutes: i32,
     folder_sync_rules_json: QString,
+    folder_sync_busy: bool,
     automation_rules_json: QString,
     window_screen: QString,
     has_window_position: bool,
@@ -393,6 +396,10 @@ impl qobject::Preferences {
         let on = crate::pc_audio_stream::is_enabled();
         if *self.stream_pc_audio_to_phone() != on {
             self.as_mut().set_stream_pc_audio_to_phone(on);
+        }
+        let busy = crate::folder_sync::is_syncing_now();
+        if *self.folder_sync_busy() != busy {
+            self.as_mut().set_folder_sync_busy(busy);
         }
         // Not being able to read them isn't the user having picked the defaults.
         let Ok(disk) = Settings::read(&core_host::host().data_dir) else { return };

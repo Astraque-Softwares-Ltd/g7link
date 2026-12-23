@@ -3312,9 +3312,19 @@
 <context>
     <name>FolderSync</name>
     <message>
+        <location filename="rust_strings.h" line="358"/>
+        <source>Couldn&apos;t open the folder on this PC. Check that its disk is connected.</source>
+        <translation>Bu bilgisayardaki klasör açılamadı. Diskinin bağlı olduğunu kontrol edin.</translation>
+    </message>
+    <message>
         <location filename="rust_strings.h" line="266"/>
         <source>Couldn&apos;t read the folder on the phone. Check that it&apos;s connected.</source>
         <translation>Telefondaki klasör okunamadı. Telefonun bağlı olduğunu kontrol edin.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="360"/>
+        <source>Couldn&apos;t save on this PC, so not everything was synced. Check that the disk isn&apos;t full.</source>
+        <translation>Bu bilgisayara kaydedilemediği için bazı dosyalar eşitlenmedi. Diskin dolu olmadığını kontrol edin.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="267"/>

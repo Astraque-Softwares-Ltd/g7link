@@ -3297,9 +3297,19 @@
 <context>
     <name>FolderSync</name>
     <message>
+        <location filename="rust_strings.h" line="358"/>
+        <source>Couldn&apos;t open the folder on this PC. Check that its disk is connected.</source>
+        <translation>Không thể mở thư mục trên PC này. Hãy kiểm tra ổ đĩa của thư mục đã kết nối chưa.</translation>
+    </message>
+    <message>
         <location filename="../rust_strings.h" line="266"/>
         <source>Couldn&apos;t read the folder on the phone. Check that it&apos;s connected.</source>
         <translation>Không thể đọc thư mục trên điện thoại. Hãy kiểm tra điện thoại đã kết nối chưa.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="360"/>
+        <source>Couldn&apos;t save on this PC, so not everything was synced. Check that the disk isn&apos;t full.</source>
+        <translation>Không thể lưu trên PC này nên chưa đồng bộ được tất cả. Hãy kiểm tra xem ổ đĩa có bị đầy không.</translation>
     </message>
     <message>
         <location filename="../rust_strings.h" line="267"/>

@@ -6,79 +6,79 @@
 static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Agents", "%1 isn't reachable."), // desktop/app/src/agents/beside.rs
     QT_TRANSLATE_NOOP("Agents", "A branch with that name exists."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "A newer plan took its place."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Accept edits"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Accepts all permissions"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Add its folder to your agent folders first."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Always ask before making changes"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Answer every question first."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Approve for me"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Ask for approval"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Asks before working outside the folder or using the internet"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Auto"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Automatically accept all file edits"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Bypass permissions"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Changes nothing until you say so"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Claude handles permission decisions"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Copied as Markdown"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't change that setting"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't change the folders"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't delete it"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't export it"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't open a terminal"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't open the link"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't reach the agent host"), // desktop/app/src/agents/history_page.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't restart agents"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't save it"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Couldn't stop it"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Create a plan before making changes"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Five messages are waiting already."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Full access"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "It was already sent."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "It's no longer there."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Manual"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Not available now"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Not with this model"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Only ask for actions detected as potentially unsafe"), // desktop/app/src/agents/control.rs
+    QT_TRANSLATE_NOOP("Agents", "A newer plan took its place."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Accept edits"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Accepts all permissions"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Add its folder to your agent folders first."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Always ask before making changes"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Answer every question first."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Approve for me"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Ask for approval"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Asks before working outside the folder or using the internet"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Auto"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Automatically accept all file edits"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Bypass permissions"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Changes nothing until you say so"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Claude handles permission decisions"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Copied as Markdown"), // desktop/app/src/agents/transcript.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't change that setting"), // desktop/app/src/agents/page.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't change the folders"), // desktop/app/src/agents/page.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't delete it"), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't export it"), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't open a terminal"), // desktop/app/src/agents/terminal.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't open the link"), // desktop/app/src/agents/transcript.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't reach the agent host"), // desktop/app/src/agents/history_page/rewind.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't restart agents"), // desktop/app/src/agents/connection.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't save it"), // desktop/app/src/agents/transcript.rs
+    QT_TRANSLATE_NOOP("Agents", "Couldn't stop it"), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Create a plan before making changes"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Five messages are waiting already."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Full access"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "It was already sent."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "It's no longer there."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Manual"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Not available now"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Not with this model"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Only ask for actions detected as potentially unsafe"), // desktop/app/src/agents/control/modes.rs
     QT_TRANSLATE_NOOP("Agents", "Opened from %1"), // desktop/app/src/agents/handoff.rs
     QT_TRANSLATE_NOOP("Agents", "Output of %1:"), // desktop/app/src/agents/scripts.rs
-    QT_TRANSLATE_NOOP("Agents", "Plan"), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Plan isn't available with this version of Codex."), // desktop/app/src/agents/control.rs
-    QT_TRANSLATE_NOOP("Agents", "Saved %1"), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Something went wrong. Try again."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "Still open in a terminal. Close it there to continue here."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Still open in a terminal. Close it there to reply here."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Still open in another app. Close it there to continue here."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Still open in the Claude app. Close it there to continue here."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Still open in the Codex app. Close it there to continue here."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "That agent isn't ready. Check it in Setup."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "That folder can't be used. Pick a folder you can read, other than the whole disk."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "That folder is no longer in the list."), // desktop/app/src/agents.rs
+    QT_TRANSLATE_NOOP("Agents", "Plan"), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Plan isn't available with this version of Codex."), // desktop/app/src/agents/control/modes.rs
+    QT_TRANSLATE_NOOP("Agents", "Saved %1"), // desktop/app/src/agents/transcript.rs
+    QT_TRANSLATE_NOOP("Agents", "Something went wrong. Try again."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Still open in a terminal. Close it there to continue here."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Still open in a terminal. Close it there to reply here."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Still open in another app. Close it there to continue here."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Still open in the Claude app. Close it there to continue here."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "Still open in the Codex app. Close it there to continue here."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "That agent isn't ready. Check it in Setup."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "That folder can't be used. Pick a folder you can read, other than the whole disk."), // desktop/app/src/agents/page.rs
+    QT_TRANSLATE_NOOP("Agents", "That folder is no longer in the list."), // desktop/app/src/agents/page.rs
     QT_TRANSLATE_NOOP("Agents", "That folder isn't a checkout of %1."), // desktop/app/src/agents/review.rs
-    QT_TRANSLATE_NOOP("Agents", "That folder isn't one of your agent folders."), // desktop/app/src/agents.rs
+    QT_TRANSLATE_NOOP("Agents", "That folder isn't one of your agent folders."), // desktop/app/src/agents/page_requests.rs
     QT_TRANSLATE_NOOP("Agents", "That is done from G7 Link on this PC."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "That isn't available with this agent."), // desktop/app/src/agents.rs
+    QT_TRANSLATE_NOOP("Agents", "That isn't available with this agent."), // desktop/app/src/agents/page_requests.rs
     QT_TRANSLATE_NOOP("Agents", "That name can't be a branch."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "That question was already answered."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "That request was already answered."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "The agent host is out of date. Restart agents to finish the update."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "The command is copied. Paste it in a terminal."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "The files changed while you were looking."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "The thread was deleted. Its worktree has changes, so it stays in Setup."), // desktop/app/src/agents.rs
+    QT_TRANSLATE_NOOP("Agents", "That question was already answered."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "That request was already answered."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "The agent host is out of date. Restart agents to finish the update."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "The command is copied. Paste it in a terminal."), // desktop/app/src/agents/terminal.rs
+    QT_TRANSLATE_NOOP("Agents", "The files changed while you were looking."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "The thread was deleted. Its worktree has changes, so it stays in Setup."), // desktop/app/src/agents/opening.rs
     QT_TRANSLATE_NOOP("Agents", "This worktree has uncommitted changes. Commit or delete them first."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "Too many sessions are being followed. New lines show when you open it again."), // desktop/app/src/agents.rs
-    QT_TRANSLATE_NOOP("Agents", "Too many threads are running. Wait for one to finish."), // desktop/app/src/agents.rs
+    QT_TRANSLATE_NOOP("Agents", "Too many sessions are being followed. New lines show when you open it again."), // desktop/app/src/agents/opening.rs
+    QT_TRANSLATE_NOOP("Agents", "Too many threads are running. Wait for one to finish."), // desktop/app/src/agents/page_requests.rs
     QT_TRANSLATE_NOOP("Agents", "Too many worktrees. Remove one in Setup first."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "Unrestricted access to the internet and any file on your computer"), // desktop/app/src/agents/control.rs
+    QT_TRANSLATE_NOOP("Agents", "Unrestricted access to the internet and any file on your computer"), // desktop/app/src/agents/control/modes.rs
     QT_TRANSLATE_NOOP("Agents", "Up to 5 quotes in a message."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "Wait until it finishes."), // desktop/app/src/agents/source.rs
-    QT_TRANSLATE_NOOP("Agents", "You can add up to %1 folders."), // desktop/app/src/agents.rs
+    QT_TRANSLATE_NOOP("Agents", "Wait until it finishes."), // desktop/app/src/agents/page_requests.rs
+    QT_TRANSLATE_NOOP("Agents", "You can add up to %1 folders."), // desktop/app/src/agents/page.rs
     QT_TRANSLATE_NOOP("Agents", "You can change it when the agent stops."), // desktop/app/src/agents/history_page.rs
-    QT_TRANSLATE_NOOP("Agents", "changed after the agent finished"), // desktop/app/src/agents/history.rs
-    QT_TRANSLATE_NOOP("Agents", "changed into a folder"), // desktop/app/src/agents/history.rs
-    QT_TRANSLATE_NOOP("Agents", "changed since you looked"), // desktop/app/src/agents/history.rs
-    QT_TRANSLATE_NOOP("Agents", "couldn't be changed back"), // desktop/app/src/agents/history.rs
-    QT_TRANSLATE_NOOP("Agents", "not a file"), // desktop/app/src/agents/history.rs
+    QT_TRANSLATE_NOOP("Agents", "changed after the agent finished"), // desktop/app/src/agents/history/rewind.rs
+    QT_TRANSLATE_NOOP("Agents", "changed into a folder"), // desktop/app/src/agents/history/rewind.rs
+    QT_TRANSLATE_NOOP("Agents", "changed since you looked"), // desktop/app/src/agents/history/rewind.rs
+    QT_TRANSLATE_NOOP("Agents", "couldn't be changed back"), // desktop/app/src/agents/history/rewind.rs
+    QT_TRANSLATE_NOOP("Agents", "not a file"), // desktop/app/src/agents/history/rewind.rs
     QT_TRANSLATE_NOOP("App", "%1 is offline. Will send when it's back."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "Already on clipboard."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "Command palette"), // desktop/app/src/bridge/app.rs
@@ -126,15 +126,15 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Calls", "%1 isn't paired with this PC over Bluetooth."), // desktop/app/src/linux/bt_hfp.rs
     QT_TRANSLATE_NOOP("Calls", "Bluetooth is off."), // desktop/app/src/linux/bt_hfp.rs
     QT_TRANSLATE_NOOP("Calls", "Bluetooth isn't running on this PC."), // desktop/app/src/linux/bt_hfp.rs
-    QT_TRANSLATE_NOOP("Calls", "Calling %1"), // desktop/app/src/calls.rs
+    QT_TRANSLATE_NOOP("Calls", "Calling %1"), // desktop/app/src/calls/toasts.rs
     QT_TRANSLATE_NOOP("Calls", "Connected for media only (%1)."), // desktop/app/src/linux/bt_hfp.rs
     QT_TRANSLATE_NOOP("Calls", "Couldn't reach %1 over Bluetooth."), // desktop/app/src/linux/bt_hfp.rs
     QT_TRANSLATE_NOOP("Calls", "Couldn't switch this PC to call audio."), // desktop/app/src/linux/bt_hfp.rs
-    QT_TRANSLATE_NOOP("Calls", "Missed call from %1"), // desktop/app/src/calls.rs
+    QT_TRANSLATE_NOOP("Calls", "Missed call from %1"), // desktop/app/src/calls/toasts.rs
     QT_TRANSLATE_NOOP("Calls", "On PC over Bluetooth (%1)."), // desktop/app/src/linux/bt_hfp.rs
-    QT_TRANSLATE_NOOP("Calls", "On a call with %1"), // desktop/app/src/calls.rs
+    QT_TRANSLATE_NOOP("Calls", "On a call with %1"), // desktop/app/src/calls/toasts.rs
     QT_TRANSLATE_NOOP("Calls", "Pair your phone over system Bluetooth to route call audio through this PC."), // desktop/app/src/linux/bt_hfp.rs
-    QT_TRANSLATE_NOOP("Calls", "That call is over."), // desktop/app/src/calls.rs
+    QT_TRANSLATE_NOOP("Calls", "That call is over."), // desktop/app/src/calls/commands.rs
     QT_TRANSLATE_NOOP("Calls", "This PC can't take call audio over Bluetooth."), // desktop/app/src/linux/bt_hfp.rs
     QT_TRANSLATE_NOOP("Calls", "Unknown caller"), // desktop/app/src/bridge/calls.rs
     QT_TRANSLATE_NOOP("Clipboard", "Copied from %1"), // desktop/app/src/clipboard.rs
@@ -150,101 +150,101 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Clipboard", "There's no text, image, or file on the clipboard."), // desktop/app/src/clipboard.rs
     QT_TRANSLATE_NOOP("Clipboard", "Update G7 Link on %1 to send it images."), // desktop/app/src/clipboard.rs
     QT_TRANSLATE_NOOP("Clipboard", "What you copied is marked private by its app, so it wasn't sent."), // desktop/app/src/clipboard.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Browse all 28 features, live capability status, and where to find them"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Browse phone storage in the file manager"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Call %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Calling %1 on %2…"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Capture a photo on your phone and paste it into the active window"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Check Wake-on-LAN status in Settings"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Connection Doctor"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Continue copied video on phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Copied image"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Copied number"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Copy: %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Diagnose and fix firewall, discovery, or network issues"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Features guide"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Find %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Find my phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "From %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Hand off document to phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Handoff · Doc"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Handoff · Map"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Handoff · Video"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Hide Shelf"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Make %1 ring at full volume"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Make phone ring at full volume"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Mirror %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Mirror Apps"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Mirror phone screen"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Mute %1's ringer"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "No physical network adapter found for Wake-on-LAN."), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open %1 in a window from %2"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open %1's folder in your file manager"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open Shelf"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open conversation on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open copied link on phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open copied location in Maps on phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open last photo"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open last photo from %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open newest photo or screenshot"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open the newest photo or screenshot from %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Open voice recordings folder for %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Opened Recordings folder. Start a voice note in G7 Link on %1 to send it here."), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Pair a new phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Pause phone notifications"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Place a phone call or open in dialer"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Place call on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Quick Toggles"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Re-open the step-by-step setup walkthrough"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Ready on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Recent Activity"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Reconnect paired phones and refresh notifications and media"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Record voice"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Resume phone notifications"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Silent"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Sound"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Vibrate"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Ringing %1…"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Scan a document on your phone and paste it into the active window"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Scan document with phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Send a document to %1 and open it automatically upon arrival"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Send clipboard"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Send clipboard to %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Send copied text or image"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Send copied text or image to %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Send live keystrokes and text to %1 without screen mirroring"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Set %1's ringer mode to normal sound"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Set %1's ringer mode to vibrate"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Setup walkthrough"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Show QR code and pairing code to link another phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Slide-out edge panel with latest photo, screenshot, clipboard, and recent files"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Start a new message conversation"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Starting phone webcam…"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Stop phone webcam"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Stop pop-ups for a while. They still collect on Home."), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Stop typing on phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Stopped phone webcam."), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Stream %1's camera into the G7 Link virtual webcam"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Stream %1's screen in a desktop window"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Switch Bluetooth on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Switch Do Not Disturb on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Switch Wi-Fi on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Switch to %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Switch torch / flashlight on %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Sync now"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Syncing devices…"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Take photo with phone"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Text %1"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "That file is no longer in its saved location."), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Bluetooth"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Do Not Disturb"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Flashlight"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Wi-Fi"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Type on phone with PC keyboard"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Use phone as webcam"), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Wake-on-LAN is ready on %1 (phones can wake this PC)."), // desktop/app/src/command_palette.rs
-    QT_TRANSLATE_NOOP("CommandPalette", "Wake-on-LAN on %1 is %2. Check Settings."), // desktop/app/src/command_palette.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Browse all 28 features, live capability status, and where to find them"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Browse phone storage in the file manager"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Call %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Calling %1 on %2…"), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Capture a photo on your phone and paste it into the active window"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Check Wake-on-LAN status in Settings"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Connection Doctor"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Continue copied video on phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Copied image"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Copied number"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Copy: %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Diagnose and fix firewall, discovery, or network issues"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Features guide"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Find %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Find my phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "From %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Hand off document to phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Handoff · Doc"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Handoff · Map"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Handoff · Video"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Hide Shelf"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Make %1 ring at full volume"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Make phone ring at full volume"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Mirror %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Mirror Apps"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Mirror phone screen"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Mute %1's ringer"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "No physical network adapter found for Wake-on-LAN."), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open %1 in a window from %2"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open %1's folder in your file manager"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open Shelf"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open conversation on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open copied link on phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open copied location in Maps on phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open last photo"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open last photo from %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open newest photo or screenshot"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open the newest photo or screenshot from %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Open voice recordings folder for %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Opened Recordings folder. Start a voice note in G7 Link on %1 to send it here."), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Pair a new phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Pause phone notifications"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Place a phone call or open in dialer"), // desktop/app/src/command_palette/ranking.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Place call on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Quick Toggles"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Re-open the step-by-step setup walkthrough"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Ready on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Recent Activity"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Reconnect paired phones and refresh notifications and media"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Record voice"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Resume phone notifications"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Silent"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Sound"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Vibrate"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Ringing %1…"), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Scan a document on your phone and paste it into the active window"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Scan document with phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Send a document to %1 and open it automatically upon arrival"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Send clipboard"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Send clipboard to %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Send copied text or image"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Send copied text or image to %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Send live keystrokes and text to %1 without screen mirroring"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Set %1's ringer mode to normal sound"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Set %1's ringer mode to vibrate"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Setup walkthrough"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Show QR code and pairing code to link another phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Slide-out edge panel with latest photo, screenshot, clipboard, and recent files"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Start a new message conversation"), // desktop/app/src/command_palette/ranking.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Starting phone webcam…"), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Stop phone webcam"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Stop pop-ups for a while. They still collect on Home."), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Stop typing on phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Stopped phone webcam."), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Stream %1's camera into the G7 Link virtual webcam"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Stream %1's screen in a desktop window"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Switch Bluetooth on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Switch Do Not Disturb on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Switch Wi-Fi on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Switch to %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Switch torch / flashlight on %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Sync now"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Syncing devices…"), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Take photo with phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Text %1"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "That file is no longer in its saved location."), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Bluetooth"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Do Not Disturb"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Flashlight"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Toggle Wi-Fi"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Type on phone with PC keyboard"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Use phone as webcam"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Wake-on-LAN is ready on %1 (phones can wake this PC)."), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Wake-on-LAN on %1 is %2. Check Settings."), // desktop/app/src/command_palette/run.rs
     QT_TRANSLATE_NOOP("ContinuityCamera", "Allow Photos access for %1 in Settings first."), // desktop/app/src/continuity_camera.rs
     QT_TRANSLATE_NOOP("ContinuityCamera", "Camera capture cancelled on %1."), // desktop/app/src/continuity_camera.rs
     QT_TRANSLATE_NOOP("ContinuityCamera", "Camera is busy on %1."), // desktop/app/src/continuity_camera.rs
@@ -333,6 +333,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Doctor", "The firewall may block your phone on Tailscale"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "The touchpad and keyboard on your phone need the desktop portal (xdg-desktop-portal) or access to /dev/uinput."), // desktop/app/src/linux/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "This PC can see %1 announce itself on the network, but the router is blocking devices from talking directly to each other (often called AP Isolation, Client Isolation, or Guest Wi-Fi). Move both devices off any Guest Wi-Fi network, turn off AP / Client Isolation in your router's Wi-Fi settings, or connect with a USB cable."), // desktop/app/src/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "This PC has lost the route to its own network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "This PC isn't on a network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "This network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "This usually takes a few seconds."), // desktop/app/src/doctor.rs
@@ -354,7 +355,9 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Errors", "The device's app doesn't support that yet."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Errors", "Update G7 Link on the device."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Errors", "Update G7 Link on this PC."), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("FolderSync", "Couldn't open the folder on this PC. Check that its disk is connected."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "Couldn't read the folder on the phone. Check that it's connected."), // desktop/app/src/folder_sync.rs
+    QT_TRANSLATE_NOOP("FolderSync", "Couldn't save on this PC, so not everything was synced. Check that the disk isn't full."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "Folders are up to date."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "Synced %1 file(s)."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "The phone hasn't let this PC into its files yet. Allow it on the phone."), // desktop/app/src/folder_sync.rs
@@ -469,34 +472,34 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Messages", "Only image or voice-note audio files can be attached."), // desktop/app/src/messages.rs
     QT_TRANSLATE_NOOP("Messages", "The text wasn't sent: this conversation isn't loaded yet. Try again in a moment."), // desktop/app/src/messages.rs
     QT_TRANSLATE_NOOP("Messages", "This sender doesn't accept replies."), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Mirror", "Couldn't start recording."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Mirror recording"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Mirror screenshot"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Mirroring is turned off for this phone."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "On your phone, turn on Assist in G7 Link: Settings › Access › Power level."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Recording from %1, saved in Downloads/G7Link"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Saved %1"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Saved %1 to Downloads/G7Link."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Screenshot copied to clipboard."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Screenshot from %1, saved in Downloads/G7Link"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Sending %1 files…"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Sending %1…"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Set up Wireless debugging in G7 Link on the phone to open its apps here."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Show in folder"), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "The app didn't open on the phone. Try again, or open G7 Link on the phone to check Wireless debugging."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "Couldn't start recording."), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Mirror recording"), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Mirror screenshot"), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Mirroring is turned off for this phone."), // desktop/app/src/mirror/open.rs
+    QT_TRANSLATE_NOOP("Mirror", "On your phone, turn on Assist in G7 Link: Settings › Access › Power level."), // desktop/app/src/mirror/input.rs
+    QT_TRANSLATE_NOOP("Mirror", "Recording from %1, saved in Downloads/G7Link"), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Saved %1"), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Saved %1 to Downloads/G7Link."), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Screenshot copied to clipboard."), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Screenshot from %1, saved in Downloads/G7Link"), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Sending %1 files…"), // desktop/app/src/mirror/input.rs
+    QT_TRANSLATE_NOOP("Mirror", "Sending %1…"), // desktop/app/src/mirror/input.rs
+    QT_TRANSLATE_NOOP("Mirror", "Set up Wireless debugging in G7 Link on the phone to open its apps here."), // desktop/app/src/mirror/apps.rs
+    QT_TRANSLATE_NOOP("Mirror", "Show in folder"), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "The app didn't open on the phone. Try again, or open G7 Link on the phone to check Wireless debugging."), // desktop/app/src/mirror/open.rs
     QT_TRANSLATE_NOOP("Mirror", "The phone ignores taps from this PC. In its Developer options, turn on USB debugging (Security settings)."), // desktop/app/src/mirror.rs
     QT_TRANSLATE_NOOP("Mirror", "The phone is locked. It takes taps and keys again once it's unlocked."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "The phone is locked. Unlock it, then try again."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "The phone isn't connected."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "The screenshot couldn't be copied to the clipboard."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "The screenshot couldn't be saved."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "This PC can't decode the phone's video."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "This PC can't find Wireless debugging on the phone. Turn it on in the phone's Developer options, or set up Elevated in G7 Link on the phone."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "This PC can't reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "This phone's app doesn't share its screen yet. Update G7 Link on the phone."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Wait for the screen to appear first."), // desktop/app/src/mirror.rs
-    QT_TRANSLATE_NOOP("Mirror", "Wireless debugging on the phone doesn't let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable."), // desktop/app/src/mirror.rs
+    QT_TRANSLATE_NOOP("Mirror", "The phone is locked. Unlock it, then try again."), // desktop/app/src/mirror/open.rs
+    QT_TRANSLATE_NOOP("Mirror", "The phone isn't connected."), // desktop/app/src/mirror/open.rs
+    QT_TRANSLATE_NOOP("Mirror", "The screenshot couldn't be copied to the clipboard."), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "The screenshot couldn't be saved."), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC can't decode the phone's video."), // desktop/app/src/mirror/video.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC can't find Wireless debugging on the phone. Turn it on in the phone's Developer options, or set up Elevated in G7 Link on the phone."), // desktop/app/src/mirror/apps.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC can't reach Wireless debugging on the phone. Put both on the same Wi-Fi network, then try again."), // desktop/app/src/mirror/apps.rs
+    QT_TRANSLATE_NOOP("Mirror", "This PC has no adb to start Elevated with. Install adb here, or set up Wireless debugging in G7 Link on the phone."), // desktop/app/src/mirror/apps.rs
+    QT_TRANSLATE_NOOP("Mirror", "This phone's app doesn't share its screen yet. Update G7 Link on the phone."), // desktop/app/src/mirror/open.rs
+    QT_TRANSLATE_NOOP("Mirror", "Wait for the screen to appear first."), // desktop/app/src/mirror/capture.rs
+    QT_TRANSLATE_NOOP("Mirror", "Wireless debugging on the phone doesn't let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable."), // desktop/app/src/mirror/apps.rs
     QT_TRANSLATE_NOOP("Notifications", "Code %1 copied"), // desktop/app/src/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Code copied"), // desktop/app/src/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Copy again"), // desktop/app/src/notifications.rs
@@ -505,9 +508,9 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Notifications", "Dismissed %1 notifications"), // desktop/app/src/bridge/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Dismissed from %1"), // desktop/app/src/bridge/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Notification dismissed"), // desktop/app/src/bridge/notifications.rs
-    QT_TRANSLATE_NOOP("Notifications", "Open"), // desktop/app/src/linux/toast.rs
+    QT_TRANSLATE_NOOP("Notifications", "Open"), // desktop/app/src/linux/toast/message.rs
     QT_TRANSLATE_NOOP("Notifications", "Press Ctrl+V to paste · %1"), // desktop/app/src/notifications.rs
-    QT_TRANSLATE_NOOP("Notifications", "Reply"), // desktop/app/src/linux/toast.rs
+    QT_TRANSLATE_NOOP("Notifications", "Reply"), // desktop/app/src/linux/toast/message.rs
     QT_TRANSLATE_NOOP("Notifications", "That notification is gone from the phone."), // desktop/app/src/notifications.rs
     QT_TRANSLATE_NOOP("Obs", "OBS isn't reachable on port %1. Turn on its WebSocket server."), // desktop/app/src/obs.rs
     QT_TRANSLATE_NOOP("Obs", "OBS: %1"), // desktop/app/src/obs.rs
@@ -521,7 +524,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("PcCapture", "Stop"), // desktop/app/src/pc_capture.rs
     QT_TRANSLATE_NOOP("PcCapture", "With its sound. Stop it here or on the phone."), // desktop/app/src/pc_capture.rs
     QT_TRANSLATE_NOOP("PcCapture", "Your phone"), // desktop/app/src/pc_capture.rs
-    QT_TRANSLATE_NOOP("PcMirror", "Can't find the player's window. Play the video on this PC again, then turn on Play on phone."), // desktop/app/src/pc_mirror.rs
+    QT_TRANSLATE_NOOP("PcMirror", "Can't find the player's window. Play the video on this PC again, then turn on Play on phone."), // desktop/app/src/pc_mirror/stream.rs
     QT_TRANSLATE_NOOP("PhoneMic", "Tap Start on %1 to use its microphone."), // desktop/app/src/phone_mic.rs
     QT_TRANSLATE_NOOP("PhoneMic", "The microphone is turned off for this PC on %1."), // desktop/app/src/phone_mic.rs
     QT_TRANSLATE_NOOP("PhoneMic", "Update G7 Link on %1 to use its microphone."), // desktop/app/src/phone_mic.rs
@@ -542,19 +545,19 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("PhotoBackup", "Waiting for %1"), // desktop/app/src/bridge/photo_backup.rs
     QT_TRANSLATE_NOOP("PhotoBackup", "Waiting for Wi-Fi"), // desktop/app/src/bridge/photo_backup.rs
     QT_TRANSLATE_NOOP("Photos", "%1 of %2 couldn't be moved to %3. They're in Downloads/G7Link."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "Deleted %1 of %2."), // desktop/app/src/photos.rs
+    QT_TRANSLATE_NOOP("Photos", "Deleted %1 of %2."), // desktop/app/src/photos/save.rs
     QT_TRANSLATE_NOOP("Photos", "From %1"), // desktop/app/src/photos.rs
     QT_TRANSLATE_NOOP("Photos", "New photo"), // desktop/app/src/photos.rs
     QT_TRANSLATE_NOOP("Photos", "New screenshot"), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "No recent photos found on the phone."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "Opening latest photo…"), // desktop/app/src/photos.rs
+    QT_TRANSLATE_NOOP("Photos", "No recent photos found on the phone."), // desktop/app/src/photos/full.rs
+    QT_TRANSLATE_NOOP("Photos", "Opening latest photo…"), // desktop/app/src/photos/full.rs
     QT_TRANSLATE_NOOP("Photos", "Saved %1 items to %2."), // desktop/app/src/photos.rs
     QT_TRANSLATE_NOOP("Photos", "Saved %1 to %2."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "That photo isn't on the phone anymore."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "The phone doesn't share photos or files with this PC."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "The phone isn't connected right now."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "The phone kept them. Deleting from the PC needs All files access on the phone (Android 11 or later)."), // desktop/app/src/photos.rs
-    QT_TRANSLATE_NOOP("Photos", "The photo couldn't be copied to the clipboard."), // desktop/app/src/photos.rs
+    QT_TRANSLATE_NOOP("Photos", "That photo isn't on the phone anymore."), // desktop/app/src/photos/save.rs
+    QT_TRANSLATE_NOOP("Photos", "The phone doesn't share photos or files with this PC."), // desktop/app/src/photos/save.rs
+    QT_TRANSLATE_NOOP("Photos", "The phone isn't connected right now."), // desktop/app/src/photos/full.rs
+    QT_TRANSLATE_NOOP("Photos", "The phone kept them. Deleting from the PC needs All files access on the phone (Android 11 or later)."), // desktop/app/src/photos/save.rs
+    QT_TRANSLATE_NOOP("Photos", "The photo couldn't be copied to the clipboard."), // desktop/app/src/photos/full.rs
     QT_TRANSLATE_NOOP("Photos", "The photo couldn't be copied. It's in Downloads/G7Link."), // desktop/app/src/photos.rs
     QT_TRANSLATE_NOOP("PlayOnPhone", "Connect your phone to play on it."), // desktop/app/src/play_on_phone.rs
     QT_TRANSLATE_NOOP("PlayOnPhone", "Media is turned off for %1."), // desktop/app/src/play_on_phone.rs
@@ -630,4 +633,39 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Updater", "Your phone reconnects on its own."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Webcam", "Starting camera on %1…"), // desktop/app/src/bridge/webcam.rs
     QT_TRANSLATE_NOOP("Webcam", "Streaming %1 × %2 · %3 fps from %4"), // desktop/app/src/bridge/webcam.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 can only be reached over the internet right now, and Connect over mobile data is off on %1."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 can only be reached over the internet right now, and Connect over mobile data is off."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 had no network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 is on this network, but this PC can't connect to it."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 is trying to connect, but this PC's answers aren't reaching it."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 lost the route to its network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 stopped answering"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 stopped answering."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 was asleep"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 was on another network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 was on mobile data"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "%1 went to sleep."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "Disconnect from the network and connect again."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "G7 Link was closed on %1."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "G7 Link wasn't allowed on the network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "G7 Link wasn't running on %1"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "G7 Link wasn't running on this PC"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "On the same network, but couldn't connect"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "Only reachable over the internet"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "Reason not known"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "Reconnecting is turned off on %1."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "Reconnecting was off on %1"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "The USB cable was unplugged."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC had no network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC has lost the route to its own network."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC isn't connected to a network."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC isn't on the network it last reached %1 on."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC lost the route to its network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC was asleep"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC was on another network"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC was on mobile data"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC's answers didn't reach %1"), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "This PC's network looks fine."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "Turn Wi‑Fi off and on again."), // desktop/app/src/why_offline.rs
+    QT_TRANSLATE_NOOP("WhyOffline", "USB cable unplugged"), // desktop/app/src/why_offline.rs
 };
