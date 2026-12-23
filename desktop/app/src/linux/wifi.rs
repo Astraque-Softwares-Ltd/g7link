@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Linux Wi-Fi scan and connection helper for Instant Hotspot via NetworkManager (`nmcli`).
 
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InRange {
@@ -172,6 +172,60 @@ pub fn connectivity() -> Connectivity {
     }
 }
 
+/// The most of an answer from the check address that's read.
+const MAX_ANSWER: usize = 4096;
+
+/// The address NetworkManager itself asks to see whether there's internet.
+fn check_address() -> Option<String> {
+    const NM: &str = "org.freedesktop.NetworkManager";
+    let address: String = super::with_system_bus(|conn| {
+        zbus::blocking::Proxy::new(conn, NM, "/org/freedesktop/NetworkManager", NM)?
+            .get_property("ConnectivityCheckUri")
+    })?;
+    is_check_address(&address).then_some(address)
+}
+
+fn is_check_address(address: &str) -> bool {
+    let web = address.strip_prefix("http://").or_else(|| address.strip_prefix("https://"));
+    web.is_some_and(|rest| !rest.is_empty())
+        && address.len() <= 2048
+        && address.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// Whether `answer`, headers and body, comes from the check address and not from a sign-in page in
+/// its place, which redirects or answers with a web page.
+fn is_from_the_internet(answer: &str) -> bool {
+    let (headers, body) = answer.split_once("\r\n\r\n").unwrap_or((answer, ""));
+    let mut lines = headers.lines();
+    let status = lines.next().and_then(|line| line.split_whitespace().nth(1));
+    let online = lines.filter_map(|line| line.split_once(':')).any(|(name, value)| {
+        name.trim().eq_ignore_ascii_case("x-networkmanager-status")
+            && value.trim().eq_ignore_ascii_case("online")
+    });
+    let body = body.trim();
+    match status {
+        Some("204") => true,
+        Some("200") => online || (!body.is_empty() && body.len() <= 64 && !body.contains('<')),
+        _ => false,
+    }
+}
+
+/// Asks the internet itself, at the address NetworkManager checks. `None`: there's no such address,
+/// or no `curl` to ask with. Takes up to 8 seconds.
+pub fn internet_answers() -> Option<bool> {
+    let address = check_address()?;
+    let max = MAX_ANSWER.to_string();
+    let out = Command::new("curl")
+        .args(["-s", "-i", "--proto", "=http,https", "--connect-timeout", "5", "--max-time", "8"])
+        .args(["--max-filesize", &max, "--", &address])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    let answer = &out.stdout[..out.stdout.len().min(MAX_ANSWER)];
+    Some(out.status.success() && is_from_the_internet(&String::from_utf8_lossy(answer)))
+}
+
 /// The Wi-Fi networks in range, from NetworkManager's last scan unless `rescan`.
 pub fn in_range(rescan: bool) -> Vec<InRange> {
     let mode = if rescan { "yes" } else { "no" };
@@ -215,6 +269,24 @@ pub fn wifi_bytes() -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_check_address_itself_counts_as_the_internet() {
+        assert!(is_from_the_internet("HTTP/1.1 204 No Content\r\nx-networkmanager-status: online\r\n\r\n"));
+        assert!(is_from_the_internet("HTTP/2 200 \r\nX-NetworkManager-Status: online\r\n\r\n"));
+        assert!(is_from_the_internet("HTTP/1.1 200 OK\r\nServer: x\r\n\r\nNetworkManager is online\n"));
+        // A sign-in page, by redirect or in place of the answer.
+        assert!(!is_from_the_internet("HTTP/1.1 302 Found\r\nLocation: http://login.example/\r\n\r\n"));
+        assert!(!is_from_the_internet("HTTP/1.1 200 OK\r\n\r\n<html>Sign in</html>"));
+        assert!(!is_from_the_internet("HTTP/1.1 200 OK\r\n\r\n"));
+        assert!(!is_from_the_internet("HTTP/1.1 503 Service Unavailable\r\n\r\nbusy"));
+        assert!(!is_from_the_internet(""));
+
+        assert!(is_check_address("http://connectivity-check.example/"));
+        for bad in ["", "http://", "file:///etc/passwd", "-o/tmp/x", "http://a b/", "http://a/\n"] {
+            assert!(!is_check_address(bad), "{bad:?}");
+        }
+    }
 
     #[test]
     fn reads_connectivity_and_the_connected_wifi_device() {
