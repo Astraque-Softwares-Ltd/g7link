@@ -1,23 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `Messages`: a phone's conversations and the open one's messages for the
-//! Messages page (JSON arrays QML reads), and what the page asks of them.
+//! `Messages`: a phone's conversations (JSON QML reads) and, as a list model,
+//! the open one's messages for the Messages page, and what the page asks of
+//! them. The model changes only the rows that differ, so the page keeps its
+//! place and its bubbles.
+
+mod rows;
 
 use std::pin::Pin;
 
 use cxx_qt::{CxxQtType, Threading};
-use cxx_qt_lib::QString;
+use cxx_qt_lib::{QByteArray, QHash, QHashPair_i32_QByteArray, QList, QModelIndex, QString, QVariant};
+use serde_json::Value;
 
+use self::rows::{MessageRow, Step};
 use crate::{messages, state::Changes};
 
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
+        include!(<QtCore/QAbstractListModel>);
+        type QAbstractListModel;
+
+        include!("cxx-qt-lib/qmodelindex.h");
+        type QModelIndex = cxx_qt_lib::QModelIndex;
+        include!("cxx-qt-lib/qvariant.h");
+        type QVariant = cxx_qt_lib::QVariant;
+        include!("cxx-qt-lib/qhash.h");
+        type QHash_i32_QByteArray = cxx_qt_lib::QHash<cxx_qt_lib::QHashPair_i32_QByteArray>;
+        include!("cxx-qt-lib/qlist.h");
+        type QList_i32 = cxx_qt_lib::QList<i32>;
         include!("cxx-qt-lib/qstring.h");
         type QString = cxx_qt_lib::QString;
     }
 
     unsafe extern "RustQt" {
+        /// Its rows are the open conversation's messages, oldest first.
         #[qobject]
+        #[base = QAbstractListModel]
         #[qml_element]
         #[qml_singleton]
         /// The phone shown.
@@ -38,8 +57,8 @@ pub mod qobject {
         /// The open conversation's row (JSON, `null` for none), also for a
         /// chat cleared on the phone that the list no longer has.
         #[qproperty(QString, current)]
-        /// Its messages, oldest first (JSON).
-        #[qproperty(QString, messages)]
+        /// How many of its messages are shown.
+        #[qproperty(i32, count)]
         /// Older messages can be loaded.
         #[qproperty(bool, more)]
         #[qproperty(bool, loading_older, cxx_name = "loadingOlder")]
@@ -76,6 +95,67 @@ pub mod qobject {
 
     impl cxx_qt::Threading for Messages {}
     impl cxx_qt::Initialize for Messages {}
+
+    // Inherited from QAbstractListModel.
+    unsafe extern "RustQt" {
+        #[inherit]
+        #[cxx_name = "beginInsertRows"]
+        unsafe fn begin_insert_rows(self: Pin<&mut Messages>, parent: &QModelIndex, first: i32, last: i32);
+        #[inherit]
+        #[cxx_name = "endInsertRows"]
+        unsafe fn end_insert_rows(self: Pin<&mut Messages>);
+        #[inherit]
+        #[cxx_name = "beginRemoveRows"]
+        unsafe fn begin_remove_rows(self: Pin<&mut Messages>, parent: &QModelIndex, first: i32, last: i32);
+        #[inherit]
+        #[cxx_name = "endRemoveRows"]
+        unsafe fn end_remove_rows(self: Pin<&mut Messages>);
+        #[inherit]
+        #[cxx_name = "beginResetModel"]
+        unsafe fn begin_reset_model(self: Pin<&mut Messages>);
+        #[inherit]
+        #[cxx_name = "endResetModel"]
+        unsafe fn end_reset_model(self: Pin<&mut Messages>);
+        #[inherit]
+        fn index(self: &Messages, row: i32, column: i32, parent: &QModelIndex) -> QModelIndex;
+
+        #[inherit]
+        #[qsignal]
+        #[cxx_name = "dataChanged"]
+        fn data_changed(
+            self: Pin<&mut Messages>,
+            top_left: &QModelIndex,
+            bottom_right: &QModelIndex,
+            roles: &QList_i32,
+        );
+    }
+
+    unsafe extern "RustQt" {
+        #[qinvokable]
+        #[cxx_override]
+        fn data(self: &Messages, index: &QModelIndex, role: i32) -> QVariant;
+        #[qinvokable]
+        #[cxx_override]
+        #[cxx_name = "roleNames"]
+        fn role_names(self: &Messages) -> QHash_i32_QByteArray;
+        #[qinvokable]
+        #[cxx_override]
+        #[cxx_name = "rowCount"]
+        fn row_count(self: &Messages, parent: &QModelIndex) -> i32;
+        /// The row of a message, or -1.
+        #[qinvokable]
+        #[cxx_name = "rowOfId"]
+        fn row_of_id(self: &Messages, id: &QString) -> i32;
+        /// The ID of the message at `row` ("" for none).
+        #[qinvokable]
+        #[cxx_name = "idAt"]
+        fn id_at(self: &Messages, row: i32) -> QString;
+        /// All of a refresh's changes to the rows are in: the page puts the
+        /// reader back where they were.
+        #[qsignal]
+        #[cxx_name = "rowsSettled"]
+        fn rows_settled(self: Pin<&mut Messages>);
+    }
 
     unsafe extern "RustQt" {
         /// Shows a phone's messages (reloads when it's the one shown).
@@ -145,7 +225,7 @@ pub struct MessagesRust {
     online: bool,
     thread: QString,
     current: QString,
-    messages: QString,
+    count: i32,
     more: bool,
     loading_older: bool,
     sending: bool,
@@ -163,16 +243,24 @@ pub struct MessagesRust {
     attachment_name: QString,
     attachment_size: QString,
     attachment_error: QString,
-    /// What was last shown, to skip refreshes that change nothing.
+    /// What was last shown, to change only what differs.
     last: Option<messages::View>,
+    /// The messages in `last`, one row each.
+    rows: Vec<MessageRow>,
 }
+
+/// Model roles (from Qt::UserRole).
+const ID_ROLE: i32 = 0x0100;
+const JSON_ROLE: i32 = ID_ROLE + 1;
+const PREVIOUS_ROLE: i32 = ID_ROLE + 2;
+const ROLES: [(i32, &str); 3] =
+    [(ID_ROLE, "messageId"), (JSON_ROLE, "json"), (PREVIOUS_ROLE, "previousJson")];
 
 impl cxx_qt::Initialize for qobject::Messages {
     fn initialize(mut self: Pin<&mut Self>) {
         self.as_mut().set_status(QString::from("idle"));
         self.as_mut().set_threads(QString::from("[]"));
         self.as_mut().set_current(QString::from("null"));
-        self.as_mut().set_messages(QString::from("[]"));
         self.as_mut().set_available_apps(QString::from("[]"));
         super::subscribe(self.qt_thread(), Changes::MESSAGES, Self::update_view);
         self.update_view();
@@ -185,10 +273,9 @@ impl qobject::Messages {
         if self.rust().last.as_ref() == Some(&view) {
             return;
         }
-        let last = self.rust().last.clone();
+        let last = self.as_mut().rust_mut().last.take();
         // Compared as values: printing both lists to compare them cost more than the update.
-        let differs =
-            |f: fn(&messages::View) -> &serde_json::Value| last.as_ref().is_none_or(|l| f(l) != f(&view));
+        let differs = |f: fn(&messages::View) -> &Value| last.as_ref().is_none_or(|l| f(l) != f(&view));
         self.as_mut().set_device(QString::from(&view.device.map(|d| d.to_string()).unwrap_or_default()));
         self.as_mut().set_status(QString::from(view.status.as_str()));
         if differs(|v| &v.threads) {
@@ -202,8 +289,10 @@ impl qobject::Messages {
             self.as_mut().set_current(QString::from(&view.current.to_string()));
         }
         self.as_mut().set_thread(QString::from(view.thread.as_deref().unwrap_or_default()));
-        if differs(|v| &v.messages) {
-            self.as_mut().set_messages(QString::from(&view.messages.to_string()));
+        // Before `more` and `loading_older`: with those new and the rows not laid
+        // out yet, the page could take itself to be at the top and load again.
+        if self.as_mut().update_rows(last.as_ref(), &view) {
+            self.as_mut().rows_settled();
         }
         self.as_mut().set_more(view.more);
         self.as_mut().set_loading_older(view.loading_older);
@@ -225,6 +314,121 @@ impl qobject::Messages {
         self.as_mut().set_attachment_size(QString::from(&view.attachment_size));
         self.as_mut().set_attachment_error(QString::from(&view.attachment_error));
         self.as_mut().rust_mut().last = Some(view);
+    }
+
+    /// Takes the rows from `last` to `view`; false when nothing about them changed.
+    fn update_rows(mut self: Pin<&mut Self>, last: Option<&messages::View>, view: &messages::View) -> bool {
+        let old = last.map(|l| rows::messages_in(&l.messages)).unwrap_or_default();
+        let new = rows::messages_in(&view.messages);
+        if old == new {
+            return false;
+        }
+        let same_thread = last.is_some_and(|l| l.thread == view.thread);
+        let from = if same_thread && !rows::repeats_an_id(old) && !rows::repeats_an_id(new) {
+            old
+        } else {
+            self.as_mut().clear_rows();
+            &[]
+        };
+        let previous = rows::previous_of(new);
+        for step in rows::row_steps(from, new) {
+            self.as_mut().apply_step(step, new, &previous);
+        }
+        // Of the rows that stayed, those with another message above them now.
+        for (row, above) in previous.into_iter().enumerate() {
+            if self.rows[row].previous != above {
+                self.as_mut().rust_mut().rows[row].previous = above;
+                self.as_mut().row_changed(row, PREVIOUS_ROLE);
+            }
+        }
+        let count = self.row_count(&QModelIndex::default());
+        self.set_count(count);
+        true
+    }
+
+    /// Lets go of every row, before another conversation's come in. A reset with
+    /// those in place would show the list at its top for a moment, and at its
+    /// top the page loads older messages.
+    fn clear_rows(mut self: Pin<&mut Self>) {
+        if self.rows.is_empty() {
+            return;
+        }
+        // SAFETY: begin/end are balanced and the rows change between them.
+        unsafe {
+            self.as_mut().begin_reset_model();
+            self.as_mut().rust_mut().rows.clear();
+            self.as_mut().end_reset_model();
+        }
+    }
+
+    fn apply_step(mut self: Pin<&mut Self>, step: Step, new: &[Value], previous: &[String]) {
+        let root = QModelIndex::default();
+        match step {
+            Step::Remove(row) => {
+                // SAFETY: the row exists; begin/end are balanced.
+                unsafe {
+                    self.as_mut().begin_remove_rows(&root, row as i32, row as i32);
+                    self.as_mut().rust_mut().rows.remove(row);
+                    self.as_mut().end_remove_rows();
+                }
+            }
+            Step::Insert { first, last } => {
+                let rows: Vec<MessageRow> =
+                    (first..=last).map(|row| MessageRow::new(&new[row], previous[row].clone())).collect();
+                // SAFETY: first <= len; begin/end are balanced.
+                unsafe {
+                    self.as_mut().begin_insert_rows(&root, first as i32, last as i32);
+                    self.as_mut().rust_mut().rows.splice(first..first, rows);
+                    self.as_mut().end_insert_rows();
+                }
+            }
+            Step::Change(row) => {
+                self.as_mut().rust_mut().rows[row].json = new[row].to_string();
+                self.row_changed(row, JSON_ROLE);
+            }
+        }
+    }
+
+    fn row_changed(self: Pin<&mut Self>, row: usize, role: i32) {
+        let index = self.index(row as i32, 0, &QModelIndex::default());
+        let mut roles = QList::<i32>::default();
+        roles.append(role);
+        self.data_changed(&index, &index, &roles);
+    }
+
+    pub fn data(&self, index: &QModelIndex, role: i32) -> QVariant {
+        let Some(row) = usize::try_from(index.row()).ok().and_then(|row| self.rows.get(row)) else {
+            return QVariant::default();
+        };
+        let text = match role {
+            ID_ROLE => &row.id,
+            JSON_ROLE => &row.json,
+            PREVIOUS_ROLE => &row.previous,
+            _ => return QVariant::default(),
+        };
+        QVariant::from(&QString::from(text))
+    }
+
+    pub fn role_names(&self) -> QHash<QHashPair_i32_QByteArray> {
+        let mut roles = QHash::<QHashPair_i32_QByteArray>::default();
+        for (role, name) in ROLES {
+            roles.insert(role, QByteArray::from(name));
+        }
+        roles
+    }
+
+    pub fn row_count(&self, _parent: &QModelIndex) -> i32 {
+        i32::try_from(self.rows.len()).unwrap_or(i32::MAX)
+    }
+
+    pub fn row_of_id(&self, id: &QString) -> i32 {
+        let id = String::from(id);
+        self.rows.iter().position(|row| row.id == id).map_or(-1, |row| row as i32)
+    }
+
+    pub fn id_at(&self, row: i32) -> QString {
+        let row = usize::try_from(row).ok().and_then(|row| self.rows.get(row));
+        row.map(|row| QString::from(&row.id)).unwrap_or_default()
     }
 
     pub fn open(&self, device: &QString) {

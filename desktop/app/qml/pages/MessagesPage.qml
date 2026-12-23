@@ -16,7 +16,6 @@ Item {
     property bool composing: false
 
     readonly property var threads: { try { return JSON.parse(Messages.threads) } catch (e) { return [] } }
-    readonly property var messages: { try { return JSON.parse(Messages.messages) } catch (e) { return [] } }
     readonly property var contacts: { try { return JSON.parse(PhoneCall.contacts) } catch (e) { return [] } }
     readonly property var availableApps: { try { return JSON.parse(Messages.availableApps) } catch (e) { return [] } }
     // The open conversation, also a chat cleared on the phone that the list
@@ -814,6 +813,7 @@ Item {
 
         ListView {
             id: messageList
+            objectName: "messageList"
             anchors.top: chatHeader.bottom
             anchors.bottom: attachmentBar.visible ? attachmentBar.top : clearedBar.visible ? clearedBar.top : composerBar.top
             anchors.bottomMargin: 8
@@ -826,9 +826,10 @@ Item {
             topMargin: Math.max(16, height - contentHeight - bottomMargin)
             bottomMargin: 8
             boundsBehavior: Flickable.StopAtBounds
-            model: page.messages
-            // The latest at the bottom; scrolling up loads older ones. Every refresh
-            // replaces the whole list, which puts a list view back at the top, and
+            // The open conversation's messages.
+            model: Messages
+            // The latest at the bottom; scrolling up loads older ones. Messages come
+            // in above and below, another conversation replaces them all, and
             // pictures grow a bubble once loaded: stay where the reader was. By the
             // message at the top of the view, since a list of bubbles of different
             // heights only estimates how tall it is.
@@ -841,7 +842,7 @@ Item {
                     positionViewAtEnd()
                     return
                 }
-                const index = page.messages.findIndex(m => m.id === keptId)
+                const index = Messages.rowOfId(keptId)
                 if (index < 0)
                     return
                 positionViewAtIndex(index, ListView.Beginning)
@@ -858,17 +859,23 @@ Item {
                     index = indexAt(width / 2, contentY + spacing + 1)
                 const bubble = index >= 0 ? itemAtIndex(index) : null
                 if (bubble) {
-                    keptId = page.messages[index].id
+                    keptId = Messages.idAt(index)
                     keptOffset = contentY - bubble.y
                 }
             }
-            onModelChanged: {
+            function settle() {
                 if (Messages.thread !== lastThreadId) {
                     lastThreadId = Messages.thread
                     followLatest = true
                 }
                 forceLayout()
                 keepPlace()
+            }
+            // Once, as the page opens: a conversation can be open already.
+            onModelChanged: settle()
+            Connections {
+                target: Messages
+                function onRowsSettled() { messageList.settle() }
             }
             onContentHeightChanged: if (followLatest) Qt.callLater(positionViewAtEnd)
             onHeightChanged: if (followLatest) Qt.callLater(positionViewAtEnd)
@@ -890,15 +897,15 @@ Item {
                 Spinner { anchors.centerIn: parent; visible: Messages.loadingOlder }
             }
             delegate: Bubble {
-                required property var modelData
-                required property int index
+                required property string json
+                required property string previousJson
                 width: messageList.width
-                message: modelData
-                previous: index > 0 ? page.messages[index - 1] : null
+                message: JSON.parse(json)
+                previous: previousJson.length > 0 ? JSON.parse(previousJson) : null
             }
             Txt {
                 anchors.centerIn: parent
-                visible: page.openThread && page.messages.length === 0 && (page.ready || Messages.currentIsChat)
+                visible: page.openThread && Messages.count === 0 && (page.ready || Messages.currentIsChat)
                 muted: true
                 text: Messages.currentIsChat ? qsTr("No mirrored messages yet") : qsTr("No messages")
             }
@@ -1164,6 +1171,7 @@ Item {
                     boundsBehavior: Flickable.StopAtBounds
                     TextEdit {
                         id: input
+                        objectName: "messageInput"
                         width: inputScroll.width
                         wrapMode: TextEdit.Wrap
                         readOnly: composer.inputDisabled
