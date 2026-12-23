@@ -1,7 +1,7 @@
 # swarm-discovery, patched
 
 This is [swarm-discovery](https://crates.io/crates/swarm-discovery) 0.6.3 by
-Roland Kuhn (Apache-2.0, see `LICENSE.Apache_2.0`), with three changes, marked
+Roland Kuhn (Apache-2.0, see `LICENSE.Apache_2.0`), with four changes, marked
 "G7 Link patch" in the source. Upstream 0.6.6 still has the first two problems.
 
 ## The changes
@@ -22,6 +22,10 @@ Roland Kuhn (Apache-2.0, see `LICENSE.Apache_2.0`), with three changes, marked
   dropped without a word: nothing was heard over IPv4 until the next start.
   It's kept now, and joins with each interface that's added. While there is
   no IPv4 to send on, IPv6 is used.
+- `src/lib.rs`, `src/guardian.rs`, `src/sender.rs`: `DropGuard::ask_now()`
+  asks the network at once instead of at the end of the cadence. A phone
+  hears multicast only while its screen is on, often for a few seconds, and
+  a cadence that spares its battery is longer than that.
 
 The tests and examples are upstream's and need its dev-dependencies, so they
 aren't built here.

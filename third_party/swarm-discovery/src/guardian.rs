@@ -18,6 +18,8 @@ pub enum Input {
     RemoveTxt(String),
     AddInterface(IpAddr),
     RemoveInterface(IpAddr),
+    /// G7 Link patch: see `DropGuard::ask_now`.
+    AskNow,
 }
 
 pub async fn guardian(
@@ -131,6 +133,9 @@ pub async fn guardian(
                             tracing::info!("Removed receiver reference for interface {}", addr);
                         }
                     }
+                }
+                Input::AskNow => {
+                    snd_ref.send(sender::MdnsMsg::AskNow);
                 }
                 _ => {
                     snd_ref.send(sender::MdnsMsg::Update(msg));

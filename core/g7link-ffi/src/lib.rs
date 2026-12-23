@@ -7438,6 +7438,11 @@ impl G7LinkNode {
         self.run(async move { node.network_changed().await }).await;
     }
 
+    /// The phone's screen lit up with a paired PC offline: looks for it now.
+    pub fn look_for_devices(&self) {
+        self.node.look_for_devices();
+    }
+
     /// Play on phone: reads up to `length` bytes (at most 4 MiB) from
     /// `offset` of the video file the PC `peer` offered. Blocks; call off the
     /// main thread (a player's data source does).

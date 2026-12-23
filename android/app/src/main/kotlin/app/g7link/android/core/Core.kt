@@ -2457,6 +2457,16 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             (if (app.g7link.android.mirror.ScreenEncoder.supportsHevcDecoder()) listOf("mirror.decode.hevc") else emptyList())
 
     /**
+     * The screen lit up: look for a paired PC that's offline at once. The phone
+     * hears the PCs around it only while the screen is on, and a glance is
+     * shorter than the wait for the next search.
+     */
+    fun lookIfOffline() {
+        if (_state.value.devices.none { !it.online }) return
+        scope.launch { runCatching { node?.lookForDevices() } }
+    }
+
+    /**
      * The phone was unlocked: redial a paired PC that's offline now instead
      * of at its next retry, which can be up to two minutes off.
      */

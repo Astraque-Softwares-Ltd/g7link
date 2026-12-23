@@ -489,6 +489,12 @@ impl DropGuard {
         self.aref
             .send(guardian::Input::RemoveInterface(IpAddr::V4(interface)));
     }
+
+    /// Asks the network who's there now, rather than at the end of the
+    /// cadence, and announces this peer right after (G7 Link patch).
+    pub fn ask_now(&self) {
+        self.aref.send(guardian::Input::AskNow);
+    }
 }
 
 impl Drop for DropGuard {

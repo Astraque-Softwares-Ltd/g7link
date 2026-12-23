@@ -23,6 +23,7 @@ pub enum MdnsMsg {
     Timeout(usize),
     SizeUpdate(usize),
     Update(guardian::Input),
+    AskNow,
 }
 
 pub async fn sender(
@@ -48,9 +49,14 @@ pub async fn sender(
     let mut swarm_size = 1;
     let mut extra_delay = Duration::ZERO;
     let mut has_responded = false;
+    // G7 Link patch: asked to ask while a response was still to be sent.
+    let mut ask_next = false;
 
     loop {
         let me = ctx.me();
+        if std::mem::take(&mut ask_next) {
+            me.send(MdnsMsg::AskNow);
+        }
         let timeout = tokio::spawn(async move {
             // grow the interval from which the randomized part is draw
             // with the swarm size to keep the number of duplicates low
@@ -81,6 +87,11 @@ pub async fn sender(
                         break Mode::Any;
                     }
                     MdnsMsg::Timeout(_) => {}
+                    MdnsMsg::AskNow => {
+                        timeout.abort();
+                        sockets.send_msg(&query, Mode::Any).await;
+                        break Mode::Any;
+                    }
                     MdnsMsg::SizeUpdate(size) => {
                         swarm_size = size;
                     }
@@ -141,6 +152,7 @@ pub async fn sender(
                     MdnsMsg::Update(msg) => {
                         response = update_response(&mut discoverer, &service_name, msg);
                     }
+                    MdnsMsg::AskNow => ask_next = true,
                     MdnsMsg::QueryV4 => {}
                     MdnsMsg::QueryV6 => {}
                     MdnsMsg::Timeout(_) => {}
@@ -288,5 +300,7 @@ fn update_response(
             // Interface changes don't affect the response content
             None
         }
+        // The guardian sends it on as `MdnsMsg::AskNow`.
+        guardian::Input::AskNow => make_response(discoverer, service_name),
     }
 }

@@ -183,8 +183,9 @@ class ConnectionService : LifecycleService() {
                 if (action != Intent.ACTION_SCREEN_ON && action != Intent.ACTION_USER_PRESENT) return
                 setDiscoveryLock(true)
                 screenWake.trySend(Unit)
+                val core = (application as G7LinkApplication).core
+                if (action == Intent.ACTION_SCREEN_ON) core.lookIfOffline()
                 if (action == Intent.ACTION_USER_PRESENT) {
-                    val core = (application as G7LinkApplication).core
                     if (core.state.value.ringingPeer != null) showRingScreen()
                     core.reconnectIfOffline()
                 }

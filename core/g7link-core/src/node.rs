@@ -83,6 +83,12 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(15);
 /// awake (`Node::set_discovery_fast`).
 const MDNS_FAST: Duration = Duration::from_millis(700);
 const MDNS_SLOW: Duration = Duration::from_secs(30);
+
+/// How often the LAN is asked when a device should be found now
+/// ([`Node::look_for_devices`]), and how far apart: multicast gets lost on
+/// Wi-Fi, and a phone may only listen for the seconds its screen is on.
+const LAN_ASKS: usize = 4;
+const LAN_ASK_GAP: Duration = Duration::from_secs(1);
 /// How long opening a stream the PC asked for (its screen, an app window)
 /// waits for the connection to come back if it just dropped or was replaced.
 const STREAM_RECONNECT_WAIT: Duration = Duration::from_secs(10);
@@ -188,6 +194,8 @@ pub(crate) struct Shared {
     lan_discovery: Mutex<Option<(CancellationToken, bool)>>,
     /// The interface each LAN address was last seen on ([`search_again_on_new_cards`]).
     lan_cards: Mutex<HashMap<std::net::Ipv4Addr, u32>>,
+    /// Tells mDNS to ask the LAN who's there now ([`ask_when_told`]).
+    lan_ask: Arc<Notify>,
     /// Whether this device's mDNS record carries its name (`announced_name`).
     name_on_lan: std::sync::atomic::AtomicBool,
     /// Per incoming transfer: whose turn it is on its part files, and how to
@@ -1784,6 +1792,12 @@ impl Shared {
         }
     }
 
+    /// Whether a paired device this one reconnects to isn't connected.
+    fn anyone_away(&self) -> bool {
+        let peers: Vec<DeviceId> = lock(&self.supervisors).keys().copied().collect();
+        peers.iter().any(|peer| self.session(peer).is_none() && self.reconnects(peer))
+    }
+
     /// Dials a paired device and runs the handshake.
     async fn dial(self: &Arc<Self>, peer: DeviceId) -> Result<Arc<Session>> {
         struct CloseOnDrop(Option<Connection>);
@@ -2387,6 +2401,7 @@ impl Node {
             update_hints: Mutex::new(HashMap::new()),
             lan_discovery: Mutex::new(None),
             lan_cards: Mutex::default(),
+            lan_ask: Arc::default(),
             name_on_lan: std::sync::atomic::AtomicBool::new(false),
             incoming_turns: Mutex::new(HashMap::new()),
             received: Mutex::default(),
@@ -2749,12 +2764,20 @@ impl Node {
         })
         .await;
         self.shared.reach_network_changed();
-        self.shared.nudge_reconnect();
+        self.look_for_devices();
         // Each session's heartbeat pings now and judges by its own rule:
         // a change here is no reason to close a session by itself.
         for session in self.shared.live_sessions() {
             session.wake_heartbeat();
         }
+    }
+
+    /// Looks for the paired devices that aren't connected now: asks the LAN
+    /// who's there and dials them, rather than at the next round of either.
+    /// For a moment that may be short, such as a phone's screen lighting up.
+    pub fn look_for_devices(&self) {
+        self.shared.lan_ask.notify_one();
+        self.shared.nudge_reconnect();
     }
 
     /// What a "refresh" button does: reconnects to devices that aren't
@@ -6306,6 +6329,18 @@ fn install_mdns(shared: &Arc<Shared>, fast: bool) -> Result<()> {
         }),
     });
 
+    let (told, asked, stop) = (shared.lan_ask.clone(), mdns.clone(), cancel.clone());
+    let peers = Arc::downgrade(shared);
+    tokio::spawn(async move {
+        let away = || peers.upgrade().is_some_and(|shared| shared.anyone_away());
+        tokio::select! {
+            // First: what's told after a swap is for the new mDNS.
+            biased;
+            _ = stop.cancelled() => {}
+            () = ask_when_told(&told, || asked.ask_now(), away) => {}
+        }
+    });
+
     let weak = Arc::downgrade(shared);
     tokio::spawn(async move {
         use n0_future::StreamExt;
@@ -6347,6 +6382,30 @@ fn install_mdns(shared: &Arc<Shared>, fast: bool) -> Result<()> {
         }
     });
     Ok(())
+}
+
+/// Asks at once each time it's told to, and again every [`LAN_ASK_GAP`], up to
+/// [`LAN_ASKS`] times in all, for as long as a paired device is away.
+async fn ask_when_told(told: &Notify, ask: impl Fn(), away: impl Fn() -> bool) {
+    let mut left = 0;
+    loop {
+        if left == 0 {
+            told.notified().await;
+            left = LAN_ASKS;
+        } else {
+            tokio::select! {
+                _ = told.notified() => left = LAN_ASKS,
+                _ = tokio::time::sleep(LAN_ASK_GAP) => {
+                    if !away() {
+                        left = 0;
+                        continue;
+                    }
+                }
+            }
+        }
+        ask();
+        left -= 1;
+    }
 }
 
 /// Starts mDNS again when one of this device's LAN addresses is on another
@@ -6431,6 +6490,44 @@ fn interface_carries_multicast(ip: std::net::Ipv4Addr, interfaces: &[netdev::Int
         .iter()
         .find(|nic| nic.ipv4.iter().any(|net| net.addr() == ip))
         .is_none_or(|nic| nic.is_multicast() && !(cfg!(target_os = "android") && nic.is_point_to_point()))
+}
+
+#[cfg(test)]
+mod lan_ask_tests {
+    use super::{LAN_ASK_GAP, LAN_ASKS, ask_when_told};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
+    use tokio::sync::Notify;
+
+    #[tokio::test(start_paused = true)]
+    async fn asks_again_only_while_someone_is_away() {
+        let (told, asked, away) = (Notify::new(), AtomicUsize::new(0), AtomicBool::new(true));
+        let ask = || {
+            asked.fetch_add(1, Relaxed);
+        };
+        let asking = ask_when_told(&told, ask, || away.load(Relaxed));
+        let checks = async {
+            let rest = LAN_ASK_GAP * 20;
+            tokio::time::sleep(rest).await;
+            assert_eq!(asked.load(Relaxed), 0, "not told yet");
+
+            told.notify_one();
+            tokio::time::sleep(LAN_ASK_GAP / 2).await;
+            assert_eq!(asked.load(Relaxed), 1, "at once");
+            tokio::time::sleep(rest).await;
+            assert_eq!(asked.swap(0, Relaxed), LAN_ASKS, "and then it stops");
+
+            told.notify_one();
+            tokio::time::sleep(LAN_ASK_GAP * 3 / 2).await;
+            assert_eq!(asked.load(Relaxed), 2);
+            away.store(false, Relaxed);
+            tokio::time::sleep(rest).await;
+            assert_eq!(asked.load(Relaxed), 2, "everyone's here");
+        };
+        tokio::select! {
+            () = asking => unreachable!(),
+            () = checks => {}
+        }
+    }
 }
 
 #[cfg(all(test, target_os = "linux"))]

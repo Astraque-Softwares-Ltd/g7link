@@ -52,6 +52,16 @@ fn a_network_card_that_comes_back_is_searched_again() {
     alone("the_card_came_back");
 }
 
+#[test]
+fn a_network_just_joined_is_asked_at_once() {
+    alone("joined_a_network");
+}
+
+#[test]
+fn a_short_look_is_enough() {
+    alone("a_glance");
+}
+
 fn ip(args: &str) {
     let status = Command::new("ip").args(args.split(' ')).status().unwrap();
     assert!(status.success(), "ip {args}");
@@ -100,9 +110,8 @@ async fn start() -> (Node, TempDir) {
     (node, dir)
 }
 
-/// Asks the network who's there, as another device would, until the node
-/// answers from its address: it has to have heard, and to be heard.
-async fn answers() -> bool {
+/// Another device's ear on the network, from now on.
+fn listen() -> tokio::net::UdpSocket {
     let socket = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap();
     socket.set_reuse_address(true).unwrap();
     socket.set_reuse_port(true).unwrap();
@@ -110,7 +119,37 @@ async fn answers() -> bool {
     socket.join_multicast_v4(&GROUP, &ADDR).unwrap();
     socket.set_multicast_if_v4(&ADDR).unwrap();
     socket.set_nonblocking(true).unwrap();
-    let socket = tokio::net::UdpSocket::from_std(socket.into()).unwrap();
+    tokio::net::UdpSocket::from_std(socket.into()).unwrap()
+}
+
+/// Waits for the node's next message about G7 Link, and says whether it's an
+/// announcement (or else a question).
+async fn hear(socket: &tokio::net::UdpSocket) -> bool {
+    let mut buf = [0; 1500];
+    loop {
+        let (len, from) = socket.recv_from(&mut buf).await.unwrap();
+        if len > 12 && from.ip() == ADDR && buf[..len].windows(7).any(|w| w == b"_g7link") {
+            return buf[2] & 0x80 != 0;
+        }
+    }
+}
+
+/// Whether the node both asks and announces itself within `time`, unasked.
+async fn asks_and_announces(socket: &tokio::net::UdpSocket, time: Duration) -> bool {
+    let (mut asked, mut announced) = (false, false);
+    tokio::time::timeout(time, async {
+        while !(asked && announced) {
+            if hear(socket).await { announced = true } else { asked = true }
+        }
+    })
+    .await
+    .is_ok()
+}
+
+/// Asks the network who's there, as another device would, until the node
+/// answers from its address: it has to have heard, and to be heard.
+async fn answers() -> bool {
+    let socket = listen();
     let mut query = vec![0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0];
     for label in ["_g7link", "_udp", "local"] {
         query.push(label.len() as u8);
@@ -123,16 +162,7 @@ async fn answers() -> bool {
             tokio::time::sleep(Duration::from_millis(500)).await;
         }
     };
-    let hearing = async {
-        let mut buf = [0; 1500];
-        loop {
-            let (len, from) = socket.recv_from(&mut buf).await.unwrap();
-            let is_answer = len > 12 && buf[2] & 0x80 != 0;
-            if is_answer && from.ip() == ADDR && buf[..len].windows(7).any(|w| w == b"_g7link") {
-                return;
-            }
-        }
-    };
+    let hearing = async { while !hear(&socket).await {} };
     tokio::time::timeout(WAIT, async {
         tokio::select! { () = asking => {}, () = hearing => {} }
     })
@@ -162,4 +192,29 @@ async fn the_card_came_back() {
     wifi_up();
     node.network_changed().await;
     assert!(answers().await, "the search stayed on the card that's gone");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "runs in a network of its own: a_network_just_joined_is_asked_at_once"]
+async fn joined_a_network() {
+    no_network();
+    let (node, _dir) = start().await;
+    wifi_up();
+    let socket = listen();
+    node.network_changed().await;
+    assert!(asks_and_announces(&socket, Duration::from_secs(5)).await, "waited for the next round");
+}
+
+/// A phone's screen lights up for a moment: the only time it hears others.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "runs in a network of its own: a_short_look_is_enough"]
+async fn a_glance() {
+    no_network();
+    wifi_up();
+    let (node, _dir) = start().await;
+    let socket = listen();
+    // What it asks when it starts goes by first.
+    while tokio::time::timeout(Duration::from_secs(2), hear(&socket)).await.is_ok() {}
+    node.look_for_devices();
+    assert!(asks_and_announces(&socket, Duration::from_secs(1)).await, "a second wasn't enough");
 }

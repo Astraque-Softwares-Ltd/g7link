@@ -4,6 +4,15 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Changed
+
+- **The phone finds the PC as soon as its screen lights up.** On a network where
+  they hadn't met yet, a phone that was only glanced at could stay disconnected
+  until it was unlocked. Both also look for each other the moment they join a
+  network, rather than up to half a minute later.
+
 ## 0.1.38 (2026-12-20)
 
 ### Fixed

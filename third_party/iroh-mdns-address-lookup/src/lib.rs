@@ -118,6 +118,8 @@ enum Message {
     ),
     Timeout(EndpointId, usize),
     Subscribe(mpsc::Sender<DiscoveryEvent>),
+    /// G7 Link patch: see [`MdnsAddressLookup::ask_now`].
+    AskNow,
 }
 
 /// Manages the list of subscribers that are subscribed to this Address Lookup.
@@ -354,6 +356,7 @@ impl MdnsAddressLookup {
                     }
                     Ok(Some(data)) = addrs_change.updated() => {
                         tracing::trace!(?data, "Mdns address changed");
+                        let mut joined = false;
                         if let Some(include) = multicast_interfaces {
                             let wanted = local_ipv4s(data.ip_addrs(), include);
                             for gone in interfaces.difference(&wanted) {
@@ -361,6 +364,7 @@ impl MdnsAddressLookup {
                             }
                             for new in wanted.difference(&interfaces) {
                                 address_lookup.add_interface_v4(*new);
+                                joined = true;
                             }
                             interfaces = wanted;
                         }
@@ -388,6 +392,11 @@ impl MdnsAddressLookup {
                             // G7 Link patch: no user data takes it off the record, so
                             // a device can stop announcing its name without a restart.
                             None => address_lookup.remove_txt_attribute(USER_DATA_ATTRIBUTE.to_string()),
+                        }
+                        // G7 Link patch: on a network just joined, who's there
+                        // is asked at once, whatever the cadence.
+                        if joined {
+                            address_lookup.ask_now();
                         }
                         continue;
                     }
@@ -503,6 +512,7 @@ impl MdnsAddressLookup {
                         trace!("Mdns Message::Subscribe");
                         subscribers.push(subscriber);
                     }
+                    Message::AskNow => address_lookup.ask_now(),
                 }
             }
         };
@@ -514,6 +524,13 @@ impl MdnsAddressLookup {
             advertise,
             local_addrs,
         })
+    }
+
+    /// Asks the network who's there now, rather than at the end of the
+    /// cadence, and announces this endpoint right after (G7 Link patch).
+    pub fn ask_now(&self) {
+        // A full channel is busy with answers: what asking is for.
+        self.sender.try_send(Message::AskNow).ok();
     }
 
     /// Subscribe to discovered endpoints.
