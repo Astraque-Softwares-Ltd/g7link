@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! The phone's folder in the file managers' sidebars: GTK's bookmarks and KDE's places.
+
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+use crate::storage::sanitize_folder_name;
+
+/// Encodes a local directory path as a `file://` URI suitable for `~/.config/gtk-3.0/bookmarks`
+/// and `~/.local/share/user-places.xbel`.
+pub fn format_file_uri(path: &Path) -> String {
+    let raw = path.to_string_lossy();
+    let mut encoded = String::with_capacity(raw.len() + 16);
+    encoded.push_str("file://");
+    for b in raw.as_bytes() {
+        match *b {
+            b'A'..=b'Z'
+            | b'a'..=b'z'
+            | b'0'..=b'9'
+            | b'/'
+            | b'-'
+            | b'_'
+            | b'.'
+            | b'~'
+            | b':'
+            | b'@'
+            | b'('
+            | b')' => encoded.push(*b as char),
+            other => {
+                encoded.push_str(&format!("%{other:02X}"));
+            }
+        }
+    }
+    encoded
+}
+
+/// Formats a single GTK3 bookmark entry (`file://<encoded_path> <DeviceName> (G7 Link)`).
+pub fn format_gtk_bookmark_line(mount_path: &Path, device_name: &str) -> String {
+    let uri = format_file_uri(mount_path);
+    let label = sanitize_folder_name(device_name);
+    format!("{uri} {label} (G7 Link)")
+}
+
+/// Upserts a G7 Link device bookmark line in the contents of `~/.config/gtk-3.0/bookmarks`.
+pub fn upsert_gtk_bookmarks_content(existing: &str, mount_path: &Path, device_name: &str) -> String {
+    let uri = format_file_uri(mount_path);
+    let prefix = format!("{uri} ");
+    let new_line = format_gtk_bookmark_line(mount_path, device_name);
+    let mut lines: Vec<String> = Vec::new();
+    let mut replaced = false;
+    for line in existing.lines() {
+        let trimmed = line.trim_end();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed == uri || trimmed.starts_with(&prefix) {
+            if !replaced {
+                lines.push(new_line.clone());
+                replaced = true;
+            }
+        } else {
+            lines.push(trimmed.to_owned());
+        }
+    }
+    if !replaced {
+        lines.push(new_line);
+    }
+    if lines.is_empty() { String::new() } else { format!("{}\n", lines.join("\n")) }
+}
+
+/// Removes a G7 Link device bookmark line matching `mount_path` from `~/.config/gtk-3.0/bookmarks` content.
+pub fn remove_gtk_bookmarks_content(existing: &str, mount_path: &Path) -> String {
+    let uri = format_file_uri(mount_path);
+    let prefix = format!("{uri} ");
+    let lines: Vec<&str> = existing
+        .lines()
+        .map(str::trim_end)
+        .filter(|line| !line.is_empty() && *line != uri && !line.starts_with(&prefix))
+        .collect();
+    if lines.is_empty() { String::new() } else { format!("{}\n", lines.join("\n")) }
+}
+
+fn escape_xml(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// Upserts a G7 Link device bookmark in KDE Dolphin / freedesktop `~/.local/share/user-places.xbel`.
+/// One that's there stays where the user keeps it, and a file that isn't whole stays as it is.
+pub fn upsert_xbel_bookmarks_content(existing: &str, mount_path: &Path, device_name: &str) -> String {
+    let uri = escape_xml(&format_file_uri(mount_path));
+    let label = escape_xml(&format!("{} (G7 Link)", sanitize_folder_name(device_name)));
+    let entry = format!(
+        " <bookmark href=\"{uri}\" id=\"g7link\"><title>{label}</title><info><metadata owner=\"http://freedesktop.org\"><bookmark:icon name=\"smartphone\"/></metadata></info></bookmark>"
+    );
+    // Dolphin writes the file its own way, with more about each place.
+    let (href, title) = (format!("href=\"{uri}\""), format!("<title>{label}</title>"));
+    let listed = existing.split("</bookmark>").any(|part| {
+        part.rfind("<bookmark ").is_some_and(|at| part[at..].contains(&href) && part[at..].contains(&title))
+    });
+    if listed {
+        return existing.to_owned();
+    }
+    let cleaned = remove_xbel_bookmarks_content(existing, mount_path);
+
+    if let Some(close_idx) = cleaned.rfind("</xbel>") {
+        let mut out = String::with_capacity(cleaned.len() + entry.len() + 2);
+        out.push_str(&cleaned[..close_idx]);
+        if !out.ends_with('\n') {
+            out.push('\n');
+        }
+        out.push_str(&entry);
+        out.push('\n');
+        out.push_str(&cleaned[close_idx..]);
+        out
+    } else if !existing.trim().is_empty() {
+        existing.to_owned()
+    } else {
+        format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE xbel>\n<xbel xmlns:bookmark=\"http://www.freedesktop.org/standards/desktop-bookmarks\" xmlns:kdepriv=\"http://www.kde.org/kdepriv\" xmlns:mime=\"http://www.freedesktop.org/standards/shared-mime-info\">\n{entry}\n</xbel>\n"
+        )
+    }
+}
+
+/// Removes a G7 Link device bookmark matching `mount_path` from `~/.local/share/user-places.xbel` content.
+pub fn remove_xbel_bookmarks_content(existing: &str, mount_path: &Path) -> String {
+    if existing.trim().is_empty() {
+        return String::new();
+    }
+    let uri = escape_xml(&format_file_uri(mount_path));
+    let needle = format!("href=\"{uri}\"");
+    remove_xbel_blocks_matching(existing, |block| block.contains(&needle))
+}
+
+pub(super) fn remove_xbel_blocks_matching(existing: &str, predicate: impl Fn(&str) -> bool) -> String {
+    let mut out = String::with_capacity(existing.len());
+    let mut rest = existing;
+    while let Some(start) = rest.find("<bookmark ") {
+        let prefix = &rest[..start];
+        let after_start = &rest[start..];
+        let Some(end_rel) = after_start.find("</bookmark>") else {
+            out.push_str(rest);
+            return out;
+        };
+        let end = end_rel + "</bookmark>".len();
+        let block = &after_start[..end];
+        if predicate(block) {
+            let trimmed_prefix = prefix.strip_suffix(' ').unwrap_or(prefix);
+            out.push_str(trimmed_prefix);
+            let mut next = &after_start[end..];
+            if let Some(stripped) = next.strip_prefix("\r\n") {
+                next = stripped;
+            } else if let Some(stripped) = next.strip_prefix('\n') {
+                next = stripped;
+            }
+            rest = next;
+        } else {
+            out.push_str(prefix);
+            out.push_str(block);
+            rest = &after_start[end..];
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+pub(super) fn gtk_bookmarks_path() -> Option<PathBuf> {
+    dirs::config_dir()
+        .filter(|p| p.is_absolute())
+        .or_else(|| dirs::home_dir().filter(|p| p.is_absolute()).map(|h| h.join(".config")))
+        .map(|cfg| cfg.join("gtk-3.0").join("bookmarks"))
+}
+
+pub(super) fn xbel_bookmarks_path() -> Option<PathBuf> {
+    dirs::data_local_dir()
+        .filter(|p| p.is_absolute())
+        .or_else(|| dirs::home_dir().filter(|p| p.is_absolute()).map(|h| h.join(".local").join("share")))
+        .map(|dir| dir.join("user-places.xbel"))
+}
+
+/// Changes a file manager's sidebar bookmarks: the user's own file, so one
+/// that can't be read is left as it is.
+pub(super) fn edit_bookmarks(path: Option<PathBuf>, change: impl FnOnce(&str) -> String) {
+    let Some(path) = path else { return };
+    if let Err(error) = crate::atomic_file::edit(&path, change) {
+        tracing::warn!(%error, "leaving a file manager's bookmarks as they are");
+    }
+}
+
+pub(super) fn register_sidebar_bookmarks(mount_path: &Path, device_name: &str) {
+    for path in [gtk_bookmarks_path(), xbel_bookmarks_path()].into_iter().flatten() {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+    }
+    edit_bookmarks(gtk_bookmarks_path(), |text| upsert_gtk_bookmarks_content(text, mount_path, device_name));
+    edit_bookmarks(xbel_bookmarks_path(), |text| {
+        upsert_xbel_bookmarks_content(text, mount_path, device_name)
+    });
+}
+
+pub(super) fn unregister_sidebar_bookmarks(mount_path: &Path) {
+    edit_bookmarks(gtk_bookmarks_path(), |text| remove_gtk_bookmarks_content(text, mount_path));
+    edit_bookmarks(xbel_bookmarks_path(), |text| remove_xbel_bookmarks_content(text, mount_path));
+}
