@@ -356,6 +356,25 @@ fn cache_entries_and_bytes() {
     assert_eq!(rows.len(), 200);
 }
 
+#[test]
+fn a_long_thread_of_ordinary_answers_is_parsed_once() {
+    let answer =
+        "## Step\n\nThe worker in `src/worker.rs` held the lock while it **waited** for the queue.\n\n\
+                  - The lock is taken once\n- The queue is drained into a local list\n\n\
+                  ```rust\nfn drain(queue: &Queue) -> Vec<Job> {\n    let mut jobs = Vec::new();\n    \
+                  while let Some(job) = queue.pop() {\n        jobs.push(job);\n    }\n    jobs\n}\n```\n\n"
+            .to_owned()
+            + &"What it changes for the callers is small. ".repeat(20);
+    assert!(answer.len() > 1_000);
+    let (ids, text) = answers(1_000, &answer);
+    let items: Vec<ItemIn<'_>> =
+        ids.iter().enumerate().map(|(k, id)| item(k as u64 + 1, id, ItemKind::Assistant, &text)).collect();
+    let mut timeline = Timeline::new();
+    timeline.rows(&items, &ctx(ThreadState::Interrupted));
+    let (entries, bytes) = timeline.cached();
+    assert_eq!(entries, 1_000, "{bytes} bytes");
+}
+
 /// The plan card's (shown, more) for a plan of `lines` one-line paragraphs.
 fn plan_card(lines: usize, open: bool) -> (u16, u16) {
     let text: String = (0..lines).map(|k| format!("Step {k}.\n\n")).collect();

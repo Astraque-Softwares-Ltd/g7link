@@ -2262,6 +2262,198 @@ mod tests {
         assert!(!shown.contains("secret") && !shown.contains("warning"), "{shown}");
     }
 
+    // ---- What one update costs (run by hand) ----
+
+    /// About 1 KB of Markdown, different for each `n`.
+    fn prose(n: u64) -> String {
+        format!(
+            "## Step {n}\n\nThe worker in `src/worker_{n}.rs` held the lock while it **waited** for the \
+             queue, so every caller behind it waited too. See [the notes](https://example.com/notes/{n}) for \
+             how the queue is drained and why the order matters here.\n\n\
+             - The lock is taken once, before the queue is read\n\
+             - The queue is drained into a local list, *without* the lock\n\
+             - Callers that come in between see the old list, which is still right\n\n\
+             ```rust\nfn drain_{n}(queue: &Queue) -> Vec<Job> {{\n    let mut jobs = Vec::new();\n    \
+             while let Some(job) = queue.pop() {{\n        jobs.push(job);\n    }}\n    jobs\n}}\n```\n\n\
+             The test that failed now passes, and the two beside it that only passed by luck do so for a \
+             reason. Nothing outside this file calls `drain_{n}` yet, so the change stays small. The next \
+             step is to use it from the scheduler, where the same wait shows up under load.\n"
+        )
+    }
+
+    /// A thread of `count` finished items of about 1 KB: prompts and answers
+    /// (every one of them shows), or, with `steps`, turns whose tool steps
+    /// sit behind their fold.
+    fn long_thread(count: u64, steps: bool) -> (Vec<AgentItem>, Vec<AgentTurn>) {
+        let per_turn = if steps { 10 } else { 2 };
+        let items: Vec<AgentItem> = (1..=count)
+            .map(|seq| {
+                let turn = ((seq - 1) / per_turn + 1) as u32;
+                let end_ms = Some(1_000 * seq as i64 + 900);
+                match (seq - 1) % per_turn {
+                    0 => AgentItem { turn, ..item(seq, AgentItemKind::User, &prose(seq)) },
+                    n if n == per_turn - 1 => AgentItem {
+                        turn,
+                        end_ms,
+                        phase: Some(AgentItemPhase::Final),
+                        ..item(seq, AgentItemKind::Assistant, &prose(seq))
+                    },
+                    _ => AgentItem {
+                        turn,
+                        end_ms,
+                        tool: Some(AgentTool {
+                            name: "Bash".into(),
+                            title: "Run command".into(),
+                            detail: Some(format!("cargo test -p worker_{seq}")),
+                            status: AgentToolStatus::Ok,
+                            output: Some(prose(seq)),
+                            tool_class: Some(AgentToolClass::Command),
+                            path: None,
+                            by_rule: false,
+                            review: None,
+                        }),
+                        ..item(seq, AgentItemKind::Tool, "")
+                    },
+                }
+            })
+            .collect();
+        let turns = (1..=items.last().map_or(0, |i| i.turn))
+            .map(|turn| AgentTurn {
+                turn,
+                prompt_seq: u64::from(turn - 1) * per_turn + 1,
+                last_seq: Some(u64::from(turn) * per_turn),
+                started_ms: 1_000,
+                ended_ms: Some(9_000),
+                ended: None,
+                checkpoint: Some(AgentCheckpoint::Ready),
+                why: None,
+                files: 0,
+                adds: 0,
+                dels: 0,
+                more_files: false,
+                skipped: 0,
+                can_fork: true,
+                can_rewind: true,
+            })
+            .collect();
+        (items, turns)
+    }
+
+    /// `value` as UniFFI writes it for the other side.
+    fn wire<T: uniffi::Lower<crate::UniFfiTag>>(value: T) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        T::write(value, &mut bytes);
+        bytes
+    }
+
+    fn unwire<T: uniffi::Lift<crate::UniFfiTag>>(bytes: &[u8]) -> T {
+        T::try_read(&mut &bytes[..]).expect("what `wire` wrote")
+    }
+
+    fn median(mut times: Vec<std::time::Duration>) -> f64 {
+        times.sort();
+        times[times.len() / 2].as_secs_f64() * 1_000.0
+    }
+
+    /// What one update costs while text arrives, for threads of 50, 200 and
+    /// 1,000 items. The app's halves of the crossing (writing the arguments,
+    /// reading the rows) are timed as Rust does them: Kotlin is slower.
+    ///
+    /// `cargo test -p g7link-ffi --release -- --ignored rows_cost --nocapture`
+    #[test]
+    #[ignore = "prints times; run by hand in release mode"]
+    fn rows_cost() {
+        const UPDATES: usize = 40;
+        for steps in [false, true] {
+            for count in [50, 200, 1_000] {
+                let (items, turns) = long_thread(count, steps);
+                let last_turn = turns.last().map_or(1, |t| t.turn);
+                let timeline = AgentTimeline::new();
+                let (mut read, mut made, mut written, mut theirs) = (vec![], vec![], vec![], vec![]);
+                let (mut bytes_in, mut bytes_out, mut bytes_changed, mut changed_rows) = (0, 0, 0, 0);
+                let mut before: HashMap<String, AgentRow> = HashMap::new();
+                let source = prose(count + 1).repeat(4);
+                for update in 0..=UPDATES {
+                    let text = source[..source.floor_char_boundary(400 + update * 60)].to_owned();
+                    let streaming = vec![AgentStreaming {
+                        item_id: "arriving".into(),
+                        seq: count + 1,
+                        kind: AgentItemKind::Assistant,
+                        text,
+                    }];
+                    let small = wire(streaming.clone()).len() + wire(turns.clone()).len();
+                    let (held, held_turns) = (items.clone(), turns.clone());
+                    let at = std::time::Instant::now();
+                    let args = (wire(held), wire(streaming), wire(held_turns));
+                    let sent_in = at.elapsed();
+
+                    let at = std::time::Instant::now();
+                    let items: Vec<AgentItem> = unwire(&args.0);
+                    let streaming: Vec<AgentStreaming> = unwire(&args.1);
+                    let turns: Vec<AgentTurn> = unwire(&args.2);
+                    let read_in = at.elapsed();
+
+                    let at = std::time::Instant::now();
+                    let rows = timeline.rows(
+                        items,
+                        streaming,
+                        AgentThreadState::Working,
+                        1_000,
+                        2_000_000 + 100 * update as i64,
+                        vec![],
+                        vec![],
+                        turns,
+                        vec![],
+                    );
+                    let made_in = at.elapsed();
+
+                    let kept = rows.clone();
+                    let at = std::time::Instant::now();
+                    let out = wire(rows);
+                    let written_in = at.elapsed();
+
+                    let at = std::time::Instant::now();
+                    let taken: Vec<AgentRow> = unwire(&out);
+                    let taken_in = at.elapsed();
+                    assert!(taken == kept, "the rows cross whole");
+
+                    let changed: Vec<AgentRow> =
+                        kept.iter().filter(|r| before.get(&r.key) != Some(*r)).cloned().collect();
+                    before = kept.into_iter().map(|r| (r.key.clone(), r)).collect();
+                    // The first one parses the whole thread: not what an update costs.
+                    if update == 0 {
+                        continue;
+                    }
+                    read.push(read_in);
+                    made.push(made_in);
+                    written.push(written_in);
+                    theirs.push(sent_in + taken_in);
+                    bytes_in += args.0.len() + args.1.len() + args.2.len();
+                    bytes_out += out.len();
+                    changed_rows += changed.len();
+                    bytes_changed += small + wire(changed).len();
+                }
+                let (read, made, written, theirs) =
+                    (median(read), median(made), median(written), median(theirs));
+                println!(
+                    "{count:>5} items, {}, turn {last_turn}, {} rows: read {read:.3} ms, rows() {made:.3} ms, \
+                     write {written:.3} ms, the app's halves {theirs:.3} ms; rows() is {:.0}% of Rust's time, \
+                     {:.0}% of all; {} KB in + {} KB out; only what \
+                     changed ({} rows) {} KB, {:.0} times less",
+                    if steps { "steps folded" } else { "all shown" },
+                    before.len(),
+                    100.0 * made / (read + made + written),
+                    100.0 * made / (read + made + written + theirs),
+                    bytes_in / UPDATES / 1024,
+                    bytes_out / UPDATES / 1024,
+                    changed_rows / UPDATES,
+                    bytes_changed / UPDATES / 1024,
+                    (bytes_in + bytes_out) as f64 / bytes_changed as f64,
+                );
+            }
+        }
+    }
+
     #[test]
     fn a_summary_is_read_aloud_without_its_code() {
         let summary =

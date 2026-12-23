@@ -54,9 +54,11 @@ pub const PLAN_FOLD_LINES: usize = 20;
 pub const MAX_TRIGGER_QUERY_UNITS: usize = 128;
 /// `@path` mentions found in one text; later ones are not returned.
 pub const MAX_MENTIONS: usize = 256;
-/// The timeline's parsed-Markdown cache.
-pub const CACHE_ENTRIES: usize = 256;
-pub const CACHE_BYTES: usize = 4_194_304;
+/// The timeline's parsed-Markdown cache. It has to hold every text a thread
+/// shows (a phone keeps 1,000 items of one): what doesn't fit is parsed again
+/// on every update.
+pub const CACHE_ENTRIES: usize = 1_024;
+pub const CACHE_BYTES: usize = 8_388_608;
 /// A restore point still being made shows nothing until its turn ended this
 /// long ago; then "Recording changes…".
 pub const RECORDING_AFTER_MS: u64 = 1_000;
