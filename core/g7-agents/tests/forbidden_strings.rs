@@ -103,8 +103,9 @@ fn shipped_code_never_names_what_g7_must_not_use() {
 /// Git subcommands and flags that rewrite the user's work tree, index or branches (phase 3 contract
 /// §U5.5), plus every command and flag that source control (`host/scm`) owns (phase 4 contract
 /// §SC3.6). Restore points only read the user's repository and write G7's own, so none of these may
-/// appear as an argument in `host/git`. `"commit"` is left out on purpose: `checkpoint.rs` compares
-/// an object's type with that word, and `--only` and `--amend` cover the command. Never shorten this.
+/// appear as an argument in `host/git`. `"commit"` is left out on purpose: `checkpoint/stats.rs`
+/// compares an object's type with that word, and `--only` and `--amend` cover the command. Never
+/// shorten this.
 const GIT_NEVER: [&str; 18] = [
     "\"clean\"",
     "\"reset\"",
