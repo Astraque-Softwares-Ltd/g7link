@@ -947,6 +947,10 @@ private fun App(
                                         onSendFiles = core::sendFiles,
                                         onSendFolder = core::sendFolder,
                                         onAccessChanged = core::refreshNotificationAccess,
+                                        onShowAwaySwitch = {
+                                            pendingHighlightTarget = GuideHighlightTarget.SETTINGS_AWAY
+                                            tab = Tab.Settings
+                                        },
                                         onCancelTransfer = core::cancelTransfer,
                                         onPauseTransfer = core::pauseTransfer,
                                         onResumeTransfer = core::resumeTransfer,
@@ -1048,7 +1052,7 @@ private fun App(
                                                 GuideHighlightTarget.HOME_SEND_QUEUE,
                                                 GuideHighlightTarget.HOME_SETUP_PERMISSIONS,
                                                 GuideHighlightTarget.HOME_LOCALSEND -> Tab.Home
-                                                GuideHighlightTarget.SETTINGS_DEVICES,
+                                                GuideHighlightTarget.SETTINGS_AWAY,
                                                 GuideHighlightTarget.SETTINGS_NOTIFICATIONS,
                                                 GuideHighlightTarget.SETTINGS_CONTROL,
                                                 GuideHighlightTarget.SETTINGS_BACKGROUND,

@@ -29,6 +29,7 @@ mod agent_presence;
 mod agent_reply;
 pub mod agent_rows;
 mod agent_scripts;
+mod why;
 
 pub use agent_beside::*;
 pub use agent_control::*;
@@ -40,6 +41,7 @@ pub use agent_move::*;
 pub use agent_presence::*;
 pub use agent_reply::*;
 pub use agent_scripts::*;
+pub use why::*;
 
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -1132,6 +1134,12 @@ pub enum Event {
     WakeInfoChanged {
         id: String,
         can_wake: bool,
+    },
+    /// Why offline device `id` is offline changed. Null: no reason is known,
+    /// or it connected.
+    WhyOffline {
+        id: String,
+        why: Option<WhyOffline>,
     },
     /// Reconnecting to a paired device by itself was turned off or back on
     /// (`set_reconnect`).
@@ -4677,6 +4685,9 @@ impl Event {
             NodeEvent::WakeInfoChanged { device, can_wake } => {
                 Event::WakeInfoChanged { id: device.to_string(), can_wake }
             }
+            NodeEvent::WhyOffline { device, why } => {
+                Event::WhyOffline { id: device.to_string(), why: why.map(Into::into) }
+            }
             NodeEvent::ReconnectChanged { device, on } => {
                 Event::ReconnectChanged { id: device.to_string(), on }
             }
@@ -5812,8 +5823,17 @@ impl G7LinkNode {
                             Vec::new()
                         });
                         for d in devices {
+                            // Read before the link is said, so a reason isn't said of a device
+                            // that connected in between.
+                            let why = (!matches!(d.link, LinkState::Online { .. }))
+                                .then(|| node_for_events.why_offline(&d.id))
+                                .flatten();
                             listener
                                 .on_event(Event::LinkChanged { id: d.id.to_string(), link: d.link.into() });
+                            listener.on_event(Event::WhyOffline {
+                                id: d.id.to_string(),
+                                why: why.map(Into::into),
+                            });
                             listener.on_event(Event::WakeInfoChanged {
                                 id: d.id.to_string(),
                                 can_wake: d.can_wake,

@@ -34,7 +34,7 @@ enum class GuideHighlightTarget {
     HOME_SEND_QUEUE,
     HOME_SETUP_PERMISSIONS,
     HOME_LOCALSEND,
-    SETTINGS_DEVICES,
+    SETTINGS_AWAY,
     SETTINGS_NOTIFICATIONS,
     SETTINGS_CONTROL,
     SETTINGS_BACKGROUND,
@@ -1089,7 +1089,7 @@ object FeaturesGuideCatalog {
             summaryRes = R.string.guide_away_summary,
             keywords = listOf("connect over mobile data", "mobile data", "lte", "5g", "relay", "usb", "tethering", "adb", "network"),
             whereTextRes = R.string.guide_away_where,
-            showMeTarget = GuideHighlightTarget.SETTINGS_DEVICES,
+            showMeTarget = GuideHighlightTarget.SETTINGS_AWAY,
             needsSummaryRes = R.string.guide_away_needs,
             whatYouNeedResIds = listOf(
                 R.string.guide_away_need_1,

@@ -93,6 +93,7 @@ import app.g7link.android.storage.PhoneStorage
 import app.g7link.android.toggles.PhoneToggles
 import app.g7link.android.ui.AppLanguage
 import app.g7link.android.ui.guide.GuideHighlightTarget
+import app.g7link.android.ui.home.DropsRow
 import app.g7link.android.ui.remote.rememberNearbyDevices
 import app.g7link.android.ui.theme.Appearance
 import app.g7link.android.ui.theme.G7Icons
@@ -118,7 +119,6 @@ import androidx.compose.animation.AnimatedVisibility
 
 /** Where each group sits in the list, for jumping to it from the Guide. */
 private object Items {
-    const val DEVICES = 1
     const val ACCESS = 2
     const val CONNECTION = 3
     const val CLIPBOARD = 4
@@ -199,11 +199,12 @@ fun SettingsScreen(
         if (pulsing == "control") pulsing = null
     }
 
+    val jumpScope = rememberCoroutineScope()
     LaunchedEffect(highlightTarget) {
         val target = highlightTarget ?: return@LaunchedEffect
         onHighlightConsumed()
         val (key, index) = when (target) {
-            GuideHighlightTarget.SETTINGS_DEVICES -> "devices" to Items.DEVICES
+            GuideHighlightTarget.SETTINGS_AWAY -> "away" to Items.CONNECTION
             GuideHighlightTarget.SETTINGS_NOTIFICATIONS -> "notifications" to Items.ACCESS
             GuideHighlightTarget.SETTINGS_CONTROL -> "control" to Items.ACCESS
             GuideHighlightTarget.SETTINGS_CALLS_CONTACTS -> "calls_contacts" to Items.ACCESS
@@ -216,10 +217,13 @@ fun SettingsScreen(
         }
         if (key == "control") powerOpen = true
         pulsing = key
-        delay(60)
-        runCatching { if (reducedMotion) listState.scrollToItem(index) else listState.animateScrollToItem(index) }
-        delay(2200)
-        if (pulsing == key) pulsing = null
+        // Not in this effect: taking the target changes its key, which would end the jump before it scrolls.
+        jumpScope.launch {
+            delay(60)
+            runCatching { if (reducedMotion) listState.scrollToItem(index) else listState.animateScrollToItem(index) }
+            delay(2200)
+            if (pulsing == key) pulsing = null
+        }
     }
 
     LazyColumn(
@@ -254,7 +258,6 @@ fun SettingsScreen(
                         icon = if (device.isAndroid) G7Icons.phone else G7Icons.monitor,
                         tint = tints.lavender,
                         note = stringResource(if (device.online) R.string.connected else R.string.not_connected),
-                        highlighted = pulsing == "devices",
                         onClick = { openDeviceId = if (open) null else device.id },
                     ) { G7Chevron(open) }
                     AnimatedVisibility(visible = open, enter = g7Expand(), exit = g7Collapse()) {
@@ -310,6 +313,7 @@ fun SettingsScreen(
                                 )
                                 PcAddressRow(core = core, device = device)
                             }
+                            DropsRow(core = core, device = device)
                             G7Row(
                                 label = stringResource(R.string.action_unpair),
                                 icon = G7Icons.trash,
@@ -407,6 +411,7 @@ fun SettingsScreen(
                     onCheckedChange = onToggleAwayMode,
                     icon = G7Icons.signal,
                     tint = tints.teal,
+                    highlighted = pulsing == "away",
                 )
                 G7Row(
                     label = stringResource(R.string.relay_settings_title),

@@ -44,6 +44,9 @@ libc = "0.2"
 netdev = { version = "0.46", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+netlink-packet-core = "0.9"
+netlink-packet-route = "0.33"
+netlink-sys = "0.9"
 zbus.workspace = true
 
 [dev-dependencies]

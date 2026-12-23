@@ -342,6 +342,8 @@ Item {
         required property int wifiBars
         required property string power
         required property real lastSeen
+        // Why it is offline, in words, or "".
+        required property string why
         required property real pairedAt
         required property string accent
         required property string screen
@@ -1212,6 +1214,15 @@ Item {
                                                    : qsTr("Offline"))
                         onClicked: AppController.runDoctor()
                     }
+                }
+
+                Txt {
+                    width: parent.width
+                    visible: !home.online && home.reconnect && home.why.length > 0
+                    text: home.why
+                    role: "bodySmall"
+                    muted: true
+                    wrapMode: Text.WordWrap
                 }
 
                 // ---- What to do about the link ----

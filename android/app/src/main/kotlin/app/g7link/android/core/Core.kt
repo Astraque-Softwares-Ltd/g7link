@@ -63,6 +63,7 @@ import app.g7link.core.EventListener
 import app.g7link.core.FileToSend
 import app.g7link.core.MirrorStream
 import app.g7link.core.Link
+import app.g7link.core.LinkDrop
 import app.g7link.core.G7LinkException
 import app.g7link.core.G7LinkNode
 import app.g7link.core.NodeOptions
@@ -370,8 +371,12 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         val hasWifi = snapshot.wifiBars != null
         lastSignal = snapshot
         pushBatteryAndSignal()
-        if (hadWifi != hasWifi && (hasWifi || _state.value.awayMode || Tailnet.isUp(this.context))) {
-            node?.let { scope.launch { runCatching { it.networkChanged() } } }
+        if (hadWifi != hasWifi) {
+            val reachable = hasWifi || _state.value.awayMode || Tailnet.isUp(this.context)
+            scope.launch {
+                sendLocalNet()
+                if (reachable) runCatching { node?.networkChanged() }
+            }
         }
     }
     private val accent = AccentMonitor(this.context) { seed ->
@@ -384,12 +389,36 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         networkChange?.cancel()
         networkChange = scope.launch {
             delay(150)
+            sendLocalNet()
             if (lastSignal.wifiBars != null || _state.value.awayMode || Tailnet.isUp(this@Core.context)) {
                 node?.networkChanged()
             }
             // A new Wi-Fi network turns wireless debugging off; Elevated turns it back on
             // (on a trusted network), or pauses on one that isn't.
             if (lastSignal.wifiBars != null) Elevated.onNetworkChanged()
+        }
+    }
+
+    private val localNetLock = Any()
+    /** The network the core was last told of, and the node that was told; guarded by [localNetLock]. */
+    private var sentLocalNet: Pair<G7LinkNode, LocalNetSnapshot>? = null
+
+    /**
+     * Tells the core which network this phone is on, so it can say why a PC is offline: only while one is
+     * (it's read again when one goes offline), and only when it changed. Asks the system: not on the main thread.
+     */
+    private fun sendLocalNet() {
+        // Before Ready the paired PCs aren't in the state yet, and a reason for one would be lost.
+        val state = _state.value
+        if (state.status !is CoreStatus.Ready || state.devices.none { !it.online }) return
+        synchronized(localNetLock) {
+            val target = node ?: return
+            val net = LocalNetState.read(context) ?: return
+            val sent = sentLocalNet
+            if (sent != null && sent.first === target && sent.second == net) return
+            runCatching { target.setLocalNet(net.kind, net.subnets, net.tailnet, net.allowed) }
+                .onSuccess { sentLocalNet = target to net }
+                .onFailure { Log.w(TAG, "the core wasn't told of this phone's network", it) }
         }
     }
 
@@ -607,6 +636,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             _state.update {
                 it.copy(status = CoreStatus.Ready(started.deviceId()))
             }
+            sendLocalNet()
             NotificationListener.instance?.refreshActive()
             refreshDataRetention()
             app.g7link.android.clipboard.DirectShareTargets.sync(context, _state.value.devices)
@@ -902,6 +932,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     val storageSafFolders = PhoneStorage.safFolders(context).map { it.name }
                     if (!storageAllFilesAccess) storage.stopWatching()
                     val localNetwork = LocalNetwork.granted(context)
+                    sendLocalNet()
                     if (localNetwork && !_state.value.localNetwork) {
                         // Just allowed: reach the PCs now rather than at the next retry.
                         scope.launch { node?.networkChanged() }
@@ -1004,6 +1035,8 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         // A link that's up says so again whenever its round trip changes.
         val newlyOnline = event is Event.LinkChanged && event.link is Link.Online &&
             _state.value.device(event.id)?.online != true
+        val newlyOffline = event is Event.LinkChanged && event.link !is Link.Online &&
+            _state.value.device(event.id)?.online == true
         if (event.affectsCoreState()) {
             _state.update { it.reduce(event) }
         }
@@ -1071,6 +1104,8 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             // A PC that's gone isn't playing for this phone anymore; it
             // sends what plays when it's back.
             is Event.LinkChanged -> {
+                // The network may have changed while it was connected, when nobody asked.
+                if (newlyOffline) scope.launch(Dispatchers.IO) { sendLocalNet() }
                 if (event.link is Link.Offline) {
                     scope.launch(Dispatchers.Default) {
                         pcMedia.update(event.id, "", emptyList())
@@ -1818,6 +1853,11 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     /** How [pcId] is reached away from home, from what the phone knows. */
     suspend fun awayReach(pcId: String): AwayReach? = withContext(Dispatchers.IO) {
         runCatching { node?.awayReach(pcId, Tailnet.isUp(context)) }.getOrNull()
+    }
+
+    /** The times [pcId] was offline lately, newest first; null when they can't be read. */
+    suspend fun recentDrops(pcId: String): List<LinkDrop>? = withContext(Dispatchers.IO) {
+        runCatching { node?.recentDrops(pcId) }.getOrNull()
     }
 
     fun setLocalSendEnabled(enabled: Boolean) {

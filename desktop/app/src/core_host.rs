@@ -423,8 +423,16 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
                     .unwrap_or_default();
                 let send_queue =
                     host.node.get().map(|n| n.send_queue(None).unwrap_or_default()).unwrap_or_default();
+                let whys: Vec<_> = host
+                    .node
+                    .get()
+                    .map(|n| devices.iter().map(|d| (d.id, n.why_offline(&d.id))).collect())
+                    .unwrap_or_default();
                 host.hub.update(|s| {
                     let mut changes = s.set_devices(devices);
+                    for (id, why) in whys {
+                        changes |= s.set_why(&id, why);
+                    }
                     for (id, t) in toggles {
                         changes |= s.set_toggles(id, Some(t));
                     }

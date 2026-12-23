@@ -103,6 +103,12 @@ pub enum NodeEvent {
         device: DeviceId,
         link: LinkState,
     },
+    /// Why an offline `device` is offline, when that changed; `None`: no
+    /// reason is known, or it connected.
+    WhyOffline {
+        device: DeviceId,
+        why: Option<crate::Why>,
+    },
     PeerInfoChanged {
         device: DeviceId,
         info: DeviceInfo,

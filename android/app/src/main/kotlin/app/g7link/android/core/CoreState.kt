@@ -22,6 +22,7 @@ import app.g7link.core.RouteState
 import app.g7link.core.TextFieldState
 import app.g7link.core.TimelineEntry
 import app.g7link.core.Transfer
+import app.g7link.core.WhyOffline
 
 /**
  * What a PC last said its clipboard got (`clip.changed`): [preview] is the
@@ -243,6 +244,8 @@ data class Device(
     val bleSetup: BleSetup? = null,
     /** It tried to connect with an older G7 Link: it needs an update first. Cleared once it connects. */
     val needsUpdate: Boolean = false,
+    /** Why it's offline, as the core last judged it; null while it's connected or no reason is known. */
+    val why: WhyOffline? = null,
 ) {
     /** A paired phone or tablet rather than a PC. */
     val isAndroid: Boolean
@@ -474,6 +477,8 @@ data class CoreState(
                 sessionRttMs = null,
                 bleRttMs = null,
                 bleSetup = null,
+                // Nothing judges it anymore.
+                why = null,
             )
             if (d.online) stopped.copy(link = Link.Offline(System.currentTimeMillis() / 1000L), wakeState = WakeState.Idle) else stopped
         }.sortedWith(deviceOrder),
@@ -524,6 +529,7 @@ data class CoreState(
                             link = newLink,
                             wakeState = if (newLink is Link.Online) WakeState.Idle else it.wakeState,
                             needsUpdate = it.needsUpdate && newLink !is Link.Online,
+                            why = it.why.takeUnless { newLink is Link.Online },
                             // With a network back there's something to ask the PC over again.
                             bleSetup = it.bleSetup.takeUnless { setup -> newLink is Link.Online && setup == BleSetup.NoPath },
                         )
@@ -590,6 +596,7 @@ data class CoreState(
         is Event.UpdateHint, is Event.ElevatedRetry -> this
         // Shown on its card while it's offline (a connected one already speaks this version).
         is Event.PeerNeedsUpdate -> update(event.id) { if (it.online) it else it.copy(needsUpdate = true) }
+        is Event.WhyOffline -> update(event.id) { if (it.online) it else it.copy(why = event.why) }
         // Android shows its own "copied" confirmation; Core refreshes clipboardHistory/timeline/LocalSend/sendQueue on change.
         is Event.ClipboardReceived,
         is Event.ClipboardHistoryChanged,

@@ -2338,6 +2338,11 @@
         <translation>Bu bilgisayar %1 cihazının ağda kendini duyurduğunu görebiliyor, ancak yönlendirici cihazların birbiriyle doğrudan iletişim kurmasını engelliyor (genellikle AP Yalıtımı, İstemci Yalıtımı veya Misafir Wi-Fi olarak adlandırılır). İki cihazı da Misafir Wi-Fi ağından çıkarın, yönlendiricinizin Wi-Fi ayarlarında AP / İstemci Yalıtımı&apos;nı kapatın veya USB kablosuyla bağlanın.</translation>
     </message>
     <message>
+        <location filename="rust_strings.h" line="336"/>
+        <source>This PC has lost the route to its own network</source>
+        <translation>Bu bilgisayarın kendi ağına giden yolu kayboldu</translation>
+    </message>
+    <message>
         <location filename="rust_strings.h" line="245"/>
         <source>This PC isn&apos;t on a network</source>
         <translation>Bu bilgisayar bir ağa bağlı değil</translation>
@@ -2469,6 +2474,44 @@
         <location filename="../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>Bitti</translation>
+    </message>
+</context>
+<context>
+    <name>DropsList</name>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="16"/>
+        <source>%1 s</source>
+        <translation>%1 sn</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="18"/>
+        <source>%1 min</source>
+        <translation>%1 dk</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="20"/>
+        <source>%1 h %2 min</source>
+        <translation>%1 sa %2 dk</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="21"/>
+        <source>%1 d %2 h</source>
+        <translation>%1 gün %2 sa</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="26"/>
+        <source>Recent drops</source>
+        <translation>Son bağlantı kopmaları</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="32"/>
+        <source>No drops in the last 30 days.</source>
+        <translation>Son 30 günde bağlantı kopması yok.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="65"/>
+        <source>still offline</source>
+        <translation>hâlâ çevrimdışı</translation>
     </message>
 </context>
 <context>
@@ -10996,6 +11039,184 @@ Neler gerekir
         <location filename="../qml/pages/WelcomePage.qml" line="85"/>
         <source>Open the logs folder</source>
         <translation>Günlük klasörünü aç</translation>
+    </message>
+</context>
+<context>
+    <name>WhyOffline</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off on %1.</source>
+        <translation>%1 cihazına şu anda yalnızca internet üzerinden ulaşılabiliyor ve “Mobil veri üzerinden bağlan” %1 cihazında kapalı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="635"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off.</source>
+        <translation>%1 cihazına şu anda yalnızca internet üzerinden ulaşılabiliyor ve “Mobil veri üzerinden bağlan” kapalı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="636"/>
+        <source>%1 had no network</source>
+        <translation>%1 hiçbir ağa bağlı değildi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="637"/>
+        <source>%1 is on this network, but this PC can&apos;t connect to it.</source>
+        <translation>%1 bu ağda, ancak bu bilgisayar ona bağlanamıyor.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="638"/>
+        <source>%1 is trying to connect, but this PC&apos;s answers aren&apos;t reaching it.</source>
+        <translation>%1 bağlanmaya çalışıyor, ancak bu bilgisayarın yanıtları ona ulaşmıyor.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="639"/>
+        <source>%1 lost the route to its network</source>
+        <translation>%1 cihazının kendi ağına giden yolu kayboldu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="640"/>
+        <source>%1 stopped answering</source>
+        <translation>%1 yanıt vermeyi bıraktı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="641"/>
+        <source>%1 stopped answering.</source>
+        <translation>%1 yanıt vermeyi bıraktı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="642"/>
+        <source>%1 was asleep</source>
+        <translation>%1 uyku modundaydı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="643"/>
+        <source>%1 was on another network</source>
+        <translation>%1 başka bir ağdaydı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>%1 was on mobile data</source>
+        <translation>%1 mobil veri kullanıyordu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>%1 went to sleep.</source>
+        <translation>%1 uyku moduna geçti.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="646"/>
+        <source>Disconnect from the network and connect again.</source>
+        <translation>Ağ bağlantısını kesip yeniden bağlanın.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="647"/>
+        <source>G7 Link was closed on %1.</source>
+        <translation>G7 Link, %1 üzerinde kapatıldı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="648"/>
+        <source>G7 Link wasn&apos;t allowed on the network</source>
+        <translation>G7 Link&apos;in ağa erişme izni yoktu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="649"/>
+        <source>G7 Link wasn&apos;t running on %1</source>
+        <translation>G7 Link, %1 üzerinde çalışmıyordu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="650"/>
+        <source>G7 Link wasn&apos;t running on this PC</source>
+        <translation>G7 Link bu bilgisayarda çalışmıyordu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="651"/>
+        <source>On the same network, but couldn&apos;t connect</source>
+        <translation>Aynı ağdaydı, ancak bağlanılamadı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="652"/>
+        <source>Only reachable over the internet</source>
+        <translation>Yalnızca internet üzerinden ulaşılabiliyordu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="653"/>
+        <source>Reason not known</source>
+        <translation>Nedeni bilinmiyor</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="654"/>
+        <source>Reconnecting is turned off on %1.</source>
+        <translation>%1 üzerinde yeniden bağlanma kapalı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="655"/>
+        <source>Reconnecting was off on %1</source>
+        <translation>%1 üzerinde yeniden bağlanma kapalıydı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="656"/>
+        <source>The USB cable was unplugged.</source>
+        <translation>USB kablosu çıkarıldı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="657"/>
+        <source>This PC had no network</source>
+        <translation>Bu bilgisayar hiçbir ağa bağlı değildi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="658"/>
+        <source>This PC has lost the route to its own network.</source>
+        <translation>Bu bilgisayarın kendi ağına giden yolu kayboldu.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="659"/>
+        <source>This PC isn&apos;t connected to a network.</source>
+        <translation>Bu bilgisayar hiçbir ağa bağlı değil.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="660"/>
+        <source>This PC isn&apos;t on the network it last reached %1 on.</source>
+        <translation>Bu bilgisayar, %1 cihazına en son bağlandığı ağda değil.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="661"/>
+        <source>This PC lost the route to its network</source>
+        <translation>Bu bilgisayarın ağına giden yolu kayboldu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="662"/>
+        <source>This PC was asleep</source>
+        <translation>Bu bilgisayar uyku modundaydı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="663"/>
+        <source>This PC was on another network</source>
+        <translation>Bu bilgisayar başka bir ağdaydı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="664"/>
+        <source>This PC was on mobile data</source>
+        <translation>Bu bilgisayar mobil veri kullanıyordu</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="665"/>
+        <source>This PC&apos;s answers didn&apos;t reach %1</source>
+        <translation>Bu bilgisayarın yanıtları %1 cihazına ulaşmadı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="666"/>
+        <source>This PC&apos;s network looks fine.</source>
+        <translation>Bu bilgisayarın ağı sorunsuz görünüyor.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="667"/>
+        <source>Turn Wi‑Fi off and on again.</source>
+        <translation>Wi‑Fi bağlantısını kapatıp yeniden açın.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="668"/>
+        <source>USB cable unplugged</source>
+        <translation>USB kablosu çıkarıldı</translation>
     </message>
 </context>
 <context>

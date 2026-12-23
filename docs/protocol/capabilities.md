@@ -22,6 +22,7 @@ capability is missing.
 | `device.battery` | Sends `device.battery` | always offered |
 | `device.ring` | Rings on `device.ring`, even on silent | always offered |
 | `update.hint` | Sends and takes `device.update` (new G7 Link builds) | always offered |
+| `link.why` | Sends and takes `link.report` and `link.bye`: why the two were apart ([protocol](v1.md) §8.2) | always offered |
 | `files.transfer` | Sends and receives files ([files service](files.md)) | app update |
 | `link.open` | Opens web links sent to it ([actions](actions.md)) | app update |
 | `task.notify` | Sends or shows watched PC task notifications ([actions](actions.md)) | app update |

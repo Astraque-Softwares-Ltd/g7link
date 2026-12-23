@@ -2338,6 +2338,11 @@
         <translation>此电脑能看到 %1 在网络上发出的广播，但路由器阻止了设备之间直接通信（通常称为 AP 隔离、客户端隔离或访客 Wi‑Fi）。请让两台设备离开访客 Wi‑Fi，在路由器的 Wi‑Fi 设置中关闭 AP / 客户端隔离，或改用 USB 数据线连接。</translation>
     </message>
     <message>
+        <location filename="rust_strings.h" line="336"/>
+        <source>This PC has lost the route to its own network</source>
+        <translation>此电脑找不到通往所在网络的路由</translation>
+    </message>
+    <message>
         <location filename="rust_strings.h" line="245"/>
         <source>This PC isn&apos;t on a network</source>
         <translation>此电脑未连接网络</translation>
@@ -2469,6 +2474,44 @@
         <location filename="../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>完成</translation>
+    </message>
+</context>
+<context>
+    <name>DropsList</name>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="16"/>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="18"/>
+        <source>%1 min</source>
+        <translation>%1 分钟</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="20"/>
+        <source>%1 h %2 min</source>
+        <translation>%1 小时 %2 分钟</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="21"/>
+        <source>%1 d %2 h</source>
+        <translation>%1 天 %2 小时</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="26"/>
+        <source>Recent drops</source>
+        <translation>最近断线</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="32"/>
+        <source>No drops in the last 30 days.</source>
+        <translation>最近 30 天没有断线。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="65"/>
+        <source>still offline</source>
+        <translation>仍然离线</translation>
     </message>
 </context>
 <context>
@@ -11004,6 +11047,184 @@ What it needs
         <location filename="../qml/pages/WelcomePage.qml" line="85"/>
         <source>Open the logs folder</source>
         <translation>打开日志文件夹</translation>
+    </message>
+</context>
+<context>
+    <name>WhyOffline</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off on %1.</source>
+        <translation>目前只能通过互联网连接 %1，而 %1 上的“通过移动数据连接”已关闭。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="635"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off.</source>
+        <translation>目前只能通过互联网连接 %1，而“通过移动数据连接”已关闭。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="636"/>
+        <source>%1 had no network</source>
+        <translation>%1 没有网络</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="637"/>
+        <source>%1 is on this network, but this PC can&apos;t connect to it.</source>
+        <translation>%1 在此网络上，但此电脑无法连接到它。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="638"/>
+        <source>%1 is trying to connect, but this PC&apos;s answers aren&apos;t reaching it.</source>
+        <translation>%1 正在尝试连接，但收不到此电脑的回应。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="639"/>
+        <source>%1 lost the route to its network</source>
+        <translation>%1 找不到通往所在网络的路由</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="640"/>
+        <source>%1 stopped answering</source>
+        <translation>%1 已停止响应</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="641"/>
+        <source>%1 stopped answering.</source>
+        <translation>%1 已停止响应。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="642"/>
+        <source>%1 was asleep</source>
+        <translation>%1 处于睡眠状态</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="643"/>
+        <source>%1 was on another network</source>
+        <translation>%1 在其他网络上</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>%1 was on mobile data</source>
+        <translation>%1 在使用移动数据</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>%1 went to sleep.</source>
+        <translation>%1 已进入睡眠。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="646"/>
+        <source>Disconnect from the network and connect again.</source>
+        <translation>请断开网络，然后重新连接。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="647"/>
+        <source>G7 Link was closed on %1.</source>
+        <translation>%1 上的 G7 Link 已关闭。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="648"/>
+        <source>G7 Link wasn&apos;t allowed on the network</source>
+        <translation>G7 Link 没有访问网络的权限</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="649"/>
+        <source>G7 Link wasn&apos;t running on %1</source>
+        <translation>%1 上的 G7 Link 没有运行</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="650"/>
+        <source>G7 Link wasn&apos;t running on this PC</source>
+        <translation>此电脑上的 G7 Link 没有运行</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="651"/>
+        <source>On the same network, but couldn&apos;t connect</source>
+        <translation>在同一网络上，但无法连接</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="652"/>
+        <source>Only reachable over the internet</source>
+        <translation>只能通过互联网连接</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="653"/>
+        <source>Reason not known</source>
+        <translation>原因未知</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="654"/>
+        <source>Reconnecting is turned off on %1.</source>
+        <translation>%1 上的自动重连已关闭。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="655"/>
+        <source>Reconnecting was off on %1</source>
+        <translation>%1 上的自动重连已关闭</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="656"/>
+        <source>The USB cable was unplugged.</source>
+        <translation>USB 线已拔出。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="657"/>
+        <source>This PC had no network</source>
+        <translation>此电脑没有网络</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="658"/>
+        <source>This PC has lost the route to its own network.</source>
+        <translation>此电脑找不到通往所在网络的路由。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="659"/>
+        <source>This PC isn&apos;t connected to a network.</source>
+        <translation>此电脑没有连接网络。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="660"/>
+        <source>This PC isn&apos;t on the network it last reached %1 on.</source>
+        <translation>此电脑不在上次连接 %1 时所用的网络上。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="661"/>
+        <source>This PC lost the route to its network</source>
+        <translation>此电脑找不到通往所在网络的路由</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="662"/>
+        <source>This PC was asleep</source>
+        <translation>此电脑处于睡眠状态</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="663"/>
+        <source>This PC was on another network</source>
+        <translation>此电脑在其他网络上</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="664"/>
+        <source>This PC was on mobile data</source>
+        <translation>此电脑在使用移动数据</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="665"/>
+        <source>This PC&apos;s answers didn&apos;t reach %1</source>
+        <translation>%1 没有收到此电脑的回应</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="666"/>
+        <source>This PC&apos;s network looks fine.</source>
+        <translation>此电脑的网络看起来正常。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="667"/>
+        <source>Turn Wi‑Fi off and on again.</source>
+        <translation>请关闭 Wi‑Fi，然后重新打开。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="668"/>
+        <source>USB cable unplugged</source>
+        <translation>USB 线已拔出</translation>
     </message>
 </context>
 <context>

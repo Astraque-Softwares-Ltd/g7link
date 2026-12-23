@@ -2323,6 +2323,11 @@
         <translation>PC này có thể thấy %1 tự quảng bá trên mạng, nhưng router đang chặn các thiết bị giao tiếp trực tiếp với nhau (thường gọi là AP Isolation, Client Isolation hoặc Guest Wi-Fi). Hãy chuyển cả hai thiết bị ra khỏi mọi mạng Guest Wi-Fi, tắt AP / Client Isolation trong cài đặt Wi-Fi của router, hoặc kết nối bằng cáp USB.</translation>
     </message>
     <message>
+        <location filename="rust_strings.h" line="336"/>
+        <source>This PC has lost the route to its own network</source>
+        <translation>PC này đã mất đường kết nối tới mạng của chính nó</translation>
+    </message>
+    <message>
         <location filename="../rust_strings.h" line="245"/>
         <source>This PC isn&apos;t on a network</source>
         <translation>PC này chưa kết nối vào mạng nào</translation>
@@ -2454,6 +2459,44 @@
         <location filename="../../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>Xong</translation>
+    </message>
+</context>
+<context>
+    <name>DropsList</name>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="16"/>
+        <source>%1 s</source>
+        <translation>%1 giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="18"/>
+        <source>%1 min</source>
+        <translation>%1 phút</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="20"/>
+        <source>%1 h %2 min</source>
+        <translation>%1 giờ %2 phút</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="21"/>
+        <source>%1 d %2 h</source>
+        <translation>%1 ngày %2 giờ</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="26"/>
+        <source>Recent drops</source>
+        <translation>Các lần mất kết nối gần đây</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="32"/>
+        <source>No drops in the last 30 days.</source>
+        <translation>Không mất kết nối lần nào trong 30 ngày qua.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="65"/>
+        <source>still offline</source>
+        <translation>vẫn ngoại tuyến</translation>
     </message>
 </context>
 <context>
@@ -10941,6 +10984,184 @@ Nó cần gì
         <location filename="../../qml/pages/WelcomePage.qml" line="85"/>
         <source>Open the logs folder</source>
         <translation>Mở thư mục logs</translation>
+    </message>
+</context>
+<context>
+    <name>WhyOffline</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off on %1.</source>
+        <translation>Hiện chỉ có thể kết nối với %1 qua Internet, trong khi “Kết nối qua dữ liệu di động” đang tắt trên %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="635"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off.</source>
+        <translation>Hiện chỉ có thể kết nối với %1 qua Internet, trong khi “Kết nối qua dữ liệu di động” đang tắt.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="636"/>
+        <source>%1 had no network</source>
+        <translation>%1 không có mạng</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="637"/>
+        <source>%1 is on this network, but this PC can&apos;t connect to it.</source>
+        <translation>%1 đang ở trên mạng này, nhưng PC này không kết nối được.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="638"/>
+        <source>%1 is trying to connect, but this PC&apos;s answers aren&apos;t reaching it.</source>
+        <translation>%1 đang cố kết nối, nhưng không nhận được phản hồi của PC này.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="639"/>
+        <source>%1 lost the route to its network</source>
+        <translation>%1 mất đường kết nối tới mạng của nó</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="640"/>
+        <source>%1 stopped answering</source>
+        <translation>%1 đã ngừng phản hồi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="641"/>
+        <source>%1 stopped answering.</source>
+        <translation>%1 đã ngừng phản hồi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="642"/>
+        <source>%1 was asleep</source>
+        <translation>%1 ở chế độ ngủ</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="643"/>
+        <source>%1 was on another network</source>
+        <translation>%1 ở trên mạng khác</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>%1 was on mobile data</source>
+        <translation>%1 dùng dữ liệu di động</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>%1 went to sleep.</source>
+        <translation>%1 đã chuyển sang chế độ ngủ.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="646"/>
+        <source>Disconnect from the network and connect again.</source>
+        <translation>Hãy ngắt kết nối khỏi mạng rồi kết nối lại.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="647"/>
+        <source>G7 Link was closed on %1.</source>
+        <translation>G7 Link đã được đóng trên %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="648"/>
+        <source>G7 Link wasn&apos;t allowed on the network</source>
+        <translation>G7 Link không được phép dùng mạng</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="649"/>
+        <source>G7 Link wasn&apos;t running on %1</source>
+        <translation>G7 Link không chạy trên %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="650"/>
+        <source>G7 Link wasn&apos;t running on this PC</source>
+        <translation>G7 Link không chạy trên PC này</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="651"/>
+        <source>On the same network, but couldn&apos;t connect</source>
+        <translation>Cùng mạng nhưng không kết nối được</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="652"/>
+        <source>Only reachable over the internet</source>
+        <translation>Chỉ kết nối được qua Internet</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="653"/>
+        <source>Reason not known</source>
+        <translation>Không rõ lý do</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="654"/>
+        <source>Reconnecting is turned off on %1.</source>
+        <translation>Tính năng kết nối lại đang tắt trên %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="655"/>
+        <source>Reconnecting was off on %1</source>
+        <translation>Tính năng kết nối lại bị tắt trên %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="656"/>
+        <source>The USB cable was unplugged.</source>
+        <translation>Cáp USB đã được rút ra.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="657"/>
+        <source>This PC had no network</source>
+        <translation>PC này không có mạng</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="658"/>
+        <source>This PC has lost the route to its own network.</source>
+        <translation>PC này đã mất đường kết nối tới mạng của chính nó.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="659"/>
+        <source>This PC isn&apos;t connected to a network.</source>
+        <translation>PC này không kết nối với mạng nào.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="660"/>
+        <source>This PC isn&apos;t on the network it last reached %1 on.</source>
+        <translation>PC này không ở trên mạng đã dùng để kết nối với %1 lần gần nhất.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="661"/>
+        <source>This PC lost the route to its network</source>
+        <translation>PC này mất đường kết nối tới mạng của nó</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="662"/>
+        <source>This PC was asleep</source>
+        <translation>PC này ở chế độ ngủ</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="663"/>
+        <source>This PC was on another network</source>
+        <translation>PC này ở trên mạng khác</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="664"/>
+        <source>This PC was on mobile data</source>
+        <translation>PC này dùng dữ liệu di động</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="665"/>
+        <source>This PC&apos;s answers didn&apos;t reach %1</source>
+        <translation>%1 không nhận được phản hồi của PC này</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="666"/>
+        <source>This PC&apos;s network looks fine.</source>
+        <translation>Mạng của PC này có vẻ vẫn ổn.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="667"/>
+        <source>Turn Wi‑Fi off and on again.</source>
+        <translation>Hãy tắt Wi‑Fi rồi bật lại.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="668"/>
+        <source>USB cable unplugged</source>
+        <translation>Cáp USB được rút ra</translation>
     </message>
 </context>
 </TS>

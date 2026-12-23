@@ -10,12 +10,14 @@ import app.g7link.core.DiscoveredDevice
 import app.g7link.core.Event
 import app.g7link.core.Link
 import app.g7link.core.Notification
+import app.g7link.core.OfflineCause
 import app.g7link.core.PairedDevice
 import app.g7link.core.PairingFailure
 import app.g7link.core.PcClipKind
 import app.g7link.core.RemotePath
 import app.g7link.core.RemoteRoute
 import app.g7link.core.RouteState
+import app.g7link.core.WhyOffline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -137,6 +139,34 @@ class CoreStateTest {
         state = state.reduce(Event.PeerNeedsUpdate("a"))
         assertFalse("a connected PC already speaks this version", state.device("a")!!.needsUpdate)
         assertEquals(state, state.reduce(Event.PeerNeedsUpdate("unknown")))
+    }
+
+    @Test
+    fun theReasonAPcIsOfflineShowsUntilItConnects() {
+        val asleep = WhyOffline(OfflineCause.PEER_ASLEEP, ownNetOk = false, onWifi = false)
+        val silent = WhyOffline(OfflineCause.SILENCE, ownNetOk = true, onWifi = false)
+        val online = Link.Online(relayed = false, usb = false, rttMs = 5u)
+        assertTrue(Event.WhyOffline("a", asleep).affectsCoreState())
+        var state = CoreState().reduce(Event.DeviceAdded(pc("a", "Desk", 10)))
+        assertNull("nothing known yet", state.device("a")!!.why)
+        state = state.reduce(Event.WhyOffline("a", silent))
+        assertEquals(silent, state.device("a")!!.why)
+        state = state.reduce(Event.WhyOffline("a", asleep))
+        assertEquals("the latest one", asleep, state.device("a")!!.why)
+        state = state.reduce(Event.LinkChanged("a", Link.Offline(5L)))
+        assertEquals("still offline", asleep, state.device("a")!!.why)
+        state = state.reduce(Event.LinkChanged("a", online))
+        assertNull("it connected", state.device("a")!!.why)
+        state = state.reduce(Event.WhyOffline("a", asleep))
+        assertNull("a late one says nothing of a connected PC", state.device("a")!!.why)
+
+        state = state.reduce(Event.LinkChanged("a", Link.Offline(9L)))
+        assertNull("the next drop starts with no reason", state.device("a")!!.why)
+        state = state.reduce(Event.WhyOffline("a", silent)).reduce(Event.WhyOffline("a", null))
+        assertNull("no reason is known anymore", state.device("a")!!.why)
+        state = state.reduce(Event.WhyOffline("a", silent))
+        assertNull("with the core stopped nothing judges it", state.withDevicesOffline().device("a")!!.why)
+        assertEquals(state, state.reduce(Event.WhyOffline("unknown", asleep)))
     }
 
     @Test

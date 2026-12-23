@@ -262,6 +262,7 @@ pub fn lane_of(t: &str) -> Option<Lane> {
     let lane = match t {
         HELLO | HELLO_UPDATE | PING | PONG | DEVICE_BATTERY | DEVICE_INFO | DEVICE_UPDATE | DEVICE_RING
         | DEVICE_RING_STOPPED | DEVICE_REACH | PAIR_REVOKE | BLE_KEY | BLE_USE => Lane::Control,
+        LINK_REPORT | LINK_BYE => Lane::Control,
         OK | ERROR | PART => Lane::Reply,
         STREAM => Lane::Header,
         PAIR_REQUEST | PAIR_ACCEPT | PAIR_COMMIT | PAIR_NONCE | PAIR_REVEAL | PAIR_CONFIRM | PAIR_DONE => {
@@ -591,6 +592,8 @@ mod tests {
             DEVICE_RING,
             DEVICE_RING_STOPPED,
             DEVICE_REACH,
+            LINK_REPORT,
+            LINK_BYE,
             PAIR_REVOKE,
             BLE_KEY,
             BLE_USE,

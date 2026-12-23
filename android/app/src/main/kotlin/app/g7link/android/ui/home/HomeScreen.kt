@@ -207,6 +207,8 @@ fun HomeScreen(
     onSendFiles: (pcId: String, uris: List<Uri>) -> Unit,
     onSendFolder: (pcId: String, tree: Uri) -> Unit,
     onAccessChanged: () -> Unit,
+    /** Goes to Connect over mobile data in Settings. */
+    onShowAwaySwitch: () -> Unit,
     onCancelTransfer: (id: String) -> Unit,
     onPauseTransfer: (id: String) -> Unit = {},
     onResumeTransfer: (id: String) -> Unit = {},
@@ -286,6 +288,7 @@ fun HomeScreen(
     val listState = androidx.compose.foundation.lazy.rememberLazyListState(
         cacheWindow = androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f),
     )
+    val shownItems = remember { ShownItems() }
     val tints = g7Tints()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -322,28 +325,21 @@ fun HomeScreen(
             GuideHighlightTarget.HOME_SETUP_PERMISSIONS -> accessOpen = true
             else -> Unit
         }
-        delay(60)
-        val targetKey = when (target) {
-            GuideHighlightTarget.HOME_PC_CARD -> if (pc != null) "pc_send" else "home_header"
-            GuideHighlightTarget.HOME_PC_AUDIO -> if (pc != null) "pc_control" else "home_header"
-            GuideHighlightTarget.HOME_SEND_QUEUE -> if (state.sendQueue.isNotEmpty()) "send_queue" else "pc_send"
-            GuideHighlightTarget.HOME_SETUP_PERMISSIONS -> "permissions_setup_card"
-            GuideHighlightTarget.HOME_LOCALSEND -> "localsend_card"
-            GuideHighlightTarget.HOME_CLIPBOARD_HISTORY,
-            GuideHighlightTarget.HOME_TIMELINE,
-            -> "activity"
-            else -> "home_header"
+        // Not in this effect: taking the target changes its key, which would end the jump before it scrolls.
+        scope.launch {
+            delay(60)
+            homeJumpIndex(target, shownItems.keys)?.let { index ->
+                runCatching { if (reducedMotion) listState.scrollToItem(index) else listState.animateScrollToItem(index) }
+            }
+            delay(2200)
+            if (pulsingTarget == target) pulsingTarget = null
         }
-        val visibleMatch = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == targetKey }
-        val index = visibleMatch?.index ?: 0
-        runCatching { if (reducedMotion) listState.scrollToItem(index) else listState.animateScrollToItem(index) }
-        delay(2200)
-        if (pulsingTarget == target) pulsingTarget = null
     }
 
     // The mini player sits over the end of the list while something plays on a PC.
     val miniPlayerInset = LocalMiniPlayerInset.current
-    LazyColumn(
+    NotedLazyColumn(
+        shown = shownItems,
         state = listState,
         modifier = modifier,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -353,7 +349,7 @@ fun HomeScreen(
             bottom = 16.dp + miniPlayerInset,
         ),
     ) {
-        g7Item(key = "home_header", contentType = "header") {
+        g7Item(key = HomeKeys.HEADER, contentType = "header") {
             HomeHeader(
                 pc = pc,
                 pcs = pcs,
@@ -362,6 +358,8 @@ fun HomeScreen(
                 onPairNew = onPairNew,
                 onRefresh = onRefresh,
                 onSetReconnect = onSetReconnect,
+                awayMode = state.awayMode,
+                onShowAwaySwitch = onShowAwaySwitch,
             )
         }
         if (pc != null && !pc.online && pc.wakeState == WakeState.Waking) {
@@ -598,7 +596,7 @@ fun HomeScreen(
         }
 
         if (pc == null) {
-            g7Item(key = "no_paired_pc_card", contentType = "group") {
+            g7Item(key = HomeKeys.NO_PC, contentType = "group") {
                 Column(Modifier.padding(top = 8.dp)) {
                     G7Row(
                         label = stringResource(R.string.action_pair_with_pc),
@@ -633,7 +631,7 @@ fun HomeScreen(
                     )
                 }
             }
-            g7Item(key = "pc_send", contentType = "group") {
+            g7Item(key = HomeKeys.PC_SEND, contentType = "group") {
                 val pulsing = pulsingTarget == GuideHighlightTarget.HOME_PC_CARD
                 val filesLabel = stringResource(R.string.home_files)
                 val folderLabel = stringResource(R.string.home_folder)
@@ -681,7 +679,7 @@ fun HomeScreen(
                     )
                 }
             }
-            g7Item(key = "pc_control", contentType = "group") {
+            g7Item(key = HomeKeys.PC_CONTROL, contentType = "group") {
                 Column {
                     G7SectionLabel(stringResource(R.string.home_control, pc.name))
                     if (!online && !pc.reconnect) {
@@ -899,7 +897,7 @@ fun HomeScreen(
         }
 
         if (state.devices.isNotEmpty() && missingCount > 0) {
-            g7Item(key = "permissions_setup_card", contentType = "group") {
+            g7Item(key = HomeKeys.SETUP, contentType = "group") {
                 Column {
                     G7Row(
                         label = stringResource(R.string.home_access),
@@ -969,7 +967,7 @@ fun HomeScreen(
         val showClipRow = state.clipboardHistoryEnabled && state.clipboardHistory.isNotEmpty()
         val showTimelineRow = state.timeline.isNotEmpty()
         if (showClipRow || showTimelineRow || state.sendQueue.isNotEmpty() || state.transfers.isNotEmpty() || state.localsendEnabled) {
-            g7Item(key = "activity", contentType = "group") {
+            g7Item(key = HomeKeys.ACTIVITY, contentType = "group") {
                 Column {
                     G7SectionLabel(stringResource(R.string.home_activity))
                     if (showClipRow || showTimelineRow) {
@@ -1000,7 +998,7 @@ fun HomeScreen(
             }
         }
         if (state.sendQueue.isNotEmpty()) {
-            g7Item(key = "send_queue", contentType = "send_queue") {
+            g7Item(key = HomeKeys.SEND_QUEUE, contentType = "send_queue") {
                 SendQueueCard(
                     state = state,
                     onCancel = onCancelQueueItem,
@@ -1022,7 +1020,7 @@ fun HomeScreen(
             }
         }
         if (state.localsendEnabled) {
-            g7Item(key = "localsend_card", contentType = "localsend") {
+            g7Item(key = HomeKeys.LOCALSEND, contentType = "localsend") {
                 LocalSendCard(
                     peers = state.localsendPeers,
                     onRefresh = onRefreshLocalSend,
@@ -1082,9 +1080,9 @@ fun HomeScreen(
 }
 
 /**
- * The PC's mark (the G7 mark until one is paired), its name and its
- * connection. The chevron switches PC, pairs another, refreshes, and connects
- * or disconnects.
+ * The PC's mark (the G7 mark until one is paired), its name, its connection,
+ * and why it's offline when that's known. The chevron switches PC, pairs
+ * another, refreshes, and connects or disconnects.
  */
 @Composable
 private fun HomeHeader(
@@ -1095,6 +1093,8 @@ private fun HomeHeader(
     onPairNew: () -> Unit,
     onRefresh: () -> Unit,
     onSetReconnect: (String, Boolean) -> Unit,
+    awayMode: Boolean,
+    onShowAwaySwitch: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
@@ -1122,6 +1122,7 @@ private fun HomeHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (pc != null) PcWhy(pc, awayMode, onShowAwaySwitch)
         }
         Box {
             G7IconButton(

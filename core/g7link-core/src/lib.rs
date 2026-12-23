@@ -70,6 +70,7 @@ pub mod toggles;
 mod transfer;
 pub mod usb;
 pub mod webcam;
+mod why;
 mod wire_stats;
 
 // The rule the patched netwatch follows (third_party/netwatch/PATCH.md), here
@@ -251,6 +252,7 @@ pub use transfer::{
 };
 pub use usb::{DEFAULT_ADB_ADDR, DEFAULT_USB_PORT, USB_PORT_COUNT};
 pub use webcam::{TOGGLE as WEBCAM_TOGGLE, WebcamSink};
+pub use why::{Cause, LinkDrop, LocalNet, NetKind, Why};
 pub use wire_stats::WireCounters;
 
 pub(crate) fn device_id(key: &iroh::PublicKey) -> DeviceId {

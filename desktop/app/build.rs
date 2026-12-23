@@ -96,6 +96,7 @@ const QML: &[&str] = &[
     "qml/components/DevicePair.qml",
     "qml/components/Divider.qml",
     "qml/components/DoctorSheet.qml",
+    "qml/components/DropsList.qml",
     "qml/components/Field.qml",
     "qml/components/G7ScrollBar.qml",
     "qml/components/HistoryItem.qml",

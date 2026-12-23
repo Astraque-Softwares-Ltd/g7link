@@ -13,7 +13,7 @@ use std::{
 use g7link_core::{
     Battery, CapabilityMatrix, DeviceId, DeviceInfo, DiscoveredDevice, LinkState, LocalSendPeer, MediaPlayer,
     NodeEvent, Notification, PairedDevice, PairingEvent, PairingFailure, PhoneToggles, PowerLevel, Transfer,
-    TransferState,
+    TransferState, Why,
 };
 
 /// Which parts of the state changed, so listeners refresh only what they show.
@@ -119,6 +119,8 @@ pub struct DeviceView {
     pub power: PowerLevel,
     /// Whether this PC reconnects to it by itself (`Node::set_reconnect`).
     pub reconnect: bool,
+    /// Why it is offline, when the core can name a reason.
+    pub why: Option<Why>,
 }
 
 impl From<PairedDevice> for DeviceView {
@@ -131,6 +133,7 @@ impl From<PairedDevice> for DeviceView {
             battery: None,
             power: PowerLevel::Basic,
             reconnect: d.reconnect,
+            why: None,
         }
     }
 }
@@ -471,6 +474,7 @@ impl AppState {
                 changes | self.set_media(*id, Vec::new())
             }
             NodeEvent::ReconnectChanged { device, on } => self.update_device(device, |d| d.reconnect = *on),
+            NodeEvent::WhyOffline { device, why } => self.set_why(device, *why),
             // The Apps page says what's wrong (crate::mirror::elevated_help).
             NodeEvent::ElevatedAdbChanged { .. } => Changes::MIRROR,
             NodeEvent::DeviceToggleChanged { .. } => {
@@ -485,7 +489,10 @@ impl AppState {
                     )
                 });
                 let mut changes = if tier_or_path_changed {
-                    let c = self.update_device(device, |d| d.link = link.clone());
+                    let c = self.update_device(device, |d| {
+                        d.link = link.clone();
+                        d.why = d.why.filter(|_| !matches!(link, LinkState::Online { .. }));
+                    });
                     if !c.is_empty() {
                         self.sort_devices();
                         c | Changes::DEVICE_METRICS
@@ -1110,6 +1117,11 @@ impl AppState {
         Changes::NOTIFICATIONS
     }
 
+    /// Why a device is offline, as the core last judged it; a connected one has no reason.
+    pub fn set_why(&mut self, id: &DeviceId, why: Option<Why>) -> Changes {
+        self.update_device(id, |d| d.why = why.filter(|_| !matches!(d.link, LinkState::Online { .. })))
+    }
+
     fn update_device(&mut self, id: &DeviceId, f: impl FnOnce(&mut DeviceView)) -> Changes {
         let Some(device) = self.device_mut(id) else { return Changes::NONE };
         let before = device.clone();
@@ -1325,6 +1337,33 @@ mod tests {
 
         assert_eq!(s.apply(&NodeEvent::DeviceRemoved(id)), Changes::DEVICES);
         assert_eq!(s.devices.len(), 1);
+    }
+
+    #[test]
+    fn the_reason_a_device_is_offline_goes_when_it_connects() {
+        use g7link_core::Cause;
+        let mut s = AppState::default();
+        s.apply(&NodeEvent::DeviceAdded(paired(1, 10)));
+        let id = DeviceId([1; 32]);
+        let why = Some(Why { cause: Cause::PeerAsleep, own_net_ok: false, on_wifi: false, on_peer: false });
+        let said = NodeEvent::WhyOffline { device: id, why };
+        assert_eq!(s.apply(&said), Changes::DEVICES);
+        assert_eq!(s.device(&id).unwrap().why, why);
+        assert_eq!(s.apply(&said), Changes::NONE, "the same reason again");
+        s.apply(&NodeEvent::LinkChanged { device: id, link: LinkState::Connecting });
+        assert_eq!(s.device(&id).unwrap().why, why, "trying isn't connected");
+
+        let online = LinkState::Online { path: ConnectionPath::Lan, rtt_ms: 4 };
+        s.apply(&NodeEvent::LinkChanged { device: id, link: online });
+        assert_eq!(s.device(&id).unwrap().why, None);
+        // One that was on its way when the device connected.
+        assert_eq!(s.apply(&said), Changes::NONE);
+        s.apply(&NodeEvent::LinkChanged { device: id, link: LinkState::Offline { last_seen: Some(5) } });
+        assert_eq!(s.device(&id).unwrap().why, None, "a new drop starts without one");
+
+        s.apply(&said);
+        assert_eq!(s.apply(&NodeEvent::WhyOffline { device: id, why: None }), Changes::DEVICES);
+        assert_eq!(s.device(&id).unwrap().why, None);
     }
 
     #[test]

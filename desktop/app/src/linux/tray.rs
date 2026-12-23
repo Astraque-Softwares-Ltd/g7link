@@ -7,6 +7,7 @@ use std::{
     collections::HashMap,
     env,
     io::Result,
+    os::fd::{AsRawFd, FromRawFd, OwnedFd},
     path::PathBuf,
     process::{Command, Stdio},
     sync::{
@@ -16,6 +17,10 @@ use std::{
     thread::JoinHandle,
     time::{Duration, Instant},
 };
+
+mod sleep;
+
+pub(crate) use sleep::HOLD_FOR as SLEEP_HOLD;
 
 /// What the user or the system asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,6 +35,8 @@ pub enum TrayEvent {
     OpenLinkOnPhone,
     ToggleNotificationsPause,
     Quit,
+    /// The PC is about to sleep, and waits for the handler, [`SLEEP_HOLD`] at most.
+    Sleeping,
     /// The PC woke from sleep.
     Resumed,
     /// Dark mode, the contrast, the accent color or the animation setting
@@ -735,6 +742,53 @@ pub fn update_hotkeys(photo_spec: &str, scan_spec: &str, palette_spec: &str, she
     );
     drop(specs);
     HOTKEY_GENERATION.fetch_add(1, Ordering::Release);
+    wake_hotkey_loop();
+}
+
+/// Ends the X11 hotkey loop's wait, which has no timeout. One loop reads it:
+/// there is one tray. `None` when the system has no eventfd to give.
+fn hotkey_wake() -> Option<&'static OwnedFd> {
+    static WAKE: OnceLock<Option<OwnedFd>> = OnceLock::new();
+    WAKE.get_or_init(new_eventfd).as_ref()
+}
+
+fn new_eventfd() -> Option<OwnedFd> {
+    // SAFETY: `eventfd` with `EFD_CLOEXEC | EFD_NONBLOCK` has no preconditions.
+    let fd = unsafe { libc::eventfd(0, libc::EFD_CLOEXEC | libc::EFD_NONBLOCK) };
+    // SAFETY: `fd` is a freshly created file descriptor owned by us.
+    (fd >= 0).then(|| unsafe { OwnedFd::from_raw_fd(fd) })
+}
+
+/// Has the hotkey loop look at the hotkeys and its stop flag again. Called
+/// after changing either; a wake before the loop waits is kept until it does.
+fn wake_hotkey_loop() {
+    if let Some(wake) = hotkey_wake() {
+        wake_eventfd(wake);
+    }
+}
+
+fn wake_eventfd(wake: &OwnedFd) {
+    let one: u64 = 1;
+    // SAFETY: writes an 8-byte counter increment to an open eventfd.
+    let _ = unsafe { libc::write(wake.as_raw_fd(), (&raw const one).cast(), size_of::<u64>()) };
+}
+
+/// Waits until `fd` has something to read or `wake` is written, and takes the
+/// wake. Without a `wake`, for 150 ms at most.
+fn wait_readable_or_woken(fd: libc::c_int, wake: Option<&OwnedFd>) {
+    let mut fds = [
+        libc::pollfd { fd, events: libc::POLLIN, revents: 0 },
+        // poll skips a negative descriptor.
+        libc::pollfd { fd: wake.map_or(-1, AsRawFd::as_raw_fd), events: libc::POLLIN, revents: 0 },
+    ];
+    let timeout = if wake.is_some() { -1 } else { 150 };
+    // SAFETY: `fds` is an array of two pollfd structs.
+    let _ = unsafe { libc::poll(fds.as_mut_ptr(), 2, timeout) };
+    if fds[1].revents & libc::POLLIN != 0 {
+        let mut count: u64 = 0;
+        // SAFETY: reads the 8-byte counter of an open, non-blocking eventfd into a local.
+        let _ = unsafe { libc::read(fds[1].fd, (&raw mut count).cast(), size_of::<u64>()) };
+    }
 }
 
 const X11_SHIFT_MASK: u32 = 1 << 0;
@@ -963,8 +1017,7 @@ fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
                 }
             }
 
-            let mut pfd = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
-            let _ = libc::poll(&mut pfd, 1, 150);
+            wait_readable_or_woken(fd, hotkey_wake());
         }
 
         let _ = with_x11_error_guard(x_set_error_handler, x_sync, dpy, || {
@@ -1273,38 +1326,6 @@ fn tray_icon_cache_path() -> PathBuf {
     }
 }
 
-fn spawn_login1_sleep_listener(stop: Arc<AtomicBool>, handler: Arc<SharedHandler>) {
-    let _ = std::thread::Builder::new().name("tray-login1-monitor".into()).spawn(move || {
-        let Ok(conn) = zbus::blocking::Connection::system() else { return };
-        let Ok(rule) = zbus::MatchRule::builder()
-            .msg_type(zbus::message::Type::Signal)
-            .interface("org.freedesktop.login1.Manager")
-            .and_then(|b| b.member("PrepareForSleep"))
-            .map(|b| b.build())
-        else {
-            return;
-        };
-        let Ok(dbus) = zbus::blocking::fdo::DBusProxy::new(&conn) else { return };
-        if dbus.add_match_rule(rule).is_err() {
-            return;
-        }
-        for msg in zbus::blocking::MessageIterator::from(&conn) {
-            if stop.load(Ordering::Acquire) {
-                break;
-            }
-            let Ok(msg) = msg else { break };
-            let hdr = msg.header();
-            if hdr.interface().map(|i| i.as_str()) == Some("org.freedesktop.login1.Manager")
-                && hdr.member().map(|m| m.as_str()) == Some("PrepareForSleep")
-                && let Ok(going_to_sleep) = msg.body().deserialize::<bool>()
-                && !going_to_sleep
-            {
-                handler.emit(TrayEvent::Resumed);
-            }
-        }
-    });
-}
-
 fn spawn_portal_appearance_listener(stop: Arc<AtomicBool>, handler: Arc<SharedHandler>) {
     let _ = std::thread::Builder::new().name("tray-portal-monitor".into()).spawn(move || {
         let Ok(conn) = zbus::blocking::Connection::session() else { return };
@@ -1361,6 +1382,7 @@ pub struct Tray {
     stop: Arc<AtomicBool>,
     handler: Arc<SharedHandler>,
     threads: Mutex<Vec<JoinHandle<()>>>,
+    _sleep_listener: Option<sleep::Listener>,
 }
 
 impl std::fmt::Debug for Tray {
@@ -1387,6 +1409,7 @@ impl Tray {
         let stop = Arc::new(AtomicBool::new(false));
         let shared_handler = SharedHandler::new(handler);
         let mut threads = Vec::new();
+        let mut sleep_listener = None;
 
         if !cfg!(test) && has_desktop_session() {
             record_foreground_window();
@@ -1409,7 +1432,8 @@ impl Tray {
             let handler_clone = Arc::clone(&shared_handler);
             if let Ok(handle) = std::thread::Builder::new().name("tray-qt-actions".into()).spawn(move || {
                 while !stop_clone.load(Ordering::Acquire) {
-                    let action = crate::bridge::native::ffi::linux_tray_wait_action(200);
+                    // The teardown queues an action of its own, which ends the wait.
+                    let action = crate::bridge::native::ffi::linux_tray_wait_action(u32::MAX);
                     if stop_clone.load(Ordering::Acquire) {
                         break;
                     }
@@ -1430,7 +1454,8 @@ impl Tray {
             }
 
             // 1. System bus org.freedesktop.login1.Manager PrepareForSleep listener via zbus.
-            spawn_login1_sleep_listener(Arc::clone(&stop), Arc::clone(&shared_handler));
+            let handler = Arc::clone(&shared_handler);
+            sleep_listener = Some(sleep::Listener::start(move |event| handler.emit(event)));
 
             // 2. Session bus org.freedesktop.portal.Settings SettingChanged listener via zbus.
             spawn_portal_appearance_listener(Arc::clone(&stop), Arc::clone(&shared_handler));
@@ -1450,6 +1475,7 @@ impl Tray {
             stop,
             handler: shared_handler,
             threads: Mutex::new(threads),
+            _sleep_listener: sleep_listener,
         })
     }
 
@@ -1483,6 +1509,7 @@ impl Tray {
 impl Drop for Tray {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
+        wake_hotkey_loop();
         self.handler.clear();
         if !cfg!(test) {
             crate::bridge::native::ffi::linux_tray_teardown();
@@ -1620,6 +1647,50 @@ mod tests {
         assert_eq!(parse_tray_helper_action("OPEN_LINK"), Some(TrayEvent::OpenLinkOnPhone));
         assert_eq!(parse_tray_helper_action("QUIT"), Some(TrayEvent::Quit));
         assert_eq!(parse_tray_helper_action("UNKNOWN"), None);
+        // What `linux_tray_teardown` queues to end the wait.
+        assert_eq!(parse_tray_helper_action("__stop"), None);
+    }
+
+    #[test]
+    fn a_wake_ends_the_hotkey_wait_even_when_it_came_first() {
+        let (ours, theirs) = std::os::unix::net::UnixDatagram::pair().unwrap();
+        let wake = new_eventfd().expect("eventfd");
+        let stop = AtomicBool::new(false);
+        let rounds = AtomicU64::new(0);
+        let rounds_once_at = |n: u64| {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while rounds.load(Ordering::Acquire) < n && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            // Long enough for a wait that doesn't hold to come round again.
+            std::thread::sleep(Duration::from_millis(100));
+            rounds.load(Ordering::Acquire)
+        };
+        // Written before anybody waits, twice: one round, not none and not a spin.
+        wake_eventfd(&wake);
+        wake_eventfd(&wake);
+        let counted = std::thread::scope(|s| {
+            s.spawn(|| {
+                while !stop.load(Ordering::Acquire) {
+                    wait_readable_or_woken(ours.as_raw_fd(), Some(&wake));
+                    let _ = ours.set_nonblocking(true).and_then(|()| ours.recv(&mut [0; 8]));
+                    rounds.fetch_add(1, Ordering::Release);
+                }
+            });
+            let woken = rounds_once_at(1);
+            let sent = theirs.send(b"key");
+            let read = rounds_once_at(2);
+            stop.store(true, Ordering::Release);
+            wake_eventfd(&wake);
+            (woken, sent.is_ok(), read)
+        });
+        assert_eq!(counted, (1, true, 2));
+        assert_eq!(rounds.load(Ordering::Acquire), 3, "the stop ended the wait");
+
+        // Without an eventfd the flags are still looked at.
+        let started = Instant::now();
+        wait_readable_or_woken(ours.as_raw_fd(), None);
+        assert!(started.elapsed() >= Duration::from_millis(100));
     }
 
     #[test]

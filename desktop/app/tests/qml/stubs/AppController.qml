@@ -19,6 +19,7 @@ QtObject {
     property string highlightTarget: ""
     property bool doctorBusy: false
     property var doctorChecks: []
+    property string doctorDrops: ""
     property var commandPaletteResults: []
     property double commandPaletteOpenMs: 0
     signal activateRequested()

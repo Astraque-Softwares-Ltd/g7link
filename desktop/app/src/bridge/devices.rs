@@ -158,18 +158,18 @@ const ROLES: &[&str] = &[
     "accent",
     "screen",
     "reconnect",
+    "why",
     "maker",
 ];
 const USER_ROLE: i32 = 0x0100;
 
 fn role_value(device: &Row, role: &str) -> QVariant {
     let text = |s: &str| QVariant::from(&QString::from(s));
+    let name =
+        || crate::settings::nickname_for(&device.id.to_string()).unwrap_or_else(|| device.info.name.clone());
     match role {
         "deviceId" => text(&device.id.to_string()),
-        "name" => text(
-            &crate::settings::nickname_for(&device.id.to_string())
-                .unwrap_or_else(|| device.info.name.clone()),
-        ),
+        "name" => text(&name()),
         "rawName" => text(&device.info.name),
         "hasNickname" => QVariant::from(&crate::settings::nickname_for(&device.id.to_string()).is_some()),
         "kind" => text(match device.info.kind {
@@ -222,6 +222,10 @@ fn role_value(device: &Row, role: &str) -> QVariant {
         }),
         "pairedAt" => QVariant::from(&(device.paired_at as f64)),
         "reconnect" => QVariant::from(&device.reconnect),
+        // Why it is offline, in words, or "".
+        "why" => {
+            text(&device.why.and_then(|why| crate::why_offline::sentence(&why, &name())).unwrap_or_default())
+        }
         "accent" => {
             text(&device.info.accent.map(|argb| format!("#{:06X}", argb & 0x00FF_FFFF)).unwrap_or_default())
         }
@@ -363,6 +367,7 @@ mod tests {
             battery: None,
             power: PowerLevel::Basic,
             reconnect: true,
+            why: None,
         }
     }
 
@@ -408,6 +413,23 @@ mod tests {
                 .unwrap_or_default()
                 .contains("\"aspect\":0.45")
         );
+    }
+
+    #[test]
+    fn why_role_is_the_sentence_or_empty() {
+        use g7link_core::{Cause, Why};
+        let said = |d: &DeviceView| {
+            role_value(&Row::from_device(d.clone()), "why").value::<QString>().map(String::from)
+        };
+        let mut d = device(7, "Pixel");
+        assert_eq!(said(&d).as_deref(), Some(""));
+        let why = Why { cause: Cause::PeerAsleep, own_net_ok: false, on_wifi: false, on_peer: false };
+        d.why = Some(why);
+        assert_eq!(said(&d).as_deref(), Some("Pixel went to sleep."));
+        // Only for the list of past drops.
+        d.why = Some(Why { cause: Cause::PeerNoNetwork, ..why });
+        assert_eq!(said(&d).as_deref(), Some(""));
+        assert!(ROLES.contains(&"why"));
     }
 
     #[test]

@@ -7,10 +7,17 @@
 //! and come back as a list for the UI.
 
 use crate::i18n::tr;
-use g7link_core::{ConnectionPath, LinkState};
+use g7link_core::{Cause, ConnectionPath, LinkState, Node, Why};
 use serde::Serialize;
 
-use crate::{core_host, sys::doctor as desktop_checks};
+use crate::{
+    core_host,
+    sys::doctor as desktop_checks,
+    why_offline::{self, PastDrop},
+};
+
+/// How many drops the list shows.
+const DROPS_SHOWN: u32 = 20;
 
 /// How a check came out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -44,6 +51,8 @@ pub struct DeviceFact {
     /// The addresses it last announced over mDNS.
     pub mdns_addrs: Vec<std::net::SocketAddr>,
     pub dial_failures: u32,
+    /// Why it is offline, checked just now.
+    pub why: Option<Why>,
 }
 
 /// Tailscale on this PC: where phones reach it away from home, and whether
@@ -73,6 +82,8 @@ pub struct Facts {
     pub missing_tools: Vec<&'static str>,
     /// Linux-specific system readiness checks: `(id, title, ok, detail, fix)`.
     pub linux_checks: Vec<(String, String, bool, String, Option<&'static str>)>,
+    /// The last times a device was offline, newest first. `None` when they couldn't be read.
+    pub drops: Option<Vec<PastDrop>>,
 }
 
 /// Asks the OS and the core (blocking; call on a worker thread).
@@ -90,12 +101,12 @@ pub fn gather() -> Facts {
         port,
     });
     let node = core_host::node();
-    let devices = core_host::host().hub.read(|s| {
+    let mut devices: Vec<_> = core_host::host().hub.read(|s| {
         s.devices
             .iter()
             .map(|d| {
                 let diag = node.as_ref().map(|n| n.peer_diagnostics(&d.id)).unwrap_or_default();
-                DeviceFact {
+                let fact = DeviceFact {
                     name: d.info.name.clone(),
                     model: d.info.model.clone(),
                     os: d.info.os.clone(),
@@ -103,20 +114,47 @@ pub fn gather() -> Facts {
                     mdns_seen_ago_secs: diag.mdns_seen_ago_secs,
                     mdns_addrs: diag.mdns_addrs,
                     dial_failures: diag.dial_failures,
-                }
+                    why: None,
+                };
+                (d.id, fact)
             })
             .collect()
     });
+    // Asks the system, so not while the state is locked.
+    if let Some(node) = &node {
+        for (id, fact) in &mut devices {
+            fact.why = node.recheck_why(id);
+        }
+    }
     Facts {
         local_address: adapters.local_address,
         vpn: adapters.vpn,
         networks,
         firewall: Some(firewall),
         tailnet,
-        devices,
+        devices: devices.into_iter().map(|(_, fact)| fact).collect(),
         missing_tools: desktop_checks::missing_tools(),
         linux_checks: desktop_checks::linux_checks(),
+        drops: node.as_ref().and_then(past_drops),
     }
+}
+
+fn past_drops(node: &Node) -> Option<Vec<PastDrop>> {
+    let drops = node
+        .recent_drops(None, DROPS_SHOWN)
+        .inspect_err(|error| tracing::warn!(%error, "can't read the recent drops"))
+        .ok()?;
+    Some(core_host::host().hub.read(|s| {
+        drops
+            .into_iter()
+            .map(|drop| PastDrop {
+                device: s.name_of(&drop.peer).unwrap_or_else(|| drop.peer.short()),
+                cause: drop.cause,
+                started: drop.started,
+                ended: drop.ended,
+            })
+            .collect()
+    }))
 }
 
 /// A network's name as people say it. A network still being identified is
@@ -236,6 +274,15 @@ pub fn diagnose(facts: &Facts, now_secs: i64) -> Vec<Check> {
             _ => tr!("Doctor", "Connected to a network"),
         };
         checks.push(check("network", Outcome::Ok, title, "", None));
+    }
+    if let Some(why) = facts.devices.iter().filter_map(|d| d.why).find(|w| w.cause == Cause::OwnNoRoute) {
+        checks.push(check(
+            "route",
+            Outcome::Fail,
+            tr!("Doctor", "This PC has lost the route to its own network"),
+            why_offline::route_advice(why.on_wifi),
+            None,
+        ));
     }
     if let Some((name, _)) = facts.networks.iter().find(|(_, trusted)| !trusted) {
         let profile_detail = tr!(
@@ -453,16 +500,20 @@ pub fn diagnose(facts: &Facts, now_secs: i64) -> Vec<Check> {
                     || tr!("Doctor", "It hasn't connected yet."),
                     |at| tr!("Doctor", "Last seen %1.", ago(now_secs - at)),
                 );
-                check(
-                    &id,
-                    Outcome::Warn,
-                    tr!("Doctor", "%1 isn't connected", name),
-                    tr!(
+                let detail = match d.why.and_then(|why| why_offline::sentence(&why, name)) {
+                    Some(reason) => format!("{seen} {reason}"),
+                    None => tr!(
                         "Doctor",
                         "%1 Open G7 Link on the phone and keep both on the same network. If the phone \
                          asks to run in the background, allow it.",
                         seen
                     ),
+                };
+                check(
+                    &id,
+                    Outcome::Warn,
+                    tr!("Doctor", "%1 isn't connected", name),
+                    detail,
                     Some("reconnect"),
                 )
             }
@@ -551,6 +602,7 @@ mod tests {
             mdns_seen_ago_secs: None,
             mdns_addrs: Vec::new(),
             dial_failures: 0,
+            why: None,
         }
     }
 
@@ -564,6 +616,7 @@ mod tests {
             devices: vec![device_fact("Pixel", LinkState::Online { path: ConnectionPath::Lan, rtt_ms: 4 })],
             missing_tools: Vec::new(),
             linux_checks: Vec::new(),
+            drops: None,
         }
     }
 
@@ -668,6 +721,55 @@ mod tests {
         assert_eq!(checks[3].fix, Some("reconnect"));
     }
 
+    fn why(cause: Cause) -> Why {
+        Why { cause, own_net_ok: false, on_wifi: false, on_peer: false }
+    }
+
+    #[test]
+    fn a_known_reason_replaces_the_general_advice() {
+        let mut f = facts();
+        f.devices = vec![device_fact("Phone", LinkState::Offline { last_seen: Some(1_000) })];
+        let detail = |f: &Facts| {
+            let checks = diagnose(f, 1_000 + 3 * 3600);
+            let device = checks.iter().find(|c| c.id == "device0").expect("device check");
+            assert_eq!(device.outcome, Outcome::Warn);
+            assert_eq!(device.title, "Phone isn't connected");
+            assert_eq!(device.fix, Some("reconnect"));
+            device.detail.clone()
+        };
+        let general = "Last seen 3 hours ago. Open G7 Link on the phone and keep both on the same network. \
+                       If the phone asks to run in the background, allow it.";
+        assert_eq!(detail(&f), general);
+        f.devices[0].why = Some(why(Cause::PeerAsleep));
+        assert_eq!(detail(&f), "Last seen 3 hours ago. Phone went to sleep.");
+        // One that only the list of drops names says nothing here.
+        f.devices[0].why = Some(why(Cause::PeerNoNetwork));
+        assert_eq!(detail(&f), general);
+    }
+
+    #[test]
+    fn a_lost_route_is_a_problem_of_this_pc() {
+        let mut f = facts();
+        f.devices = vec![
+            device_fact("Phone", LinkState::Offline { last_seen: Some(900) }),
+            device_fact("Tablet", LinkState::Offline { last_seen: Some(900) }),
+        ];
+        f.devices[0].why = Some(why(Cause::PeerAsleep));
+        assert!(!diagnose(&f, 1_000).iter().any(|c| c.id == "route"));
+
+        f.devices[1].why = Some(Why { on_wifi: true, ..why(Cause::OwnNoRoute) });
+        let checks = diagnose(&f, 1_000);
+        assert_eq!(checks[0].id, "route", "{checks:?}");
+        assert_eq!(checks[0].outcome, Outcome::Fail);
+        assert_eq!(checks[0].title, "This PC has lost the route to its own network");
+        assert_eq!(checks[0].detail, why_offline::route_advice(true));
+        assert_eq!(checks[0].fix, None);
+
+        // Once, however many devices it keeps away.
+        f.devices[0].why = Some(why(Cause::OwnNoRoute));
+        assert_eq!(diagnose(&f, 1_000).iter().filter(|c| c.id == "route").count(), 1);
+    }
+
     #[test]
     fn ap_isolation_detected_when_mdns_seen_and_direct_dial_fails() {
         let mut f = facts();
@@ -679,6 +781,7 @@ mod tests {
             mdns_seen_ago_secs: Some(15),
             mdns_addrs: vec!["192.168.1.55:4242".parse().unwrap()],
             dial_failures: 2,
+            why: None,
         }];
         let checks = diagnose(&f, 1_000);
         let ap = checks.iter().find(|c| c.id == "ap-isolation").expect("ap-isolation check present");
@@ -742,6 +845,7 @@ mod tests {
                 mdns_seen_ago_secs: None,
                 mdns_addrs: Vec::new(),
                 dial_failures: 0,
+                why: None,
             }];
             let checks = diagnose(&f, 600);
             let oem_checks: Vec<_> = checks.iter().filter(|c| c.id.starts_with("oem-battery-")).collect();

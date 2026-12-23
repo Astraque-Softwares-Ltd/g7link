@@ -9,6 +9,7 @@ Sheet {
     cardWidth: 520
 
     readonly property var checks: { try { return JSON.parse(AppController.doctorChecks) } catch (e) { return [] } }
+    readonly property var drops: { try { return JSON.parse(AppController.doctorDrops) } catch (e) { return [] } }
     readonly property bool allWell: checks.length > 0 && checks.every(c => c.outcome === "ok")
     // Checks for features that need setup (ids "linux-..."), and reaching
     // this PC away from home ("tailscale"), as opposed to what stands between
@@ -156,6 +157,12 @@ Sheet {
                             }
                         }
                     }
+                }
+                DropsList {
+                    width: parent.width
+                    // Until they are read, there is no saying that there are none.
+                    visible: AppController.doctorDrops.length > 0
+                    drops: sheet.drops
                 }
             }
 

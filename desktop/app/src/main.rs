@@ -66,6 +66,7 @@ mod update_relay;
 mod updater;
 mod version;
 mod webcam;
+mod why_offline;
 
 use std::{
     os::unix::fs::PermissionsExt,

@@ -2324,6 +2324,11 @@
         <translation>Este PC detecta o anúncio de %1 na rede, mas o roteador impede que os dispositivos se comuniquem diretamente (também chamado de AP Isolation, Client Isolation ou rede Wi-Fi para convidados). Tire os dois dispositivos das redes para convidados, desative o isolamento de AP/clientes nas configurações de Wi-Fi do roteador ou conecte-os por USB.</translation>
     </message>
     <message>
+        <location filename="rust_strings.h" line="336"/>
+        <source>This PC has lost the route to its own network</source>
+        <translation>Este PC perdeu a rota para a própria rede</translation>
+    </message>
+    <message>
         <location filename="rust_strings.h" line="245"/>
         <source>This PC isn&apos;t on a network</source>
         <translation>Este PC não está em uma rede</translation>
@@ -2455,6 +2460,44 @@
         <location filename="../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>Concluído</translation>
+    </message>
+</context>
+<context>
+    <name>DropsList</name>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="16"/>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="18"/>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="20"/>
+        <source>%1 h %2 min</source>
+        <translation>%1 h %2 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="21"/>
+        <source>%1 d %2 h</source>
+        <translation>%1 d %2 h</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="26"/>
+        <source>Recent drops</source>
+        <translation>Quedas recentes</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="32"/>
+        <source>No drops in the last 30 days.</source>
+        <translation>Nenhuma queda nos últimos 30 dias.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DropsList.qml" line="65"/>
+        <source>still offline</source>
+        <translation>ainda offline</translation>
     </message>
 </context>
 <context>
@@ -10963,6 +11006,184 @@ O que precisa
         <location filename="../qml/pages/WelcomePage.qml" line="85"/>
         <source>Open the logs folder</source>
         <translation>Abrir a pasta de logs</translation>
+    </message>
+</context>
+<context>
+    <name>WhyOffline</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off on %1.</source>
+        <translation>No momento, só dá para acessar %1 pela internet, e “Conectar usando dados móveis” está desativado em %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="635"/>
+        <source>%1 can only be reached over the internet right now, and Connect over mobile data is off.</source>
+        <translation>No momento, só dá para acessar %1 pela internet, e “Conectar usando dados móveis” está desativado.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="636"/>
+        <source>%1 had no network</source>
+        <translation>%1 estava sem rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="637"/>
+        <source>%1 is on this network, but this PC can&apos;t connect to it.</source>
+        <translation>%1 está nesta rede, mas este PC não consegue se conectar.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="638"/>
+        <source>%1 is trying to connect, but this PC&apos;s answers aren&apos;t reaching it.</source>
+        <translation>%1 está tentando se conectar, mas não recebe as respostas deste PC.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="639"/>
+        <source>%1 lost the route to its network</source>
+        <translation>%1 perdeu a rota para a rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="640"/>
+        <source>%1 stopped answering</source>
+        <translation>%1 parou de responder</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="641"/>
+        <source>%1 stopped answering.</source>
+        <translation>%1 parou de responder.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="642"/>
+        <source>%1 was asleep</source>
+        <translation>%1 estava em suspensão</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="643"/>
+        <source>%1 was on another network</source>
+        <translation>%1 estava em outra rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>%1 was on mobile data</source>
+        <translation>%1 estava usando dados móveis</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>%1 went to sleep.</source>
+        <translation>%1 entrou em suspensão.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="646"/>
+        <source>Disconnect from the network and connect again.</source>
+        <translation>Desconecte-se da rede e conecte-se novamente.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="647"/>
+        <source>G7 Link was closed on %1.</source>
+        <translation>O G7 Link foi fechado em %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="648"/>
+        <source>G7 Link wasn&apos;t allowed on the network</source>
+        <translation>O G7 Link não tinha permissão para usar a rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="649"/>
+        <source>G7 Link wasn&apos;t running on %1</source>
+        <translation>O G7 Link não estava em execução em %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="650"/>
+        <source>G7 Link wasn&apos;t running on this PC</source>
+        <translation>O G7 Link não estava em execução neste PC</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="651"/>
+        <source>On the same network, but couldn&apos;t connect</source>
+        <translation>Na mesma rede, mas não foi possível conectar</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="652"/>
+        <source>Only reachable over the internet</source>
+        <translation>Acessível só pela internet</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="653"/>
+        <source>Reason not known</source>
+        <translation>Motivo desconhecido</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="654"/>
+        <source>Reconnecting is turned off on %1.</source>
+        <translation>A reconexão está desativada em %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="655"/>
+        <source>Reconnecting was off on %1</source>
+        <translation>A reconexão estava desativada em %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="656"/>
+        <source>The USB cable was unplugged.</source>
+        <translation>O cabo USB foi desconectado.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="657"/>
+        <source>This PC had no network</source>
+        <translation>Este PC estava sem rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="658"/>
+        <source>This PC has lost the route to its own network.</source>
+        <translation>Este PC perdeu a rota para a própria rede.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="659"/>
+        <source>This PC isn&apos;t connected to a network.</source>
+        <translation>Este PC não está conectado a nenhuma rede.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="660"/>
+        <source>This PC isn&apos;t on the network it last reached %1 on.</source>
+        <translation>Este PC não está na rede em que se conectou a %1 pela última vez.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="661"/>
+        <source>This PC lost the route to its network</source>
+        <translation>Este PC perdeu a rota para a rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="662"/>
+        <source>This PC was asleep</source>
+        <translation>Este PC estava em suspensão</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="663"/>
+        <source>This PC was on another network</source>
+        <translation>Este PC estava em outra rede</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="664"/>
+        <source>This PC was on mobile data</source>
+        <translation>Este PC estava usando dados móveis</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="665"/>
+        <source>This PC&apos;s answers didn&apos;t reach %1</source>
+        <translation>As respostas deste PC não chegaram a %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="666"/>
+        <source>This PC&apos;s network looks fine.</source>
+        <translation>A rede deste PC parece normal.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="667"/>
+        <source>Turn Wi‑Fi off and on again.</source>
+        <translation>Desative o Wi‑Fi e ative-o novamente.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="668"/>
+        <source>USB cable unplugged</source>
+        <translation>Cabo USB desconectado</translation>
     </message>
 </context>
 </TS>

@@ -76,6 +76,9 @@ pub mod qobject {
         /// The Connection Doctor's findings, as JSON: [{ id, outcome:
         /// "ok" | "warn" | "fail", title, detail, fix? }].
         #[qproperty(QString, doctor_checks)]
+        /// The last times a device was offline, newest first, as JSON: [{ device, label,
+        /// started, ended }], in Unix seconds (`ended` 0: still offline). "" until known.
+        #[qproperty(QString, doctor_drops)]
         /// Checking, or fixing.
         #[qproperty(bool, doctor_busy)]
         #[qproperty(QString, relay_probes)]
@@ -518,6 +521,7 @@ pub struct AppControllerRust {
     toasts_enabled: bool,
     version: QString,
     doctor_checks: QString,
+    doctor_drops: QString,
     doctor_busy: bool,
     can_update: bool,
     update_version: QString,
@@ -730,11 +734,16 @@ fn diagnose_in_background(mut object: Pin<&mut qobject::AppController>, fix: Opt
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs() as i64);
-        let checks = std::panic::catch_unwind(|| crate::doctor::diagnose(&crate::doctor::gather(), now))
-            .unwrap_or_default();
+        let (checks, drops) = std::panic::catch_unwind(|| {
+            let facts = crate::doctor::gather();
+            let drops = facts.drops.as_deref().map(crate::why_offline::drops_json);
+            (crate::doctor::diagnose(&facts, now), drops.unwrap_or_default())
+        })
+        .unwrap_or_default();
         let json = serde_json::to_string(&checks).unwrap_or_else(|_| "[]".into());
         let _ = qt.queue(move |mut object| {
             object.as_mut().set_doctor_checks(QString::from(&json));
+            object.as_mut().set_doctor_drops(QString::from(&drops));
             object.set_doctor_busy(false);
         });
     });
@@ -1231,9 +1240,20 @@ fn on_tray_event(qt: &CxxQtThread<qobject::AppController>, event: tray::TrayEven
                 ring_device(phone, true);
             }
         }
+        tray::TrayEvent::Sleeping => {
+            let Some(node) = core_host::node() else { return };
+            let (done, told) = std::sync::mpsc::channel::<()>();
+            core_host::spawn(async move {
+                node.going_to_sleep().await;
+                drop(done);
+            });
+            // The sleep waits for this, so not for long.
+            let _ = told.recv_timeout(tray::SLEEP_HOLD);
+        }
         tray::TrayEvent::Resumed => {
             tracing::info!("resumed from sleep; reconnecting");
             if let Some(node) = core_host::node() {
+                node.woke_up();
                 core_host::spawn(async move { node.network_changed().await });
             }
         }

@@ -269,6 +269,13 @@ pub(crate) struct Session {
     /// Wakes the heartbeat to ping now, and when it last was.
     ping_now: Notify,
     heartbeat_woken: Mutex<Option<Instant>>,
+    /// The reason this device closed the session with, if it did: QUIC keeps
+    /// only that it was closed here.
+    closed_why: std::sync::OnceLock<Vec<u8>>,
+    /// When the peer last said it was going to sleep (`link.bye`).
+    bye: Mutex<Option<Instant>>,
+    /// The peer's `link.report` came: a session takes one.
+    reported: AtomicBool,
     pub(crate) cancel: CancellationToken,
 }
 
@@ -338,6 +345,9 @@ impl Session {
             ready_notify: Notify::new(),
             ping_now: Notify::new(),
             heartbeat_woken: Mutex::new(None),
+            closed_why: Default::default(),
+            bye: Mutex::new(None),
+            reported: AtomicBool::new(false),
             cancel: shared.cancel.child_token(),
         });
 
@@ -606,8 +616,21 @@ impl Session {
 
     /// Closes the connection with an application code.
     pub fn close(&self, code: u32, reason: &[u8]) {
+        // The first close is the one that counts, as it is for QUIC.
+        let _ = self.closed_why.set(reason.to_vec());
         self.conn.close(VarInt::from_u32(code), reason);
         self.cancel.cancel();
+    }
+
+    /// The reason this device closed the session with ([`Session::close`]);
+    /// `None` if it ended another way.
+    pub(crate) fn closed_why(&self) -> Option<&[u8]> {
+        self.closed_why.get().map(Vec::as_slice)
+    }
+
+    /// When the peer last said it was going to sleep.
+    pub(crate) fn bye_at(&self) -> Option<Instant> {
+        *self.bye.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     /// Hands a control answer to the request waiting for it, if one is.
@@ -952,6 +975,29 @@ async fn on_core(
             }
             _ => tracing::debug!(peer = %peer.short(), "ignored a malformed device.reach"),
         },
+        // Only a build that offers `link.why` knows these two.
+        types::LINK_REPORT if shared.we_offer(link_why::CAPABILITY) => {
+            // The first one counts, whatever it holds: a peer gets one say per session.
+            let first = !session.reported.swap(true, Ordering::Relaxed);
+            match env.body::<LinkReport>() {
+                Ok(report) if first && report.is_valid() => {
+                    // What the other device says never ends the session.
+                    let taken =
+                        store_blocking(shared, move |shared| crate::why::take_report(shared, peer, &report))
+                            .await;
+                    if let Err(error) = taken {
+                        tracing::debug!(peer = %peer.short(), %error, "couldn't take a link.report");
+                    }
+                }
+                _ => tracing::debug!(peer = %peer.short(), first, "ignored a link.report"),
+            }
+        }
+        types::LINK_BYE if shared.we_offer(link_why::CAPABILITY) => {
+            if env.body::<LinkBye>().is_ok_and(|bye| bye.why == link_why::BYE_SLEEP) {
+                *session.bye.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+            }
+            rsp.ok().await?;
+        }
         types::BLE_KEY => match env.body::<BleKey>() {
             Ok(body) => {
                 store_blocking(shared, move |shared| shared.ble_key_from_peer(peer, body)).await?;

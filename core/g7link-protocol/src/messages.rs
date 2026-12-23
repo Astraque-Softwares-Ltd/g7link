@@ -24,6 +24,10 @@ pub mod types {
     pub const DEVICE_RING_STOPPED: &str = "device.ring_stopped";
     /// One way, both directions: how the sender can be reached away from home.
     pub const DEVICE_REACH: &str = "device.reach";
+    /// One way, once per session: what the sender knows of the gap before it.
+    pub const LINK_REPORT: &str = "link.report";
+    /// The sender is about to go away for a reason it knows.
+    pub const LINK_BYE: &str = "link.bye";
     pub const PAIR_REVOKE: &str = "pair.revoke";
     pub const BLE_KEY: &str = "ble.key";
     /// Phone to PC: keep a Bluetooth link with me while I renew this.
@@ -3812,6 +3816,55 @@ impl UpdateHint {
             && self.version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+'));
         (channel_ok && version_ok).then_some(self)
     }
+}
+
+/// Why a paired device was away: `link.report` and `link.bye`.
+pub mod link_why {
+    /// Capability: sends and takes `link.report` and `link.bye`.
+    pub const CAPABILITY: &str = "link.why";
+    pub const MAX_CAUSE_BYTES: usize = 32;
+    /// `link.bye`: the sender is going to sleep.
+    pub const BYE_SLEEP: &str = "sleep";
+}
+
+/// Body of `link.report`: the sender's side of the gap between its last
+/// session with the receiver and this one. All times are Unix seconds on the
+/// sender's clock; the receiver corrects them by `now`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LinkReport {
+    pub now: i64,
+    /// When the sender's last session with the receiver ended; absent if it
+    /// knows of none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down: Option<i64>,
+    /// The sender's cause for the gap, as a code about the sender itself; empty
+    /// if it has none.
+    #[serde(default)]
+    pub cause: String,
+    /// When this run of the sender's app started.
+    #[serde(default)]
+    pub run_started: i64,
+}
+
+impl LinkReport {
+    /// A cause of at most [`link_why::MAX_CAUSE_BYTES`] lowercase ASCII letters
+    /// and underscores (or none), and every time given after 1970. A
+    /// `run_started` left out reads as 0, so it isn't valid.
+    pub fn is_valid(&self) -> bool {
+        self.cause.len() <= link_why::MAX_CAUSE_BYTES
+            && self.cause.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
+            && self.now > 0
+            && self.down.is_none_or(|down| down > 0)
+            && self.run_started > 0
+    }
+}
+
+/// Body of `link.bye`, answered with `ok`: the sender is about to go away.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LinkBye {
+    /// [`link_why::BYE_SLEEP`]; the receiver ignores anything else.
+    #[serde(default)]
+    pub why: String,
 }
 
 /// Body of `link.open`.
@@ -9607,6 +9660,54 @@ mod tests {
     }
 
     #[test]
+    fn link_report_and_bye_validate_and_round_trip() {
+        let report = LinkReport {
+            now: 1_766_500_000,
+            down: Some(1_766_499_000),
+            cause: "own_no_network".into(),
+            run_started: 1_766_400_000,
+        };
+        assert!(report.is_valid());
+        round_trip(types::LINK_REPORT, &report);
+        let quiet = LinkReport { down: None, cause: String::new(), ..report.clone() };
+        assert!(quiet.is_valid(), "no gap known and no cause");
+        round_trip(types::LINK_REPORT, &quiet);
+
+        let cause = |cause: &str| LinkReport { cause: cause.into(), ..report.clone() }.is_valid();
+        assert!(cause(&"a".repeat(link_why::MAX_CAUSE_BYTES)));
+        assert!(!cause(&"a".repeat(link_why::MAX_CAUSE_BYTES + 1)));
+        for bad in ["Own_no_network", "OWN", "own no network", "own-no-network", "own_2", "réseau"] {
+            assert!(!cause(bad), "{bad:?}");
+        }
+        for bad in [0, -1, i64::MIN] {
+            assert!(!LinkReport { now: bad, ..report.clone() }.is_valid(), "now {bad}");
+            assert!(!LinkReport { down: Some(bad), ..report.clone() }.is_valid(), "down {bad}");
+            assert!(!LinkReport { run_started: bad, ..report.clone() }.is_valid(), "run_started {bad}");
+        }
+
+        round_trip(types::LINK_BYE, &LinkBye { why: link_why::BYE_SLEEP.into() });
+    }
+
+    #[test]
+    fn link_report_and_bye_decode_without_their_optional_fields() {
+        #[derive(Serialize)]
+        struct OnlyNow {
+            now: i64,
+        }
+        let env = Envelope::new(types::LINK_REPORT, &OnlyNow { now: 5 }).unwrap();
+        let report: LinkReport = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(report, LinkReport { now: 5, ..Default::default() });
+        assert!(!report.is_valid(), "without the start of its run");
+
+        let env = Envelope::new(types::LINK_BYE, &Empty {}).unwrap();
+        let bye: LinkBye = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(bye, LinkBye::default());
+
+        let env = Envelope::new(types::LINK_REPORT, &Empty {}).unwrap();
+        assert!(env.body::<LinkReport>().is_err(), "`now` is required");
+    }
+
+    #[test]
     fn deck_layout_state_and_press_validate_sanitize_and_round_trip() {
         let layout = DeckLayout::default_layout();
         assert!(layout.is_valid());
@@ -10217,7 +10318,16 @@ mod tests {
                     NotifyAction,
                     ClipSet
                 ),
-                3 => try_decode!(MediaPlayer, MediaState, MediaCommand, PcPower, PcWakeInfo, DeviceReach),
+                3 => try_decode!(
+                    MediaPlayer,
+                    MediaState,
+                    MediaCommand,
+                    PcPower,
+                    PcWakeInfo,
+                    DeviceReach,
+                    LinkReport,
+                    LinkBye
+                ),
                 4 => try_decode!(
                     MirrorStart,
                     MirrorPower,
