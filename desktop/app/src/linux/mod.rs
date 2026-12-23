@@ -26,6 +26,7 @@ pub mod input;
 pub mod jumplist;
 pub mod keymap;
 pub mod launch_feedback;
+pub mod lock_state;
 pub mod media_sessions;
 pub mod mp4;
 pub mod net;
@@ -53,7 +54,14 @@ pub mod wifi;
 pub mod window_capture;
 pub mod wol;
 
-use std::{fs, io::Read, process::Command};
+use std::{
+    fs,
+    io::Read,
+    process::Command,
+    sync::{Arc, Mutex},
+};
+
+use zbus::blocking::Connection;
 
 /// How long a signalled quit may take before the process ends anyway, so
 /// logging out never waits on the app.
@@ -314,21 +322,10 @@ pub(crate) fn parse_system_dark_sources(
     true
 }
 
-/// Whether logind says this session is locked. False where it can't say.
+/// Whether logind says this session is locked, asked now. False where it
+/// can't say.
 pub fn session_locked() -> bool {
-    non_tokio(|| {
-        let locked = || -> zbus::Result<bool> {
-            let conn = zbus::blocking::Connection::system()?;
-            let session = zbus::blocking::Proxy::new(
-                &conn,
-                "org.freedesktop.login1",
-                "/org/freedesktop/login1/session/auto",
-                "org.freedesktop.login1.Session",
-            )?;
-            session.get_property("LockedHint")
-        };
-        locked().unwrap_or(false)
-    })
+    input::lock_state().unwrap_or(false)
 }
 
 /// [`session_locked`], but when logind doesn't answer, what it said last: one
@@ -343,6 +340,98 @@ pub fn still_locked() -> bool {
         }
         None => LAST.load(std::sync::atomic::Ordering::Relaxed),
     }
+}
+
+/// A property of this session, asked of logind now. Without a proxy, which
+/// would keep a copy of the properties and match rules on the kept connection.
+fn session_property<T>(conn: &Connection, name: &str) -> zbus::Result<T>
+where
+    T: TryFrom<zbus::zvariant::OwnedValue, Error = zbus::zvariant::Error>,
+{
+    let reply = conn.call_method(
+        Some("org.freedesktop.login1"),
+        "/org/freedesktop/login1/session/auto",
+        Some("org.freedesktop.DBus.Properties"),
+        "Get",
+        &("org.freedesktop.login1.Session", name),
+    )?;
+    Ok(T::try_from(reply.body().deserialize::<zbus::zvariant::OwnedValue>()?)?)
+}
+
+/// One connection for everyone who asks a bus short questions. The lock is
+/// held to take or swap the connection, never during a call or a handshake.
+struct Kept<C>(Mutex<Option<Arc<C>>>);
+
+static SYSTEM_BUS: Kept<Connection> = Kept::new();
+static SESSION_BUS: Kept<Connection> = Kept::new();
+
+impl<C> Kept<C> {
+    const fn new() -> Self {
+        Self(Mutex::new(None))
+    }
+
+    /// The kept connection when it's `usable`, else a new one, which is kept.
+    /// When several threads open one at once, all but the first are dropped.
+    fn get(&self, usable: impl Fn(&Arc<C>) -> bool, open: impl FnOnce() -> Option<C>) -> Option<Arc<C>> {
+        let kept = || self.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(conn) = kept().as_ref().filter(|conn| usable(conn)) {
+            return Some(conn.clone());
+        }
+        let opened = Arc::new(open()?);
+        let mut slot = kept();
+        if let Some(conn) = slot.as_ref().filter(|conn| usable(conn)) {
+            return Some(conn.clone());
+        }
+        let old = slot.replace(opened.clone());
+        // Closing the old one waits for nobody else.
+        drop(slot);
+        drop(old);
+        Some(opened)
+    }
+}
+
+/// Runs `op` on this process's kept system-bus connection, off any Tokio
+/// context. When the connection died, `op` runs once more on a new one, so it
+/// only asks, never changes anything. `op` may not listen for messages: that
+/// needs a connection of its own.
+pub(crate) fn with_system_bus<T: Send>(op: impl FnMut(&Connection) -> zbus::Result<T> + Send) -> Option<T> {
+    with_kept(&SYSTEM_BUS, Connection::system, op)
+}
+
+/// [`with_system_bus`] for the session bus.
+pub(crate) fn with_session_bus<T: Send>(op: impl FnMut(&Connection) -> zbus::Result<T> + Send) -> Option<T> {
+    with_kept(&SESSION_BUS, Connection::session, op)
+}
+
+fn with_kept<T: Send>(
+    kept: &Kept<Connection>,
+    open: impl Fn() -> zbus::Result<Connection> + Sync,
+    mut op: impl FnMut(&Connection) -> zbus::Result<T> + Send,
+) -> Option<T> {
+    non_tokio(|| {
+        // A connection that stopped for any reason answers every call with that reason, for good.
+        let conn = kept.get(|conn| !conn.is_closed(), || open().ok())?;
+        retry_once(op(&conn), || {
+            // Another caller may have replaced the dead one already.
+            let other = |new: &Arc<Connection>| !Arc::ptr_eq(new, &conn) && !new.is_closed();
+            let fresh = kept.get(other, || open().ok())?;
+            op(&fresh).ok()
+        })
+    })
+}
+
+/// The answer, or what `again` gets when the connection it was asked on is dead.
+fn retry_once<T>(first: zbus::Result<T>, again: impl FnOnce() -> Option<T>) -> Option<T> {
+    match first {
+        Ok(answer) => Some(answer),
+        Err(error) if bus_died(&error) => again(),
+        Err(_) => None,
+    }
+}
+
+/// Whether `error` is about the connection and not an answer that came over it.
+fn bus_died(error: &zbus::Error) -> bool {
+    matches!(error, zbus::Error::InputOutput(_) | zbus::Error::Handshake(_))
 }
 
 /// Runs `f` outside any active Tokio runtime context so `zbus::blocking` calls
@@ -363,16 +452,20 @@ pub(crate) fn non_tokio<T: Send>(f: impl FnOnce() -> T + Send) -> T {
 /// Returns `true` if `bus_name` currently has an active owner on `conn` without
 /// triggering a 25-second D-Bus service activation timeout.
 pub(crate) fn dbus_name_has_owner(conn: &zbus::blocking::Connection, bus_name: &str) -> bool {
-    let Ok(reply) = conn.call_method(
+    name_has_owner(conn, bus_name).unwrap_or(false)
+}
+
+/// [`dbus_name_has_owner`], saying when the bus gave no answer.
+fn name_has_owner(conn: &Connection, bus_name: &str) -> zbus::Result<bool> {
+    conn.call_method(
         Some("org.freedesktop.DBus"),
         "/org/freedesktop/DBus",
         Some("org.freedesktop.DBus"),
         "NameHasOwner",
         &(bus_name,),
-    ) else {
-        return false;
-    };
-    reply.body().deserialize::<bool>().unwrap_or(false)
+    )?
+    .body()
+    .deserialize()
 }
 
 /// Runs a short-lived helper command with `PR_SET_PDEATHSIG(SIGTERM)` and a
@@ -608,7 +701,157 @@ pub fn free_space(path: &std::path::Path) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::{
+        Barrier,
+        atomic::{AtomicUsize, Ordering},
+    };
+
     use super::*;
+
+    /// A private bus from `dbus-daemon`, stopped when dropped.
+    pub(super) struct TestBus {
+        daemon: std::process::Child,
+        address: String,
+    }
+
+    impl TestBus {
+        pub(super) fn start() -> Option<Self> {
+            use std::io::BufRead;
+            let mut daemon = Command::new("dbus-daemon")
+                .args(["--session", "--nofork", "--print-address"])
+                .stdout(std::process::Stdio::piped())
+                .spawn()
+                .ok()?;
+            let mut address = String::new();
+            std::io::BufReader::new(daemon.stdout.take()?).read_line(&mut address).ok()?;
+            Some(Self { daemon, address: address.trim().to_owned() })
+        }
+
+        pub(super) fn connect(&self) -> zbus::blocking::connection::Builder<'static> {
+            zbus::blocking::connection::Builder::address(self.address.as_str()).unwrap()
+        }
+    }
+
+    impl Drop for TestBus {
+        fn drop(&mut self) {
+            let _ = self.daemon.kill();
+            let _ = self.daemon.wait();
+        }
+    }
+
+    fn bus_id(conn: &Connection) -> zbus::Result<String> {
+        conn.call_method(
+            Some("org.freedesktop.DBus"),
+            "/org/freedesktop/DBus",
+            Some("org.freedesktop.DBus"),
+            "GetId",
+            &(),
+        )?
+        .body()
+        .deserialize()
+    }
+
+    #[test]
+    fn only_a_dead_connection_is_worth_a_second_try() {
+        let io = |kind: std::io::ErrorKind| zbus::Error::InputOutput(Arc::new(kind.into()));
+        assert_eq!(retry_once(Ok(1), || panic!("it was answered")), Some(1));
+        assert_eq!(retry_once(Err(io(std::io::ErrorKind::BrokenPipe)), || Some(2)), Some(2));
+        assert_eq!(retry_once::<i32>(Err(io(std::io::ErrorKind::UnexpectedEof)), || None), None);
+        assert_eq!(retry_once(Err(zbus::Error::Handshake("no".into())), || Some(3)), Some(3));
+        assert_eq!(retry_once::<i32>(Err(zbus::Error::InvalidReply), || panic!("it was answered")), None);
+    }
+
+    #[test]
+    fn threads_that_open_at_once_end_up_on_one_connection() {
+        let kept = Kept::new();
+        // A second thread gets there first, while this one is opening.
+        let conn = kept.get(
+            |_| true,
+            || {
+                assert_eq!(kept.get(|_| true, || Some("first")).as_deref(), Some(&"first"));
+                Some("second")
+            },
+        );
+        assert_eq!(conn.as_deref(), Some(&"first"));
+        assert_eq!(kept.get(|_| true, || panic!("one is kept")).as_deref(), Some(&"first"));
+        // The first one dies: both threads want another, one opens it.
+        let dead = conn.unwrap();
+        let other = |new: &Arc<&str>| !Arc::ptr_eq(new, &dead);
+        assert_eq!(kept.get(other, || None), None);
+        assert_eq!(kept.get(other, || Some("third")).as_deref(), Some(&"third"));
+        assert_eq!(kept.get(other, || panic!("already replaced")).as_deref(), Some(&"third"));
+    }
+
+    #[test]
+    fn a_bus_that_dies_under_two_callers_is_opened_again() {
+        let (Some(first), Some(second)) = (TestBus::start(), TestBus::start()) else {
+            eprintln!("skipped: dbus-daemon isn't installed");
+            return;
+        };
+        let kept = Kept::new();
+        let opened = AtomicUsize::new(0);
+        let bus = Mutex::new(Some(first));
+        let open = || {
+            opened.fetch_add(1, Ordering::SeqCst);
+            bus.lock().unwrap().as_ref().ok_or(zbus::Error::Unsupported)?.connect().build()
+        };
+        let first_id = with_kept(&kept, open, bus_id).unwrap();
+        assert_eq!(with_kept(&kept, open, bus_id), Some(first_id.clone()));
+        assert_eq!(opened.load(Ordering::SeqCst), 1, "the connection is kept");
+
+        // Nobody there to answer: no second try, and the connection stays.
+        let hint = with_kept(&kept, open, |conn| session_property::<bool>(conn, "LockedHint"));
+        assert_eq!(hint, None);
+        assert_eq!(opened.load(Ordering::SeqCst), 1);
+
+        // Both callers hold the first bus's connection when it dies.
+        let (holding, died) = (Barrier::new(3), Barrier::new(3));
+        let ids = std::thread::scope(|s| {
+            let ask = || {
+                let mut tries = 0;
+                with_kept(&kept, open, |conn| {
+                    tries += 1;
+                    if tries == 1 {
+                        holding.wait();
+                        died.wait();
+                    }
+                    bus_id(conn)
+                })
+            };
+            let callers = [s.spawn(ask), s.spawn(ask)];
+            holding.wait();
+            drop(bus.lock().unwrap().replace(second));
+            died.wait();
+            callers.map(|caller| caller.join().unwrap())
+        });
+        assert!(ids[0].is_some() && ids[0] == ids[1] && ids[0] != Some(first_id));
+        let after = opened.load(Ordering::SeqCst);
+        assert!((2..=3).contains(&after));
+        assert_eq!(with_kept(&kept, open, bus_id), ids[0]);
+        assert_eq!(opened.load(Ordering::SeqCst), after, "the new connection is kept");
+
+        // No bus at all: no answer, and the next one is found once it's there.
+        drop(bus.lock().unwrap().take());
+        assert_eq!(with_kept(&kept, open, bus_id), None);
+        *bus.lock().unwrap() = TestBus::start();
+        assert!(with_kept(&kept, open, bus_id).is_some());
+    }
+
+    #[test]
+    #[ignore = "asks this machine's logind"]
+    fn the_kept_connection_says_what_a_new_one_does() {
+        let asked_anew = || {
+            let conn = Connection::system().ok()?;
+            let logind = "org.freedesktop.login1";
+            let path = "/org/freedesktop/login1/session/auto";
+            let session =
+                zbus::blocking::Proxy::new(&conn, logind, path, "org.freedesktop.login1.Session").ok()?;
+            session.get_property::<bool>("LockedHint").ok()
+        };
+        for _ in 0..3 {
+            assert_eq!(input::lock_state(), asked_anew());
+        }
+    }
 
     #[test]
     fn animation_factor_reads_kdes_group_only() {

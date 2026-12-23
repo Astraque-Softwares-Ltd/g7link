@@ -2,7 +2,10 @@
 //! Phone as Speaker / Headphones for PC Audio (§3.8 P2): captures the PC's
 //! sound from the default sink's monitor (`pw-record` on PipeWire or
 //! PulseAudio), as 16-bit signed little-endian PCM, and streams it to
-//! connected phones over G7 Link's low-latency audio stream.
+//! connected phones over G7 Link's low-latency audio stream. The thread that
+//! does it is in `worker`.
+
+mod worker;
 
 /// Where the PC's sound goes: only to the phone that asked for it, waiting
 /// while it's away (never to another phone, which may be someone else's), or
@@ -36,15 +39,11 @@ mod imp {
 
     #![allow(unsafe_code)]
 
-    use std::{
-        sync::atomic::{AtomicBool, Ordering},
-        time::Duration,
-    };
+    use std::sync::atomic::{AtomicBool, Ordering};
 
-    use crate::core_host;
+    use super::worker;
 
     static ENABLED: AtomicBool = AtomicBool::new(false);
-    static WORKER_RUNNING: AtomicBool = AtomicBool::new(false);
     /// The phone that last turned "Phone speaker" on. Audio goes only there; when
     /// the PC turned it on, to the first phone that is online.
     static TARGET: std::sync::Mutex<Option<g7link_core::DeviceId>> = std::sync::Mutex::new(None);
@@ -57,6 +56,7 @@ mod imp {
     /// Records which phone asked to be the speaker.
     pub fn set_target(phone: Option<g7link_core::DeviceId>) {
         *TARGET.lock().unwrap_or_else(|e| e.into_inner()) = phone;
+        worker::wake();
     }
 
     /// Returns whether PC-to-phone audio streaming is currently enabled.
@@ -66,10 +66,11 @@ mod imp {
 
     /// Enables or disables PC-to-phone audio loopback streaming.
     pub fn set_enabled(enabled: bool) {
-        let prev = ENABLED.swap(enabled, Ordering::SeqCst);
-        if enabled && !prev && core_host::node().is_some() {
-            ensure_worker();
+        ENABLED.store(enabled, Ordering::SeqCst);
+        if enabled {
+            worker::ensure_running();
         }
+        worker::wake();
     }
 
     /// Converts interleaved stereo `f32` samples (`[-1.0, 1.0]`) into 16-bit
@@ -168,13 +169,13 @@ mod imp {
         }
     }
 
-    struct SpeakerEnhancer {
+    pub(super) struct SpeakerEnhancer {
         low_shelf: Biquad,
         high_shelf: Biquad,
     }
 
     impl SpeakerEnhancer {
-        fn new(sample_rate: u32) -> Self {
+        pub(super) fn new(sample_rate: u32) -> Self {
             let sr = sample_rate as f32;
             Self {
                 low_shelf: Biquad::low_shelf(sr, 155.0, 3.5),
@@ -191,7 +192,7 @@ mod imp {
             (boosted / (1.0 + 0.18 * boosted.abs())).clamp(-1.0, 1.0)
         }
 
-        fn encode_stereo_f32(&mut self, floats: &[f32], channels: usize) -> Vec<u8> {
+        pub(super) fn encode_stereo_f32(&mut self, floats: &[f32], channels: usize) -> Vec<u8> {
             let frames = floats.len() / channels.max(1);
             let mut out = Vec::with_capacity(frames * 4);
             for frame in floats.chunks_exact(channels.max(1)) {
@@ -206,19 +207,6 @@ mod imp {
             }
             out
         }
-    }
-
-    fn ensure_worker() {
-        if WORKER_RUNNING.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
-            return;
-        }
-        std::thread::Builder::new()
-            .name("g7link-pc-audio-loopback".into())
-            .spawn(|| {
-                run_loopback_worker();
-                WORKER_RUNNING.store(false, Ordering::SeqCst);
-            })
-            .ok();
     }
 
     /// Formats a PulseAudio/PipeWire sink name into its monitor source name.
@@ -260,121 +248,6 @@ mod imp {
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
         format_monitor_source_name(default_sink.as_deref())
-    }
-
-    fn run_loopback_worker() {
-        while is_enabled() {
-            if let Err(e) = capture_and_stream_once() {
-                tracing::debug!(error = %e, "PC audio loopback stream cycle ended");
-                for _ in 0..30 {
-                    if !is_enabled() {
-                        break;
-                    }
-                    std::thread::sleep(Duration::from_millis(100));
-                }
-            }
-        }
-    }
-
-    fn capture_and_stream_once() -> Result<(), String> {
-        use std::io::Read;
-        use std::process::{Command, Stdio};
-
-        let node = core_host::node().ok_or_else(|| "core node not running".to_owned())?;
-        let peers: Vec<_> = node
-            .paired_devices()
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|d| matches!(d.link, g7link_core::LinkState::Online { .. }))
-            .map(|d| d.id)
-            .collect();
-        let wanted = *TARGET.lock().unwrap_or_else(|e| e.into_inner());
-        let Some(peer) = super::pick_target(wanted, &peers) else {
-            std::thread::sleep(Duration::from_millis(500));
-            return Ok(());
-        };
-
-        let monitor = resolve_default_monitor_source();
-        let rate: u32 = 48_000;
-        let channels: usize = 2;
-
-        let mut child = Command::new("parec")
-            .args([
-                "--raw",
-                "--format=float32le",
-                "--rate=48000",
-                "--channels=2",
-                "--latency-msec=10",
-                &format!("--device={monitor}"),
-            ])
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .or_else(|_| {
-                let pw_args = pw_record_loopback_args(&monitor);
-                Command::new("pw-record").args(&pw_args).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()
-            })
-            .map_err(|e| format!("failed to spawn parec/pw-record: {e}"))?;
-
-        let Some(mut stdout) = child.stdout.take() else {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err("loopback recorder stdout unavailable".into());
-        };
-
-        let mut enhancer = SpeakerEnhancer::new(rate);
-        let (tx, mut rx) = tokio::sync::mpsc::channel::<(u32, u8, Vec<u8>)>(64);
-        let send_node = node.clone();
-        core_host::spawn(async move {
-            while let Some((r, ch, pcm)) = rx.recv().await {
-                for chunk in pcm.chunks(960) {
-                    if send_node.send_pc_audio_pcm(&peer, r, ch, chunk.to_vec()).await.is_err() {
-                        return;
-                    }
-                }
-            }
-        });
-
-        // 480 stereo f32 frames = 10 ms = 3840 bytes.
-        let frames_per_read = 480usize;
-        let mut raw_buf = vec![0u8; frames_per_read * channels * 4];
-        let mut floats = vec![0.0_f32; frames_per_read * channels];
-        let mut silence_tail_packets: u32 = 0;
-
-        while is_enabled() {
-            if target() != wanted && target().is_some_and(|t| peers.contains(&t)) {
-                break;
-            }
-            if stdout.read_exact(&mut raw_buf).is_err() {
-                break;
-            }
-            for (dst, &chunk) in floats.iter_mut().zip(raw_buf.as_chunks::<4>().0) {
-                *dst = f32::from_le_bytes(chunk);
-            }
-            let has_signal = floats.iter().any(|&s| s.is_finite() && s.abs() > 1e-5);
-            let pcm_bytes = if has_signal {
-                silence_tail_packets = 50;
-                enhancer.encode_stereo_f32(&floats, channels)
-            } else if silence_tail_packets > 0 {
-                silence_tail_packets -= 1;
-                vec![0u8; frames_per_read * 4]
-            } else {
-                Vec::new()
-            };
-
-            if !pcm_bytes.is_empty()
-                && matches!(
-                    tx.try_send((rate, 2, pcm_bytes)),
-                    Err(tokio::sync::mpsc::error::TrySendError::Closed(_))
-                )
-            {
-                break;
-            }
-        }
-
-        let _ = child.kill();
-        let _ = child.wait();
-        Ok(())
     }
 
     #[cfg(test)]

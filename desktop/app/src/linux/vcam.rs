@@ -5,7 +5,10 @@
 use std::{
     fs::{self, OpenOptions},
     io::Write,
-    os::{fd::AsRawFd, unix::fs::OpenOptionsExt},
+    os::{
+        fd::{AsRawFd, FromRawFd, OwnedFd},
+        unix::fs::OpenOptionsExt,
+    },
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{
@@ -31,6 +34,14 @@ const V4L2_FIELD_NONE: u32 = 1;
 const V4L2_COLORSPACE_SMPTE170M: u32 = 1;
 /// `_IOWR('V', 5, struct v4l2_format)` where `sizeof(struct v4l2_format) == 208` (`0xD0`).
 const VIDIOC_S_FMT: libc::c_ulong = 0xC0D0_5605;
+/// `_IOW('V', 90, struct v4l2_event_subscription)`, 32 bytes.
+const VIDIOC_SUBSCRIBE_EVENT: libc::c_ulong = 0x4020_565A;
+/// `_IOR('V', 89, struct v4l2_event)`, 136 bytes.
+const VIDIOC_DQEVENT: libc::c_ulong = 0x8088_5659;
+/// v4l2loopback's `V4L2_EVENT_PRI_CLIENT_USAGE`: a program started or stopped taking pictures.
+const EVENT_CLIENT_USAGE: u32 = 0x0800_0000 + 0x08E0_0001;
+/// Asks for an event right away that says how it is now.
+const V4L2_EVENT_SUB_FL_SEND_INITIAL: u32 = 1;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -55,6 +66,28 @@ struct V4l2Format {
     _pad: u32,
     pix: V4l2PixFormat,
     _rest: [u8; 200 - std::mem::size_of::<V4l2PixFormat>()],
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct V4l2EventSubscription {
+    type_: u32,
+    id: u32,
+    flags: u32,
+    reserved: [u32; 5],
+}
+
+#[repr(C)]
+struct V4l2Event {
+    type_: u32,
+    _pad: u32,
+    /// The union's bytes; the first four are the count here.
+    data: [u8; 64],
+    pending: u32,
+    sequence: u32,
+    timestamp: [i64; 2],
+    id: u32,
+    reserved: [u32; 8],
 }
 
 /// Locates a `v4l2loopback` `/dev/videoN` device node by inspecting `/sys/class/video4linux`.
@@ -271,6 +304,8 @@ pub fn bgrx_to_yuyv(bgrx: &[u8], width: u32, height: u32, yuyv: &mut Vec<u8>) {
 /// Active Linux `v4l2loopback` feeder handle.
 pub struct VirtualCameraHandle {
     stop: Arc<AtomicBool>,
+    /// Ends the worker's wait at once; without it the worker only waits briefly.
+    wake: Option<Arc<OwnedFd>>,
     worker: Option<thread::JoinHandle<()>>,
 }
 
@@ -286,17 +321,24 @@ impl VirtualCameraHandle {
     pub fn start() -> Result<Self, String> {
         let stop = Arc::new(AtomicBool::new(false));
         let stop_worker = stop.clone();
+        let wake = new_wake().map(Arc::new);
+        let wake_worker = wake.clone();
         let worker = thread::Builder::new()
             .name("vcam-v4l2".into())
-            .spawn(move || v4l2_worker_loop(&stop_worker))
+            .spawn(move || v4l2_worker_loop(&stop_worker, wake_worker.as_deref()))
             .map_err(|e| format!("spawn vcam-v4l2 thread: {e}"))?;
-        Ok(Self { stop, worker: Some(worker) })
+        Ok(Self { stop, wake, worker: Some(worker) })
     }
 }
 
 impl Drop for VirtualCameraHandle {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
+        if let Some(wake) = &self.wake {
+            let one = 1u64;
+            // SAFETY: an eventfd takes writes of eight bytes, and `one` is eight bytes that live through the call.
+            unsafe { libc::write(wake.as_raw_fd(), (&raw const one).cast(), 8) };
+        }
         if let Some(worker) = self.worker.take() {
             let _ = worker.join();
         }
@@ -331,14 +373,120 @@ fn configure_v4l2_yuyv(fd: i32, width: u32, height: u32) -> bool {
     unsafe { libc::ioctl(fd, VIDIOC_S_FMT, &raw mut fmt) == 0 }
 }
 
-fn v4l2_worker_loop(stop: &AtomicBool) {
+fn new_wake() -> Option<OwnedFd> {
+    // SAFETY: no pointers; a descriptor that isn't negative is new and ours alone.
+    unsafe {
+        let fd = libc::eventfd(0, libc::EFD_CLOEXEC | libc::EFD_NONBLOCK);
+        (fd >= 0).then(|| OwnedFd::from_raw_fd(fd))
+    }
+}
+
+/// Whether a program is taking pictures from the camera, as the driver last said. Until it says
+/// nobody is, the card is sent as if someone were.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Watched {
+    /// This driver doesn't say, or can't be heard any more.
+    Unsaid,
+    /// The driver will say, and hasn't yet.
+    Unknown,
+    No,
+    Yes,
+}
+
+impl Watched {
+    /// What's known once the driver was asked to say.
+    fn asked(taken: bool) -> Self {
+        if taken { Self::Unknown } else { Self::Unsaid }
+    }
+
+    /// What's known after an event of `type_`; `count` is 0 when nobody watches.
+    fn heard(self, type_: u32, count: u32) -> Self {
+        match (type_, count) {
+            (EVENT_CLIENT_USAGE, 0) => Self::No,
+            (EVENT_CLIENT_USAGE, _) => Self::Yes,
+            _ => self,
+        }
+    }
+
+    /// How long the card stands before it's sent again. Nobody watching, one a second is only there to notice
+    /// a device that went away; a program that starts watching ends the wait.
+    fn send_every(self, can_wake: bool) -> Duration {
+        match self {
+            Self::No if can_wake => Duration::from_secs(1),
+            _ => Duration::from_millis(100),
+        }
+    }
+
+    /// How long until the card is drawn again, for a phone with a new name.
+    fn redraw_every(self) -> Duration {
+        match self {
+            Self::No => Duration::from_secs(30),
+            _ => Duration::from_secs(2),
+        }
+    }
+}
+
+/// Asks the driver to say when programs start and stop watching.
+fn watch_clients(fd: i32) -> Watched {
+    let mut subscription = V4l2EventSubscription {
+        type_: EVENT_CLIENT_USAGE,
+        flags: V4L2_EVENT_SUB_FL_SEND_INITIAL,
+        ..Default::default()
+    };
+    // SAFETY: `fd` is an open V4L2 device and the struct has the size the request number names.
+    Watched::asked(unsafe { libc::ioctl(fd, VIDIOC_SUBSCRIBE_EVENT, &raw mut subscription) } == 0)
+}
+
+/// Waits until the card is due again, someone starts or stops watching, or the app stops the camera.
+fn wait_idle(device: i32, wake: Option<&OwnedFd>, watched: Watched) -> Watched {
+    let none = -1;
+    let mut fds = [
+        libc::pollfd {
+            fd: if watched == Watched::Unsaid { none } else { device },
+            events: libc::POLLPRI,
+            revents: 0,
+        },
+        libc::pollfd { fd: wake.map_or(none, AsRawFd::as_raw_fd), events: libc::POLLIN, revents: 0 },
+    ];
+    let wait = i32::try_from(watched.send_every(wake.is_some()).as_millis()).unwrap_or(100);
+    // SAFETY: `fds` is an array of two that outlives the call; negative descriptors are skipped.
+    if unsafe { libc::poll(fds.as_mut_ptr(), 2, wait) } <= 0 {
+        return watched;
+    }
+    let said = fds[0].revents;
+    if said & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0 {
+        // It would end every wait at once from now on.
+        thread::sleep(Watched::Unsaid.send_every(false));
+        return Watched::Unsaid;
+    }
+    if said & libc::POLLPRI == 0 {
+        return watched;
+    }
+    let mut event = V4l2Event {
+        type_: 0,
+        _pad: 0,
+        data: [0; 64],
+        pending: 0,
+        sequence: 0,
+        timestamp: [0; 2],
+        id: 0,
+        reserved: [0; 8],
+    };
+    // SAFETY: an event is waiting, so this returns at once; the struct has the size the request number names.
+    if unsafe { libc::ioctl(device, VIDIOC_DQEVENT, &raw mut event) } != 0 {
+        thread::sleep(Watched::Unsaid.send_every(false));
+        return Watched::Unsaid;
+    }
+    let [a, b, c, d, ..] = event.data;
+    watched.heard(event.type_, u32::from_ne_bytes([a, b, c, d]))
+}
+
+fn v4l2_worker_loop(stop: &AtomicBool, wake: Option<&OwnedFd>) {
     const OUT_W: u32 = 1280;
     const OUT_H: u32 = 720;
     // While the phone isn't streaming, the "Start the webcam" card is drawn
-    // once, redrawn now and then for a new phone name, and sent a few times a
-    // second: drawing it 30 times a second kept a core busy with nobody watching.
-    const IDLE_FRAME_EVERY: Duration = Duration::from_millis(100);
-    const IDLE_REDRAW_EVERY: Duration = Duration::from_secs(2);
+    // once, redrawn now and then for a new phone name, and sent again only as
+    // often as someone could notice (`Watched`).
 
     let mut mapping: Option<SharedFrameMapping> = None;
     let mut v4l2_file: Option<fs::File> = None;
@@ -347,6 +495,7 @@ fn v4l2_worker_loop(stop: &AtomicBool) {
     let mut yuyv = Vec::new();
     let mut last_ts: Option<(bool, u64)> = None;
     let mut idle_drawn_at: Option<std::time::Instant> = None;
+    let mut watched = Watched::Unsaid;
 
     while !stop.load(Ordering::Acquire) {
         if mapping.is_none() {
@@ -359,6 +508,7 @@ fn v4l2_worker_loop(stop: &AtomicBool) {
             && let Some(dev_path) = find_v4l2loopback_device()
             && let Ok(file) = OpenOptions::new().read(true).write(true).open(&dev_path)
         {
+            watched = watch_clients(file.as_raw_fd());
             v4l2_file = Some(file);
             configured_dims = None;
             last_ts = None;
@@ -385,14 +535,14 @@ fn v4l2_worker_loop(stop: &AtomicBool) {
         if last_ts == Some((false, 0))
             && configured_dims == Some((OUT_W, OUT_H))
             && map.live_timestamp().is_none()
-            && idle_drawn_at.is_some_and(|at| at.elapsed() < IDLE_REDRAW_EVERY)
+            && idle_drawn_at.is_some_and(|at| at.elapsed() < watched.redraw_every())
         {
             if dev.write_all(&yuyv).is_err() {
                 v4l2_file = None;
                 configured_dims = None;
                 thread::sleep(Duration::from_millis(50));
             } else {
-                thread::sleep(IDLE_FRAME_EVERY);
+                watched = wait_idle(dev.as_raw_fd(), wake, watched);
             }
             continue;
         }
@@ -416,7 +566,7 @@ fn v4l2_worker_loop(stop: &AtomicBool) {
             configured_dims = None;
             thread::sleep(Duration::from_millis(50));
         } else if !state.0 {
-            thread::sleep(IDLE_FRAME_EVERY);
+            watched = wait_idle(dev.as_raw_fd(), wake, watched);
         }
     }
 }
@@ -428,6 +578,66 @@ mod tests {
     #[test]
     fn v4l2_format_struct_has_kernel_abi_size() {
         assert_eq!(std::mem::size_of::<V4l2Format>(), 208);
+    }
+
+    #[test]
+    fn v4l2_event_structs_have_the_size_their_requests_name() {
+        let named = |request: libc::c_ulong| ((request >> 16) & 0x3FFF) as usize;
+        assert_eq!(std::mem::size_of::<V4l2EventSubscription>(), named(VIDIOC_SUBSCRIBE_EVENT));
+        assert_eq!(std::mem::size_of::<V4l2Event>(), named(VIDIOC_DQEVENT));
+        assert_eq!(std::mem::offset_of!(V4l2Event, data), 8);
+    }
+
+    #[test]
+    fn the_card_is_only_sent_slowly_when_the_driver_says_nobody_watches() {
+        let usual = Duration::from_millis(100);
+        for watched in [Watched::Unsaid, Watched::Unknown, Watched::Yes] {
+            assert_eq!(watched.send_every(true), usual, "{watched:?}");
+            assert_eq!(watched.redraw_every(), Watched::Yes.redraw_every(), "{watched:?}");
+        }
+        assert_eq!(Watched::No.send_every(true), Duration::from_secs(1));
+        // Nothing could end the wait when the app closes.
+        assert_eq!(Watched::No.send_every(false), usual);
+    }
+
+    #[test]
+    fn nobody_watches_only_once_the_driver_says_so() {
+        assert_eq!(Watched::asked(false), Watched::Unsaid);
+        let asked = Watched::asked(true);
+        assert_eq!(asked, Watched::Unknown);
+
+        // The first event, sent at once or when a program starts or stops watching.
+        assert_eq!(asked.heard(EVENT_CLIENT_USAGE, 0), Watched::No);
+        assert_eq!(asked.heard(EVENT_CLIENT_USAGE, 1), Watched::Yes);
+        // Later ones, and events about something else.
+        assert_eq!(Watched::No.heard(EVENT_CLIENT_USAGE, 2), Watched::Yes);
+        assert_eq!(Watched::Yes.heard(EVENT_CLIENT_USAGE, 0), Watched::No);
+        for watched in [Watched::Unknown, Watched::No, Watched::Yes] {
+            assert_eq!(watched.heard(EVENT_CLIENT_USAGE + 1, 0), watched);
+        }
+    }
+
+    #[test]
+    fn stopping_the_camera_ends_the_wait() {
+        let wake = new_wake().expect("an eventfd");
+        // A pipe stands in for the device: it never has anything urgent to say.
+        let (device, _other_end) = std::io::pipe().unwrap();
+        let one = 1u64;
+        // SAFETY: as in `drop`.
+        unsafe { libc::write(wake.as_raw_fd(), (&raw const one).cast(), 8) };
+        let started = std::time::Instant::now();
+        assert_eq!(wait_idle(device.as_raw_fd(), Some(&wake), Watched::No), Watched::No);
+        assert!(started.elapsed() < Duration::from_millis(500));
+    }
+
+    #[test]
+    fn a_device_that_went_away_does_not_spin() {
+        let (device, other_end) = std::io::pipe().unwrap();
+        drop(other_end);
+        let started = std::time::Instant::now();
+        // Listened to before it has said anything: its first event says whether anyone watches.
+        assert_eq!(wait_idle(device.as_raw_fd(), None, Watched::Unknown), Watched::Unsaid);
+        assert!(started.elapsed() >= Duration::from_millis(90));
     }
 
     #[test]

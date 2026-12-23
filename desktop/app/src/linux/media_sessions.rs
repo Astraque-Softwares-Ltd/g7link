@@ -772,15 +772,11 @@ fn spawn_dbus_signal_watchers(wake_tx: mpsc::Sender<()>) {
                 std::thread::sleep(Duration::from_secs(5));
                 continue;
             };
-            let Ok(rule) = zbus::MatchRule::builder()
-                .msg_type(zbus::message::Type::Signal)
-                .interface("org.freedesktop.DBus")
-                .and_then(|b| b.member("NameOwnerChanged"))
-                .map(|b| b.build())
-            else {
-                return;
-            };
-            let Ok(iter) = zbus::blocking::MessageIterator::for_match_rule(rule, &conn, None) else {
+            // If the bus refuses the rule for players' names, every name comes and is sorted out below.
+            let Some(iter) = [true, false].into_iter().find_map(|players_only| {
+                let rule = owner_rule(players_only).ok()?;
+                zbus::blocking::MessageIterator::for_match_rule(rule, &conn, None).ok()
+            }) else {
                 std::thread::sleep(Duration::from_secs(5));
                 continue;
             };
@@ -798,6 +794,16 @@ fn spawn_dbus_signal_watchers(wake_tx: mpsc::Sender<()>) {
             std::thread::sleep(Duration::from_secs(2));
         }
     });
+}
+
+/// Names that come and go on the session bus: players' only, or everyone's.
+fn owner_rule(players_only: bool) -> zbus::Result<zbus::MatchRule<'static>> {
+    let rule = zbus::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .interface("org.freedesktop.DBus")?
+        .member("NameOwnerChanged")?;
+    let rule = if players_only { rule.arg0ns("org.mpris.MediaPlayer2")? } else { rule };
+    Ok(rule.build())
 }
 
 /// Compares two snapshots of players while ignoring normal playback progress
@@ -1847,6 +1853,23 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use super::*;
+
+    #[test]
+    fn only_players_names_wake_the_owner_watch() {
+        let changed = |name: &str| {
+            zbus::Message::signal("/org/freedesktop/DBus", "org.freedesktop.DBus", "NameOwnerChanged")
+                .unwrap()
+                .build(&(name, "", ":1.7"))
+                .unwrap()
+        };
+        let players = owner_rule(true).unwrap();
+        assert!(players.to_string().contains("arg0namespace='org.mpris.MediaPlayer2'"));
+        assert!(players.matches(&changed("org.mpris.MediaPlayer2.spotify")).unwrap());
+        assert!(players.matches(&changed("org.mpris.MediaPlayer2.firefox.instance_1_23")).unwrap());
+        assert!(!players.matches(&changed("org.mpris.MediaPlayer2Other")).unwrap());
+        assert!(!players.matches(&changed(":1.7")).unwrap());
+        assert!(owner_rule(false).unwrap().matches(&changed(":1.7")).unwrap());
+    }
 
     fn sample_player(id: &str, playing: bool, position: Option<u64>) -> LocalPlayer {
         LocalPlayer {

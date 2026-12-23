@@ -1322,17 +1322,7 @@ pub const LOCKED: &str = "this PC is locked";
 /// Whether this session is locked, asked of logind now; `None` when it
 /// didn't say. A phone's reply into a session takes that as locked.
 pub(crate) fn lock_state() -> Option<bool> {
-    super::non_tokio(|| {
-        let conn = zbus::blocking::Connection::system().ok()?;
-        let session = zbus::blocking::Proxy::new(
-            &conn,
-            "org.freedesktop.login1",
-            "/org/freedesktop/login1/session/auto",
-            "org.freedesktop.login1.Session",
-        )
-        .ok()?;
-        session.get_property::<bool>("LockedHint").ok()
-    })
+    super::with_system_bus(|conn| super::session_property(conn, "LockedHint"))
 }
 
 /// A key a phone's reply into a session presses (`agents::reply`): the
@@ -1894,6 +1884,56 @@ pub(crate) fn parse_idle_output_ms(raw: &str, is_seconds: bool) -> Option<u64> {
     None
 }
 
+/// Idle milliseconds from the desktop's idle monitor, if it has one.
+fn bus_idle_ms(conn: &zbus::blocking::Connection) -> zbus::Result<Option<u64>> {
+    // GNOME Mutter IdleMonitor returns u64 milliseconds.
+    if super::name_has_owner(conn, "org.gnome.Mutter.IdleMonitor")? {
+        match conn.call_method(
+            Some("org.gnome.Mutter.IdleMonitor"),
+            "/org/gnome/Mutter/IdleMonitor/Core",
+            Some("org.gnome.Mutter.IdleMonitor"),
+            "GetIdletime",
+            &(),
+        ) {
+            Ok(reply) => {
+                let body = reply.body();
+                if let Ok(ms) =
+                    body.deserialize::<u64>().or_else(|_| body.deserialize::<(u64,)>().map(|(v,)| v))
+                {
+                    return Ok(Some(ms));
+                }
+            }
+            Err(error) if super::bus_died(&error) => return Err(error),
+            Err(_) => {}
+        }
+    }
+
+    // Freedesktop ScreenSaver (`GetSessionIdleTime` returns u32).
+    if super::name_has_owner(conn, "org.freedesktop.ScreenSaver")? {
+        for path in ["/org/freedesktop/ScreenSaver", "/ScreenSaver"] {
+            match conn.call_method(
+                Some("org.freedesktop.ScreenSaver"),
+                path,
+                Some("org.freedesktop.ScreenSaver"),
+                "GetSessionIdleTime",
+                &(),
+            ) {
+                Ok(reply) => {
+                    let body = reply.body();
+                    if let Ok(val) =
+                        body.deserialize::<u32>().or_else(|_| body.deserialize::<(u32,)>().map(|(v,)| v))
+                    {
+                        return Ok(Some(u64::from(val)));
+                    }
+                }
+                Err(error) if super::bus_died(&error) => return Err(error),
+                Err(_) => {}
+            }
+        }
+    }
+    Ok(None)
+}
+
 fn query_idle_ms() -> Option<u64> {
     if !has_display_env() {
         return None;
@@ -1910,47 +1950,8 @@ fn query_idle_ms() -> Option<u64> {
         return Some(ms);
     }
 
-    // 2. Query D-Bus idle monitors in-process via `zbus::blocking::Connection::session()`.
-    if let Some(ms) = super::non_tokio(|| {
-        let conn = zbus::blocking::Connection::session().ok()?;
-        // GNOME Mutter IdleMonitor returns u64 milliseconds.
-        if super::dbus_name_has_owner(&conn, "org.gnome.Mutter.IdleMonitor")
-            && let Ok(reply) = conn.call_method(
-                Some("org.gnome.Mutter.IdleMonitor"),
-                "/org/gnome/Mutter/IdleMonitor/Core",
-                Some("org.gnome.Mutter.IdleMonitor"),
-                "GetIdletime",
-                &(),
-            )
-        {
-            let body = reply.body();
-            if let Ok(ms) = body.deserialize::<u64>().or_else(|_| body.deserialize::<(u64,)>().map(|(v,)| v))
-            {
-                return Some(ms);
-            }
-        }
-
-        // Freedesktop ScreenSaver (`GetSessionIdleTime` returns u32).
-        if super::dbus_name_has_owner(&conn, "org.freedesktop.ScreenSaver") {
-            for path in ["/org/freedesktop/ScreenSaver", "/ScreenSaver"] {
-                if let Ok(reply) = conn.call_method(
-                    Some("org.freedesktop.ScreenSaver"),
-                    path,
-                    Some("org.freedesktop.ScreenSaver"),
-                    "GetSessionIdleTime",
-                    &(),
-                ) {
-                    let body = reply.body();
-                    if let Ok(val) =
-                        body.deserialize::<u32>().or_else(|_| body.deserialize::<(u32,)>().map(|(v,)| v))
-                    {
-                        return Some(u64::from(val));
-                    }
-                }
-            }
-        }
-        None
-    }) {
+    // 2. Query D-Bus idle monitors in-process, on the kept session-bus connection.
+    if let Some(ms) = super::with_session_bus(bus_idle_ms).flatten() {
         return Some(ms);
     }
 

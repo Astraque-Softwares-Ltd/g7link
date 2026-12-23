@@ -79,8 +79,10 @@ fn watch_netlink_loop(fd: i32, wake_fd: i32, stop_flag: &AtomicBool, on_change: 
             libc::pollfd { fd: wake_fd, events: libc::POLLIN, revents: 0 },
         ];
         let nfds: libc::nfds_t = if wake_fd >= 0 { 2 } else { 1 };
+        // `stop` writes the eventfd and nobody empties it. Without one, look at the flag every second.
+        let timeout = if wake_fd >= 0 { -1 } else { 1000 };
         // SAFETY: `pfds` is a valid stack array of `nfds` pollfd structs.
-        let rc = unsafe { libc::poll(pfds.as_mut_ptr(), nfds, 1000) };
+        let rc = unsafe { libc::poll(pfds.as_mut_ptr(), nfds, timeout) };
         if stop_flag.load(Ordering::Relaxed) || (wake_fd >= 0 && (pfds[1].revents & libc::POLLIN) != 0) {
             break;
         }

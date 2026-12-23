@@ -608,6 +608,14 @@ void linux_tray_setup(
     const QString pauseStr = QString::fromUtf8(pause_notifications_label.data(), static_cast<qsizetype>(pause_notifications_label.size()));
     const QString quitStr = QString::fromUtf8(quit_label.data(), static_cast<qsizetype>(quit_label.size()));
 
+    {
+        // Here and not in the queued part below, which could run after linux_tray_teardown and take the
+        // "__stop" that ends the caller's wait. The caller only starts waiting once this returns.
+        auto &st = linuxTray();
+        std::lock_guard<std::mutex> lock(st.mutex);
+        st.actions.clear();
+    }
+
     runOnQtMainThread([=]() {
         if (!qobject_cast<QApplication *>(QCoreApplication::instance()))
             return;
@@ -618,10 +626,6 @@ void linux_tray_setup(
         }
         if (st.menu) {
             delete st.menu.data();
-        }
-        {
-            std::lock_guard<std::mutex> lock(st.mutex);
-            st.actions.clear();
         }
 
         // Menu order matches src/linux/tray.rs:
@@ -714,8 +718,9 @@ void linux_tray_set_find_phone_enabled(bool enabled)
 
 void linux_tray_teardown()
 {
-    auto &st = linuxTray();
-    st.cv.notify_all();
+    // Queued like a menu choice: linux_tray_wait_action waits without a timeout, and a bare notify
+    // is lost when it comes just before the wait. The caller has set its stop flag by now.
+    pushTrayAction("__stop");
     runOnQtMainThread([]() {
         auto &s = linuxTray();
         if (s.icon) {

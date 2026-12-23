@@ -21,7 +21,10 @@ use g7link_core::{DeviceId, Error, NodeEvent, Notification};
 use crate::{
     core_host, icons,
     state::{AppRule, Changes},
-    sys::toast::{self, Toast, ToastEvent},
+    sys::{
+        lock_state::{self, LockState},
+        toast::{self, Toast, ToastEvent},
+    },
 };
 
 /// Local toast action ID for copying a detected one-time code.
@@ -41,8 +44,10 @@ static PAUSED: AtomicBool = AtomicBool::new(false);
 /// No pop-ups while this PC is locked.
 static QUIET_WHEN_LOCKED: AtomicBool = AtomicBool::new(false);
 static HOLD_WHEN_LOCKED: AtomicBool = AtomicBool::new(false);
-/// How often the lock is looked at, for the phone to stop within moments of it.
-const LOCK_LOOK_EVERY: std::time::Duration = std::time::Duration::from_secs(2);
+/// Wakes the lock watch when [`HOLD_WHEN_LOCKED`] is set.
+static HOLD_CHANGED: tokio::sync::Notify = tokio::sync::Notify::const_new();
+/// How often the lock is asked for all the same, in case a signal was lost.
+const LOCK_SAFETY_EVERY: Duration = Duration::from_secs(30);
 
 /// Keys that have a toast, per device, so a snapshot can remove the toasts
 /// of notifications that went away meanwhile.
@@ -91,6 +96,7 @@ pub fn set_paused(on: bool) {
 
 pub fn set_hold_when_locked(on: bool) {
     HOLD_WHEN_LOCKED.store(on, Ordering::Relaxed);
+    HOLD_CHANGED.notify_one();
 }
 
 /// What a look at the lock changes: `Some` when phones need telling.
@@ -99,18 +105,50 @@ fn hold_change(holding: bool, wanted: bool, locked: impl FnOnce() -> bool) -> Op
     (hold != holding).then_some(hold)
 }
 
+/// Whether the PC counts as locked for holding notifications: what logind last
+/// said, or `ask` when nobody knows.
+fn locked_now(state: LockState, ask: impl FnOnce() -> bool) -> bool {
+    match state {
+        LockState::Locked => true,
+        LockState::Unlocked => false,
+        LockState::Unknown => ask(),
+    }
+}
+
 /// Keeps phones' notifications off this PC while it's locked, if the user asked.
 pub fn start_lock_watch() {
     core_host::spawn(async {
         let Some(node) = core_host::wait_for_node().await else { return };
         let mut holding = false;
-        let mut look = tokio::time::interval(LOCK_LOOK_EVERY);
+        let mut lock = None;
         loop {
-            look.tick().await;
             let wanted = HOLD_WHEN_LOCKED.load(Ordering::Relaxed);
-            if let Some(hold) = hold_change(holding, wanted, crate::sys::session_locked) {
+            if !wanted && !holding {
+                // Nothing to look at until the setting is on. A change since the load above has left a
+                // permit, so this returns at once.
+                HOLD_CHANGED.notified().await;
+                continue;
+            }
+            let lock = lock.get_or_insert_with(lock_state::watch);
+            let state = *lock.borrow_and_update();
+            // Asking logind blocks.
+            let locked = wanted
+                && tokio::task::spawn_blocking(move || locked_now(state, crate::sys::session_locked))
+                    .await
+                    .unwrap_or(false);
+            if let Some(hold) = hold_change(holding, wanted, || locked) {
                 node.hold_notifications(hold).await;
                 holding = hold;
+            }
+            if !wanted {
+                continue;
+            }
+            tokio::select! {
+                Ok(()) = lock.changed() => {}
+                () = HOLD_CHANGED.notified() => {}
+                () = tokio::time::sleep(LOCK_SAFETY_EVERY) => {
+                    let _ = tokio::task::spawn_blocking(lock_state::read_now).await;
+                }
             }
         }
     });
@@ -1205,6 +1243,14 @@ mod tests {
             live: None,
             conversation: None,
         }
+    }
+
+    #[test]
+    fn logind_is_asked_only_when_its_signals_dont_say() {
+        assert!(locked_now(LockState::Locked, || panic!("already known")));
+        assert!(!locked_now(LockState::Unlocked, || panic!("already known")));
+        assert!(locked_now(LockState::Unknown, || true));
+        assert!(!locked_now(LockState::Unknown, || false));
     }
 
     #[test]
