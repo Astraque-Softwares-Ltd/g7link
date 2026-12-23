@@ -165,8 +165,11 @@ class LoopbackAdbTest {
 
     @Test
     fun `a port nobody listens on has no listener`() {
-        val port = serving {}.use { it.localPort }
-        assertNull(LoopbackAdb.what(port))
+        // Bound but not listening: the port is refused and nothing else can take it meanwhile.
+        Socket().use {
+            it.bind(InetSocketAddress(LoopbackAdb.HOST, 0))
+            assertNull(LoopbackAdb.what(it.localPort))
+        }
     }
 
     @Test
