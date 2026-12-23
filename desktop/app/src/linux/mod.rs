@@ -468,19 +468,11 @@ fn name_has_owner(conn: &Connection, bus_name: &str) -> zbus::Result<bool> {
     .deserialize()
 }
 
-/// Runs a short-lived helper command with `PR_SET_PDEATHSIG(SIGTERM)` and a
-/// strict wall-clock timeout, killing and reaping the child if it does not
-/// finish within `timeout`.
-pub(crate) fn run_cmd_timeout(
-    bin: &str,
-    args: &[&str],
-    timeout: std::time::Duration,
-) -> Option<std::process::Output> {
+/// Has the program `cmd` starts stop when the thread that starts it ends, and
+/// so with G7 Link, however it ends.
+pub(crate) fn ends_with_app(cmd: &mut Command) {
     use std::os::unix::process::CommandExt;
-    use std::process::Stdio;
 
-    let mut cmd = Command::new(bin);
-    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     // SAFETY: `prctl(PR_SET_PDEATHSIG, SIGTERM)` is async-signal-safe.
     unsafe {
         cmd.pre_exec(|| {
@@ -488,6 +480,21 @@ pub(crate) fn run_cmd_timeout(
             Ok(())
         });
     }
+}
+
+/// Runs a short-lived helper command that [`ends_with_app`], with a
+/// strict wall-clock timeout, killing and reaping the child if it does not
+/// finish within `timeout`.
+pub(crate) fn run_cmd_timeout(
+    bin: &str,
+    args: &[&str],
+    timeout: std::time::Duration,
+) -> Option<std::process::Output> {
+    use std::process::Stdio;
+
+    let mut cmd = Command::new(bin);
+    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    ends_with_app(&mut cmd);
     let mut child = cmd.spawn().ok()?;
     let mut stdout_pipe = child.stdout.take();
     let mut stderr_pipe = child.stderr.take();

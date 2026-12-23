@@ -375,17 +375,9 @@ pub fn watch(changed: fn()) {
 }
 
 fn watch_thread(changed: fn()) {
-    use std::os::unix::process::CommandExt;
-
     let mut cmd = Command::new("pactl");
     cmd.arg("subscribe").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
-    // SAFETY: `prctl(PR_SET_PDEATHSIG, SIGTERM)` is async-signal-safe.
-    unsafe {
-        cmd.pre_exec(|| {
-            let _ = libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM);
-            Ok(())
-        });
-    }
+    super::ends_with_app(&mut cmd);
     let Ok(mut child) = cmd.spawn() else {
         return;
     };

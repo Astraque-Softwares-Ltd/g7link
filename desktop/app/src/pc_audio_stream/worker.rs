@@ -10,7 +10,6 @@
 
 use std::{
     io::Read,
-    os::unix::process::CommandExt,
     process::{Child, ChildStdout, Command, Stdio},
     sync::{
         Arc, Condvar, Mutex,
@@ -244,13 +243,7 @@ fn spawn_recorder(monitor: &str) -> Result<(&'static str, Child), String> {
         let mut command = Command::new(program);
         command.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
         // While nothing plays it writes nothing, so it wouldn't notice that G7 Link is gone.
-        // SAFETY: `prctl(PR_SET_PDEATHSIG, SIGTERM)` is async-signal-safe.
-        unsafe {
-            command.pre_exec(|| {
-                let _ = libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM);
-                Ok(())
-            });
-        }
+        crate::sys::ends_with_app(&mut command);
         command.spawn().map(|child| (program, child))
     };
     spawn("parec", parec_loopback_args(monitor))
