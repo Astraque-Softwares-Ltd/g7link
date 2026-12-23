@@ -463,6 +463,10 @@ fn main() {
 fn build_linux_video_codec() {
     println!("cargo::rerun-if-changed=cpp/linux_video_codec.h");
     println!("cargo::rerun-if-changed=cpp/linux_video_codec.cpp");
+    println!("cargo::rerun-if-changed=cpp/linux_video_ffmpeg.h");
+    println!("cargo::rerun-if-changed=cpp/linux_video_encoder.h");
+    println!("cargo::rerun-if-changed=cpp/linux_video_decoder.h");
+    println!("cargo::rerun-if-changed=cpp/linux_video_aac.h");
     println!("cargo::rerun-if-changed=cpp/linux_video_builtin.h");
     println!("cargo::rerun-if-changed=cpp/linux_video_dispatch.cpp");
     let libraries =
