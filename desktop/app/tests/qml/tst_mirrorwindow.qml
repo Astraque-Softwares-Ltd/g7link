@@ -224,6 +224,9 @@ Item {
             tryVerify(() => win.sized)
             const using = findChild(win.contentItem, "agentUsing")
             compare(using.text, "Claude is using it")
+            // The picture takes clicks once the window has laid it out.
+            tryCompare(video, "width", win.width)
+            tryCompare(video, "height", win.height - win.barHeight)
             mouseClick(video)
             compare(Mirror.last("setYours")[2], true)
             compare(Mirror.count("touch") + Mirror.count("requestControl"), 0, "that click is only for taking over")
@@ -231,6 +234,8 @@ Item {
             compare(using.text, "You're using it")
             mouseClick(video)
             compare(Mirror.count("touch"), 2)
+            // "Give it back" just appeared: it is beside Stop once the bar is laid out.
+            waitForPolish(win)
             mouseClick(findChild(win.contentItem, "agentGiveBack"))
             compare(Mirror.last("setYours")[2], false)
             win.close()

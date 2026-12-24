@@ -52,7 +52,7 @@ Item {
         function tool(cls, object, status, more) {
             return createTemporaryObject(toolLine, root, {
                 width: 600, key: "i:t1", depth: 0, label: JSON.stringify({ class: cls, object: object, more: more || 0 }),
-                status: status, hasDetail: true, hasOutput: false, isOpen: false, adds: 4, dels: 2, ms: 38000
+                styled: "", status: status, hasDetail: true, hasOutput: false, isOpen: false, adds: 4, dels: 2, ms: 38000
             })
         }
 
@@ -139,7 +139,7 @@ Item {
                 key: "b:m1:0", itemId: "m1", depth: 0,
                 styled: "See <a href=\"0\">the checklist</a> and &lt;b&gt;", blockKind: "paragraph",
                 level: 0, quote: 0, marker: "", markerNumber: 0, last: true, phase: "final",
-                streaming: false, whenMs: 0, truncated: true
+                streaming: false, whenMs: 0, truncated: true, planPart: "", turn: 1, actFork: ""
             })
             const text = findChild(block, "text")
             verify(text)
@@ -155,7 +155,7 @@ Item {
         function test_code_keeps_its_cells_and_copies_its_source() {
             tryCompare(mono, "status", FontLoader.Ready)
             const code = createTemporaryObject(codeRow, root, {
-                key: "b:m1:1", depth: 0, quote: 0, lang: "sh", wrapped: false, lines: 1,
+                key: "b:m1:1", depth: 0, quote: 0, lang: "sh", wrapped: false, lines: 1, planPart: "",
                 styled: "pnpm&nbsp;exec&nbsp;tsc&nbsp;--noEmit"
             })
             const source = findChild(code, "source")

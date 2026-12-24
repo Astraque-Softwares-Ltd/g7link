@@ -49,6 +49,7 @@ Item {
             panel = createTemporaryObject(panelComponent, root)
             verify(panel)
             show()
+            waitForPolish(root.Window.window)
         }
 
         function cleanup() {
@@ -82,6 +83,8 @@ Item {
             compare(Mirror.count("touch"), 2)
             compare(Mirror.last("text")[2], "a")
             compare(Mirror.last("press")[2], "backspace")
+            // It just appeared: it is beside Stop once the bar is laid out.
+            waitForPolish(root.Window.window)
             mouseClick(findChild(panel, "agentGiveBack"))
             compare(Mirror.last("setYours")[2], false)
         }
@@ -130,6 +133,7 @@ Item {
             note.room = 160
             verify(note.width <= 160 && text.truncated, "a narrow window cuts the words, not the buttons")
             showAsked.target = note
+            waitForPolish(root.Window.window)
             mouseClick(findChild(note, "agentPhoneShow"))
             compare(showAsked.count, 1)
             mouseClick(findChild(note, "agentPhoneStop"))
