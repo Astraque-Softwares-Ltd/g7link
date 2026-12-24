@@ -1,35 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.g7link.android.ui.agents
 
-import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,21 +32,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,23 +50,12 @@ import app.g7link.android.ui.agents.voice.AgentVoice
 import app.g7link.android.ui.agents.voice.AgentVoiceStrip
 import app.g7link.android.ui.agents.voice.rememberAgentDictation
 import app.g7link.android.ui.agents.voice.rememberTapToTalk
-import app.g7link.android.ui.theme.G7IconButton
 import app.g7link.android.ui.theme.G7Icons
-import app.g7link.android.ui.theme.LocalAppFonts
-import app.g7link.android.ui.theme.g7Collapse
-import app.g7link.android.ui.theme.g7Expand
-import app.g7link.android.ui.theme.g7Tints
-import app.g7link.android.ui.theme.mono
-import app.g7link.core.AgentAskKind
 import app.g7link.core.AgentCheckpointWhy
 import app.g7link.core.AgentLink
-import app.g7link.core.AgentPlanStatus
-import app.g7link.core.AgentPlanStep
 import app.g7link.core.AgentRow
 import app.g7link.core.AgentRowKind
-import app.g7link.core.AgentThread
 import app.g7link.core.AgentThreadState
-import java.util.Date
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -103,9 +65,6 @@ private enum class ThreadLoad { LOADING, READY, NOT_ALLOWED, UNAVAILABLE, UNREAC
 
 /** The rows the user opened, kept across a rotation. */
 private val OPEN_KEYS = listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })
-
-/** Diff rows the request sheet shows; a longer change is reviewed full-screen. */
-private const val SHEET_DIFF_ROWS = 60
 
 /** Pages read back at most to reach a search hit's message. */
 private const val JUMP_PAGES = 10
@@ -1670,429 +1629,4 @@ private fun firstSeqShown(listState: LazyListState, rows: List<AgentRow>, earlie
         is RowUnit.Plan -> unit.head.seq
     }
     return seq.takeIf { it > 0uL }
-}
-
-/** "Draft from Kilele" over the reply box (board 08b): the words came with the thread from the PC. */
-@Composable
-private fun DraftFromLine(pcName: String) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(start = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(G7Icons.monitor, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
-        Text(stringResource(R.string.agents_handoff_draft_from, pcName), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-    }
-}
-
-/**
- * The header: Back, the title (one line), its state in words with the
- * agent and folder under it, the drawer of threads, and More (Share). Stop is
- * in the reply box.
- */
-@Composable
-private fun ThreadHeader(
-    thread: AgentThread?,
-    status: ThreadStatus?,
-    agentName: String,
-    openOn: String?,
-    onBack: () -> Unit,
-    canShare: Boolean,
-    onShare: () -> Unit,
-    onDetails: () -> Unit,
-    drawer: AgentsDrawerControl,
-    /** "Continue on <PC>" (contract §V8.5): the PC's name, or null while it can't be offered. */
-    continueOn: String? = null,
-    onContinue: () -> Unit = {},
-    /** Scripts (phase 6 §X5.2): shown once the folder has any or the thread has runs. */
-    onScripts: (() -> Unit)? = null,
-) {
-    val scheme = MaterialTheme.colorScheme
-    var menu by remember { mutableStateOf(false) }
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            G7IconButton(icon = G7Icons.back, contentDescription = stringResource(R.string.action_back), onClick = onBack)
-            Column(Modifier.weight(1f).padding(start = 4.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                // Two rows (owner's feedback, 2026-11-21): the title on one line, the state line under it.
-                Text(
-                    thread?.title.orEmpty(),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (thread != null && status != null) ThreadMeta(status, agentName, thread.folder, openOn)
-            }
-            AgentsDrawerButton(drawer)
-            Box {
-                G7IconButton(
-                    icon = AgentGlyphs.more,
-                    contentDescription = stringResource(R.string.agents_more),
-                    onClick = { menu = true },
-                    enabled = thread != null,
-                )
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    if (continueOn != null) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.agents_handoff_continue_on, continueOn)) },
-                            leadingIcon = { Icon(G7Icons.monitor, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                            onClick = {
-                                menu = false
-                                onContinue()
-                            },
-                        )
-                    }
-                    if (onScripts != null) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.agents_script_title)) },
-                            onClick = {
-                                menu = false
-                                onScripts()
-                            },
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.agents_details)) },
-                        onClick = {
-                            menu = false
-                            onDetails()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.agents_share)) },
-                        enabled = canShare,
-                        onClick = {
-                            menu = false
-                            onShare()
-                        },
-                    )
-                }
-            }
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
-    }
-}
-
-/**
- * "● Needs you · Claude · g7linux-phone": the state in its colour, then the
- * agent and the folder's label, and "open on Kilele" while the PC shows the
- * thread (contract §V4.4).
- */
-@Composable
-private fun ThreadMeta(status: ThreadStatus, agentName: String, folder: String, openOn: String?) {
-    val scheme = MaterialTheme.colorScheme
-    val word = threadStateWord(status)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        // The header's chip (§2.9): a mark of its own shape, then the word.
-        ThreadStatusMark(status)
-        StatusWord(status, word, MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
-        val where = openOn?.let { stringResource(R.string.agents_open_on, it) }
-        Text(
-            listOfNotNull(agentName, folder, where).filter { it.isNotBlank() }.joinToString(" · ", prefix = "· "),
-            style = MaterialTheme.typography.labelMedium,
-            color = scheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/** A thread's state in words, as its header says it. */
-@Composable
-internal fun threadStateWord(status: ThreadStatus): String = when (status) {
-    ThreadStatus.NeedsYou -> stringResource(R.string.agents_state_waiting)
-    ThreadStatus.Working -> stringResource(R.string.agents_state_working)
-    ThreadStatus.Done -> stringResource(R.string.agents_state_done)
-    ThreadStatus.PlanReady -> stringResource(R.string.agents_state_plan_ready)
-    ThreadStatus.Stopped -> stringResource(R.string.agents_state_interrupted)
-    is ThreadStatus.Paused -> stringResource(R.string.agents_state_paused)
-    is ThreadStatus.Failed -> stringResource(R.string.agents_state_failed)
-}
-
-/**
- * How the thread ended when it ended badly, after its rows: "Failed" and the
- * CLI's own message as it is (with the sign-in command when it's signed out),
- * or the usage limit and when it resets in amber.
- */
-@Composable
-private fun threadEnd(status: ThreadStatus?, thread: AgentThread?, agents: AgentsState, pcName: String, told: Boolean): (LazyListScope.() -> Unit)? {
-    if (thread == null) return null
-    val context = LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    val tints = g7Tints()
-    val colours = agentPalette()
-    val fonts = LocalAppFonts.current
-    return when (status) {
-        is ThreadStatus.Failed -> {
-            val login = if (status.login) {
-                val hint = agents.catalog?.agents?.firstOrNull { it.id == thread.agent }?.loginHint?.takeIf { it.isNotBlank() }
-                    ?: if (thread.agent == "codex") "codex login" else "claude auth login"
-                stringResource(R.string.agents_login_failed, agents.agentName(thread.agent), hint, pcName)
-            } else {
-                null
-            }
-            val word = stringResource(R.string.agents_state_failed)
-            val message = status.message
-            val style = MaterialTheme.typography.bodySmall.mono(fonts).copy(fontSize = 12.5.sp, lineHeight = 19.sp)
-            val loginStyle = MaterialTheme.typography.bodySmall
-            val end: LazyListScope.() -> Unit = {
-                item(key = "end", contentType = "end") {
-                    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        EndLine(AgentGlyphs.warning, colours.statusFailed, word, colours.statusFailedText)
-                        if (message != null) Text(message, style = style, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 42.dp))
-                        if (login != null) Text(login, style = loginStyle, modifier = Modifier.padding(start = 42.dp))
-                    }
-                }
-            }
-            end
-        }
-        is ThreadStatus.Paused -> {
-            val at = status.resetsMs?.let { DateFormat.getTimeFormat(context).format(Date(it)) }
-            // With the limit alarm set (contract §V5): the bell, and that you'll be told.
-            val text = when {
-                at != null && told -> stringResource(R.string.agents_paused_told, at)
-                at != null -> stringResource(R.string.agents_paused_resets, at)
-                else -> stringResource(R.string.agents_usage_limit)
-            }
-            val icon = if (at != null && told) G7Icons.bell else G7Icons.history
-            val end: LazyListScope.() -> Unit = {
-                item(key = "end", contentType = "end") {
-                    Box(Modifier.padding(top = 12.dp)) { EndLine(icon, tints.amber, text, tints.amber) }
-                }
-            }
-            end
-        }
-        else -> null
-    }
-}
-
-@Composable
-private fun EndLine(icon: ImageVector, tint: Color, text: String, color: Color) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(18.dp))
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-            color = color,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-    }
-}
-
-/**
- * The plan, pinned above the reply box (reconcile file, item 1): "Tasks 4/5 ·
- * <the step under way>"; it opens upward into the checklist and never scrolls
- * with the thread.
- */
-@Composable
-private fun TasksLine(plan: List<AgentPlanStep>, key: String) {
-    val scheme = MaterialTheme.colorScheme
-    var shown by rememberSaveable(key) { mutableStateOf(false) }
-    val done = AgentsModel.planDone(plan)
-    val current = AgentsModel.planPosition(plan)?.let { plan.getOrNull(it - 1)?.text }.orEmpty()
-    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        AnimatedVisibility(visible = shown, enter = g7Expand(), exit = g7Collapse()) {
-            val line = scheme.outlineVariant
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 240.dp)
-                    .padding(start = 7.dp, bottom = 2.dp)
-                    .drawBehind { drawLine(line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 15.dp),
-            ) {
-                for (step in plan) PlanStepRow(step)
-            }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 38.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .clickable(role = Role.Button) { shown = !shown },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) {
-                Icon(if (shown) G7Icons.chevronDown else AgentGlyphs.chevronUp, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
-            }
-            Box(Modifier.width(4.dp))
-            Icon(G7Icons.clipboardList, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-            Text(
-                stringResource(R.string.agents_tasks, done, plan.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-            if (current.isNotBlank()) {
-                Text(" · ", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1)
-                Text(current, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun PlanStepRow(step: AgentPlanStep) {
-    val scheme = MaterialTheme.colorScheme
-    Row(Modifier.heightIn(min = 30.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Done steps a green check, the current one a blue ring (§2.9).
-        Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-            when (step.status) {
-                AgentPlanStatus.COMPLETED -> ThreadStatusMark(ThreadStatus.Done, size = 12.dp)
-                AgentPlanStatus.IN_PROGRESS -> ThreadStatusMark(ThreadStatus.Working, size = 10.dp)
-                AgentPlanStatus.PENDING -> Box(Modifier.size(6.dp).border(1.5.dp, scheme.outline, CircleShape))
-            }
-        }
-        Text(
-            step.text,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (step.status == AgentPlanStatus.IN_PROGRESS) FontWeight.Medium else FontWeight.Normal),
-            color = if (step.status == AgentPlanStatus.IN_PROGRESS) scheme.onSurface else scheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** [AgentDock.settling] for what the dock of [threadId] shows; off again after [AgentDock.SETTLE_MS]. */
-@Composable
-private fun rememberSettling(threadId: String, shown: String?): Boolean {
-    var settled by remember(threadId) { mutableStateOf(shown) }
-    LaunchedEffect(threadId, shown) {
-        if (AgentDock.settling(settled, shown) || (settled != null && shown == null)) delay(AgentDock.SETTLE_MS)
-        settled = shown
-    }
-    return AgentDock.settling(settled, shown)
-}
-
-/**
- * The request the thread waits on, as a sheet over the reply box (the phone
- * board, 4C): who wants what and "1 of 2", the agent's reason as its own words,
- * then the command with its folder or the change, scrolling between the title
- * and Deny and Allow, which stay in reach. Allow isn't offered for one the PC
- * cut; a held one shows with its buttons off. It never covers more than half
- * the thread and doesn't block scrolling it; its handle folds it to its first line.
- */
-@Composable
-private fun RequestSheet(
-    queue: AskQueue,
-    agentName: String,
-    folder: String,
-    answering: Boolean,
-    allowPrimary: Boolean,
-    collapsed: Boolean,
-    onToggle: () -> Unit,
-    maxHeight: Dp,
-    onAnswer: (Boolean) -> Unit,
-    onReview: () -> Unit,
-    /** A card in the beside view's Requests (contract §V9.1, board 10d): no handle, edged all round. */
-    card: Boolean = false,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val tints = g7Tints()
-    val fonts = LocalAppFonts.current
-    val ask = queue.shown
-    // A new request is a new sheet, scrolled to its top.
-    key(ask.token) {
-        val scroll = rememberScrollState()
-        val doc = rememberDiff(if (ask.kind == AgentAskKind.EDIT) ask.diff else null)
-        val body = remember(ask) { AgentsModel.askBody(ask) }
-        val fitsHere = ask.kind != AgentAskKind.EDIT || ask.diff.isNullOrBlank() || (doc != null && !doc.more && diffRows(doc) <= SHEET_DIFF_ROWS)
-        val shape = if (card) RoundedCornerShape(12.dp) else RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxHeight)
-                .clip(shape)
-                .background(scheme.surfaceContainer)
-                .then(if (card) Modifier.border(1.dp, scheme.outlineVariant, shape) else Modifier)
-                .padding(start = 14.dp, end = 14.dp, top = if (card) 12.dp else 0.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (!card) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(18.dp)
-                        .clickable(role = Role.Button, onClick = onToggle),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
-                    Box(Modifier.width(32.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(scheme.outline))
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val (icon, title) = when (ask.kind) {
-                    AgentAskKind.COMMAND -> G7Icons.terminal to R.string.agents_dock_wants_command
-                    AgentAskKind.EDIT -> G7Icons.edit to R.string.agents_dock_wants_edit
-                    AgentAskKind.OTHER -> G7Icons.help to R.string.agents_dock_wants_other
-                }
-                Icon(icon, contentDescription = null, tint = tints.amber, modifier = Modifier.size(16.dp))
-                Text(
-                    stringResource(title, agentName),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (queue.total > 1) {
-                    Text(
-                        stringResource(R.string.agents_dock_count, queue.position, queue.total),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-            }
-            if (!collapsed) {
-                Column(
-                    modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    ask.reason?.takeIf { it.isNotBlank() }?.let { AgentSays(agentName, it) }
-                    when {
-                        ask.kind == AgentAskKind.EDIT && doc != null -> Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(scheme.surface)
-                                .clickable(role = Role.Button, onClick = onReview)
-                                .padding(vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                FolderLabel(listOfNotNull(folder.ifBlank { null }, ask.path?.takeIf { it.isNotBlank() }).joinToString(" · "), Modifier.weight(1f))
-                                Counts(doc.adds.toLong(), doc.dels.toLong())
-                            }
-                            DiffView(doc, wrap = true, maxRows = SHEET_DIFF_ROWS)
-                            if (!fitsHere) SmallTextButton(stringResource(R.string.agents_show_all), onClick = onReview)
-                        }
-                        body != null -> Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(scheme.surface)
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            FolderLabel(folder)
-                            Text(body, style = MaterialTheme.typography.bodySmall.mono(fonts).copy(fontSize = 13.sp, lineHeight = 19.5.sp))
-                        }
-                        else -> Text(ask.title, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    if (ask.truncated) {
-                        Text(stringResource(R.string.agents_ask_truncated), style = MaterialTheme.typography.bodySmall, color = tints.amber)
-                    }
-                }
-                AnswerButtons(
-                    queue = queue,
-                    answering = answering,
-                    allowPrimary = allowPrimary,
-                    onAnswer = onAnswer,
-                )
-            }
-        }
-    }
 }
