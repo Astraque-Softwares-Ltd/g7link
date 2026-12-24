@@ -176,9 +176,13 @@ mod tests {
             }
         }
         let size = 8 + body.len() as u32;
-        stream.write_all(&object.to_ne_bytes()).unwrap();
-        stream.write_all(&((size << 16) | u32::from(opcode)).to_ne_bytes()).unwrap();
-        stream.write_all(&body).unwrap();
+        let mut message = object.to_ne_bytes().to_vec();
+        message.extend_from_slice(&((size << 16) | u32::from(opcode)).to_ne_bytes());
+        message.extend_from_slice(&body);
+        // A client that has its answer may be gone already.
+        if let Err(e) = stream.write_all(&message) {
+            assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe);
+        }
     }
 
     struct Args<'a>(&'a [u8]);
