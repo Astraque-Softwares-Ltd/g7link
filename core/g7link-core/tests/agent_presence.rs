@@ -244,7 +244,15 @@ async fn presence_reaches_a_phone_with_agents_on_and_sessions_only_with_agent_se
     let mut many = said(&["/home/me/g7linux", A, A, B, C, D, "1111"], &[]);
     many.locked = true;
     pc.node.agent_presence(many).unwrap();
-    let got = next_presence(&mut phone, pc_id).await;
+    // The toggle's replay can also come after the presence it replays: the
+    // locked one is the new one.
+    let got = wait_for(&mut phone, "the locked agent.presence", |e| match e {
+        NodeEvent::AgentPresence { device, presence } if *device == pc_id && presence.locked => {
+            Some(presence.clone())
+        }
+        _ => None,
+    })
+    .await;
     assert_eq!(got.viewing, [A, B, C, D]);
     assert!(got.locked && !got.at_pc);
 
