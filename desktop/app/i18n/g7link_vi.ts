@@ -595,23 +595,132 @@
     </message>
 </context>
 <context>
-    <name>CallsPage</name>
+    <name>CallsList</name>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="68"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="53"/>
         <source>Today</source>
         <translation>Hôm nay</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="69"/>
-        <location filename="../../qml/pages/CallsPage.qml" line="86"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="54"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="71"/>
         <source>Yesterday</source>
         <translation>Hôm qua</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="102"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="87"/>
         <source>%1s</source>
         <translation>%1 giây</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="104"/>
+        <source>Recent</source>
+        <translation>Gần đây</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="116"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="306"/>
+        <source>Missed</source>
+        <translation>Nhỡ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="122"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Contacts</source>
+        <translation>Danh bạ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search contacts</source>
+        <translation>Tìm danh bạ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search calls</source>
+        <translation>Tìm cuộc gọi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="168"/>
+        <source>Calls are off for %1</source>
+        <translation>Cuộc gọi đang tắt cho %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="169"/>
+        <source>Allow call log on %1</source>
+        <translation>Cho phép nhật ký cuộc gọi trên %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="170"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="250"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 chưa kết nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="171"/>
+        <source>Couldn&apos;t load recent calls</source>
+        <translation>Không thể tải cuộc gọi gần đây</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="187"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="267"/>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="248"/>
+        <source>Contacts are off for %1</source>
+        <translation>Danh bạ đang tắt cho %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="249"/>
+        <source>Allow contacts on %1</source>
+        <translation>Cho phép danh bạ trên %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="251"/>
+        <source>Couldn&apos;t load contacts</source>
+        <translation>Không thể tải danh bạ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="307"/>
+        <source>Outgoing</source>
+        <translation>Đi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="308"/>
+        <source>Declined</source>
+        <translation>Từ chối</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="309"/>
+        <source>Incoming</source>
+        <translation>Đến</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="335"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="420"/>
+        <source>Text %1</source>
+        <translation>Nhắn tin cho %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="342"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="428"/>
+        <source>Call %1</source>
+        <translation>Gọi %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Favorites</source>
+        <translation>Yêu thích</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="387"/>
+        <source>+%1 more</source>
+        <translation>+%1 khác</translation>
+    </message>
+</context>
+<context>
+    <name>CallsPage</name>
     <message>
         <location filename="../../qml/pages/CallsPage.qml" line="186"/>
         <source>Call from your PC</source>
@@ -635,11 +744,6 @@
         <translation>Kết nối %1 để xem cuộc gọi và danh bạ.</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="216"/>
-        <source>Recent</source>
-        <translation>Gần đây</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/CallsPage.qml" line="217"/>
         <location filename="../../qml/pages/CallsPage.qml" line="1102"/>
         <source>Contacts</source>
@@ -651,36 +755,9 @@
         <translation>Làm mới</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search calls</source>
-        <translation>Tìm cuộc gọi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search contacts</source>
-        <translation>Tìm danh bạ</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/CallsPage.qml" line="288"/>
         <source>Clear search</source>
         <translation>Xóa tìm kiếm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="325"/>
-        <source>Calls are off for %1</source>
-        <translation>Cuộc gọi đang tắt cho %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="326"/>
-        <source>Allow call log on %1</source>
-        <translation>Cho phép nhật ký cuộc gọi trên %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="328"/>
-        <source>Couldn&apos;t load recent calls</source>
-        <translation>Không thể tải cuộc gọi gần đây</translation>
     </message>
     <message>
         <location filename="../../qml/pages/CallsPage.qml" line="336"/>
@@ -703,12 +780,6 @@
         <translation>Không thể tải nhật ký cuộc gọi.</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="346"/>
-        <location filename="../../qml/pages/CallsPage.qml" line="432"/>
-        <source>Try again</source>
-        <translation>Thử lại</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/CallsPage.qml" line="374"/>
         <source>No calls match.</source>
         <translation>Không có cuộc gọi nào khớp.</translation>
@@ -717,21 +788,6 @@
         <location filename="../../qml/pages/CallsPage.qml" line="374"/>
         <source>No recent calls.</source>
         <translation>Không có cuộc gọi gần đây.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="411"/>
-        <source>Contacts are off for %1</source>
-        <translation>Danh bạ đang tắt cho %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="412"/>
-        <source>Allow contacts on %1</source>
-        <translation>Cho phép danh bạ trên %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="414"/>
-        <source>Couldn&apos;t load contacts</source>
-        <translation>Không thể tải danh bạ</translation>
     </message>
     <message>
         <location filename="../../qml/pages/CallsPage.qml" line="422"/>
@@ -764,23 +820,6 @@
         <translation>Không có liên hệ nào trên điện thoại này.</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="545"/>
-        <source>Close contact</source>
-        <translation>Đóng liên hệ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="585"/>
-        <source>Copy number</source>
-        <translation>Sao chép số</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="591"/>
-        <location filename="../../qml/pages/CallsPage.qml" line="1032"/>
-        <location filename="../../qml/pages/CallsPage.qml" line="1201"/>
-        <source>Text %1</source>
-        <translation>Nhắn tin cho %1</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/CallsPage.qml" line="599"/>
         <location filename="../../qml/pages/CallsPage.qml" line="1040"/>
         <location filename="../../qml/pages/CallsPage.qml" line="1210"/>
@@ -788,29 +827,9 @@
         <translation>Gọi %1</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="652"/>
-        <source>Phone number to call</source>
-        <translation>Số điện thoại để gọi</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/CallsPage.qml" line="660"/>
         <source>Enter a number</source>
         <translation>Nhập một số</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="687"/>
-        <source>Backspace</source>
-        <translation>Backspace</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="789"/>
-        <source>Text</source>
-        <translation>Nhắn tin</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="801"/>
-        <source>Calling…</source>
-        <translation>Đang gọi…</translation>
     </message>
     <message>
         <location filename="../../qml/pages/CallsPage.qml" line="801"/>
@@ -823,26 +842,6 @@
         <translation>Xóa số</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="825"/>
-        <source>Call with</source>
-        <translation>Gọi bằng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="864"/>
-        <source>PC call audio connected</source>
-        <translation>Âm thanh cuộc gọi PC đã kết nối</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="865"/>
-        <source>PC call audio ready</source>
-        <translation>Âm thanh cuộc gọi PC đã sẵn sàng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="866"/>
-        <source>PC call audio (Bluetooth)</source>
-        <translation>Âm thanh cuộc gọi PC (Bluetooth)</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/CallsPage.qml" line="880"/>
         <source>Connect PC audio</source>
         <translation>Kết nối âm thanh PC</translation>
@@ -852,35 +851,83 @@
         <source>Open Bluetooth settings</source>
         <translation>Mở cài đặt Bluetooth</translation>
     </message>
+</context>
+<context>
+    <name>CallsSide</name>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="903"/>
-        <source>Missed</source>
-        <translation>Nhỡ</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="97"/>
+        <source>Close contact</source>
+        <translation>Đóng liên hệ</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="904"/>
-        <source>Outgoing</source>
-        <translation>Đi</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="112"/>
+        <source>Copy number</source>
+        <translation>Sao chép số</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="905"/>
-        <source>Declined</source>
-        <translation>Từ chối</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="122"/>
+        <source>Text %1</source>
+        <translation>Nhắn tin cho %1</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="906"/>
-        <source>Incoming</source>
-        <translation>Đến</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="129"/>
+        <source>Call %1</source>
+        <translation>Gọi %1</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="1102"/>
-        <source>Favorites</source>
-        <translation>Yêu thích</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="167"/>
+        <source>Phone number to call</source>
+        <translation>Số điện thoại để gọi</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/CallsPage.qml" line="1185"/>
-        <source>+%1 more</source>
-        <translation>+%1 khác</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="198"/>
+        <source>Backspace</source>
+        <translation>Backspace</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Calling…</source>
+        <translation>Đang gọi…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Call</source>
+        <translation>Gọi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="342"/>
+        <source>Text</source>
+        <translation>Nhắn tin</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="371"/>
+        <source>Call with</source>
+        <translation>Gọi bằng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="398"/>
+        <source>PC call audio connected</source>
+        <translation>Âm thanh cuộc gọi PC đã kết nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="399"/>
+        <source>PC call audio ready</source>
+        <translation>Âm thanh cuộc gọi PC đã sẵn sàng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="400"/>
+        <source>PC call audio (Bluetooth)</source>
+        <translation>Âm thanh cuộc gọi PC (Bluetooth)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Connect PC audio</source>
+        <translation>Kết nối âm thanh PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Open Bluetooth settings</source>
+        <translation>Mở cài đặt Bluetooth</translation>
     </message>
 </context>
 <context>

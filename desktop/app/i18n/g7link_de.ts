@@ -611,23 +611,132 @@
     </message>
 </context>
 <context>
-    <name>CallsPage</name>
+    <name>CallsList</name>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="68"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="53"/>
         <source>Today</source>
         <translation>Heute</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="69"/>
-        <location filename="../qml/pages/CallsPage.qml" line="86"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="54"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="71"/>
         <source>Yesterday</source>
         <translation>Gestern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="102"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="87"/>
         <source>%1s</source>
         <translation>%1s</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="104"/>
+        <source>Recent</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="116"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="306"/>
+        <source>Missed</source>
+        <translation>Verpasst</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="122"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Contacts</source>
+        <translation>Kontakte</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search contacts</source>
+        <translation>Kontakte durchsuchen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search calls</source>
+        <translation>Anrufe durchsuchen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="168"/>
+        <source>Calls are off for %1</source>
+        <translation>Anrufe sind für %1 deaktiviert</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="169"/>
+        <source>Allow call log on %1</source>
+        <translation>Anrufliste auf %1 erlauben</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="170"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="250"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 ist nicht verbunden</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="171"/>
+        <source>Couldn&apos;t load recent calls</source>
+        <translation>Anrufliste konnte nicht geladen werden</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="187"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="267"/>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="248"/>
+        <source>Contacts are off for %1</source>
+        <translation>Kontakte sind für %1 deaktiviert</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="249"/>
+        <source>Allow contacts on %1</source>
+        <translation>Kontakte auf %1 erlauben</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="251"/>
+        <source>Couldn&apos;t load contacts</source>
+        <translation>Kontakte konnten nicht geladen werden</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="307"/>
+        <source>Outgoing</source>
+        <translation>Ausgehend</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="308"/>
+        <source>Declined</source>
+        <translation>Abgelehnt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="309"/>
+        <source>Incoming</source>
+        <translation>Eingehend</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="335"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="420"/>
+        <source>Text %1</source>
+        <translation>SMS an %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="342"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="428"/>
+        <source>Call %1</source>
+        <translation>%1 anrufen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Favorites</source>
+        <translation>Favoriten</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="387"/>
+        <source>+%1 more</source>
+        <translation>+%1 weitere</translation>
+    </message>
+</context>
+<context>
+    <name>CallsPage</name>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="186"/>
         <source>Call from your PC</source>
@@ -651,11 +760,6 @@
         <translation>Verbinde %1, um Anrufe und Kontakte anzuzeigen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="216"/>
-        <source>Recent</source>
-        <translation>Verlauf</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="217"/>
         <location filename="../qml/pages/CallsPage.qml" line="1102"/>
         <source>Contacts</source>
@@ -667,36 +771,9 @@
         <translation>Aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search calls</source>
-        <translation>Anrufe durchsuchen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search contacts</source>
-        <translation>Kontakte durchsuchen</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="288"/>
         <source>Clear search</source>
         <translation>Suche löschen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="325"/>
-        <source>Calls are off for %1</source>
-        <translation>Anrufe sind für %1 deaktiviert</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="326"/>
-        <source>Allow call log on %1</source>
-        <translation>Anrufliste auf %1 erlauben</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="328"/>
-        <source>Couldn&apos;t load recent calls</source>
-        <translation>Anrufliste konnte nicht geladen werden</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="336"/>
@@ -719,12 +796,6 @@
         <translation>Anrufliste kann nicht geladen werden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="346"/>
-        <location filename="../qml/pages/CallsPage.qml" line="432"/>
-        <source>Try again</source>
-        <translation>Erneut versuchen</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="374"/>
         <source>No calls match.</source>
         <translation>Keine passenden Anrufe gefunden.</translation>
@@ -733,21 +804,6 @@
         <location filename="../qml/pages/CallsPage.qml" line="374"/>
         <source>No recent calls.</source>
         <translation>Keine aktuellen Anrufe.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="411"/>
-        <source>Contacts are off for %1</source>
-        <translation>Kontakte sind für %1 deaktiviert</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="412"/>
-        <source>Allow contacts on %1</source>
-        <translation>Kontakte auf %1 erlauben</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="414"/>
-        <source>Couldn&apos;t load contacts</source>
-        <translation>Kontakte konnten nicht geladen werden</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="422"/>
@@ -780,23 +836,6 @@
         <translation>Keine Kontakte auf diesem Gerät.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="545"/>
-        <source>Close contact</source>
-        <translation>Kontakt schließen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="585"/>
-        <source>Copy number</source>
-        <translation>Nummer kopieren</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="591"/>
-        <location filename="../qml/pages/CallsPage.qml" line="1032"/>
-        <location filename="../qml/pages/CallsPage.qml" line="1201"/>
-        <source>Text %1</source>
-        <translation>SMS an %1</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="599"/>
         <location filename="../qml/pages/CallsPage.qml" line="1040"/>
         <location filename="../qml/pages/CallsPage.qml" line="1210"/>
@@ -804,29 +843,9 @@
         <translation>%1 anrufen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="652"/>
-        <source>Phone number to call</source>
-        <translation>Anzurufende Telefonnummer</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="660"/>
         <source>Enter a number</source>
         <translation>Nummer eingeben</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="687"/>
-        <source>Backspace</source>
-        <translation>Rücktaste</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="789"/>
-        <source>Text</source>
-        <translation>SMS</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="801"/>
-        <source>Calling…</source>
-        <translation>Wird angerufen…</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="801"/>
@@ -839,26 +858,6 @@
         <translation>Nummer löschen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="825"/>
-        <source>Call with</source>
-        <translation>Anrufen mit</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="864"/>
-        <source>PC call audio connected</source>
-        <translation>PC-Anrufaudio verbunden</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="865"/>
-        <source>PC call audio ready</source>
-        <translation>PC-Anrufaudio bereit</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="866"/>
-        <source>PC call audio (Bluetooth)</source>
-        <translation>PC-Anrufaudio (Bluetooth)</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="880"/>
         <source>Connect PC audio</source>
         <translation>PC-Audio verbinden</translation>
@@ -868,35 +867,83 @@
         <source>Open Bluetooth settings</source>
         <translation>Bluetooth-Einstellungen öffnen</translation>
     </message>
+</context>
+<context>
+    <name>CallsSide</name>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="903"/>
-        <source>Missed</source>
-        <translation>Verpasst</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="97"/>
+        <source>Close contact</source>
+        <translation>Kontakt schließen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="904"/>
-        <source>Outgoing</source>
-        <translation>Ausgehend</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="112"/>
+        <source>Copy number</source>
+        <translation>Nummer kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="905"/>
-        <source>Declined</source>
-        <translation>Abgelehnt</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="122"/>
+        <source>Text %1</source>
+        <translation>SMS an %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="906"/>
-        <source>Incoming</source>
-        <translation>Eingehend</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="129"/>
+        <source>Call %1</source>
+        <translation>%1 anrufen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="1102"/>
-        <source>Favorites</source>
-        <translation>Favoriten</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="167"/>
+        <source>Phone number to call</source>
+        <translation>Anzurufende Telefonnummer</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="1185"/>
-        <source>+%1 more</source>
-        <translation>+%1 weitere</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="198"/>
+        <source>Backspace</source>
+        <translation>Rücktaste</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Calling…</source>
+        <translation>Wird angerufen…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Call</source>
+        <translation>Anrufen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="342"/>
+        <source>Text</source>
+        <translation>SMS</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="371"/>
+        <source>Call with</source>
+        <translation>Anrufen mit</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="398"/>
+        <source>PC call audio connected</source>
+        <translation>PC-Anrufaudio verbunden</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="399"/>
+        <source>PC call audio ready</source>
+        <translation>PC-Anrufaudio bereit</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="400"/>
+        <source>PC call audio (Bluetooth)</source>
+        <translation>PC-Anrufaudio (Bluetooth)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Connect PC audio</source>
+        <translation>PC-Audio verbinden</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Open Bluetooth settings</source>
+        <translation>Bluetooth-Einstellungen öffnen</translation>
     </message>
 </context>
 <context>

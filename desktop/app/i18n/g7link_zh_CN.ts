@@ -610,23 +610,132 @@
     </message>
 </context>
 <context>
-    <name>CallsPage</name>
+    <name>CallsList</name>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="68"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="53"/>
         <source>Today</source>
         <translation>今天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="69"/>
-        <location filename="../qml/pages/CallsPage.qml" line="86"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="54"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="71"/>
         <source>Yesterday</source>
         <translation>昨天</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="102"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="87"/>
         <source>%1s</source>
         <translation>%1秒</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="104"/>
+        <source>Recent</source>
+        <translation>最近</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="116"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="306"/>
+        <source>Missed</source>
+        <translation>未接</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="122"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Contacts</source>
+        <translation>联系人</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search contacts</source>
+        <translation>搜索联系人</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search calls</source>
+        <translation>搜索通话</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="168"/>
+        <source>Calls are off for %1</source>
+        <translation>%1的通话功能已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="169"/>
+        <source>Allow call log on %1</source>
+        <translation>在%1上允许通话记录</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="170"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="250"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1未连接</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="171"/>
+        <source>Couldn&apos;t load recent calls</source>
+        <translation>无法加载最近通话</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="187"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="267"/>
+        <source>Try again</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="248"/>
+        <source>Contacts are off for %1</source>
+        <translation>%1的联系人功能已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="249"/>
+        <source>Allow contacts on %1</source>
+        <translation>在%1上允许联系人</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="251"/>
+        <source>Couldn&apos;t load contacts</source>
+        <translation>无法加载联系人</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="307"/>
+        <source>Outgoing</source>
+        <translation>呼出</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="308"/>
+        <source>Declined</source>
+        <translation>已拒接</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="309"/>
+        <source>Incoming</source>
+        <translation>来电</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="335"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="420"/>
+        <source>Text %1</source>
+        <translation>给%1发短信</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="342"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="428"/>
+        <source>Call %1</source>
+        <translation>呼叫%1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Favorites</source>
+        <translation>收藏</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="387"/>
+        <source>+%1 more</source>
+        <translation>另有%1项</translation>
+    </message>
+</context>
+<context>
+    <name>CallsPage</name>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="186"/>
         <source>Call from your PC</source>
@@ -650,11 +759,6 @@
         <translation>连接%1以查看通话和联系人。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="216"/>
-        <source>Recent</source>
-        <translation>最近</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="217"/>
         <location filename="../qml/pages/CallsPage.qml" line="1102"/>
         <source>Contacts</source>
@@ -666,36 +770,9 @@
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search calls</source>
-        <translation>搜索通话</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search contacts</source>
-        <translation>搜索联系人</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="288"/>
         <source>Clear search</source>
         <translation>清除搜索</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="325"/>
-        <source>Calls are off for %1</source>
-        <translation>%1的通话功能已关闭</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="326"/>
-        <source>Allow call log on %1</source>
-        <translation>在%1上允许通话记录</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="328"/>
-        <source>Couldn&apos;t load recent calls</source>
-        <translation>无法加载最近通话</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="336"/>
@@ -718,12 +795,6 @@
         <translation>无法加载通话记录。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="346"/>
-        <location filename="../qml/pages/CallsPage.qml" line="432"/>
-        <source>Try again</source>
-        <translation>重试</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="374"/>
         <source>No calls match.</source>
         <translation>没有匹配的通话。</translation>
@@ -732,21 +803,6 @@
         <location filename="../qml/pages/CallsPage.qml" line="374"/>
         <source>No recent calls.</source>
         <translation>暂无最近通话。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="411"/>
-        <source>Contacts are off for %1</source>
-        <translation>%1的联系人功能已关闭</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="412"/>
-        <source>Allow contacts on %1</source>
-        <translation>在%1上允许联系人</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="414"/>
-        <source>Couldn&apos;t load contacts</source>
-        <translation>无法加载联系人</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="422"/>
@@ -779,23 +835,6 @@
         <translation>此手机上没有联系人。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="545"/>
-        <source>Close contact</source>
-        <translation>关闭联系人</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="585"/>
-        <source>Copy number</source>
-        <translation>复制号码</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="591"/>
-        <location filename="../qml/pages/CallsPage.qml" line="1032"/>
-        <location filename="../qml/pages/CallsPage.qml" line="1201"/>
-        <source>Text %1</source>
-        <translation>给%1发短信</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="599"/>
         <location filename="../qml/pages/CallsPage.qml" line="1040"/>
         <location filename="../qml/pages/CallsPage.qml" line="1210"/>
@@ -803,29 +842,9 @@
         <translation>呼叫%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="652"/>
-        <source>Phone number to call</source>
-        <translation>要拨打的电话号码</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="660"/>
         <source>Enter a number</source>
         <translation>输入号码</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="687"/>
-        <source>Backspace</source>
-        <translation>退格</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="789"/>
-        <source>Text</source>
-        <translation>短信</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="801"/>
-        <source>Calling…</source>
-        <translation>正在呼叫…</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="801"/>
@@ -838,26 +857,6 @@
         <translation>清除号码</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="825"/>
-        <source>Call with</source>
-        <translation>拨号使用</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="864"/>
-        <source>PC call audio connected</source>
-        <translation>电脑通话音频已连接</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="865"/>
-        <source>PC call audio ready</source>
-        <translation>电脑通话音频已就绪</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="866"/>
-        <source>PC call audio (Bluetooth)</source>
-        <translation>电脑通话音频（蓝牙）</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="880"/>
         <source>Connect PC audio</source>
         <translation>连接电脑音频</translation>
@@ -867,35 +866,83 @@
         <source>Open Bluetooth settings</source>
         <translation>打开蓝牙设置</translation>
     </message>
+</context>
+<context>
+    <name>CallsSide</name>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="903"/>
-        <source>Missed</source>
-        <translation>未接</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="97"/>
+        <source>Close contact</source>
+        <translation>关闭联系人</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="904"/>
-        <source>Outgoing</source>
-        <translation>呼出</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="112"/>
+        <source>Copy number</source>
+        <translation>复制号码</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="905"/>
-        <source>Declined</source>
-        <translation>已拒接</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="122"/>
+        <source>Text %1</source>
+        <translation>给%1发短信</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="906"/>
-        <source>Incoming</source>
-        <translation>来电</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="129"/>
+        <source>Call %1</source>
+        <translation>呼叫%1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="1102"/>
-        <source>Favorites</source>
-        <translation>收藏</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="167"/>
+        <source>Phone number to call</source>
+        <translation>要拨打的电话号码</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="1185"/>
-        <source>+%1 more</source>
-        <translation>另有%1项</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="198"/>
+        <source>Backspace</source>
+        <translation>退格</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Calling…</source>
+        <translation>正在呼叫…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Call</source>
+        <translation>呼叫</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="342"/>
+        <source>Text</source>
+        <translation>短信</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="371"/>
+        <source>Call with</source>
+        <translation>拨号使用</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="398"/>
+        <source>PC call audio connected</source>
+        <translation>电脑通话音频已连接</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="399"/>
+        <source>PC call audio ready</source>
+        <translation>电脑通话音频已就绪</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="400"/>
+        <source>PC call audio (Bluetooth)</source>
+        <translation>电脑通话音频（蓝牙）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Connect PC audio</source>
+        <translation>连接电脑音频</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Open Bluetooth settings</source>
+        <translation>打开蓝牙设置</translation>
     </message>
 </context>
 <context>

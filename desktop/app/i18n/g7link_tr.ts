@@ -610,23 +610,132 @@
     </message>
 </context>
 <context>
-    <name>CallsPage</name>
+    <name>CallsList</name>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="68"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="53"/>
         <source>Today</source>
         <translation>Bugün</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="69"/>
-        <location filename="../qml/pages/CallsPage.qml" line="86"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="54"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="71"/>
         <source>Yesterday</source>
         <translation>Dün</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="102"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="87"/>
         <source>%1s</source>
         <translation>%1 sn</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="104"/>
+        <source>Recent</source>
+        <translation>Son aramalar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="116"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="306"/>
+        <source>Missed</source>
+        <translation>Cevapsız</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="122"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Contacts</source>
+        <translation>Kişiler</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search contacts</source>
+        <translation>Kişilerde ara</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="135"/>
+        <source>Search calls</source>
+        <translation>Aramalarda ara</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="168"/>
+        <source>Calls are off for %1</source>
+        <translation>%1 için aramalar kapalı</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="169"/>
+        <source>Allow call log on %1</source>
+        <translation>%1 cihazında arama kaydına izin verin</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="170"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="250"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 bağlı değil</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="171"/>
+        <source>Couldn&apos;t load recent calls</source>
+        <translation>Son aramalar yüklenemedi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="187"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="267"/>
+        <source>Try again</source>
+        <translation>Tekrar dene</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="248"/>
+        <source>Contacts are off for %1</source>
+        <translation>%1 için kişiler kapalı</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="249"/>
+        <source>Allow contacts on %1</source>
+        <translation>%1 cihazında kişilere izin verin</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="251"/>
+        <source>Couldn&apos;t load contacts</source>
+        <translation>Kişiler yüklenemedi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="307"/>
+        <source>Outgoing</source>
+        <translation>Giden</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="308"/>
+        <source>Declined</source>
+        <translation>Reddedildi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="309"/>
+        <source>Incoming</source>
+        <translation>Gelen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="335"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="420"/>
+        <source>Text %1</source>
+        <translation>Mesaj gönder: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="342"/>
+        <location filename="../qml/pages/calls/CallsList.qml" line="428"/>
+        <source>Call %1</source>
+        <translation>Ara: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="372"/>
+        <source>Favorites</source>
+        <translation>Favoriler</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsList.qml" line="387"/>
+        <source>+%1 more</source>
+        <translation>+%1 daha</translation>
+    </message>
+</context>
+<context>
+    <name>CallsPage</name>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="186"/>
         <source>Call from your PC</source>
@@ -650,11 +759,6 @@
         <translation>Aramaları ve kişileri görmek için %1 cihazını bağlayın.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="216"/>
-        <source>Recent</source>
-        <translation>Son aramalar</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="217"/>
         <location filename="../qml/pages/CallsPage.qml" line="1102"/>
         <source>Contacts</source>
@@ -666,36 +770,9 @@
         <translation>Yenile</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search calls</source>
-        <translation>Aramalarda ara</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="267"/>
-        <location filename="../qml/pages/CallsPage.qml" line="277"/>
-        <source>Search contacts</source>
-        <translation>Kişilerde ara</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="288"/>
         <source>Clear search</source>
         <translation>Aramayı temizle</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="325"/>
-        <source>Calls are off for %1</source>
-        <translation>%1 için aramalar kapalı</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="326"/>
-        <source>Allow call log on %1</source>
-        <translation>%1 cihazında arama kaydına izin verin</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="328"/>
-        <source>Couldn&apos;t load recent calls</source>
-        <translation>Son aramalar yüklenemedi</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="336"/>
@@ -718,12 +795,6 @@
         <translation>Arama kaydı yüklenemiyor.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="346"/>
-        <location filename="../qml/pages/CallsPage.qml" line="432"/>
-        <source>Try again</source>
-        <translation>Tekrar dene</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="374"/>
         <source>No calls match.</source>
         <translation>Eşleşen arama yok.</translation>
@@ -732,21 +803,6 @@
         <location filename="../qml/pages/CallsPage.qml" line="374"/>
         <source>No recent calls.</source>
         <translation>Son arama yok.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="411"/>
-        <source>Contacts are off for %1</source>
-        <translation>%1 için kişiler kapalı</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="412"/>
-        <source>Allow contacts on %1</source>
-        <translation>%1 cihazında kişilere izin verin</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="414"/>
-        <source>Couldn&apos;t load contacts</source>
-        <translation>Kişiler yüklenemedi</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="422"/>
@@ -779,23 +835,6 @@
         <translation>Bu telefonda kişi yok.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="545"/>
-        <source>Close contact</source>
-        <translation>Kişiyi kapat</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="585"/>
-        <source>Copy number</source>
-        <translation>Numarayı kopyala</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="591"/>
-        <location filename="../qml/pages/CallsPage.qml" line="1032"/>
-        <location filename="../qml/pages/CallsPage.qml" line="1201"/>
-        <source>Text %1</source>
-        <translation>Mesaj gönder: %1</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="599"/>
         <location filename="../qml/pages/CallsPage.qml" line="1040"/>
         <location filename="../qml/pages/CallsPage.qml" line="1210"/>
@@ -803,29 +842,9 @@
         <translation>Ara: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="652"/>
-        <source>Phone number to call</source>
-        <translation>Aranacak telefon numarası</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="660"/>
         <source>Enter a number</source>
         <translation>Bir numara girin</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="687"/>
-        <source>Backspace</source>
-        <translation>Geri sil</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="789"/>
-        <source>Text</source>
-        <translation>Mesaj</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="801"/>
-        <source>Calling…</source>
-        <translation>Aranıyor…</translation>
     </message>
     <message>
         <location filename="../qml/pages/CallsPage.qml" line="801"/>
@@ -838,26 +857,6 @@
         <translation>Numarayı temizle</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="825"/>
-        <source>Call with</source>
-        <translation>Şununla ara</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="864"/>
-        <source>PC call audio connected</source>
-        <translation>Bilgisayar arama sesi bağlı</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="865"/>
-        <source>PC call audio ready</source>
-        <translation>Bilgisayar arama sesi hazır</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CallsPage.qml" line="866"/>
-        <source>PC call audio (Bluetooth)</source>
-        <translation>Bilgisayar arama sesi (Bluetooth)</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/CallsPage.qml" line="880"/>
         <source>Connect PC audio</source>
         <translation>Bilgisayar sesini bağla</translation>
@@ -867,35 +866,83 @@
         <source>Open Bluetooth settings</source>
         <translation>Bluetooth ayarlarını aç</translation>
     </message>
+</context>
+<context>
+    <name>CallsSide</name>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="903"/>
-        <source>Missed</source>
-        <translation>Cevapsız</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="97"/>
+        <source>Close contact</source>
+        <translation>Kişiyi kapat</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="904"/>
-        <source>Outgoing</source>
-        <translation>Giden</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="112"/>
+        <source>Copy number</source>
+        <translation>Numarayı kopyala</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="905"/>
-        <source>Declined</source>
-        <translation>Reddedildi</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="122"/>
+        <source>Text %1</source>
+        <translation>Mesaj gönder: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="906"/>
-        <source>Incoming</source>
-        <translation>Gelen</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="129"/>
+        <source>Call %1</source>
+        <translation>Ara: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="1102"/>
-        <source>Favorites</source>
-        <translation>Favoriler</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="167"/>
+        <source>Phone number to call</source>
+        <translation>Aranacak telefon numarası</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CallsPage.qml" line="1185"/>
-        <source>+%1 more</source>
-        <translation>+%1 daha</translation>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="198"/>
+        <source>Backspace</source>
+        <translation>Geri sil</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Calling…</source>
+        <translation>Aranıyor…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="312"/>
+        <source>Call</source>
+        <translation>Ara</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="342"/>
+        <source>Text</source>
+        <translation>Mesaj</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="371"/>
+        <source>Call with</source>
+        <translation>Şununla ara</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="398"/>
+        <source>PC call audio connected</source>
+        <translation>Bilgisayar arama sesi bağlı</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="399"/>
+        <source>PC call audio ready</source>
+        <translation>Bilgisayar arama sesi hazır</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="400"/>
+        <source>PC call audio (Bluetooth)</source>
+        <translation>Bilgisayar arama sesi (Bluetooth)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Connect PC audio</source>
+        <translation>Bilgisayar sesini bağla</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/calls/CallsSide.qml" line="417"/>
+        <source>Open Bluetooth settings</source>
+        <translation>Bluetooth ayarlarını aç</translation>
     </message>
 </context>
 <context>
