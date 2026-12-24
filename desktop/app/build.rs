@@ -142,6 +142,10 @@ const QML: &[&str] = &[
     "qml/pages/TimelinePage.qml",
     "qml/pages/WalkthroughPage.qml",
     "qml/pages/WelcomePage.qml",
+    "qml/pages/guide/GuideArticle.qml",
+    "qml/pages/guide/GuideCatalog.qml",
+    "qml/pages/guide/GuideFeatureList.qml",
+    "qml/pages/guide/GuideReader.qml",
 ];
 
 /// QML singletons.

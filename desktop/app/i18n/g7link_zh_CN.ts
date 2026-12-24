@@ -2550,50 +2550,9 @@
 <context>
     <name>FeaturesGuidePage</name>
     <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="99"/>
-        <source>Overview</source>
-        <translation>总览</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="100"/>
-        <source>Setup</source>
-        <translation>设置</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="101"/>
-        <source>Permissions</source>
-        <translation>权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="102"/>
-        <source>Power levels</source>
-        <translation>权限级别</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="103"/>
-        <source>Troubleshooting</source>
-        <translation>排查问题</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="104"/>
-        <source>FAQ</source>
-        <translation>常见问题</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="480"/>
-        <source>All</source>
-        <translation>全部</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="481"/>
         <source>Notifications &amp; Calls</source>
         <translation>通知与通话</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="123"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="482"/>
-        <source>Messages</source>
-        <translation>消息</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="483"/>
@@ -2624,68 +2583,6 @@
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="488"/>
         <source>Automation &amp; Network</source>
         <translation>自动化与网络</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="513"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="517"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="522"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="528"/>
-        <source>Ready on PC</source>
-        <translation>电脑已就绪</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="518"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="523"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="529"/>
-        <source>Off in Settings</source>
-        <translation>已在设置中关闭</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="533"/>
-        <source>Opt-in on Home</source>
-        <translation>在首页选择启用</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="539"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="553"/>
-        <source>Off on Home</source>
-        <translation>已在首页关闭</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="548"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="567"/>
-        <source>Ready</source>
-        <translation>就绪</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="550"/>
-        <source>Basic mode</source>
-        <translation>基础模式</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="559"/>
-        <source>Needs an update</source>
-        <translation>需要更新</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="560"/>
-        <source>Needs phone permission</source>
-        <translation>需要手机权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="555"/>
-        <source>Needs Elevated</source>
-        <translation>需要高级权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="557"/>
-        <source>Needs Assist</source>
-        <translation>需要辅助权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="563"/>
-        <source>Not on this phone</source>
-        <translation>此手机不支持</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="586"/>
@@ -2748,45 +2645,9 @@
         <translation>换个搜索词，或选择上方的「全部」。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="1064"/>
-        <source>Close guide</source>
-        <translation>关闭指南</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="1135"/>
-        <source>Close</source>
-        <translation>关闭</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="61"/>
         <source>Phone</source>
         <translation>手机</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="110"/>
-        <source>Notifications</source>
-        <translation>通知</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="115"/>
-        <source>Mirror phone notifications to your PC with inline replies, action buttons, and dismissal sync.</source>
-        <translation>将手机通知同步到电脑，支持直接回复、操作按钮和同步清除。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="116"/>
-        <source>Home › Notifications</source>
-        <translation>主页 › 通知</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="117"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="156"/>
-        <source>Notification Access on phone</source>
-        <translation>手机上的通知访问权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="128"/>
-        <source>Read and send SMS and MMS threads, or reply to notification-backed chat conversations.</source>
-        <translation>读取和发送短信、彩信会话，或回复来自通知的聊天。</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="129"/>
@@ -2794,118 +2655,9 @@
         <translation>左侧栏 › 信息</translation>
     </message>
     <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="130"/>
-        <source>SMS and Contacts permissions on phone</source>
-        <translation>手机上的短信和通讯录权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="136"/>
-        <source>Calls</source>
-        <translation>通话</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="141"/>
-        <source>Answer or decline incoming calls, browse call history and contacts, and dial from your PC.</source>
-        <translation>接听或拒接来电，浏览通话记录和联系人，并从电脑拨号。</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="142"/>
         <source>Left rail › Calls</source>
         <translation>左侧栏 › 通话</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="143"/>
-        <source>Phone, Call Log, and Contacts permissions on phone</source>
-        <translation>手机上的电话、通话记录和通讯录权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="149"/>
-        <source>Now playing</source>
-        <translation>正在播放</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="154"/>
-        <source>See active track artwork and control playback between your phone and PC.</source>
-        <translation>查看当前曲目封面，并在手机和电脑之间控制播放。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="155"/>
-        <source>Home › Media player</source>
-        <translation>主页 › 媒体播放器</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="162"/>
-        <source>Clipboard</source>
-        <translation>剪贴板</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="167"/>
-        <source>Sync copied text, HTML, images, and files with a 50-item local clipboard history.</source>
-        <translation>同步复制的文本、HTML、图片和文件，并保留 50 条本地剪贴板历史。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="168"/>
-        <source>Home › Send clipboard</source>
-        <translation>主页 › 发送剪贴板</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="169"/>
-        <source>Clipboard toggle on Home; Elevated or quick tile for background phone copy</source>
-        <translation>主页上的剪贴板开关；后台复制需要 Elevated 或快捷设置图块</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="175"/>
-        <source>Send files</source>
-        <translation>发送文件</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="180"/>
-        <source>Send files, folders, and links to your phone over your local Wi-Fi network.</source>
-        <translation>通过本地 Wi-Fi 网络向手机发送文件、文件夹和链接。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="181"/>
-        <source>Home › Send files</source>
-        <translation>主页 › 发送文件</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="182"/>
-        <source>Send files toggle on Home</source>
-        <translation>主页上的发送文件开关</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="188"/>
-        <source>Send queue</source>
-        <translation>发送队列</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="195"/>
-        <source>Queue files and links while your phone is away so they send automatically on reconnect.</source>
-        <translation>手机不在时将文件和链接加入队列，重新连接后自动发送。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="196"/>
-        <source>Home › Send queue</source>
-        <translation>主页 › 发送队列</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="197"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="382"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="412"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="427"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="471"/>
-        <source>Always available on PC</source>
-        <translation>在电脑上始终可用</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="203"/>
-        <source>Photos</source>
-        <translation>照片</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="208"/>
-        <source>Browse recent phone photos and screenshots on demand, copy to clipboard, or drag into apps.</source>
-        <translation>按需浏览手机最近的照片和截图，复制到剪贴板或拖入应用。</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="209"/>
@@ -2913,180 +2665,9 @@
         <translation>左侧栏 › 照片</translation>
     </message>
     <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="210"/>
-        <source>Photos and Media permission on phone</source>
-        <translation>手机上的照片和媒体权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="216"/>
-        <source>Screen mirroring</source>
-        <translation>屏幕镜像</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="221"/>
-        <source>Stream your phone display in a low-latency desktop window with mouse and keyboard input.</source>
-        <translation>在低延迟的桌面窗口中显示手机屏幕，并可用鼠标和键盘操作。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="222"/>
-        <source>Home › Mirror screen</source>
-        <translation>主页 › 镜像屏幕</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="223"/>
-        <source>MediaProjection approval on phone; Assist or Elevated for touch input</source>
-        <translation>手机上批准屏幕共享；触控输入需要 Assist 或 Elevated</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="229"/>
-        <source>App streams</source>
-        <translation>应用窗口</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="234"/>
-        <source>Open individual Android apps in their own virtual display windows on your PC.</source>
-        <translation>在电脑上以独立窗口打开单个安卓应用。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="235"/>
-        <source>Apps</source>
-        <translation>应用</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="236"/>
-        <source>Elevated (Wireless debugging) enabled on phone</source>
-        <translation>手机上已启用 Elevated（无线调试）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="242"/>
-        <source>Reverse PC screen mirroring</source>
-        <translation>在手机上查看电脑屏幕</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="247"/>
-        <source>Stream this PC monitor to your phone and control the cursor or laser pointer from your phone.</source>
-        <translation>将此电脑的屏幕传输到手机，并从手机控制光标或激光笔。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="248"/>
-        <source>Phone app › Home, and Settings › Devices</source>
-        <translation>手机应用 › 主页，以及设置 › 设备</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="249"/>
-        <source>Opt-in Screen mirroring toggle on Home</source>
-        <translation>主页上的屏幕镜像开关（需手动开启）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="255"/>
-        <source>Phone as webcam</source>
-        <translation>手机作为摄像头</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="260"/>
-        <source>Use your phone camera as the G7 Link Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
-        <translation>在 Zoom、Teams、Meet 和 OBS 中将手机摄像头用作 G7 Link 虚拟摄像头。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="261"/>
-        <source>Home › Phone as webcam</source>
-        <translation>主页 › 手机用作摄像头</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="262"/>
-        <source>Camera permission on phone and Virtual Camera registered on PC</source>
-        <translation>手机上的相机权限，以及电脑上已注册的虚拟摄像头</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="268"/>
-        <source>Continuity camera</source>
-        <translation>接续相机</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="273"/>
-        <source>Capture a photo or scan a document with your phone and paste it into the active PC window.</source>
-        <translation>用手机拍照或扫描文档，并粘贴到电脑当前窗口。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="274"/>
-        <source>Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</source>
-        <translation>主页 › Continuity Camera（Ctrl+Alt+C / Ctrl+Alt+D）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="275"/>
-        <source>Camera permission on phone</source>
-        <translation>手机上的相机权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="281"/>
-        <source>Phone as speaker</source>
-        <translation>手机作为扬声器</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="287"/>
-        <source>Stream PC system audio to your phone in real time.</source>
-        <translation>将电脑系统声音实时传输到手机。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="288"/>
-        <source>Home › Phone as speaker</source>
-        <translation>主页 › 手机用作扬声器</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="289"/>
-        <source>Phone as speaker enabled in Settings</source>
-        <translation>已在设置中启用手机用作扬声器</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="295"/>
-        <source>Voice recorder</source>
-        <translation>录音机</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="300"/>
-        <source>Record voice notes on your phone and save them automatically to your PC in M4A, MP3, WAV, or FLAC.</source>
-        <translation>在手机上录制语音备忘，并以 M4A、MP3、WAV 或 FLAC 格式自动保存到电脑。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="301"/>
-        <source>Settings › Files &amp; Sync › Voice recordings</source>
-        <translation>设置 › 文件与同步 › 语音录音</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="302"/>
-        <source>Microphone permission on phone</source>
-        <translation>手机上的麦克风权限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="308"/>
-        <source>Deck</source>
-        <translation>面板</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="313"/>
-        <source>Control Now playing media, switch PC audio outputs, and customize shortcut tiles for your phone.</source>
-        <translation>控制正在播放的媒体，切换电脑音频输出，并自定义手机上的快捷磁贴。</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="314"/>
         <source>Left rail › Deck</source>
         <translation>左侧栏 › Deck</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="315"/>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="328"/>
-        <source>Paired phone</source>
-        <translation>已配对的手机</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="321"/>
-        <source>Desk mode</source>
-        <translation>桌面模式</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="326"/>
-        <source>Turn your phone or PC window into a glanceable desk display with clock, media, and live status.</source>
-        <translation>将手机或电脑窗口变成显示时钟、媒体和实时状态的桌面显示屏。</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="327"/>
@@ -3094,184 +2675,14 @@
         <translation>左侧栏 › Deck › 桌面模式</translation>
     </message>
     <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="334"/>
-        <source>Remote input</source>
-        <translation>远程输入</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="339"/>
-        <source>Use your phone as a wireless trackpad, keyboard, media remote, and presentation pointer.</source>
-        <translation>将手机用作无线触控板、键盘、媒体遥控器和演示笔。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="340"/>
-        <source>Phone app › Home › Control PC</source>
-        <translation>手机应用 › 主页 › 控制电脑</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="341"/>
-        <source>Opt-in Remote input toggle on Home</source>
-        <translation>主页上的远程输入开关（需手动开启）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="347"/>
-        <source>Type on phone</source>
-        <translation>在手机上输入</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="352"/>
-        <source>Send live keystrokes and pasted text from your PC keyboard to your phone without screen mirroring.</source>
-        <translation>无需镜像屏幕，即可将电脑键盘的按键和粘贴的文字实时发送到手机。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="353"/>
-        <source>Home › Type on phone</source>
-        <translation>主页 › 在手机上输入</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="354"/>
-        <source>Assist (Accessibility) or Elevated (Wireless debugging) on phone</source>
-        <translation>手机上的 Assist（无障碍）或 Elevated（无线调试）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="360"/>
-        <source>Phone controls</source>
-        <translation>手机控制</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="365"/>
-        <source>Toggle Do Not Disturb, ringer mode, flashlight, volume, brightness, Wi-Fi, Bluetooth, and Find my phone.</source>
-        <translation>切换勿扰、响铃模式、手电筒、音量、亮度、Wi-Fi、蓝牙和查找手机。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="366"/>
-        <source>Home › Phone controls</source>
-        <translation>主页 › 手机控制</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="367"/>
-        <source>Elevated (Wireless debugging) required only for Wi-Fi and Bluetooth toggles</source>
-        <translation>仅 Wi-Fi 和蓝牙开关需要 Elevated（无线调试）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="373"/>
-        <source>Drop shelf</source>
-        <translation>收纳架</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="380"/>
-        <source>Slide-out top screen-edge shelf with your latest phone photo, clipboard items, and file drop zone.</source>
-        <translation>从屏幕顶部滑出的架子，包含手机最新照片、剪贴板内容和文件投放区。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="381"/>
-        <source>Top screen edge or Ctrl+Alt+S</source>
-        <translation>屏幕顶部边缘或 Ctrl+Alt+S</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="388"/>
-        <source>G7 Island</source>
-        <translation>G7 岛</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="395"/>
-        <source>Compact floating pill at the top center of your monitor for calls, transfers, media, and alerts.</source>
-        <translation>显示器顶部中央的小型悬浮胶囊，用于通话、传输、媒体和提醒。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="396"/>
-        <source>Settings › General › G7 Island</source>
-        <translation>设置 › 常规 › G7 Island</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="397"/>
-        <source>G7 Island enabled in Settings</source>
-        <translation>已在设置中启用 G7 Island</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="403"/>
-        <source>Timeline</source>
-        <translation>时间线</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="410"/>
-        <source>Chronological history of shared files, photos, clipboard items, calls, and voice recordings.</source>
-        <translation>按时间排列的共享文件、照片、剪贴板内容、通话和语音录音记录。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="411"/>
-        <source>Top bar › Timeline</source>
-        <translation>顶栏 › 时间线</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="418"/>
-        <source>Command palette</source>
-        <translation>命令面板</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="425"/>
-        <source>Keyboard-first search over actions, contacts, message threads, mirrorable apps, and quick toggles.</source>
-        <translation>用键盘搜索操作、联系人、信息会话、可镜像的应用和快捷开关。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="426"/>
-        <source>Top bar › Commands, or Ctrl+K (Ctrl+Alt+Space anywhere)</source>
-        <translation>顶栏 › 命令，或 Ctrl+K（任意位置 Ctrl+Alt+空格）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="433"/>
-        <source>Share PC folders</source>
-        <translation>共享电脑文件夹</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="439"/>
-        <source>Share selected PC folders with your phone or sync folders in one-way or two-way mode.</source>
-        <translation>与手机共享选定的电脑文件夹，或单向、双向同步文件夹。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="440"/>
-        <source>Settings › Files &amp; Sync › Synced folders</source>
-        <translation>设置 › 文件与同步 › 同步文件夹</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="441"/>
-        <source>Opt-in Share PC folders toggle on Home</source>
-        <translation>主页上的共享电脑文件夹开关（需手动开启）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="447"/>
-        <source>Wake PC</source>
-        <translation>唤醒电脑</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="454"/>
-        <source>Let your paired phone wake this PC from sleep over your local network using Wake-on-LAN.</source>
-        <translation>让已配对的手机通过本地网络的 Wake-on-LAN 唤醒此电脑。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="455"/>
-        <source>Settings › Connection &amp; About › Wake from your phone</source>
-        <translation>设置 › 连接与关于 › 从手机唤醒</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="456"/>
         <source>Network adapter with Wake-on-LAN enabled in Windows</source>
         <translation>在 Windows 中启用了 Wake-on-LAN 的网络适配器</translation>
     </message>
     <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="462"/>
-        <source>Connection Doctor</source>
-        <translation>连接诊断</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="469"/>
         <source>Diagnose and fix Windows Firewall rules, network profile type, and local discovery issues.</source>
         <translation>诊断并修复 Windows 防火墙规则、网络配置文件类型和本地发现问题。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="470"/>
-        <source>Settings › Connection &amp; About › Connection Doctor</source>
-        <translation>设置 › 连接与关于 › 连接诊断</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="610"/>
@@ -3302,11 +2713,6 @@
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="925"/>
         <source>Learn more about %1</source>
         <translation>了解%1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/FeaturesGuidePage.qml" line="1097"/>
-        <source>Read %1</source>
-        <translation>阅读%1</translation>
     </message>
 </context>
 <context>
@@ -4215,6 +3621,627 @@ What it needs
 
 需要
 - 手机上的相机权限。</translation>
+    </message>
+</context>
+<context>
+    <name>GuideArticle</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideArticle.qml" line="81"/>
+        <source>Phone</source>
+        <translation>手机</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideArticle.qml" line="93"/>
+        <source>Show me</source>
+        <translation>带我去</translation>
+    </message>
+</context>
+<context>
+    <name>GuideCatalog</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="15"/>
+        <source>Overview</source>
+        <translation>总览</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="16"/>
+        <source>Setup</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="17"/>
+        <source>Permissions</source>
+        <translation>权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="18"/>
+        <source>Power levels</source>
+        <translation>权限级别</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="19"/>
+        <source>Troubleshooting</source>
+        <translation>排查问题</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="20"/>
+        <source>FAQ</source>
+        <translation>常见问题</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="26"/>
+        <source>Notifications</source>
+        <translation>通知</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="31"/>
+        <source>Mirror phone notifications to your PC with inline replies, action buttons, and dismissal sync.</source>
+        <translation>将手机通知同步到电脑，支持直接回复、操作按钮和同步清除。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="32"/>
+        <source>Home › Notifications</source>
+        <translation>主页 › 通知</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="33"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="72"/>
+        <source>Notification Access on phone</source>
+        <translation>手机上的通知访问权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="39"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="396"/>
+        <source>Messages</source>
+        <translation>消息</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="44"/>
+        <source>Read and send SMS and MMS threads, or reply to notification-backed chat conversations.</source>
+        <translation>读取和发送短信、彩信会话，或回复来自通知的聊天。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="46"/>
+        <source>SMS and Contacts permissions on phone</source>
+        <translation>手机上的短信和通讯录权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="52"/>
+        <source>Calls</source>
+        <translation>通话</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="57"/>
+        <source>Answer or decline incoming calls, browse call history and contacts, and dial from your PC.</source>
+        <translation>接听或拒接来电，浏览通话记录和联系人，并从电脑拨号。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="59"/>
+        <source>Phone, Call Log, and Contacts permissions on phone</source>
+        <translation>手机上的电话、通话记录和通讯录权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="65"/>
+        <source>Now playing</source>
+        <translation>正在播放</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="70"/>
+        <source>See active track artwork and control playback between your phone and PC.</source>
+        <translation>查看当前曲目封面，并在手机和电脑之间控制播放。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="71"/>
+        <source>Home › Media player</source>
+        <translation>主页 › 媒体播放器</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="78"/>
+        <source>Clipboard</source>
+        <translation>剪贴板</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="83"/>
+        <source>Sync copied text, HTML, images, and files with a 50-item local clipboard history.</source>
+        <translation>同步复制的文本、HTML、图片和文件，并保留 50 条本地剪贴板历史。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="84"/>
+        <source>Home › Send clipboard</source>
+        <translation>主页 › 发送剪贴板</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="85"/>
+        <source>Clipboard toggle on Home; Elevated or quick tile for background phone copy</source>
+        <translation>主页上的剪贴板开关；后台复制需要 Elevated 或快捷设置图块</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="91"/>
+        <source>Send files</source>
+        <translation>发送文件</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="96"/>
+        <source>Send files, folders, and links to your phone over your local Wi-Fi network.</source>
+        <translation>通过本地 Wi-Fi 网络向手机发送文件、文件夹和链接。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="97"/>
+        <source>Home › Send files</source>
+        <translation>主页 › 发送文件</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="98"/>
+        <source>Send files toggle on Home</source>
+        <translation>主页上的发送文件开关</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="104"/>
+        <source>Send queue</source>
+        <translation>发送队列</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="111"/>
+        <source>Queue files and links while your phone is away so they send automatically on reconnect.</source>
+        <translation>手机不在时将文件和链接加入队列，重新连接后自动发送。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="112"/>
+        <source>Home › Send queue</source>
+        <translation>主页 › 发送队列</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="113"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="298"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="328"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="343"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="387"/>
+        <source>Always available on PC</source>
+        <translation>在电脑上始终可用</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="119"/>
+        <source>Photos</source>
+        <translation>照片</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="124"/>
+        <source>Browse recent phone photos and screenshots on demand, copy to clipboard, or drag into apps.</source>
+        <translation>按需浏览手机最近的照片和截图，复制到剪贴板或拖入应用。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="126"/>
+        <source>Photos and Media permission on phone</source>
+        <translation>手机上的照片和媒体权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="132"/>
+        <source>Screen mirroring</source>
+        <translation>屏幕镜像</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="137"/>
+        <source>Stream your phone display in a low-latency desktop window with mouse and keyboard input.</source>
+        <translation>在低延迟的桌面窗口中显示手机屏幕，并可用鼠标和键盘操作。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="138"/>
+        <source>Home › Mirror screen</source>
+        <translation>主页 › 镜像屏幕</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="139"/>
+        <source>MediaProjection approval on phone; Assist or Elevated for touch input</source>
+        <translation>手机上批准屏幕共享；触控输入需要 Assist 或 Elevated</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="145"/>
+        <source>App streams</source>
+        <translation>应用窗口</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="150"/>
+        <source>Open individual Android apps in their own virtual display windows on your PC.</source>
+        <translation>在电脑上以独立窗口打开单个安卓应用。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="151"/>
+        <source>Apps</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="152"/>
+        <source>Elevated (Wireless debugging) enabled on phone</source>
+        <translation>手机上已启用 Elevated（无线调试）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="158"/>
+        <source>Reverse PC screen mirroring</source>
+        <translation>在手机上查看电脑屏幕</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="163"/>
+        <source>Stream this PC monitor to your phone and control the cursor or laser pointer from your phone.</source>
+        <translation>将此电脑的屏幕传输到手机，并从手机控制光标或激光笔。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="164"/>
+        <source>Phone app › Home, and Settings › Devices</source>
+        <translation>手机应用 › 主页，以及设置 › 设备</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="165"/>
+        <source>Opt-in Screen mirroring toggle on Home</source>
+        <translation>主页上的屏幕镜像开关（需手动开启）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="171"/>
+        <source>Phone as webcam</source>
+        <translation>手机作为摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="176"/>
+        <source>Use your phone camera as the G7 Link Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
+        <translation>在 Zoom、Teams、Meet 和 OBS 中将手机摄像头用作 G7 Link 虚拟摄像头。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="177"/>
+        <source>Home › Phone as webcam</source>
+        <translation>主页 › 手机用作摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="178"/>
+        <source>Camera permission on phone and Virtual Camera registered on PC</source>
+        <translation>手机上的相机权限，以及电脑上已注册的虚拟摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="184"/>
+        <source>Continuity camera</source>
+        <translation>接续相机</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="189"/>
+        <source>Capture a photo or scan a document with your phone and paste it into the active PC window.</source>
+        <translation>用手机拍照或扫描文档，并粘贴到电脑当前窗口。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="190"/>
+        <source>Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</source>
+        <translation>主页 › Continuity Camera（Ctrl+Alt+C / Ctrl+Alt+D）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="191"/>
+        <source>Camera permission on phone</source>
+        <translation>手机上的相机权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="197"/>
+        <source>Phone as speaker</source>
+        <translation>手机作为扬声器</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="203"/>
+        <source>Stream PC system audio to your phone in real time.</source>
+        <translation>将电脑系统声音实时传输到手机。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="204"/>
+        <source>Home › Phone as speaker</source>
+        <translation>主页 › 手机用作扬声器</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="205"/>
+        <source>Phone as speaker enabled in Settings</source>
+        <translation>已在设置中启用手机用作扬声器</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="211"/>
+        <source>Voice recorder</source>
+        <translation>录音机</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="216"/>
+        <source>Record voice notes on your phone and save them automatically to your PC in M4A, MP3, WAV, or FLAC.</source>
+        <translation>在手机上录制语音备忘，并以 M4A、MP3、WAV 或 FLAC 格式自动保存到电脑。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="217"/>
+        <source>Settings › Files &amp; Sync › Voice recordings</source>
+        <translation>设置 › 文件与同步 › 语音录音</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="218"/>
+        <source>Microphone permission on phone</source>
+        <translation>手机上的麦克风权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="224"/>
+        <source>Deck</source>
+        <translation>面板</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="229"/>
+        <source>Control Now playing media, switch PC audio outputs, and customize shortcut tiles for your phone.</source>
+        <translation>控制正在播放的媒体，切换电脑音频输出，并自定义手机上的快捷磁贴。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="231"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="244"/>
+        <source>Paired phone</source>
+        <translation>已配对的手机</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="237"/>
+        <source>Desk mode</source>
+        <translation>桌面模式</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="242"/>
+        <source>Turn your phone or PC window into a glanceable desk display with clock, media, and live status.</source>
+        <translation>将手机或电脑窗口变成显示时钟、媒体和实时状态的桌面显示屏。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="250"/>
+        <source>Remote input</source>
+        <translation>远程输入</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="255"/>
+        <source>Use your phone as a wireless trackpad, keyboard, media remote, and presentation pointer.</source>
+        <translation>将手机用作无线触控板、键盘、媒体遥控器和演示笔。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="256"/>
+        <source>Phone app › Home › Control PC</source>
+        <translation>手机应用 › 主页 › 控制电脑</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="257"/>
+        <source>Opt-in Remote input toggle on Home</source>
+        <translation>主页上的远程输入开关（需手动开启）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="263"/>
+        <source>Type on phone</source>
+        <translation>在手机上输入</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="268"/>
+        <source>Send live keystrokes and pasted text from your PC keyboard to your phone without screen mirroring.</source>
+        <translation>无需镜像屏幕，即可将电脑键盘的按键和粘贴的文字实时发送到手机。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="269"/>
+        <source>Home › Type on phone</source>
+        <translation>主页 › 在手机上输入</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="270"/>
+        <source>Assist (Accessibility) or Elevated (Wireless debugging) on phone</source>
+        <translation>手机上的 Assist（无障碍）或 Elevated（无线调试）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="276"/>
+        <source>Phone controls</source>
+        <translation>手机控制</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="281"/>
+        <source>Toggle Do Not Disturb, ringer mode, flashlight, volume, brightness, Wi-Fi, Bluetooth, and Find my phone.</source>
+        <translation>切换勿扰、响铃模式、手电筒、音量、亮度、Wi-Fi、蓝牙和查找手机。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="282"/>
+        <source>Home › Phone controls</source>
+        <translation>主页 › 手机控制</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="283"/>
+        <source>Elevated (Wireless debugging) required only for Wi-Fi and Bluetooth toggles</source>
+        <translation>仅 Wi-Fi 和蓝牙开关需要 Elevated（无线调试）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="289"/>
+        <source>Drop shelf</source>
+        <translation>收纳架</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="296"/>
+        <source>Slide-out top screen-edge shelf with your latest phone photo, clipboard items, and file drop zone.</source>
+        <translation>从屏幕顶部滑出的架子，包含手机最新照片、剪贴板内容和文件投放区。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="297"/>
+        <source>Top screen edge or Ctrl+Alt+S</source>
+        <translation>屏幕顶部边缘或 Ctrl+Alt+S</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="304"/>
+        <source>G7 Island</source>
+        <translation>G7 岛</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="311"/>
+        <source>Compact floating pill at the top center of your monitor for calls, transfers, media, and alerts.</source>
+        <translation>显示器顶部中央的小型悬浮胶囊，用于通话、传输、媒体和提醒。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="312"/>
+        <source>Settings › General › G7 Island</source>
+        <translation>设置 › 常规 › G7 Island</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="313"/>
+        <source>G7 Island enabled in Settings</source>
+        <translation>已在设置中启用 G7 Island</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="319"/>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="326"/>
+        <source>Chronological history of shared files, photos, clipboard items, calls, and voice recordings.</source>
+        <translation>按时间排列的共享文件、照片、剪贴板内容、通话和语音录音记录。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="327"/>
+        <source>Top bar › Timeline</source>
+        <translation>顶栏 › 时间线</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="334"/>
+        <source>Command palette</source>
+        <translation>命令面板</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="341"/>
+        <source>Keyboard-first search over actions, contacts, message threads, mirrorable apps, and quick toggles.</source>
+        <translation>用键盘搜索操作、联系人、信息会话、可镜像的应用和快捷开关。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="342"/>
+        <source>Top bar › Commands, or Ctrl+K (Ctrl+Alt+Space anywhere)</source>
+        <translation>顶栏 › 命令，或 Ctrl+K（任意位置 Ctrl+Alt+空格）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="349"/>
+        <source>Share PC folders</source>
+        <translation>共享电脑文件夹</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="355"/>
+        <source>Share selected PC folders with your phone or sync folders in one-way or two-way mode.</source>
+        <translation>与手机共享选定的电脑文件夹，或单向、双向同步文件夹。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="356"/>
+        <source>Settings › Files &amp; Sync › Synced folders</source>
+        <translation>设置 › 文件与同步 › 同步文件夹</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="357"/>
+        <source>Opt-in Share PC folders toggle on Home</source>
+        <translation>主页上的共享电脑文件夹开关（需手动开启）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="363"/>
+        <source>Wake PC</source>
+        <translation>唤醒电脑</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="370"/>
+        <source>Let your paired phone wake this PC from sleep over your local network using Wake-on-LAN.</source>
+        <translation>让已配对的手机通过本地网络的 Wake-on-LAN 唤醒此电脑。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="371"/>
+        <source>Settings › Connection &amp; About › Wake from your phone</source>
+        <translation>设置 › 连接与关于 › 从手机唤醒</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="378"/>
+        <source>Connection Doctor</source>
+        <translation>连接诊断</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="386"/>
+        <source>Settings › Connection &amp; About › Connection Doctor</source>
+        <translation>设置 › 连接与关于 › 连接诊断</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="394"/>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="428"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="432"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="437"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="443"/>
+        <source>Ready on PC</source>
+        <translation>电脑已就绪</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="433"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="438"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="444"/>
+        <source>Off in Settings</source>
+        <translation>已在设置中关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="448"/>
+        <source>Opt-in on Home</source>
+        <translation>在首页选择启用</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="454"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="468"/>
+        <source>Off on Home</source>
+        <translation>已在首页关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="463"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="482"/>
+        <source>Ready</source>
+        <translation>就绪</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="465"/>
+        <source>Basic mode</source>
+        <translation>基础模式</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="470"/>
+        <source>Needs Elevated</source>
+        <translation>需要高级权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="472"/>
+        <source>Needs Assist</source>
+        <translation>需要辅助权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="474"/>
+        <source>Needs an update</source>
+        <translation>需要更新</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="475"/>
+        <source>Needs phone permission</source>
+        <translation>需要手机权限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="478"/>
+        <source>Not on this phone</source>
+        <translation>此手机不支持</translation>
+    </message>
+</context>
+<context>
+    <name>GuideFeatureList</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideFeatureList.qml" line="128"/>
+        <source>Setup walkthrough</source>
+        <translation>设置向导</translation>
+    </message>
+</context>
+<context>
+    <name>GuideReader</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideReader.qml" line="56"/>
+        <source>Close guide</source>
+        <translation>关闭指南</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideReader.qml" line="72"/>
+        <source>Read %1</source>
+        <translation>阅读%1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideReader.qml" line="105"/>
+        <source>Close</source>
+        <translation>关闭</translation>
     </message>
 </context>
 <context>

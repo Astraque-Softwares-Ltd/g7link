@@ -2535,49 +2535,8 @@
 <context>
     <name>FeaturesGuidePage</name>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="99"/>
-        <source>Overview</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="100"/>
-        <source>Setup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="101"/>
-        <source>Permissions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="102"/>
-        <source>Power levels</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="103"/>
-        <source>Troubleshooting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="104"/>
-        <source>FAQ</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="480"/>
-        <source>All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="481"/>
         <source>Notifications &amp; Calls</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="123"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="482"/>
-        <source>Messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2608,68 +2567,6 @@
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="488"/>
         <source>Automation &amp; Network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="513"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="517"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="522"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="528"/>
-        <source>Ready on PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="518"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="523"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="529"/>
-        <source>Off in Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="533"/>
-        <source>Opt-in on Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="539"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="553"/>
-        <source>Off on Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="548"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="567"/>
-        <source>Ready</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="550"/>
-        <source>Basic mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="559"/>
-        <source>Needs an update</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="560"/>
-        <source>Needs phone permission</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="555"/>
-        <source>Needs Elevated</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="557"/>
-        <source>Needs Assist</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="563"/>
-        <source>Not on this phone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2733,44 +2630,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="1064"/>
-        <source>Close guide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="1135"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="61"/>
         <source>Phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="110"/>
-        <source>Notifications</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="115"/>
-        <source>Mirror phone notifications to your PC with inline replies, action buttons, and dismissal sync.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="116"/>
-        <source>Home › Notifications</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="117"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="156"/>
-        <source>Notification Access on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="128"/>
-        <source>Read and send SMS and MMS threads, or reply to notification-backed chat conversations.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2779,117 +2640,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="130"/>
-        <source>SMS and Contacts permissions on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="136"/>
-        <source>Calls</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="141"/>
-        <source>Answer or decline incoming calls, browse call history and contacts, and dial from your PC.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="142"/>
         <source>Left rail › Calls</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="143"/>
-        <source>Phone, Call Log, and Contacts permissions on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="149"/>
-        <source>Now playing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="154"/>
-        <source>See active track artwork and control playback between your phone and PC.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="155"/>
-        <source>Home › Media player</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="162"/>
-        <source>Clipboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="167"/>
-        <source>Sync copied text, HTML, images, and files with a 50-item local clipboard history.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="168"/>
-        <source>Home › Send clipboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="169"/>
-        <source>Clipboard toggle on Home; Elevated or quick tile for background phone copy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="175"/>
-        <source>Send files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="180"/>
-        <source>Send files, folders, and links to your phone over your local Wi-Fi network.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="181"/>
-        <source>Home › Send files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="182"/>
-        <source>Send files toggle on Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="188"/>
-        <source>Send queue</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="195"/>
-        <source>Queue files and links while your phone is away so they send automatically on reconnect.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="196"/>
-        <source>Home › Send queue</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="197"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="382"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="412"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="427"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="471"/>
-        <source>Always available on PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="203"/>
-        <source>Photos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="208"/>
-        <source>Browse recent phone photos and screenshots on demand, copy to clipboard, or drag into apps.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2898,179 +2650,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="210"/>
-        <source>Photos and Media permission on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="216"/>
-        <source>Screen mirroring</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="221"/>
-        <source>Stream your phone display in a low-latency desktop window with mouse and keyboard input.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="222"/>
-        <source>Home › Mirror screen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="223"/>
-        <source>MediaProjection approval on phone; Assist or Elevated for touch input</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="229"/>
-        <source>App streams</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="234"/>
-        <source>Open individual Android apps in their own virtual display windows on your PC.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="235"/>
-        <source>Apps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="236"/>
-        <source>Elevated (Wireless debugging) enabled on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="242"/>
-        <source>Reverse PC screen mirroring</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="247"/>
-        <source>Stream this PC monitor to your phone and control the cursor or laser pointer from your phone.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="248"/>
-        <source>Phone app › Home, and Settings › Devices</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="249"/>
-        <source>Opt-in Screen mirroring toggle on Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="255"/>
-        <source>Phone as webcam</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="260"/>
-        <source>Use your phone camera as the G7 Link Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="261"/>
-        <source>Home › Phone as webcam</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="262"/>
-        <source>Camera permission on phone and Virtual Camera registered on PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="268"/>
-        <source>Continuity camera</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="273"/>
-        <source>Capture a photo or scan a document with your phone and paste it into the active PC window.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="274"/>
-        <source>Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="275"/>
-        <source>Camera permission on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="281"/>
-        <source>Phone as speaker</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="287"/>
-        <source>Stream PC system audio to your phone in real time.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="288"/>
-        <source>Home › Phone as speaker</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="289"/>
-        <source>Phone as speaker enabled in Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="295"/>
-        <source>Voice recorder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="300"/>
-        <source>Record voice notes on your phone and save them automatically to your PC in M4A, MP3, WAV, or FLAC.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="301"/>
-        <source>Settings › Files &amp; Sync › Voice recordings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="302"/>
-        <source>Microphone permission on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="308"/>
-        <source>Deck</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="313"/>
-        <source>Control Now playing media, switch PC audio outputs, and customize shortcut tiles for your phone.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="314"/>
         <source>Left rail › Deck</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="315"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="328"/>
-        <source>Paired phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="321"/>
-        <source>Desk mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="326"/>
-        <source>Turn your phone or PC window into a glanceable desk display with clock, media, and live status.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3079,183 +2660,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="334"/>
-        <source>Remote input</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="339"/>
-        <source>Use your phone as a wireless trackpad, keyboard, media remote, and presentation pointer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="340"/>
-        <source>Phone app › Home › Control PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="341"/>
-        <source>Opt-in Remote input toggle on Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="347"/>
-        <source>Type on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="352"/>
-        <source>Send live keystrokes and pasted text from your PC keyboard to your phone without screen mirroring.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="353"/>
-        <source>Home › Type on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="354"/>
-        <source>Assist (Accessibility) or Elevated (Wireless debugging) on phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="360"/>
-        <source>Phone controls</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="365"/>
-        <source>Toggle Do Not Disturb, ringer mode, flashlight, volume, brightness, Wi-Fi, Bluetooth, and Find my phone.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="366"/>
-        <source>Home › Phone controls</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="367"/>
-        <source>Elevated (Wireless debugging) required only for Wi-Fi and Bluetooth toggles</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="373"/>
-        <source>Drop shelf</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="380"/>
-        <source>Slide-out top screen-edge shelf with your latest phone photo, clipboard items, and file drop zone.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="381"/>
-        <source>Top screen edge or Ctrl+Alt+S</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="388"/>
-        <source>G7 Island</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="395"/>
-        <source>Compact floating pill at the top center of your monitor for calls, transfers, media, and alerts.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="396"/>
-        <source>Settings › General › G7 Island</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="397"/>
-        <source>G7 Island enabled in Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="403"/>
-        <source>Timeline</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="410"/>
-        <source>Chronological history of shared files, photos, clipboard items, calls, and voice recordings.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="411"/>
-        <source>Top bar › Timeline</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="418"/>
-        <source>Command palette</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="425"/>
-        <source>Keyboard-first search over actions, contacts, message threads, mirrorable apps, and quick toggles.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="426"/>
-        <source>Top bar › Commands, or Ctrl+K (Ctrl+Alt+Space anywhere)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="433"/>
-        <source>Share PC folders</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="439"/>
-        <source>Share selected PC folders with your phone or sync folders in one-way or two-way mode.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="440"/>
-        <source>Settings › Files &amp; Sync › Synced folders</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="441"/>
-        <source>Opt-in Share PC folders toggle on Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="447"/>
-        <source>Wake PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="454"/>
-        <source>Let your paired phone wake this PC from sleep over your local network using Wake-on-LAN.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="455"/>
-        <source>Settings › Connection &amp; About › Wake from your phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="456"/>
         <source>Network adapter with Wake-on-LAN enabled in Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="462"/>
-        <source>Connection Doctor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="469"/>
         <source>Diagnose and fix Windows Firewall rules, network profile type, and local discovery issues.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="470"/>
-        <source>Settings › Connection &amp; About › Connection Doctor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3286,11 +2697,6 @@
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="925"/>
         <source>Learn more about %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="1097"/>
-        <source>Read %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3938,6 +3344,627 @@ Where to find it
 
 What it needs
 - Camera permission on your phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GuideArticle</name>
+    <message>
+        <location filename="../../qml/pages/guide/GuideArticle.qml" line="81"/>
+        <source>Phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideArticle.qml" line="93"/>
+        <source>Show me</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GuideCatalog</name>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="15"/>
+        <source>Overview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="16"/>
+        <source>Setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="17"/>
+        <source>Permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="18"/>
+        <source>Power levels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="19"/>
+        <source>Troubleshooting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="20"/>
+        <source>FAQ</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="26"/>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="31"/>
+        <source>Mirror phone notifications to your PC with inline replies, action buttons, and dismissal sync.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="32"/>
+        <source>Home › Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="33"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="72"/>
+        <source>Notification Access on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="39"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="396"/>
+        <source>Messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="44"/>
+        <source>Read and send SMS and MMS threads, or reply to notification-backed chat conversations.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="46"/>
+        <source>SMS and Contacts permissions on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="52"/>
+        <source>Calls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="57"/>
+        <source>Answer or decline incoming calls, browse call history and contacts, and dial from your PC.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="59"/>
+        <source>Phone, Call Log, and Contacts permissions on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="65"/>
+        <source>Now playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="70"/>
+        <source>See active track artwork and control playback between your phone and PC.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="71"/>
+        <source>Home › Media player</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="78"/>
+        <source>Clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="83"/>
+        <source>Sync copied text, HTML, images, and files with a 50-item local clipboard history.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="84"/>
+        <source>Home › Send clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="85"/>
+        <source>Clipboard toggle on Home; Elevated or quick tile for background phone copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="91"/>
+        <source>Send files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="96"/>
+        <source>Send files, folders, and links to your phone over your local Wi-Fi network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="97"/>
+        <source>Home › Send files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="98"/>
+        <source>Send files toggle on Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="104"/>
+        <source>Send queue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="111"/>
+        <source>Queue files and links while your phone is away so they send automatically on reconnect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="112"/>
+        <source>Home › Send queue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="113"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="298"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="328"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="343"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="387"/>
+        <source>Always available on PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="119"/>
+        <source>Photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="124"/>
+        <source>Browse recent phone photos and screenshots on demand, copy to clipboard, or drag into apps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="126"/>
+        <source>Photos and Media permission on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="132"/>
+        <source>Screen mirroring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="137"/>
+        <source>Stream your phone display in a low-latency desktop window with mouse and keyboard input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="138"/>
+        <source>Home › Mirror screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="139"/>
+        <source>MediaProjection approval on phone; Assist or Elevated for touch input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="145"/>
+        <source>App streams</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="150"/>
+        <source>Open individual Android apps in their own virtual display windows on your PC.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="151"/>
+        <source>Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="152"/>
+        <source>Elevated (Wireless debugging) enabled on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="158"/>
+        <source>Reverse PC screen mirroring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="163"/>
+        <source>Stream this PC monitor to your phone and control the cursor or laser pointer from your phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="164"/>
+        <source>Phone app › Home, and Settings › Devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="165"/>
+        <source>Opt-in Screen mirroring toggle on Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="171"/>
+        <source>Phone as webcam</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="176"/>
+        <source>Use your phone camera as the G7 Link Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="177"/>
+        <source>Home › Phone as webcam</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="178"/>
+        <source>Camera permission on phone and Virtual Camera registered on PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="184"/>
+        <source>Continuity camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="189"/>
+        <source>Capture a photo or scan a document with your phone and paste it into the active PC window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="190"/>
+        <source>Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="191"/>
+        <source>Camera permission on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="197"/>
+        <source>Phone as speaker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="203"/>
+        <source>Stream PC system audio to your phone in real time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="204"/>
+        <source>Home › Phone as speaker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="205"/>
+        <source>Phone as speaker enabled in Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="211"/>
+        <source>Voice recorder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="216"/>
+        <source>Record voice notes on your phone and save them automatically to your PC in M4A, MP3, WAV, or FLAC.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="217"/>
+        <source>Settings › Files &amp; Sync › Voice recordings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="218"/>
+        <source>Microphone permission on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="224"/>
+        <source>Deck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="229"/>
+        <source>Control Now playing media, switch PC audio outputs, and customize shortcut tiles for your phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="231"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="244"/>
+        <source>Paired phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="237"/>
+        <source>Desk mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="242"/>
+        <source>Turn your phone or PC window into a glanceable desk display with clock, media, and live status.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="250"/>
+        <source>Remote input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="255"/>
+        <source>Use your phone as a wireless trackpad, keyboard, media remote, and presentation pointer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="256"/>
+        <source>Phone app › Home › Control PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="257"/>
+        <source>Opt-in Remote input toggle on Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="263"/>
+        <source>Type on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="268"/>
+        <source>Send live keystrokes and pasted text from your PC keyboard to your phone without screen mirroring.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="269"/>
+        <source>Home › Type on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="270"/>
+        <source>Assist (Accessibility) or Elevated (Wireless debugging) on phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="276"/>
+        <source>Phone controls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="281"/>
+        <source>Toggle Do Not Disturb, ringer mode, flashlight, volume, brightness, Wi-Fi, Bluetooth, and Find my phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="282"/>
+        <source>Home › Phone controls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="283"/>
+        <source>Elevated (Wireless debugging) required only for Wi-Fi and Bluetooth toggles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="289"/>
+        <source>Drop shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="296"/>
+        <source>Slide-out top screen-edge shelf with your latest phone photo, clipboard items, and file drop zone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="297"/>
+        <source>Top screen edge or Ctrl+Alt+S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="304"/>
+        <source>G7 Island</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="311"/>
+        <source>Compact floating pill at the top center of your monitor for calls, transfers, media, and alerts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="312"/>
+        <source>Settings › General › G7 Island</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="313"/>
+        <source>G7 Island enabled in Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="319"/>
+        <source>Timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="326"/>
+        <source>Chronological history of shared files, photos, clipboard items, calls, and voice recordings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="327"/>
+        <source>Top bar › Timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="334"/>
+        <source>Command palette</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="341"/>
+        <source>Keyboard-first search over actions, contacts, message threads, mirrorable apps, and quick toggles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="342"/>
+        <source>Top bar › Commands, or Ctrl+K (Ctrl+Alt+Space anywhere)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="349"/>
+        <source>Share PC folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="355"/>
+        <source>Share selected PC folders with your phone or sync folders in one-way or two-way mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="356"/>
+        <source>Settings › Files &amp; Sync › Synced folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="357"/>
+        <source>Opt-in Share PC folders toggle on Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="363"/>
+        <source>Wake PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="370"/>
+        <source>Let your paired phone wake this PC from sleep over your local network using Wake-on-LAN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="371"/>
+        <source>Settings › Connection &amp; About › Wake from your phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="378"/>
+        <source>Connection Doctor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="386"/>
+        <source>Settings › Connection &amp; About › Connection Doctor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="394"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="428"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="432"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="437"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="443"/>
+        <source>Ready on PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="433"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="438"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="444"/>
+        <source>Off in Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="448"/>
+        <source>Opt-in on Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="454"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="468"/>
+        <source>Off on Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="463"/>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="482"/>
+        <source>Ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="465"/>
+        <source>Basic mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="470"/>
+        <source>Needs Elevated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="472"/>
+        <source>Needs Assist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="474"/>
+        <source>Needs an update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="475"/>
+        <source>Needs phone permission</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideCatalog.qml" line="478"/>
+        <source>Not on this phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GuideFeatureList</name>
+    <message>
+        <location filename="../../qml/pages/guide/GuideFeatureList.qml" line="128"/>
+        <source>Setup walkthrough</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GuideReader</name>
+    <message>
+        <location filename="../../qml/pages/guide/GuideReader.qml" line="56"/>
+        <source>Close guide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideReader.qml" line="72"/>
+        <source>Read %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/guide/GuideReader.qml" line="105"/>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

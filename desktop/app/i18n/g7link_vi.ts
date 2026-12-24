@@ -2535,50 +2535,9 @@
 <context>
     <name>FeaturesGuidePage</name>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="99"/>
-        <source>Overview</source>
-        <translation>Tổng quan</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="100"/>
-        <source>Setup</source>
-        <translation>Thiết lập</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="101"/>
-        <source>Permissions</source>
-        <translation>Quyền</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="102"/>
-        <source>Power levels</source>
-        <translation>Mức độ hoạt động</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="103"/>
-        <source>Troubleshooting</source>
-        <translation>Khắc phục sự cố</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="104"/>
-        <source>FAQ</source>
-        <translation>Câu hỏi thường gặp</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="480"/>
-        <source>All</source>
-        <translation>Tất cả</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="481"/>
         <source>Notifications &amp; Calls</source>
         <translation>Thông báo &amp; Cuộc gọi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="123"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="482"/>
-        <source>Messages</source>
-        <translation>Tin nhắn</translation>
     </message>
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="483"/>
@@ -2609,68 +2568,6 @@
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="488"/>
         <source>Automation &amp; Network</source>
         <translation>Tự động hóa &amp; Mạng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="513"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="517"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="522"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="528"/>
-        <source>Ready on PC</source>
-        <translation>Sẵn sàng trên PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="518"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="523"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="529"/>
-        <source>Off in Settings</source>
-        <translation>Tắt trong Cài đặt</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="533"/>
-        <source>Opt-in on Home</source>
-        <translation>Bật tùy chọn trên Trang chủ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="539"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="553"/>
-        <source>Off on Home</source>
-        <translation>Tắt trên Trang chủ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="548"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="567"/>
-        <source>Ready</source>
-        <translation>Sẵn sàng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="550"/>
-        <source>Basic mode</source>
-        <translation>Chế độ cơ bản</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="559"/>
-        <source>Needs an update</source>
-        <translation>Cần cập nhật</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="560"/>
-        <source>Needs phone permission</source>
-        <translation>Cần quyền trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="555"/>
-        <source>Needs Elevated</source>
-        <translation>Cần Elevated</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="557"/>
-        <source>Needs Assist</source>
-        <translation>Cần Assist</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="563"/>
-        <source>Not on this phone</source>
-        <translation>Không có trên điện thoại này</translation>
     </message>
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="586"/>
@@ -2733,45 +2630,9 @@
         <translation>Thử từ khóa khác hoặc chọn Tất cả ở trên.</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="1064"/>
-        <source>Close guide</source>
-        <translation>Đóng hướng dẫn</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="1135"/>
-        <source>Close</source>
-        <translation>Đóng</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="61"/>
         <source>Phone</source>
         <translation>Điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="110"/>
-        <source>Notifications</source>
-        <translation>Thông báo</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="115"/>
-        <source>Mirror phone notifications to your PC with inline replies, action buttons, and dismissal sync.</source>
-        <translation>Phản chiếu thông báo điện thoại lên PC với trả lời nhanh, nút hành động và đồng bộ bỏ qua.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="116"/>
-        <source>Home › Notifications</source>
-        <translation>Trang chủ › Thông báo</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="117"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="156"/>
-        <source>Notification Access on phone</source>
-        <translation>Quyền truy cập thông báo trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="128"/>
-        <source>Read and send SMS and MMS threads, or reply to notification-backed chat conversations.</source>
-        <translation>Đọc và gửi các luồng SMS và MMS, hoặc trả lời cuộc trò chuyện qua thông báo.</translation>
     </message>
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="129"/>
@@ -2779,118 +2640,9 @@
         <translation>Thanh bên trái › Tin nhắn</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="130"/>
-        <source>SMS and Contacts permissions on phone</source>
-        <translation>Quyền SMS và Danh bạ trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="136"/>
-        <source>Calls</source>
-        <translation>Cuộc gọi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="141"/>
-        <source>Answer or decline incoming calls, browse call history and contacts, and dial from your PC.</source>
-        <translation>Nghe hoặc từ chối cuộc gọi đến, duyệt lịch sử cuộc gọi và danh bạ, và quay số từ PC của bạn.</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="142"/>
         <source>Left rail › Calls</source>
         <translation>Thanh bên trái › Cuộc gọi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="143"/>
-        <source>Phone, Call Log, and Contacts permissions on phone</source>
-        <translation>Quyền Điện thoại, Nhật ký cuộc gọi và Danh bạ trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="149"/>
-        <source>Now playing</source>
-        <translation>Đang phát</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="154"/>
-        <source>See active track artwork and control playback between your phone and PC.</source>
-        <translation>Xem ảnh bìa bài hát đang phát và điều khiển phát giữa điện thoại và PC.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="155"/>
-        <source>Home › Media player</source>
-        <translation>Trang chủ › Trình phát đa phương tiện</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="162"/>
-        <source>Clipboard</source>
-        <translation>Bảng nhớ tạm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="167"/>
-        <source>Sync copied text, HTML, images, and files with a 50-item local clipboard history.</source>
-        <translation>Đồng bộ văn bản, HTML, hình ảnh và tệp đã sao chép với lịch sử bảng nhớ tạm cục bộ gồm 50 mục.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="168"/>
-        <source>Home › Send clipboard</source>
-        <translation>Trang chủ › Gửi bảng nhớ tạm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="169"/>
-        <source>Clipboard toggle on Home; Elevated or quick tile for background phone copy</source>
-        <translation>Công tắc Bảng nhớ tạm trên Trang chủ; Elevated hoặc ô nhanh để sao chép nền trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="175"/>
-        <source>Send files</source>
-        <translation>Gửi tệp</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="180"/>
-        <source>Send files, folders, and links to your phone over your local Wi-Fi network.</source>
-        <translation>Gửi tệp, thư mục và liên kết tới điện thoại qua mạng Wi-Fi cục bộ.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="181"/>
-        <source>Home › Send files</source>
-        <translation>Trang chủ › Gửi tệp</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="182"/>
-        <source>Send files toggle on Home</source>
-        <translation>Công tắc Gửi tệp trên Trang chủ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="188"/>
-        <source>Send queue</source>
-        <translation>Hàng đợi gửi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="195"/>
-        <source>Queue files and links while your phone is away so they send automatically on reconnect.</source>
-        <translation>Xếp hàng tệp và liên kết khi điện thoại không ở gần để chúng tự động gửi khi kết nối lại.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="196"/>
-        <source>Home › Send queue</source>
-        <translation>Trang chủ › Hàng đợi gửi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="197"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="382"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="412"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="427"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="471"/>
-        <source>Always available on PC</source>
-        <translation>Luôn khả dụng trên PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="203"/>
-        <source>Photos</source>
-        <translation>Ảnh</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="208"/>
-        <source>Browse recent phone photos and screenshots on demand, copy to clipboard, or drag into apps.</source>
-        <translation>Duyệt ảnh và ảnh chụp màn hình gần đây trên điện thoại theo yêu cầu, sao chép vào bảng nhớ tạm hoặc kéo thả vào ứng dụng.</translation>
     </message>
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="209"/>
@@ -2898,180 +2650,9 @@
         <translation>Thanh bên trái › Ảnh</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="210"/>
-        <source>Photos and Media permission on phone</source>
-        <translation>Quyền Ảnh và Phương tiện trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="216"/>
-        <source>Screen mirroring</source>
-        <translation>Phản chiếu màn hình</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="221"/>
-        <source>Stream your phone display in a low-latency desktop window with mouse and keyboard input.</source>
-        <translation>Truyền màn hình điện thoại trong cửa sổ máy tính để bàn độ trễ thấp với nhập liệu chuột và bàn phím.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="222"/>
-        <source>Home › Mirror screen</source>
-        <translation>Trang chủ › Phản chiếu màn hình</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="223"/>
-        <source>MediaProjection approval on phone; Assist or Elevated for touch input</source>
-        <translation>Chấp thuận MediaProjection trên điện thoại; Assist hoặc Elevated để nhập cảm ứng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="229"/>
-        <source>App streams</source>
-        <translation>Luồng ứng dụng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="234"/>
-        <source>Open individual Android apps in their own virtual display windows on your PC.</source>
-        <translation>Mở các ứng dụng Android riêng lẻ trong cửa sổ màn hình ảo của riêng từng ứng dụng trên PC.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="235"/>
-        <source>Apps</source>
-        <translation>Ứng dụng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="236"/>
-        <source>Elevated (Wireless debugging) enabled on phone</source>
-        <translation>Đã bật Elevated (Gỡ lỗi không dây) trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="242"/>
-        <source>Reverse PC screen mirroring</source>
-        <translation>Phản chiếu ngược màn hình PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="247"/>
-        <source>Stream this PC monitor to your phone and control the cursor or laser pointer from your phone.</source>
-        <translation>Truyền màn hình PC này tới điện thoại và điều khiển con trỏ hoặc con trỏ laser từ điện thoại.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="248"/>
-        <source>Phone app › Home, and Settings › Devices</source>
-        <translation>Ứng dụng điện thoại › Trang chủ, và Cài đặt › Thiết bị</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="249"/>
-        <source>Opt-in Screen mirroring toggle on Home</source>
-        <translation>Công tắc Phản chiếu màn hình tùy chọn trên Trang chủ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="255"/>
-        <source>Phone as webcam</source>
-        <translation>Điện thoại làm webcam</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="260"/>
-        <source>Use your phone camera as the G7 Link Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
-        <translation>Dùng máy ảnh điện thoại làm G7 Link Virtual Camera trong Zoom, Teams, Meet và OBS.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="261"/>
-        <source>Home › Phone as webcam</source>
-        <translation>Trang chủ › Điện thoại làm webcam</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="262"/>
-        <source>Camera permission on phone and Virtual Camera registered on PC</source>
-        <translation>Quyền máy ảnh trên điện thoại và Virtual Camera đã đăng ký trên PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="268"/>
-        <source>Continuity camera</source>
-        <translation>Máy ảnh Continuity</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="273"/>
-        <source>Capture a photo or scan a document with your phone and paste it into the active PC window.</source>
-        <translation>Chụp ảnh hoặc quét tài liệu bằng điện thoại và dán vào cửa sổ PC đang hoạt động.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="274"/>
-        <source>Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</source>
-        <translation>Trang chủ › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="275"/>
-        <source>Camera permission on phone</source>
-        <translation>Quyền máy ảnh trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="281"/>
-        <source>Phone as speaker</source>
-        <translation>Điện thoại làm loa</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="287"/>
-        <source>Stream PC system audio to your phone in real time.</source>
-        <translation>Truyền âm thanh hệ thống PC tới điện thoại theo thời gian thực.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="288"/>
-        <source>Home › Phone as speaker</source>
-        <translation>Trang chủ › Điện thoại làm loa</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="289"/>
-        <source>Phone as speaker enabled in Settings</source>
-        <translation>Đã bật Điện thoại làm loa trong Cài đặt</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="295"/>
-        <source>Voice recorder</source>
-        <translation>Ghi âm giọng nói</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="300"/>
-        <source>Record voice notes on your phone and save them automatically to your PC in M4A, MP3, WAV, or FLAC.</source>
-        <translation>Ghi âm ghi chú giọng nói trên điện thoại và tự động lưu vào PC dưới dạng M4A, MP3, WAV hoặc FLAC.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="301"/>
-        <source>Settings › Files &amp; Sync › Voice recordings</source>
-        <translation>Cài đặt › Tệp &amp; Đồng bộ › Bản ghi giọng nói</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="302"/>
-        <source>Microphone permission on phone</source>
-        <translation>Quyền micrô trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="308"/>
-        <source>Deck</source>
-        <translation>Deck</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="313"/>
-        <source>Control Now playing media, switch PC audio outputs, and customize shortcut tiles for your phone.</source>
-        <translation>Điều khiển media Đang phát, chuyển đầu ra âm thanh PC và tùy chỉnh các ô phím tắt cho điện thoại.</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="314"/>
         <source>Left rail › Deck</source>
         <translation>Thanh bên trái › Deck</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="315"/>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="328"/>
-        <source>Paired phone</source>
-        <translation>Điện thoại đã ghép nối</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="321"/>
-        <source>Desk mode</source>
-        <translation>Chế độ để bàn</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="326"/>
-        <source>Turn your phone or PC window into a glanceable desk display with clock, media, and live status.</source>
-        <translation>Biến điện thoại hoặc cửa sổ PC thành màn hình để bàn dễ nhìn với đồng hồ, media và trạng thái trực tiếp.</translation>
     </message>
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="327"/>
@@ -3079,184 +2660,14 @@
         <translation>Thanh bên trái › Deck › Chế độ để bàn</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="334"/>
-        <source>Remote input</source>
-        <translation>Nhập liệu từ xa</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="339"/>
-        <source>Use your phone as a wireless trackpad, keyboard, media remote, and presentation pointer.</source>
-        <translation>Dùng điện thoại làm bàn di chuột không dây, bàn phím, điều khiển media và con trỏ trình chiếu.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="340"/>
-        <source>Phone app › Home › Control PC</source>
-        <translation>Ứng dụng điện thoại › Trang chủ › Điều khiển PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="341"/>
-        <source>Opt-in Remote input toggle on Home</source>
-        <translation>Công tắc Nhập liệu từ xa tùy chọn trên Trang chủ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="347"/>
-        <source>Type on phone</source>
-        <translation>Gõ trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="352"/>
-        <source>Send live keystrokes and pasted text from your PC keyboard to your phone without screen mirroring.</source>
-        <translation>Gửi thao tác gõ phím trực tiếp và văn bản đã dán từ bàn phím PC tới điện thoại mà không cần phản chiếu màn hình.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="353"/>
-        <source>Home › Type on phone</source>
-        <translation>Trang chủ › Gõ trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="354"/>
-        <source>Assist (Accessibility) or Elevated (Wireless debugging) on phone</source>
-        <translation>Assist (Trợ năng) hoặc Elevated (Gỡ lỗi không dây) trên điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="360"/>
-        <source>Phone controls</source>
-        <translation>Điều khiển điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="365"/>
-        <source>Toggle Do Not Disturb, ringer mode, flashlight, volume, brightness, Wi-Fi, Bluetooth, and Find my phone.</source>
-        <translation>Bật/tắt Không làm phiền, chế độ chuông, đèn pin, âm lượng, độ sáng, Wi-Fi, Bluetooth và Tìm điện thoại của tôi.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="366"/>
-        <source>Home › Phone controls</source>
-        <translation>Trang chủ › Điều khiển điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="367"/>
-        <source>Elevated (Wireless debugging) required only for Wi-Fi and Bluetooth toggles</source>
-        <translation>Chỉ cần Elevated (Gỡ lỗi không dây) cho các công tắc Wi-Fi và Bluetooth</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="373"/>
-        <source>Drop shelf</source>
-        <translation>Kệ thả</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="380"/>
-        <source>Slide-out top screen-edge shelf with your latest phone photo, clipboard items, and file drop zone.</source>
-        <translation>Kệ trượt từ cạnh trên màn hình với ảnh điện thoại mới nhất, các mục trong bảng nhớ tạm và vùng thả tệp.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="381"/>
-        <source>Top screen edge or Ctrl+Alt+S</source>
-        <translation>Cạnh trên màn hình hoặc Ctrl+Alt+S</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="388"/>
-        <source>G7 Island</source>
-        <translation>G7 Island</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="395"/>
-        <source>Compact floating pill at the top center of your monitor for calls, transfers, media, and alerts.</source>
-        <translation>Viên thuốc nổi thu gọn ở giữa cạnh trên màn hình cho cuộc gọi, chuyển tệp, media và cảnh báo.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="396"/>
-        <source>Settings › General › G7 Island</source>
-        <translation>Cài đặt › Chung › G7 Island</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="397"/>
-        <source>G7 Island enabled in Settings</source>
-        <translation>Đã bật G7 Island trong Cài đặt</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="403"/>
-        <source>Timeline</source>
-        <translation>Dòng thời gian</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="410"/>
-        <source>Chronological history of shared files, photos, clipboard items, calls, and voice recordings.</source>
-        <translation>Lịch sử theo thời gian của tệp, ảnh, mục bảng nhớ tạm, cuộc gọi và bản ghi giọng nói đã chia sẻ.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="411"/>
-        <source>Top bar › Timeline</source>
-        <translation>Thanh trên cùng › Dòng thời gian</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="418"/>
-        <source>Command palette</source>
-        <translation>Bảng lệnh</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="425"/>
-        <source>Keyboard-first search over actions, contacts, message threads, mirrorable apps, and quick toggles.</source>
-        <translation>Tìm kiếm ưu tiên bàn phím trên các hành động, danh bạ, luồng tin nhắn, ứng dụng có thể phản chiếu và công tắc nhanh.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="426"/>
-        <source>Top bar › Commands, or Ctrl+K (Ctrl+Alt+Space anywhere)</source>
-        <translation>Thanh trên cùng › Lệnh, hoặc Ctrl+K (Ctrl+Alt+Space ở bất cứ đâu)</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="433"/>
-        <source>Share PC folders</source>
-        <translation>Chia sẻ thư mục PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="439"/>
-        <source>Share selected PC folders with your phone or sync folders in one-way or two-way mode.</source>
-        <translation>Chia sẻ các thư mục PC đã chọn với điện thoại hoặc đồng bộ thư mục theo chế độ một chiều hoặc hai chiều.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="440"/>
-        <source>Settings › Files &amp; Sync › Synced folders</source>
-        <translation>Cài đặt › Tệp &amp; Đồng bộ › Thư mục đồng bộ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="441"/>
-        <source>Opt-in Share PC folders toggle on Home</source>
-        <translation>Công tắc Chia sẻ thư mục PC tùy chọn trên Trang chủ</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="447"/>
-        <source>Wake PC</source>
-        <translation>Đánh thức PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="454"/>
-        <source>Let your paired phone wake this PC from sleep over your local network using Wake-on-LAN.</source>
-        <translation>Cho phép điện thoại đã ghép nối đánh thức PC này từ chế độ ngủ qua mạng cục bộ bằng Wake-on-LAN.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="455"/>
-        <source>Settings › Connection &amp; About › Wake from your phone</source>
-        <translation>Cài đặt › Kết nối &amp; Giới thiệu › Đánh thức từ điện thoại</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="456"/>
         <source>Network adapter with Wake-on-LAN enabled in Windows</source>
         <translation>Bộ điều hợp mạng đã bật Wake-on-LAN trong Windows</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="462"/>
-        <source>Connection Doctor</source>
-        <translation>Connection Doctor</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="469"/>
         <source>Diagnose and fix Windows Firewall rules, network profile type, and local discovery issues.</source>
         <translation>Chẩn đoán và khắc phục quy tắc Tường lửa Windows, loại hồ sơ mạng và sự cố khám phá cục bộ.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="470"/>
-        <source>Settings › Connection &amp; About › Connection Doctor</source>
-        <translation>Cài đặt › Kết nối &amp; Giới thiệu › Connection Doctor</translation>
     </message>
     <message>
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="610"/>
@@ -3287,11 +2698,6 @@
         <location filename="../../qml/pages/FeaturesGuidePage.qml" line="925"/>
         <source>Learn more about %1</source>
         <translation>Tìm hiểu thêm về %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/FeaturesGuidePage.qml" line="1097"/>
-        <source>Read %1</source>
-        <translation>Đọc %1</translation>
     </message>
 </context>
 <context>
@@ -4200,6 +3606,627 @@ Tìm nó ở đâu
 
 Nó cần gì
 - Quyền Máy ảnh trên điện thoại của bạn.</translation>
+    </message>
+</context>
+<context>
+    <name>GuideArticle</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideArticle.qml" line="81"/>
+        <source>Phone</source>
+        <translation>Điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideArticle.qml" line="93"/>
+        <source>Show me</source>
+        <translation>Cho tôi xem</translation>
+    </message>
+</context>
+<context>
+    <name>GuideCatalog</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="15"/>
+        <source>Overview</source>
+        <translation>Tổng quan</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="16"/>
+        <source>Setup</source>
+        <translation>Thiết lập</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="17"/>
+        <source>Permissions</source>
+        <translation>Quyền</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="18"/>
+        <source>Power levels</source>
+        <translation>Mức độ hoạt động</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="19"/>
+        <source>Troubleshooting</source>
+        <translation>Khắc phục sự cố</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="20"/>
+        <source>FAQ</source>
+        <translation>Câu hỏi thường gặp</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="26"/>
+        <source>Notifications</source>
+        <translation>Thông báo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="31"/>
+        <source>Mirror phone notifications to your PC with inline replies, action buttons, and dismissal sync.</source>
+        <translation>Phản chiếu thông báo điện thoại lên PC với trả lời nhanh, nút hành động và đồng bộ bỏ qua.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="32"/>
+        <source>Home › Notifications</source>
+        <translation>Trang chủ › Thông báo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="33"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="72"/>
+        <source>Notification Access on phone</source>
+        <translation>Quyền truy cập thông báo trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="39"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="396"/>
+        <source>Messages</source>
+        <translation>Tin nhắn</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="44"/>
+        <source>Read and send SMS and MMS threads, or reply to notification-backed chat conversations.</source>
+        <translation>Đọc và gửi các luồng SMS và MMS, hoặc trả lời cuộc trò chuyện qua thông báo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="46"/>
+        <source>SMS and Contacts permissions on phone</source>
+        <translation>Quyền SMS và Danh bạ trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="52"/>
+        <source>Calls</source>
+        <translation>Cuộc gọi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="57"/>
+        <source>Answer or decline incoming calls, browse call history and contacts, and dial from your PC.</source>
+        <translation>Nghe hoặc từ chối cuộc gọi đến, duyệt lịch sử cuộc gọi và danh bạ, và quay số từ PC của bạn.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="59"/>
+        <source>Phone, Call Log, and Contacts permissions on phone</source>
+        <translation>Quyền Điện thoại, Nhật ký cuộc gọi và Danh bạ trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="65"/>
+        <source>Now playing</source>
+        <translation>Đang phát</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="70"/>
+        <source>See active track artwork and control playback between your phone and PC.</source>
+        <translation>Xem ảnh bìa bài hát đang phát và điều khiển phát giữa điện thoại và PC.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="71"/>
+        <source>Home › Media player</source>
+        <translation>Trang chủ › Trình phát đa phương tiện</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="78"/>
+        <source>Clipboard</source>
+        <translation>Bảng nhớ tạm</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="83"/>
+        <source>Sync copied text, HTML, images, and files with a 50-item local clipboard history.</source>
+        <translation>Đồng bộ văn bản, HTML, hình ảnh và tệp đã sao chép với lịch sử bảng nhớ tạm cục bộ gồm 50 mục.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="84"/>
+        <source>Home › Send clipboard</source>
+        <translation>Trang chủ › Gửi bảng nhớ tạm</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="85"/>
+        <source>Clipboard toggle on Home; Elevated or quick tile for background phone copy</source>
+        <translation>Công tắc Bảng nhớ tạm trên Trang chủ; Elevated hoặc ô nhanh để sao chép nền trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="91"/>
+        <source>Send files</source>
+        <translation>Gửi tệp</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="96"/>
+        <source>Send files, folders, and links to your phone over your local Wi-Fi network.</source>
+        <translation>Gửi tệp, thư mục và liên kết tới điện thoại qua mạng Wi-Fi cục bộ.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="97"/>
+        <source>Home › Send files</source>
+        <translation>Trang chủ › Gửi tệp</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="98"/>
+        <source>Send files toggle on Home</source>
+        <translation>Công tắc Gửi tệp trên Trang chủ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="104"/>
+        <source>Send queue</source>
+        <translation>Hàng đợi gửi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="111"/>
+        <source>Queue files and links while your phone is away so they send automatically on reconnect.</source>
+        <translation>Xếp hàng tệp và liên kết khi điện thoại không ở gần để chúng tự động gửi khi kết nối lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="112"/>
+        <source>Home › Send queue</source>
+        <translation>Trang chủ › Hàng đợi gửi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="113"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="298"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="328"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="343"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="387"/>
+        <source>Always available on PC</source>
+        <translation>Luôn khả dụng trên PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="119"/>
+        <source>Photos</source>
+        <translation>Ảnh</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="124"/>
+        <source>Browse recent phone photos and screenshots on demand, copy to clipboard, or drag into apps.</source>
+        <translation>Duyệt ảnh và ảnh chụp màn hình gần đây trên điện thoại theo yêu cầu, sao chép vào bảng nhớ tạm hoặc kéo thả vào ứng dụng.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="126"/>
+        <source>Photos and Media permission on phone</source>
+        <translation>Quyền Ảnh và Phương tiện trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="132"/>
+        <source>Screen mirroring</source>
+        <translation>Phản chiếu màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="137"/>
+        <source>Stream your phone display in a low-latency desktop window with mouse and keyboard input.</source>
+        <translation>Truyền màn hình điện thoại trong cửa sổ máy tính để bàn độ trễ thấp với nhập liệu chuột và bàn phím.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="138"/>
+        <source>Home › Mirror screen</source>
+        <translation>Trang chủ › Phản chiếu màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="139"/>
+        <source>MediaProjection approval on phone; Assist or Elevated for touch input</source>
+        <translation>Chấp thuận MediaProjection trên điện thoại; Assist hoặc Elevated để nhập cảm ứng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="145"/>
+        <source>App streams</source>
+        <translation>Luồng ứng dụng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="150"/>
+        <source>Open individual Android apps in their own virtual display windows on your PC.</source>
+        <translation>Mở các ứng dụng Android riêng lẻ trong cửa sổ màn hình ảo của riêng từng ứng dụng trên PC.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="151"/>
+        <source>Apps</source>
+        <translation>Ứng dụng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="152"/>
+        <source>Elevated (Wireless debugging) enabled on phone</source>
+        <translation>Đã bật Elevated (Gỡ lỗi không dây) trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="158"/>
+        <source>Reverse PC screen mirroring</source>
+        <translation>Phản chiếu ngược màn hình PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="163"/>
+        <source>Stream this PC monitor to your phone and control the cursor or laser pointer from your phone.</source>
+        <translation>Truyền màn hình PC này tới điện thoại và điều khiển con trỏ hoặc con trỏ laser từ điện thoại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="164"/>
+        <source>Phone app › Home, and Settings › Devices</source>
+        <translation>Ứng dụng điện thoại › Trang chủ, và Cài đặt › Thiết bị</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="165"/>
+        <source>Opt-in Screen mirroring toggle on Home</source>
+        <translation>Công tắc Phản chiếu màn hình tùy chọn trên Trang chủ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="171"/>
+        <source>Phone as webcam</source>
+        <translation>Điện thoại làm webcam</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="176"/>
+        <source>Use your phone camera as the G7 Link Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
+        <translation>Dùng máy ảnh điện thoại làm G7 Link Virtual Camera trong Zoom, Teams, Meet và OBS.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="177"/>
+        <source>Home › Phone as webcam</source>
+        <translation>Trang chủ › Điện thoại làm webcam</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="178"/>
+        <source>Camera permission on phone and Virtual Camera registered on PC</source>
+        <translation>Quyền máy ảnh trên điện thoại và Virtual Camera đã đăng ký trên PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="184"/>
+        <source>Continuity camera</source>
+        <translation>Máy ảnh Continuity</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="189"/>
+        <source>Capture a photo or scan a document with your phone and paste it into the active PC window.</source>
+        <translation>Chụp ảnh hoặc quét tài liệu bằng điện thoại và dán vào cửa sổ PC đang hoạt động.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="190"/>
+        <source>Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</source>
+        <translation>Trang chủ › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="191"/>
+        <source>Camera permission on phone</source>
+        <translation>Quyền máy ảnh trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="197"/>
+        <source>Phone as speaker</source>
+        <translation>Điện thoại làm loa</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="203"/>
+        <source>Stream PC system audio to your phone in real time.</source>
+        <translation>Truyền âm thanh hệ thống PC tới điện thoại theo thời gian thực.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="204"/>
+        <source>Home › Phone as speaker</source>
+        <translation>Trang chủ › Điện thoại làm loa</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="205"/>
+        <source>Phone as speaker enabled in Settings</source>
+        <translation>Đã bật Điện thoại làm loa trong Cài đặt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="211"/>
+        <source>Voice recorder</source>
+        <translation>Ghi âm giọng nói</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="216"/>
+        <source>Record voice notes on your phone and save them automatically to your PC in M4A, MP3, WAV, or FLAC.</source>
+        <translation>Ghi âm ghi chú giọng nói trên điện thoại và tự động lưu vào PC dưới dạng M4A, MP3, WAV hoặc FLAC.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="217"/>
+        <source>Settings › Files &amp; Sync › Voice recordings</source>
+        <translation>Cài đặt › Tệp &amp; Đồng bộ › Bản ghi giọng nói</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="218"/>
+        <source>Microphone permission on phone</source>
+        <translation>Quyền micrô trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="224"/>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="229"/>
+        <source>Control Now playing media, switch PC audio outputs, and customize shortcut tiles for your phone.</source>
+        <translation>Điều khiển media Đang phát, chuyển đầu ra âm thanh PC và tùy chỉnh các ô phím tắt cho điện thoại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="231"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="244"/>
+        <source>Paired phone</source>
+        <translation>Điện thoại đã ghép nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="237"/>
+        <source>Desk mode</source>
+        <translation>Chế độ để bàn</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="242"/>
+        <source>Turn your phone or PC window into a glanceable desk display with clock, media, and live status.</source>
+        <translation>Biến điện thoại hoặc cửa sổ PC thành màn hình để bàn dễ nhìn với đồng hồ, media và trạng thái trực tiếp.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="250"/>
+        <source>Remote input</source>
+        <translation>Nhập liệu từ xa</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="255"/>
+        <source>Use your phone as a wireless trackpad, keyboard, media remote, and presentation pointer.</source>
+        <translation>Dùng điện thoại làm bàn di chuột không dây, bàn phím, điều khiển media và con trỏ trình chiếu.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="256"/>
+        <source>Phone app › Home › Control PC</source>
+        <translation>Ứng dụng điện thoại › Trang chủ › Điều khiển PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="257"/>
+        <source>Opt-in Remote input toggle on Home</source>
+        <translation>Công tắc Nhập liệu từ xa tùy chọn trên Trang chủ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="263"/>
+        <source>Type on phone</source>
+        <translation>Gõ trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="268"/>
+        <source>Send live keystrokes and pasted text from your PC keyboard to your phone without screen mirroring.</source>
+        <translation>Gửi thao tác gõ phím trực tiếp và văn bản đã dán từ bàn phím PC tới điện thoại mà không cần phản chiếu màn hình.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="269"/>
+        <source>Home › Type on phone</source>
+        <translation>Trang chủ › Gõ trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="270"/>
+        <source>Assist (Accessibility) or Elevated (Wireless debugging) on phone</source>
+        <translation>Assist (Trợ năng) hoặc Elevated (Gỡ lỗi không dây) trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="276"/>
+        <source>Phone controls</source>
+        <translation>Điều khiển điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="281"/>
+        <source>Toggle Do Not Disturb, ringer mode, flashlight, volume, brightness, Wi-Fi, Bluetooth, and Find my phone.</source>
+        <translation>Bật/tắt Không làm phiền, chế độ chuông, đèn pin, âm lượng, độ sáng, Wi-Fi, Bluetooth và Tìm điện thoại của tôi.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="282"/>
+        <source>Home › Phone controls</source>
+        <translation>Trang chủ › Điều khiển điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="283"/>
+        <source>Elevated (Wireless debugging) required only for Wi-Fi and Bluetooth toggles</source>
+        <translation>Chỉ cần Elevated (Gỡ lỗi không dây) cho các công tắc Wi-Fi và Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="289"/>
+        <source>Drop shelf</source>
+        <translation>Kệ thả</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="296"/>
+        <source>Slide-out top screen-edge shelf with your latest phone photo, clipboard items, and file drop zone.</source>
+        <translation>Kệ trượt từ cạnh trên màn hình với ảnh điện thoại mới nhất, các mục trong bảng nhớ tạm và vùng thả tệp.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="297"/>
+        <source>Top screen edge or Ctrl+Alt+S</source>
+        <translation>Cạnh trên màn hình hoặc Ctrl+Alt+S</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="304"/>
+        <source>G7 Island</source>
+        <translation>G7 Island</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="311"/>
+        <source>Compact floating pill at the top center of your monitor for calls, transfers, media, and alerts.</source>
+        <translation>Viên thuốc nổi thu gọn ở giữa cạnh trên màn hình cho cuộc gọi, chuyển tệp, media và cảnh báo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="312"/>
+        <source>Settings › General › G7 Island</source>
+        <translation>Cài đặt › Chung › G7 Island</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="313"/>
+        <source>G7 Island enabled in Settings</source>
+        <translation>Đã bật G7 Island trong Cài đặt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="319"/>
+        <source>Timeline</source>
+        <translation>Dòng thời gian</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="326"/>
+        <source>Chronological history of shared files, photos, clipboard items, calls, and voice recordings.</source>
+        <translation>Lịch sử theo thời gian của tệp, ảnh, mục bảng nhớ tạm, cuộc gọi và bản ghi giọng nói đã chia sẻ.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="327"/>
+        <source>Top bar › Timeline</source>
+        <translation>Thanh trên cùng › Dòng thời gian</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="334"/>
+        <source>Command palette</source>
+        <translation>Bảng lệnh</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="341"/>
+        <source>Keyboard-first search over actions, contacts, message threads, mirrorable apps, and quick toggles.</source>
+        <translation>Tìm kiếm ưu tiên bàn phím trên các hành động, danh bạ, luồng tin nhắn, ứng dụng có thể phản chiếu và công tắc nhanh.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="342"/>
+        <source>Top bar › Commands, or Ctrl+K (Ctrl+Alt+Space anywhere)</source>
+        <translation>Thanh trên cùng › Lệnh, hoặc Ctrl+K (Ctrl+Alt+Space ở bất cứ đâu)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="349"/>
+        <source>Share PC folders</source>
+        <translation>Chia sẻ thư mục PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="355"/>
+        <source>Share selected PC folders with your phone or sync folders in one-way or two-way mode.</source>
+        <translation>Chia sẻ các thư mục PC đã chọn với điện thoại hoặc đồng bộ thư mục theo chế độ một chiều hoặc hai chiều.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="356"/>
+        <source>Settings › Files &amp; Sync › Synced folders</source>
+        <translation>Cài đặt › Tệp &amp; Đồng bộ › Thư mục đồng bộ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="357"/>
+        <source>Opt-in Share PC folders toggle on Home</source>
+        <translation>Công tắc Chia sẻ thư mục PC tùy chọn trên Trang chủ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="363"/>
+        <source>Wake PC</source>
+        <translation>Đánh thức PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="370"/>
+        <source>Let your paired phone wake this PC from sleep over your local network using Wake-on-LAN.</source>
+        <translation>Cho phép điện thoại đã ghép nối đánh thức PC này từ chế độ ngủ qua mạng cục bộ bằng Wake-on-LAN.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="371"/>
+        <source>Settings › Connection &amp; About › Wake from your phone</source>
+        <translation>Cài đặt › Kết nối &amp; Giới thiệu › Đánh thức từ điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="378"/>
+        <source>Connection Doctor</source>
+        <translation>Connection Doctor</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="386"/>
+        <source>Settings › Connection &amp; About › Connection Doctor</source>
+        <translation>Cài đặt › Kết nối &amp; Giới thiệu › Connection Doctor</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="394"/>
+        <source>All</source>
+        <translation>Tất cả</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="428"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="432"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="437"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="443"/>
+        <source>Ready on PC</source>
+        <translation>Sẵn sàng trên PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="433"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="438"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="444"/>
+        <source>Off in Settings</source>
+        <translation>Tắt trong Cài đặt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="448"/>
+        <source>Opt-in on Home</source>
+        <translation>Bật tùy chọn trên Trang chủ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="454"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="468"/>
+        <source>Off on Home</source>
+        <translation>Tắt trên Trang chủ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="463"/>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="482"/>
+        <source>Ready</source>
+        <translation>Sẵn sàng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="465"/>
+        <source>Basic mode</source>
+        <translation>Chế độ cơ bản</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="470"/>
+        <source>Needs Elevated</source>
+        <translation>Cần Elevated</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="472"/>
+        <source>Needs Assist</source>
+        <translation>Cần Assist</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="474"/>
+        <source>Needs an update</source>
+        <translation>Cần cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="475"/>
+        <source>Needs phone permission</source>
+        <translation>Cần quyền trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideCatalog.qml" line="478"/>
+        <source>Not on this phone</source>
+        <translation>Không có trên điện thoại này</translation>
+    </message>
+</context>
+<context>
+    <name>GuideFeatureList</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideFeatureList.qml" line="128"/>
+        <source>Setup walkthrough</source>
+        <translation>Hướng dẫn thiết lập</translation>
+    </message>
+</context>
+<context>
+    <name>GuideReader</name>
+    <message>
+        <location filename="../qml/pages/guide/GuideReader.qml" line="56"/>
+        <source>Close guide</source>
+        <translation>Đóng hướng dẫn</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideReader.qml" line="72"/>
+        <source>Read %1</source>
+        <translation>Đọc %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/guide/GuideReader.qml" line="105"/>
+        <source>Close</source>
+        <translation>Đóng</translation>
     </message>
 </context>
 <context>
