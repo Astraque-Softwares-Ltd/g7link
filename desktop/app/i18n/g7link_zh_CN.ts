@@ -1728,77 +1728,9 @@
         <translation>主要</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="94"/>
-        <location filename="../qml/pages/DeckPage.qml" line="95"/>
-        <location filename="../qml/pages/DeckPage.qml" line="96"/>
-        <source>Media</source>
-        <translation>媒体</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="94"/>
-        <source>Play / pause</source>
-        <translation>播放 / 暂停</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="95"/>
-        <source>Previous track</source>
-        <translation>上一曲</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="96"/>
-        <source>Next track</source>
-        <translation>下一曲</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="97"/>
-        <location filename="../qml/pages/DeckPage.qml" line="98"/>
-        <location filename="../qml/pages/DeckPage.qml" line="99"/>
-        <location filename="../qml/pages/DeckPage.qml" line="100"/>
-        <source>Audio</source>
-        <translation>音频</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="97"/>
-        <source>Volume down</source>
-        <translation>音量减</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="98"/>
-        <source>Volume up</source>
-        <translation>音量加</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="99"/>
-        <source>Mute speaker</source>
-        <translation>扬声器静音</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="100"/>
-        <source>Mute microphone</source>
-        <translation>麦克风静音</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="101"/>
-        <location filename="../qml/pages/DeckPage.qml" line="102"/>
-        <location filename="../qml/pages/DeckPage.qml" line="103"/>
-        <location filename="../qml/pages/DeckPage.qml" line="104"/>
-        <source>System</source>
-        <translation>系统</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="101"/>
         <source>Show desktop (Win+D)</source>
         <translation>显示桌面 (Win+D)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="101"/>
-        <source>Show desktop (Super+D)</source>
-        <translation>显示桌面 (Super+D)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="102"/>
-        <source>Switch window (Alt+Tab)</source>
-        <translation>切换窗口 (Alt+Tab)</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="103"/>
@@ -1806,82 +1738,14 @@
         <translation>截图 (Win+Shift+S)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="103"/>
-        <source>Screenshot</source>
-        <translation>截图</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="104"/>
-        <source>Lock PC</source>
-        <translation>锁定电脑</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="105"/>
-        <location filename="../qml/pages/DeckPage.qml" line="106"/>
-        <location filename="../qml/pages/DeckPage.qml" line="107"/>
-        <source>Custom</source>
-        <translation>自定义</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="105"/>
-        <source>Keyboard shortcut</source>
-        <translation>键盘快捷键</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="106"/>
-        <source>Open website</source>
-        <translation>打开网站</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="107"/>
-        <source>Type text snippet</source>
-        <translation>输入文本片段</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="108"/>
-        <location filename="../qml/pages/DeckPage.qml" line="109"/>
-        <source>Apps</source>
-        <translation>应用</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="108"/>
         <source>Launch application (.exe / .lnk)</source>
         <translation>启动应用 (.exe / .lnk)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="108"/>
-        <source>Launch application (.desktop / binary)</source>
-        <translation>启动应用（.desktop / 可执行文件）</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="109"/>
-        <source>Run shell command</source>
-        <translation>运行 shell 命令</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="146"/>
-        <source>Choose an application or shortcut</source>
-        <translation>选择应用或快捷方式</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="148"/>
-        <source>Applications and launchers (*.desktop *.AppImage *)</source>
-        <translation>应用和启动器 (*.desktop *.AppImage *)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="148"/>
-        <source>All files (*)</source>
-        <translation>所有文件 (*)</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="149"/>
         <source>Applications and shortcuts (*.exe *.lnk)</source>
         <translation>应用和快捷方式 (*.exe *.lnk)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="154"/>
-        <source>Launch app</source>
-        <translation>启动应用</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="191"/>
@@ -1964,11 +1828,6 @@
         <translation>删除页面</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="450"/>
-        <source>Test %1</source>
-        <translation>测试 %1</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="650"/>
         <source>Edit tile</source>
         <translation>编辑磁贴</translation>
@@ -1979,49 +1838,9 @@
         <translation>手机只能看到每个磁贴的标签和图标。路径和命令保留在本机。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="703"/>
-        <source>Action</source>
-        <translation>操作</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="739"/>
-        <source>Ctrl</source>
-        <translation>Ctrl</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="745"/>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="751"/>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="757"/>
         <source>Win</source>
         <translation>Win</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="757"/>
-        <source>Super</source>
-        <translation>Super</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="765"/>
-        <source>Key (e.g. c, v, z, f5, tab, enter, space, escape, up, down):</source>
-        <translation>按键（例如 c、v、z、f5、tab、enter、space、escape、up、down）：</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="766"/>
-        <source>Website address (https://…):</source>
-        <translation>网站地址 (https://…)：</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="767"/>
-        <source>Text snippet to type:</source>
-        <translation>要输入的文本片段：</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="768"/>
@@ -2029,54 +1848,9 @@
         <translation>应用或快捷方式路径 (.exe 或 .lnk)：</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="768"/>
-        <source>Application or launcher path (/usr/bin/…, .desktop, or .AppImage):</source>
-        <translation>应用或启动器路径（/usr/bin/…、.desktop 或 .AppImage）：</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="769"/>
-        <source>Shell command to run on this PC:</source>
-        <translation>要在本机运行的 shell 命令：</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="799"/>
-        <source>Action parameter</source>
-        <translation>操作参数</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="809"/>
-        <source>Browse…</source>
-        <translation>浏览…</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="820"/>
         <source>Requires &quot;Allow running Deck commands&quot; to be turned on for the phone in Settings → Devices.</source>
         <translation>需要在设置 → 设备中为手机开启“允许运行面板命令”。</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="828"/>
-        <source>Label</source>
-        <translation>标签</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="854"/>
-        <source>Tile label</source>
-        <translation>磁贴标签</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="863"/>
-        <source>Icon</source>
-        <translation>图标</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="926"/>
-        <source>Delete</source>
-        <translation>删除</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="936"/>
-        <source>Test</source>
-        <translation>测试</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="948"/>
@@ -2115,6 +1889,293 @@
         <location filename="../qml/pages/DeckPage.qml" line="1067"/>
         <source>Reset</source>
         <translation>重置</translation>
+    </message>
+</context>
+<context>
+    <name>DeckSound</name>
+    <message>
+        <location filename="../qml/pages/deck/DeckSound.qml" line="74"/>
+        <source>Media</source>
+        <translation>媒体</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckSound.qml" line="106"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>DeckTileEditor</name>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="62"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="63"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="64"/>
+        <source>Media</source>
+        <translation>媒体</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="62"/>
+        <source>Play / pause</source>
+        <translation>播放 / 暂停</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="63"/>
+        <source>Previous track</source>
+        <translation>上一曲</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="64"/>
+        <source>Next track</source>
+        <translation>下一曲</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="65"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="66"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="67"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="68"/>
+        <source>Audio</source>
+        <translation>音频</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="65"/>
+        <source>Volume down</source>
+        <translation>音量减</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="66"/>
+        <source>Volume up</source>
+        <translation>音量加</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="67"/>
+        <source>Mute speaker</source>
+        <translation>扬声器静音</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="68"/>
+        <source>Mute microphone</source>
+        <translation>麦克风静音</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="69"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="70"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="71"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="72"/>
+        <source>System</source>
+        <translation>系统</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="69"/>
+        <source>Show desktop (Super+D)</source>
+        <translation>显示桌面 (Super+D)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="70"/>
+        <source>Switch window (Alt+Tab)</source>
+        <translation>切换窗口 (Alt+Tab)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="71"/>
+        <source>Screenshot</source>
+        <translation>截图</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="72"/>
+        <source>Lock PC</source>
+        <translation>锁定电脑</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="73"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="74"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="75"/>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="73"/>
+        <source>Keyboard shortcut</source>
+        <translation>键盘快捷键</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="74"/>
+        <source>Open website</source>
+        <translation>打开网站</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="75"/>
+        <source>Type text snippet</source>
+        <translation>输入文本片段</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="76"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="77"/>
+        <source>Apps</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="76"/>
+        <source>Launch application (.desktop / binary)</source>
+        <translation>启动应用（.desktop / 可执行文件）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="77"/>
+        <source>Run shell command</source>
+        <translation>运行 shell 命令</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="82"/>
+        <source>Choose an application or shortcut</source>
+        <translation>选择应用或快捷方式</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="83"/>
+        <source>Applications and launchers (*.desktop *.AppImage *)</source>
+        <translation>应用和启动器 (*.desktop *.AppImage *)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="83"/>
+        <source>All files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="88"/>
+        <source>Launch app</source>
+        <translation>启动应用</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="113"/>
+        <source>Add tile</source>
+        <translation>添加磁贴</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="113"/>
+        <source>Edit tile</source>
+        <translation>编辑磁贴</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="155"/>
+        <source>Action</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="191"/>
+        <source>Ctrl</source>
+        <translation>Ctrl</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="197"/>
+        <source>Alt</source>
+        <translation>Alt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="203"/>
+        <source>Shift</source>
+        <translation>Shift</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="209"/>
+        <source>Super</source>
+        <translation>Super</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="217"/>
+        <source>Key (e.g. c, v, z, f5, tab, enter, space, escape, up, down):</source>
+        <translation>按键（例如 c、v、z、f5、tab、enter、space、escape、up、down）：</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="218"/>
+        <source>Website address (https://…):</source>
+        <translation>网站地址 (https://…)：</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="219"/>
+        <source>Text snippet to type:</source>
+        <translation>要输入的文本片段：</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="220"/>
+        <source>Application or launcher path (/usr/bin/…, .desktop, or .AppImage):</source>
+        <translation>应用或启动器路径（/usr/bin/…、.desktop 或 .AppImage）：</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="221"/>
+        <source>Shell command to run on this PC:</source>
+        <translation>要在本机运行的 shell 命令：</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="253"/>
+        <source>Action parameter</source>
+        <translation>操作参数</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="263"/>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="282"/>
+        <source>Label</source>
+        <translation>标签</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="308"/>
+        <source>Tile label</source>
+        <translation>磁贴标签</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="317"/>
+        <source>Icon</source>
+        <translation>图标</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="380"/>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="390"/>
+        <source>Test</source>
+        <translation>测试</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="402"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="407"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+</context>
+<context>
+    <name>DeckTiles</name>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="40"/>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="247"/>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="266"/>
+        <source>Add tile</source>
+        <translation>添加磁贴</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="64"/>
+        <source>New page</source>
+        <translation>新建页面</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="79"/>
+        <source>Delete page</source>
+        <translation>删除页面</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="83"/>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="229"/>
+        <source>Test %1</source>
+        <translation>测试 %1</translation>
     </message>
 </context>
 <context>

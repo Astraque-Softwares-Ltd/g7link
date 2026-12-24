@@ -1729,77 +1729,9 @@
         <translation>Hauptseite</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="94"/>
-        <location filename="../qml/pages/DeckPage.qml" line="95"/>
-        <location filename="../qml/pages/DeckPage.qml" line="96"/>
-        <source>Media</source>
-        <translation>Medien</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="94"/>
-        <source>Play / pause</source>
-        <translation>Wiedergabe / Pause</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="95"/>
-        <source>Previous track</source>
-        <translation>Vorheriger Titel</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="96"/>
-        <source>Next track</source>
-        <translation>Nächster Titel</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="97"/>
-        <location filename="../qml/pages/DeckPage.qml" line="98"/>
-        <location filename="../qml/pages/DeckPage.qml" line="99"/>
-        <location filename="../qml/pages/DeckPage.qml" line="100"/>
-        <source>Audio</source>
-        <translation>Audio</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="97"/>
-        <source>Volume down</source>
-        <translation>Leiser</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="98"/>
-        <source>Volume up</source>
-        <translation>Lauter</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="99"/>
-        <source>Mute speaker</source>
-        <translation>Lautsprecher stummschalten</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="100"/>
-        <source>Mute microphone</source>
-        <translation>Mikrofon stummschalten</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="101"/>
-        <location filename="../qml/pages/DeckPage.qml" line="102"/>
-        <location filename="../qml/pages/DeckPage.qml" line="103"/>
-        <location filename="../qml/pages/DeckPage.qml" line="104"/>
-        <source>System</source>
-        <translation>System</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="101"/>
         <source>Show desktop (Win+D)</source>
         <translation>Desktop anzeigen (Win+D)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="101"/>
-        <source>Show desktop (Super+D)</source>
-        <translation>Desktop anzeigen (Super+D)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="102"/>
-        <source>Switch window (Alt+Tab)</source>
-        <translation>Fenster wechseln (Alt+Tab)</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="103"/>
@@ -1807,82 +1739,14 @@
         <translation>Screenshot (Win+Umschalt+S)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="103"/>
-        <source>Screenshot</source>
-        <translation>Screenshot</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="104"/>
-        <source>Lock PC</source>
-        <translation>PC sperren</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="105"/>
-        <location filename="../qml/pages/DeckPage.qml" line="106"/>
-        <location filename="../qml/pages/DeckPage.qml" line="107"/>
-        <source>Custom</source>
-        <translation>Benutzerdefiniert</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="105"/>
-        <source>Keyboard shortcut</source>
-        <translation>Tastenkürzel</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="106"/>
-        <source>Open website</source>
-        <translation>Website öffnen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="107"/>
-        <source>Type text snippet</source>
-        <translation>Textbaustein tippen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="108"/>
-        <location filename="../qml/pages/DeckPage.qml" line="109"/>
-        <source>Apps</source>
-        <translation>Apps</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="108"/>
-        <source>Launch application (.desktop / binary)</source>
-        <translation>Anwendung starten (.desktop / Programmdatei)</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="108"/>
         <source>Launch application (.exe / .lnk)</source>
         <translation>Anwendung starten (.exe / .lnk)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="109"/>
-        <source>Run shell command</source>
-        <translation>Shell-Befehl ausführen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="146"/>
-        <source>Choose an application or shortcut</source>
-        <translation>Anwendung oder Verknüpfung auswählen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="148"/>
-        <source>Applications and launchers (*.desktop *.AppImage *)</source>
-        <translation>Anwendungen und Starter (*.desktop *.AppImage *)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="148"/>
-        <source>All files (*)</source>
-        <translation>Alle Dateien (*)</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="149"/>
         <source>Applications and shortcuts (*.exe *.lnk)</source>
         <translation>Anwendungen und Verknüpfungen (*.exe *.lnk)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="154"/>
-        <source>Launch app</source>
-        <translation>App starten</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="191"/>
@@ -1965,11 +1829,6 @@
         <translation>Seite löschen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="450"/>
-        <source>Test %1</source>
-        <translation>%1 testen</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="650"/>
         <source>Edit tile</source>
         <translation>Kachel bearbeiten</translation>
@@ -1980,54 +1839,9 @@
         <translation>Geräte sehen nur die Beschriftung und das Symbol jeder Kachel. Pfade und Befehle bleiben auf diesem PC.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="703"/>
-        <source>Action</source>
-        <translation>Aktion</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="739"/>
-        <source>Ctrl</source>
-        <translation>Strg</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="745"/>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="751"/>
-        <source>Shift</source>
-        <translation>Umschalt</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="757"/>
         <source>Win</source>
         <translation>Win</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="757"/>
-        <source>Super</source>
-        <translation>Super</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="765"/>
-        <source>Key (e.g. c, v, z, f5, tab, enter, space, escape, up, down):</source>
-        <translation>Taste (z. B. c, v, z, f5, tab, enter, space, escape, up, down):</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="766"/>
-        <source>Website address (https://…):</source>
-        <translation>Website-Adresse (https://…):</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="767"/>
-        <source>Text snippet to type:</source>
-        <translation>Einzutippender Textbaustein:</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="768"/>
-        <source>Application or launcher path (/usr/bin/…, .desktop, or .AppImage):</source>
-        <translation>Anwendungs- oder Starterpfad (/usr/bin/…, .desktop oder .AppImage):</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="768"/>
@@ -2035,49 +1849,9 @@
         <translation>Anwendungs- oder Verknüpfungspfad (.exe oder .lnk):</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DeckPage.qml" line="769"/>
-        <source>Shell command to run on this PC:</source>
-        <translation>Auf diesem PC auszuführender Shell-Befehl:</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="799"/>
-        <source>Action parameter</source>
-        <translation>Aktionsparameter</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="809"/>
-        <source>Browse…</source>
-        <translation>Durchsuchen…</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/DeckPage.qml" line="820"/>
         <source>Requires &quot;Allow running Deck commands&quot; to be turned on for the phone in Settings → Devices.</source>
         <translation>Erfordert, dass unter Einstellungen → Geräte für das Gerät „Deck-Befehle ausführen“ aktiviert ist.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="828"/>
-        <source>Label</source>
-        <translation>Beschriftung</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="854"/>
-        <source>Tile label</source>
-        <translation>Kachelbeschriftung</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="863"/>
-        <source>Icon</source>
-        <translation>Symbol</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="926"/>
-        <source>Delete</source>
-        <translation>Löschen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/DeckPage.qml" line="936"/>
-        <source>Test</source>
-        <translation>Testen</translation>
     </message>
     <message>
         <location filename="../qml/pages/DeckPage.qml" line="948"/>
@@ -2116,6 +1890,293 @@
         <location filename="../qml/pages/DeckPage.qml" line="1067"/>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
+    </message>
+</context>
+<context>
+    <name>DeckSound</name>
+    <message>
+        <location filename="../qml/pages/deck/DeckSound.qml" line="74"/>
+        <source>Media</source>
+        <translation>Medien</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckSound.qml" line="106"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>DeckTileEditor</name>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="62"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="63"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="64"/>
+        <source>Media</source>
+        <translation>Medien</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="62"/>
+        <source>Play / pause</source>
+        <translation>Wiedergabe / Pause</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="63"/>
+        <source>Previous track</source>
+        <translation>Vorheriger Titel</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="64"/>
+        <source>Next track</source>
+        <translation>Nächster Titel</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="65"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="66"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="67"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="68"/>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="65"/>
+        <source>Volume down</source>
+        <translation>Leiser</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="66"/>
+        <source>Volume up</source>
+        <translation>Lauter</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="67"/>
+        <source>Mute speaker</source>
+        <translation>Lautsprecher stummschalten</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="68"/>
+        <source>Mute microphone</source>
+        <translation>Mikrofon stummschalten</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="69"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="70"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="71"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="72"/>
+        <source>System</source>
+        <translation>System</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="69"/>
+        <source>Show desktop (Super+D)</source>
+        <translation>Desktop anzeigen (Super+D)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="70"/>
+        <source>Switch window (Alt+Tab)</source>
+        <translation>Fenster wechseln (Alt+Tab)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="71"/>
+        <source>Screenshot</source>
+        <translation>Screenshot</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="72"/>
+        <source>Lock PC</source>
+        <translation>PC sperren</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="73"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="74"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="75"/>
+        <source>Custom</source>
+        <translation>Benutzerdefiniert</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="73"/>
+        <source>Keyboard shortcut</source>
+        <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="74"/>
+        <source>Open website</source>
+        <translation>Website öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="75"/>
+        <source>Type text snippet</source>
+        <translation>Textbaustein tippen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="76"/>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="77"/>
+        <source>Apps</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="76"/>
+        <source>Launch application (.desktop / binary)</source>
+        <translation>Anwendung starten (.desktop / Programmdatei)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="77"/>
+        <source>Run shell command</source>
+        <translation>Shell-Befehl ausführen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="82"/>
+        <source>Choose an application or shortcut</source>
+        <translation>Anwendung oder Verknüpfung auswählen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="83"/>
+        <source>Applications and launchers (*.desktop *.AppImage *)</source>
+        <translation>Anwendungen und Starter (*.desktop *.AppImage *)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="83"/>
+        <source>All files (*)</source>
+        <translation>Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="88"/>
+        <source>Launch app</source>
+        <translation>App starten</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="113"/>
+        <source>Add tile</source>
+        <translation>Kachel hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="113"/>
+        <source>Edit tile</source>
+        <translation>Kachel bearbeiten</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="155"/>
+        <source>Action</source>
+        <translation>Aktion</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="191"/>
+        <source>Ctrl</source>
+        <translation>Strg</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="197"/>
+        <source>Alt</source>
+        <translation>Alt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="203"/>
+        <source>Shift</source>
+        <translation>Umschalt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="209"/>
+        <source>Super</source>
+        <translation>Super</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="217"/>
+        <source>Key (e.g. c, v, z, f5, tab, enter, space, escape, up, down):</source>
+        <translation>Taste (z. B. c, v, z, f5, tab, enter, space, escape, up, down):</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="218"/>
+        <source>Website address (https://…):</source>
+        <translation>Website-Adresse (https://…):</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="219"/>
+        <source>Text snippet to type:</source>
+        <translation>Einzutippender Textbaustein:</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="220"/>
+        <source>Application or launcher path (/usr/bin/…, .desktop, or .AppImage):</source>
+        <translation>Anwendungs- oder Starterpfad (/usr/bin/…, .desktop oder .AppImage):</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="221"/>
+        <source>Shell command to run on this PC:</source>
+        <translation>Auf diesem PC auszuführender Shell-Befehl:</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="253"/>
+        <source>Action parameter</source>
+        <translation>Aktionsparameter</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="263"/>
+        <source>Browse…</source>
+        <translation>Durchsuchen…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="282"/>
+        <source>Label</source>
+        <translation>Beschriftung</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="308"/>
+        <source>Tile label</source>
+        <translation>Kachelbeschriftung</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="317"/>
+        <source>Icon</source>
+        <translation>Symbol</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="380"/>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="390"/>
+        <source>Test</source>
+        <translation>Testen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="402"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTileEditor.qml" line="407"/>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+</context>
+<context>
+    <name>DeckTiles</name>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="40"/>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="247"/>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="266"/>
+        <source>Add tile</source>
+        <translation>Kachel hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="64"/>
+        <source>New page</source>
+        <translation>Neue Seite</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="79"/>
+        <source>Delete page</source>
+        <translation>Seite löschen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="83"/>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/deck/DeckTiles.qml" line="229"/>
+        <source>Test %1</source>
+        <translation>%1 testen</translation>
     </message>
 </context>
 <context>
