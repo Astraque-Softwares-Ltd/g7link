@@ -277,5 +277,7 @@ jobs:
       - name: License headers
         shell: pwsh
         run: ./scripts/check-headers.ps1
+      - name: No oversized source files
+        run: python3 .github/scripts/check-file-sizes.py
       - name: Dependency policy (licenses, advisories, sources)
         uses: EmbarkStudios/cargo-deny-action@v2

@@ -78,6 +78,9 @@ These come from the plan and will grow into a full style guide:
   keyboard navigation from day one.
 - Format with `cargo fmt` and keep `cargo clippy` clean. Android code follows
   the official Kotlin style.
+- Keep files small enough to read: a source file has at most 1,000 lines, and
+  300 to 700 is better. Split by topic; CI checks the limit
+  (`python3 .github/scripts/check-file-sizes.py`).
 
 ## Questions and ideas
 
