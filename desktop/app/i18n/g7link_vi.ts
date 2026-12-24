@@ -5830,6 +5830,178 @@ Nó cần gì
     </message>
 </context>
 <context>
+    <name>MessagesAttachment</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesAttachment.qml" line="51"/>
+        <source>Remove attachment</source>
+        <translation>Xóa tệp đính kèm</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesCleared</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesCleared.qml" line="37"/>
+        <source>Cleared on the phone. It leaves this PC when you close it.</source>
+        <translation>Đã xóa trên điện thoại. Cuộc trò chuyện sẽ rời PC này khi bạn đóng.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesCleared.qml" line="48"/>
+        <source>Keep on this PC</source>
+        <translation>Giữ trên PC này</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesCleared.qml" line="57"/>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesComposer</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="60"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 chưa kết nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="64"/>
+        <source>Group texts can&apos;t be sent from the PC yet</source>
+        <translation>Chưa thể gửi tin nhắn nhóm từ PC</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="76"/>
+        <source>%1 characters · %n text(s)</source>
+        <translation>
+            <numerusform>%1 ký tự · %n tin nhắn</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="167"/>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="196"/>
+        <source>Reply in %1</source>
+        <translation>Trả lời trong %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="168"/>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="200"/>
+        <source>Text message</source>
+        <translation>Tin nhắn văn bản</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="194"/>
+        <source>Replies need the notification on the phone</source>
+        <translation>Cần có thông báo trên điện thoại để trả lời</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="213"/>
+        <source>Send</source>
+        <translation>Gửi</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesHeader</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="99"/>
+        <source>%1 group</source>
+        <translation>Nhóm %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="101"/>
+        <source>%1 · cleared on the phone at %2</source>
+        <translation>%1 · đã xóa trên điện thoại lúc %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="104"/>
+        <source>%1 · not on the phone now</source>
+        <translation>%1 · không còn trên điện thoại</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="105"/>
+        <source>%1 · on your phone now · %n new</source>
+        <translation>
+            <numerusform>%1 · đang trên điện thoại · %n mới</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="106"/>
+        <source>%1 · on your phone now</source>
+        <translation>%1 · đang trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="122"/>
+        <source>Call %1</source>
+        <translation>Gọi %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="122"/>
+        <source>Call</source>
+        <translation>Gọi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="130"/>
+        <source>Keep this chat on the PC</source>
+        <translation>Giữ cuộc trò chuyện này trên PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="138"/>
+        <source>Remove conversation</source>
+        <translation>Xóa cuộc trò chuyện</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="159"/>
+        <source>To</source>
+        <translation>Đến</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="185"/>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="196"/>
+        <source>Name or phone number</source>
+        <translation>Tên hoặc số điện thoại</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesList</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="39"/>
+        <source>Yesterday</source>
+        <translation>Hôm qua</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="66"/>
+        <source>Search</source>
+        <translation>Tìm kiếm</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="67"/>
+        <source>Search conversations</source>
+        <translation>Tìm kiếm cuộc trò chuyện</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="185"/>
+        <source>Nothing waiting on your phone.</source>
+        <translation>Không có gì đang chờ trên điện thoại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="222"/>
+        <source>Conversations</source>
+        <translation>Cuộc trò chuyện</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="223"/>
+        <source>On your phone now</source>
+        <translation>Đang trên điện thoại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="224"/>
+        <source>On your phone when last connected</source>
+        <translation>Trên điện thoại lần kết nối gần nhất</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="235"/>
+        <source>SMS and kept chats</source>
+        <translation>SMS và cuộc trò chuyện đã giữ</translation>
+    </message>
+</context>
+<context>
     <name>MessagesPage</name>
     <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="57"/>
@@ -5850,17 +6022,6 @@ Nó cần gì
         <location filename="../../qml/pages/MessagesPage.qml" line="61"/>
         <source>Audio (*.m4a *.mp3 *.aac *.ogg *.wav *.amr *.3gp)</source>
         <translation>Âm thanh (*.m4a *.mp3 *.aac *.ogg *.wav *.amr *.3gp)</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="91"/>
-        <source>Today</source>
-        <translation>Hôm nay</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="92"/>
-        <location filename="../../qml/pages/MessagesPage.qml" line="210"/>
-        <source>Yesterday</source>
-        <translation>Hôm qua</translation>
     </message>
     <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="233"/>
@@ -5918,11 +6079,6 @@ Nó cần gì
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="280"/>
-        <source>Conversations</source>
-        <translation>Cuộc trò chuyện</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="289"/>
         <source>New message (Ctrl+N)</source>
         <translation>Tin nhắn mới (Ctrl+N)</translation>
@@ -5936,11 +6092,6 @@ Nó cần gì
         <location filename="../../qml/pages/MessagesPage.qml" line="338"/>
         <source>Search conversations</source>
         <translation>Tìm kiếm cuộc trò chuyện</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="348"/>
-        <source>Search</source>
-        <translation>Tìm kiếm</translation>
     </message>
     <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="359"/>
@@ -5983,35 +6134,9 @@ Nó cần gì
         <translation>Gọi %1</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="552"/>
-        <source>Call</source>
-        <translation>Gọi</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="562"/>
         <source>Remove conversation from PC</source>
         <translation>Xóa cuộc trò chuyện khỏi PC</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="574"/>
-        <source>To</source>
-        <translation>Đến</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="585"/>
-        <location filename="../../qml/pages/MessagesPage.qml" line="597"/>
-        <source>Name or phone number</source>
-        <translation>Tên hoặc số điện thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="798"/>
-        <source>No mirrored messages yet</source>
-        <translation>Chưa có tin nhắn phản chiếu nào</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="799"/>
-        <source>No messages</source>
-        <translation>Không có tin nhắn</translation>
     </message>
     <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="849"/>
@@ -6029,17 +6154,6 @@ Nó cần gì
         <translation>Đính kèm ảnh (MMS)</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="952"/>
-        <source>Reply in %1</source>
-        <translation>Trả lời trong %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="953"/>
-        <location filename="../../qml/pages/MessagesPage.qml" line="989"/>
-        <source>Text message</source>
-        <translation>Tin nhắn văn bản</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="982"/>
         <source>Replies are available while the notification is active on your phone</source>
         <translation>Chỉ có thể trả lời khi thông báo còn hiệu lực trên điện thoại của bạn</translation>
@@ -6050,11 +6164,6 @@ Nó cần gì
         <translation>Trả lời trong %1…</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="986"/>
-        <source>Group texts can&apos;t be sent from the PC yet</source>
-        <translation>Chưa thể gửi tin nhắn nhóm từ PC</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="988"/>
         <source>Add a caption (optional)…</source>
         <translation>Thêm chú thích (không bắt buộc)…</translation>
@@ -6063,83 +6172,6 @@ Nó cần gì
         <location filename="../../qml/pages/MessagesPage.qml" line="1000"/>
         <source>Send</source>
         <translation>Gửi</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../../qml/pages/MessagesPage.qml" line="1018"/>
-        <source>%1 characters · %n text(s)</source>
-        <translation>
-            <numerusform>%1 ký tự · %n tin nhắn</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1266"/>
-        <source>Open image attachment</source>
-        <translation>Mở ảnh đính kèm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1332"/>
-        <source>Voice note</source>
-        <translation>Ghi chú thoại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1338"/>
-        <source> · Click to play</source>
-        <translation> · Nhấp để phát</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1338"/>
-        <source> · Loading…</source>
-        <translation> · Đang tải…</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1361"/>
-        <source>Attachment (open it on the phone)</source>
-        <translation>Tệp đính kèm (mở trên điện thoại)</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1387"/>
-        <source>Not sent</source>
-        <translation>Chưa gửi</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1388"/>
-        <source>Sending…</source>
-        <translation>Đang gửi…</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1403"/>
-        <source>Copy text</source>
-        <translation>Sao chép văn bản</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1421"/>
-        <source>Copied</source>
-        <translation>Đã sao chép</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1421"/>
-        <source>Copy code %1</source>
-        <translation>Sao chép mã %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1453"/>
-        <source>Image attachment</source>
-        <translation>Ảnh đính kèm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1460"/>
-        <source>Close</source>
-        <translation>Đóng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1488"/>
-        <source>Open externally</source>
-        <translation>Mở bằng ứng dụng khác</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1492"/>
-        <source>Done</source>
-        <translation>Xong</translation>
     </message>
     <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="68"/>
@@ -6162,71 +6194,106 @@ Nó cần gì
         <translation>Xóa cuộc trò chuyện</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="478"/>
-        <source>Nothing waiting on your phone.</source>
-        <translation>Không có gì đang chờ trên điện thoại.</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/MessagesPage.qml" line="582"/>
         <source>App chats show here while their notification is on your phone. Reply from here, or pin one, to keep it.</source>
         <translation>Cuộc trò chuyện của ứng dụng hiện ở đây khi thông báo của chúng còn trên điện thoại. Trả lời từ đây hoặc ghim để giữ lại.</translation>
     </message>
+</context>
+<context>
+    <name>MessagesPicture</name>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="640"/>
-        <source>%1 group</source>
-        <translation>Nhóm %1</translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="26"/>
+        <source>Image attachment</source>
+        <translation>Ảnh đính kèm</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="642"/>
-        <source>%1 · cleared on the phone at %2</source>
-        <translation>%1 · đã xóa trên điện thoại lúc %2</translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="33"/>
+        <source>Close</source>
+        <translation>Đóng</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="645"/>
-        <source>%1 · not on the phone now</source>
-        <translation>%1 · không còn trên điện thoại</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../../qml/pages/MessagesPage.qml" line="646"/>
-        <source>%1 · on your phone now · %n new</source>
-        <translation>
-            <numerusform>%1 · đang trên điện thoại · %n mới</numerusform>
-        </translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="61"/>
+        <source>Open externally</source>
+        <translation>Mở bằng ứng dụng khác</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="647"/>
-        <source>%1 · on your phone now</source>
-        <translation>%1 · đang trên điện thoại</translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="65"/>
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesThread</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="103"/>
+        <source>No mirrored messages yet</source>
+        <translation>Chưa có tin nhắn phản chiếu nào</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="999"/>
-        <source>Cleared on the phone. It leaves this PC when you close it.</source>
-        <translation>Đã xóa trên điện thoại. Cuộc trò chuyện sẽ rời PC này khi bạn đóng.</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="103"/>
+        <source>No messages</source>
+        <translation>Không có tin nhắn</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1010"/>
-        <source>Keep on this PC</source>
-        <translation>Giữ trên PC này</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="113"/>
+        <source>Today</source>
+        <translation>Hôm nay</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1203"/>
-        <source>Replies need the notification on the phone</source>
-        <translation>Cần có thông báo trên điện thoại để trả lời</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="114"/>
+        <source>Yesterday</source>
+        <translation>Hôm qua</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1243"/>
-        <source>On your phone now</source>
-        <translation>Đang trên điện thoại</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="200"/>
+        <source>Open image attachment</source>
+        <translation>Mở ảnh đính kèm</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1244"/>
-        <source>On your phone when last connected</source>
-        <translation>Trên điện thoại lần kết nối gần nhất</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="263"/>
+        <source>Voice note</source>
+        <translation>Ghi chú thoại</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/MessagesPage.qml" line="1255"/>
-        <source>SMS and kept chats</source>
-        <translation>SMS và cuộc trò chuyện đã giữ</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="268"/>
+        <source> · Click to play</source>
+        <translation> · Nhấp để phát</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="268"/>
+        <source> · Loading…</source>
+        <translation> · Đang tải…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="291"/>
+        <source>Attachment (open it on the phone)</source>
+        <translation>Tệp đính kèm (mở trên điện thoại)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="316"/>
+        <source>Not sent</source>
+        <translation>Chưa gửi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="317"/>
+        <source>Sending…</source>
+        <translation>Đang gửi…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="331"/>
+        <source>Copy text</source>
+        <translation>Sao chép văn bản</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="332"/>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="353"/>
+        <source>Copied</source>
+        <translation>Đã sao chép</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="353"/>
+        <source>Copy code %1</source>
+        <translation>Sao chép mã %1</translation>
     </message>
 </context>
 <context>

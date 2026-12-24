@@ -5845,6 +5845,180 @@ O que precisa
     </message>
 </context>
 <context>
+    <name>MessagesAttachment</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesAttachment.qml" line="51"/>
+        <source>Remove attachment</source>
+        <translation>Remover anexo</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesCleared</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesCleared.qml" line="37"/>
+        <source>Cleared on the phone. It leaves this PC when you close it.</source>
+        <translation>Limpa no celular. Sai deste PC quando você fechar.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesCleared.qml" line="48"/>
+        <source>Keep on this PC</source>
+        <translation>Manter neste PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesCleared.qml" line="57"/>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesComposer</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="60"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 não está conectado</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="64"/>
+        <source>Group texts can&apos;t be sent from the PC yet</source>
+        <translation>Ainda não dá para enviar mensagens em grupo pelo PC</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="76"/>
+        <source>%1 characters · %n text(s)</source>
+        <translation>
+            <numerusform>%1 caracteres · %n SMS</numerusform>
+            <numerusform>%1 caracteres · %n SMS</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="167"/>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="196"/>
+        <source>Reply in %1</source>
+        <translation>Responder em %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="168"/>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="200"/>
+        <source>Text message</source>
+        <translation>Mensagem de texto</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="194"/>
+        <source>Replies need the notification on the phone</source>
+        <translation>Para responder, a notificação precisa estar no celular</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesComposer.qml" line="213"/>
+        <source>Send</source>
+        <translation>Enviar</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesHeader</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="99"/>
+        <source>%1 group</source>
+        <translation>Grupo do %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="101"/>
+        <source>%1 · cleared on the phone at %2</source>
+        <translation>%1 · limpa no celular às %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="104"/>
+        <source>%1 · not on the phone now</source>
+        <translation>%1 · não está mais no celular</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="105"/>
+        <source>%1 · on your phone now · %n new</source>
+        <translation>
+            <numerusform>%1 · no celular agora · %n nova</numerusform>
+            <numerusform>%1 · no celular agora · %n novas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="106"/>
+        <source>%1 · on your phone now</source>
+        <translation>%1 · no celular agora</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="122"/>
+        <source>Call %1</source>
+        <translation>Ligar para %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="122"/>
+        <source>Call</source>
+        <translation>Ligar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="130"/>
+        <source>Keep this chat on the PC</source>
+        <translation>Manter este chat no PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="138"/>
+        <source>Remove conversation</source>
+        <translation>Remover conversa</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="159"/>
+        <source>To</source>
+        <translation>Para</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="185"/>
+        <location filename="../qml/pages/messages/MessagesHeader.qml" line="196"/>
+        <source>Name or phone number</source>
+        <translation>Nome ou número de telefone</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesList</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="39"/>
+        <source>Yesterday</source>
+        <translation>Ontem</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="66"/>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="67"/>
+        <source>Search conversations</source>
+        <translation>Buscar conversas</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="185"/>
+        <source>Nothing waiting on your phone.</source>
+        <translation>Nada esperando no celular.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="222"/>
+        <source>Conversations</source>
+        <translation>Conversas</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="223"/>
+        <source>On your phone now</source>
+        <translation>No celular agora</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="224"/>
+        <source>On your phone when last connected</source>
+        <translation>No celular na última conexão</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesList.qml" line="235"/>
+        <source>SMS and kept chats</source>
+        <translation>SMS e chats mantidos</translation>
+    </message>
+</context>
+<context>
     <name>MessagesPage</name>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="57"/>
@@ -5865,17 +6039,6 @@ O que precisa
         <location filename="../qml/pages/MessagesPage.qml" line="61"/>
         <source>Audio (*.m4a *.mp3 *.aac *.ogg *.wav *.amr *.3gp)</source>
         <translation>Áudio (*.m4a *.mp3 *.aac *.ogg *.wav *.amr *.3gp)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="91"/>
-        <source>Today</source>
-        <translation>Hoje</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="92"/>
-        <location filename="../qml/pages/MessagesPage.qml" line="210"/>
-        <source>Yesterday</source>
-        <translation>Ontem</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="233"/>
@@ -5933,11 +6096,6 @@ O que precisa
         <translation>Tentar de novo</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="280"/>
-        <source>Conversations</source>
-        <translation>Conversas</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MessagesPage.qml" line="289"/>
         <source>New message (Ctrl+N)</source>
         <translation>Nova mensagem (Ctrl+N)</translation>
@@ -5951,11 +6109,6 @@ O que precisa
         <location filename="../qml/pages/MessagesPage.qml" line="338"/>
         <source>Search conversations</source>
         <translation>Buscar conversas</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="348"/>
-        <source>Search</source>
-        <translation>Buscar</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="359"/>
@@ -5998,35 +6151,9 @@ O que precisa
         <translation>Ligar para %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="552"/>
-        <source>Call</source>
-        <translation>Ligar</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MessagesPage.qml" line="562"/>
         <source>Remove conversation from PC</source>
         <translation>Remover conversa do PC</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="574"/>
-        <source>To</source>
-        <translation>Para</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="585"/>
-        <location filename="../qml/pages/MessagesPage.qml" line="597"/>
-        <source>Name or phone number</source>
-        <translation>Nome ou número de telefone</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="798"/>
-        <source>No mirrored messages yet</source>
-        <translation>Nenhuma mensagem espelhada ainda</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="799"/>
-        <source>No messages</source>
-        <translation>Sem mensagens</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="849"/>
@@ -6044,17 +6171,6 @@ O que precisa
         <translation>Anexar imagem (MMS)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="952"/>
-        <source>Reply in %1</source>
-        <translation>Responder em %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="953"/>
-        <location filename="../qml/pages/MessagesPage.qml" line="989"/>
-        <source>Text message</source>
-        <translation>Mensagem de texto</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MessagesPage.qml" line="982"/>
         <source>Replies are available while the notification is active on your phone</source>
         <translation>Dá para responder enquanto a notificação estiver ativa no celular</translation>
@@ -6065,11 +6181,6 @@ O que precisa
         <translation>Responder em %1…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="986"/>
-        <source>Group texts can&apos;t be sent from the PC yet</source>
-        <translation>Ainda não dá para enviar mensagens em grupo pelo PC</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MessagesPage.qml" line="988"/>
         <source>Add a caption (optional)…</source>
         <translation>Adicionar legenda (opcional)…</translation>
@@ -6078,84 +6189,6 @@ O que precisa
         <location filename="../qml/pages/MessagesPage.qml" line="1000"/>
         <source>Send</source>
         <translation>Enviar</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../qml/pages/MessagesPage.qml" line="1018"/>
-        <source>%1 characters · %n text(s)</source>
-        <translation>
-            <numerusform>%1 caracteres · %n SMS</numerusform>
-            <numerusform>%1 caracteres · %n SMS</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1266"/>
-        <source>Open image attachment</source>
-        <translation>Abrir anexo de imagem</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1332"/>
-        <source>Voice note</source>
-        <translation>Nota de voz</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1338"/>
-        <source> · Click to play</source>
-        <translation> · Clique para reproduzir</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1338"/>
-        <source> · Loading…</source>
-        <translation> · Carregando…</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1361"/>
-        <source>Attachment (open it on the phone)</source>
-        <translation>Anexo (abra-o no celular)</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1387"/>
-        <source>Not sent</source>
-        <translation>Não enviado</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1388"/>
-        <source>Sending…</source>
-        <translation>Enviando…</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1403"/>
-        <source>Copy text</source>
-        <translation>Copiar texto</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1421"/>
-        <source>Copied</source>
-        <translation>Copiado</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1421"/>
-        <source>Copy code %1</source>
-        <translation>Copiar código %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1453"/>
-        <source>Image attachment</source>
-        <translation>Anexo de imagem</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1460"/>
-        <source>Close</source>
-        <translation>Fechar</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1488"/>
-        <source>Open externally</source>
-        <translation>Abrir em outro app</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1492"/>
-        <source>Done</source>
-        <translation>Concluído</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="68"/>
@@ -6178,72 +6211,106 @@ O que precisa
         <translation>Remover conversa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="478"/>
-        <source>Nothing waiting on your phone.</source>
-        <translation>Nada esperando no celular.</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MessagesPage.qml" line="582"/>
         <source>App chats show here while their notification is on your phone. Reply from here, or pin one, to keep it.</source>
         <translation>Os chats de apps aparecem aqui enquanto a notificação estiver no celular. Responda daqui ou fixe um chat para mantê-lo.</translation>
     </message>
+</context>
+<context>
+    <name>MessagesPicture</name>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="640"/>
-        <source>%1 group</source>
-        <translation>Grupo do %1</translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="26"/>
+        <source>Image attachment</source>
+        <translation>Anexo de imagem</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="642"/>
-        <source>%1 · cleared on the phone at %2</source>
-        <translation>%1 · limpa no celular às %2</translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="33"/>
+        <source>Close</source>
+        <translation>Fechar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="645"/>
-        <source>%1 · not on the phone now</source>
-        <translation>%1 · não está mais no celular</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../qml/pages/MessagesPage.qml" line="646"/>
-        <source>%1 · on your phone now · %n new</source>
-        <translation>
-            <numerusform>%1 · no celular agora · %n nova</numerusform>
-            <numerusform>%1 · no celular agora · %n novas</numerusform>
-        </translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="61"/>
+        <source>Open externally</source>
+        <translation>Abrir em outro app</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="647"/>
-        <source>%1 · on your phone now</source>
-        <translation>%1 · no celular agora</translation>
+        <location filename="../qml/pages/messages/MessagesPicture.qml" line="65"/>
+        <source>Done</source>
+        <translation>Concluído</translation>
+    </message>
+</context>
+<context>
+    <name>MessagesThread</name>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="103"/>
+        <source>No mirrored messages yet</source>
+        <translation>Nenhuma mensagem espelhada ainda</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="999"/>
-        <source>Cleared on the phone. It leaves this PC when you close it.</source>
-        <translation>Limpa no celular. Sai deste PC quando você fechar.</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="103"/>
+        <source>No messages</source>
+        <translation>Sem mensagens</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1010"/>
-        <source>Keep on this PC</source>
-        <translation>Manter neste PC</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="113"/>
+        <source>Today</source>
+        <translation>Hoje</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1203"/>
-        <source>Replies need the notification on the phone</source>
-        <translation>Para responder, a notificação precisa estar no celular</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="114"/>
+        <source>Yesterday</source>
+        <translation>Ontem</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1243"/>
-        <source>On your phone now</source>
-        <translation>No celular agora</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="200"/>
+        <source>Open image attachment</source>
+        <translation>Abrir anexo de imagem</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1244"/>
-        <source>On your phone when last connected</source>
-        <translation>No celular na última conexão</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="263"/>
+        <source>Voice note</source>
+        <translation>Nota de voz</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessagesPage.qml" line="1255"/>
-        <source>SMS and kept chats</source>
-        <translation>SMS e chats mantidos</translation>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="268"/>
+        <source> · Click to play</source>
+        <translation> · Clique para reproduzir</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="268"/>
+        <source> · Loading…</source>
+        <translation> · Carregando…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="291"/>
+        <source>Attachment (open it on the phone)</source>
+        <translation>Anexo (abra-o no celular)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="316"/>
+        <source>Not sent</source>
+        <translation>Não enviado</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="317"/>
+        <source>Sending…</source>
+        <translation>Enviando…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="331"/>
+        <source>Copy text</source>
+        <translation>Copiar texto</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="332"/>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="353"/>
+        <source>Copied</source>
+        <translation>Copiado</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/messages/MessagesThread.qml" line="353"/>
+        <source>Copy code %1</source>
+        <translation>Copiar código %1</translation>
     </message>
 </context>
 <context>
