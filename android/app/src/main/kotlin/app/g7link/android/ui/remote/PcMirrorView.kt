@@ -21,50 +21,33 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,32 +67,21 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -146,138 +118,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * Fitted video rectangle inside a container of `(containerWidth, containerHeight)`,
- * accounting for letterbox (top/bottom bars) or pillarbox (left/right bars) offsets.
- */
-data class VideoViewportRect(
-    val left: Float,
-    val top: Float,
-    val width: Float,
-    val height: Float,
-) {
-    val right: Float get() = left + width
-    val bottom: Float get() = top + height
-
-    fun contains(x: Float, y: Float): Boolean =
-        x >= left && x <= right && y >= top && y <= bottom
-}
-
-/**
- * Pure coordinate and orientation math for the PC screen viewer (`PcMirrorView`),
- * shared between the live composable and unit tests in `RemoteMathTest`.
- */
-object PcMirrorMath {
-    private const val DEFAULT_ASPECT = 16f / 9f
-
-    /**
-     * Computes the exact fitted video rectangle inside a container of `(containerWidth, containerHeight)`
-     * while preserving `videoAspect` (`width / height`), letterboxing or pillarboxing as needed.
-     */
-    fun computeVideoViewport(
-        containerWidth: Float,
-        containerHeight: Float,
-        videoAspect: Float,
-    ): VideoViewportRect {
-        val cw = containerWidth.coerceAtLeast(1f)
-        val ch = containerHeight.coerceAtLeast(1f)
-        val aspect = if (videoAspect.isFinite() && videoAspect > 0f) videoAspect else DEFAULT_ASPECT
-        val containerAspect = cw / ch
-
-        return if (containerAspect >= aspect) {
-            // Container is wider than the video: pillarbox (bars on left and right).
-            val fittedHeight = ch
-            val fittedWidth = (ch * aspect).coerceAtMost(cw)
-            val left = (cw - fittedWidth) * 0.5f
-            VideoViewportRect(
-                left = left,
-                top = 0f,
-                width = fittedWidth,
-                height = fittedHeight,
-            )
-        } else {
-            // Container is taller than the video: letterbox (bars on top and bottom).
-            val fittedWidth = cw
-            val fittedHeight = (cw / aspect).coerceAtMost(ch)
-            val top = (ch - fittedHeight) * 0.5f
-            VideoViewportRect(
-                left = 0f,
-                top = top,
-                width = fittedWidth,
-                height = fittedHeight,
-            )
-        }
-    }
-
-    /**
-     * Maps a touch point `(touchX, touchY)` in container pixel coordinates into normalized
-     * PC desktop coordinates in `[0f, 1f]`, accounting for letterbox or pillarbox bars.
-     *
-     * When `clampOutside` is `false` and the point falls in the black letterbox/pillarbox bars,
-     * returns `null` so an initial tap on a black bar does not click the edge of the PC screen.
-     */
-    fun mapTouchToNormalized(
-        touchX: Float,
-        touchY: Float,
-        viewport: VideoViewportRect,
-        clampOutside: Boolean = true,
-    ): Pair<Float, Float>? {
-        if (!clampOutside && !viewport.contains(touchX, touchY)) {
-            return null
-        }
-        val vw = viewport.width.coerceAtLeast(1f)
-        val vh = viewport.height.coerceAtLeast(1f)
-        val nx = ((touchX - viewport.left) / vw).coerceIn(0f, 1f)
-        val ny = ((touchY - viewport.top) / vh).coerceIn(0f, 1f)
-        return Pair(nx, ny)
-    }
-
-    /**
-     * Convenience overload that computes the fitted viewport for `(containerWidth, containerHeight)`
-     * and maps `(touchX, touchY)` to normalized PC coordinates in `[0f, 1f]`.
-     */
-    fun mapTouchToNormalized(
-        touchX: Float,
-        touchY: Float,
-        containerWidth: Float,
-        containerHeight: Float,
-        videoAspect: Float,
-        clampOutside: Boolean = true,
-    ): Pair<Float, Float>? {
-        val viewport = computeVideoViewport(containerWidth, containerHeight, videoAspect)
-        return mapTouchToNormalized(touchX, touchY, viewport, clampOutside)
-    }
-
-    fun isPhysicalLandscape(degrees: Int): Boolean =
-        degrees in 60..120 || degrees in 240..300
-
-    fun isPhysicalPortrait(degrees: Int): Boolean =
-        (degrees in 0..30) || (degrees in 330..359) || (degrees in 150..210)
-
-    fun shouldAutoEnterFullScreen(
-        sensorDegrees: Int,
-        autoRotateEnabled: Boolean,
-        isFullScreen: Boolean,
-        suppressWhileInLandscape: Boolean,
-    ): Boolean =
-        autoRotateEnabled &&
-            !isFullScreen &&
-            !suppressWhileInLandscape &&
-            isPhysicalLandscape(sensorDegrees)
-
-    fun shouldAutoExitFullScreen(
-        sensorDegrees: Int,
-        autoRotateEnabled: Boolean,
-        isFullScreen: Boolean,
-        enteredViaButton: Boolean,
-        sawPhysicalLandscapeSinceEnter: Boolean,
-    ): Boolean =
-        autoRotateEnabled &&
-            isFullScreen &&
-            (!enteredViaButton || sawPhysicalLandscapeSinceEnter) &&
-            isPhysicalPortrait(sensorDegrees)
-}
-
 private fun isSystemAutoRotateOn(context: Context): Boolean =
     runCatching {
         Settings.System.getInt(
@@ -290,132 +130,6 @@ private fun isSystemAutoRotateOn(context: Context): Boolean =
 /** Whether Android's Developer options are on: the switch the Screen tab's stats sit behind. */
 private fun isDeveloper(context: Context): Boolean =
     DebuggingSettings.isOn(context, DebuggingSettings.Setting.Developer) ?: Elevated.runsThroughAdb
-
-/** How a PC's screen stream stands, apart from its pictures. */
-private enum class MirrorStatus {
-    /** Asked for, or showing: the picture tells which. */
-    Connecting,
-
-    /** The PC doesn't share its screen with this phone (its toggle). */
-    Off,
-
-    /** The PC can't capture its screen. */
-    CantCapture,
-
-    /** The PC isn't reached; it starts again once it is. */
-    Reconnecting,
-
-    /** The PC ended the stream. */
-    Stopped,
-
-    /** Play on phone: the player's window is gone. */
-    WindowLost,
-}
-
-/** The developer stats line's figures (L6). */
-private data class StatsLine(
-    val width: Int,
-    val height: Int,
-    val codec: String,
-    val hardware: Boolean,
-    val fps: Int,
-    val megabits: Float,
-    val latencyMs: Long?,
-)
-
-/** How wide the space beside the picture has to be to hold the controls. */
-private val MIN_RAIL_WIDTH = 72.dp
-
-/** A column of full-screen controls in the space beside the picture. */
-@Composable
-private fun FullScreenRail(width: Dp, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .width(width)
-            // Taps between the buttons stay here instead of reaching the picture.
-            .pointerInput(Unit) { detectTapGestures { } }
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 6.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        content = content,
-    )
-}
-
-/** A key on a full-screen rail: the remote's keycap, dark over the black beside the picture. */
-@Composable
-private fun RailButton(
-    label: String,
-    haptics: (TrackpadHaptic) -> Unit,
-    selected: Boolean = false,
-    enabled: Boolean = true,
-    description: String = label,
-    onClick: () -> Unit,
-) {
-    G7Keycap(
-        onClick = {
-            haptics(TrackpadHaptic.Key)
-            onClick()
-        },
-        selected = selected,
-        enabled = enabled,
-        corner = 11.dp,
-        edge = 4.dp,
-        contentDescription = description,
-        contentPadding = PaddingValues(horizontal = 4.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(min = RAIL_KEY_HEIGHT),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-        )
-    }
-}
-
-/**
- * The theme's dark variant, for what sits over the black of full screen (its
- * rails, its bar, its typing input): dark keys and fields however the phone is set.
- */
-@Composable
-private fun MirrorDarkTheme(content: @Composable () -> Unit) {
-    val look = LocalG7Look.current
-    val base = MaterialTheme.colorScheme
-    val p = look.deep.palette
-    val scheme = remember(look, base) {
-        base.copy(
-            primary = p.primary,
-            onPrimary = p.onPrimary,
-            primaryContainer = p.primaryContainer,
-            onPrimaryContainer = p.onPrimaryContainer,
-            secondary = p.primary,
-            onSecondary = p.onPrimary,
-            secondaryContainer = p.secondaryContainer,
-            onSecondaryContainer = p.onSecondaryContainer,
-            background = look.deepGround,
-            onBackground = p.onSurface,
-            surface = p.surface,
-            onSurface = p.onSurface,
-            surfaceVariant = p.surfaceContainerHigh,
-            onSurfaceVariant = p.onSurfaceVariant,
-            surfaceContainerLowest = p.surface,
-            surfaceContainerLow = p.surfaceContainerLow,
-            surfaceContainer = p.surfaceContainer,
-            surfaceContainerHigh = p.surfaceContainerHigh,
-            surfaceContainerHighest = p.surfaceContainerHighest,
-            outline = p.outline,
-            outlineVariant = p.outlineVariant,
-            error = look.deep.error,
-        )
-    }
-    CompositionLocalProvider(LocalG7Look provides look.copy(tints = look.deep.tints)) {
-        MaterialTheme(colorScheme = scheme, shapes = MaterialTheme.shapes, typography = MaterialTheme.typography) {
-            CompositionLocalProvider(LocalContentColor provides p.onSurface, content = content)
-        }
-    }
-}
 
 /** The picture's own rectangle in its box, rounded at [corner], so a fitted picture keeps its corners. */
 private class PictureShape(private val rect: VideoViewportRect, private val corner: Float) : Shape {
@@ -1468,352 +1182,6 @@ internal fun PcMirrorView(
     }
 }
 
-/** What the player on the PC plays, for Play on phone's starting state (C10). */
-@Composable
-private fun watchTitle(core: Core, pcId: String, watch: String?): String? {
-    if (watch == null) return null
-    val players by core.pcMedia.everyPlayer.collectAsStateWithLifecycle()
-    return players.firstOrNull { it.pc == pcId && it.playerId == watch }?.title?.takeIf { it.isNotBlank() }
-}
-
-/**
- * What the picture area says when there's no live picture (§3.3): connecting
- * (C1, C10), sharing off (C3), can't capture (C8), reconnecting and then can't
- * reach (C5), stopped (C7) and the player's window lost (C11).
- */
-@Composable
-private fun MirrorStateOverlay(
-    status: MirrorStatus,
-    live: Boolean,
-    shownOnce: Boolean,
-    unreachable: Boolean,
-    pcName: String,
-    watching: Boolean,
-    watchTitle: String?,
-    onRetry: () -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shown = when (status) {
-        MirrorStatus.Connecting -> !live
-        else -> true
-    }
-    androidx.compose.animation.AnimatedVisibility(
-        visible = shown,
-        enter = g7Appear(),
-        exit = g7Disappear(),
-        modifier = modifier,
-    ) {
-        // The last picture stays, dimmed, while the PC is away or has stopped; anything
-        // else is said on black.
-        val dim = when (status) {
-            MirrorStatus.Reconnecting -> if (shownOnce) 0.4f else 1f
-            MirrorStatus.Stopped -> if (shownOnce) 0.6f else 1f
-            else -> 1f
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = dim))
-                // Touches on a state don't reach the PC.
-                .pointerInput(Unit) { detectTapGestures { } },
-            contentAlignment = Alignment.Center,
-        ) {
-            when (status) {
-                MirrorStatus.Connecting -> if (watching) {
-                    StateMessage(
-                        title = stringResource(R.string.pc_mirror_watch_starting),
-                        body = watchTitle,
-                        spinner = true,
-                        action = stringResource(R.string.action_cancel),
-                        onAction = onClose,
-                    )
-                } else {
-                    StateMessage(title = stringResource(R.string.pc_mirror_connecting, pcName), spinner = true)
-                }
-                MirrorStatus.Off -> StateMessage(
-                    title = stringResource(R.string.pc_mirror_off_title, pcName),
-                    body = stringResource(R.string.pc_mirror_off_text, pcName),
-                )
-                MirrorStatus.CantCapture -> StateMessage(
-                    title = stringResource(R.string.pc_mirror_cant_capture_title, pcName),
-                    body = stringResource(R.string.pc_mirror_cant_capture_text, pcName),
-                )
-                MirrorStatus.WindowLost -> StateMessage(
-                    title = stringResource(R.string.pc_mirror_window_lost_title),
-                    body = stringResource(R.string.pc_mirror_window_lost_text, pcName),
-                    action = stringResource(R.string.watch_close),
-                    onAction = onClose,
-                )
-                MirrorStatus.Stopped -> StateMessage(
-                    title = stringResource(R.string.pc_mirror_stopped, pcName),
-                    action = stringResource(R.string.pc_mirror_start_again),
-                    accent = true,
-                    onAction = onRetry,
-                )
-                MirrorStatus.Reconnecting -> if (unreachable) {
-                    Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFF222226), contentColor = Color(0xFFF2F2F3)) {
-                        Column(
-                            modifier = Modifier
-                                .widthIn(min = 220.dp)
-                                .padding(horizontal = 20.dp, vertical = 18.dp)
-                                .semantics { liveRegion = LiveRegionMode.Polite },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.pc_mirror_unreachable, pcName),
-                                style = MaterialTheme.typography.titleMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                            StateButton(stringResource(R.string.action_try_again), accent = true, onClick = onRetry)
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .heightIn(min = 34.dp)
-                            .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(17.dp))
-                            .padding(horizontal = 14.dp)
-                            .semantics { liveRegion = LiveRegionMode.Polite },
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
-                        Text(
-                            stringResource(R.string.pc_mirror_reconnecting),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** A state's message: a title, a line under it and one button, on the picture's black. */
-@Composable
-private fun StateMessage(
-    title: String,
-    body: String? = null,
-    spinner: Boolean = false,
-    action: String? = null,
-    accent: Boolean = false,
-    onAction: () -> Unit = {},
-) {
-    Column(
-        modifier = Modifier
-            .widthIn(max = 290.dp)
-            .padding(16.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (spinner) {
-            CircularProgressIndicator(
-                modifier = Modifier.padding(bottom = 4.dp).size(28.dp),
-                strokeWidth = 2.5.dp,
-                color = Color.White,
-            )
-        }
-        Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
-        if (body != null) {
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFC4C4CB), textAlign = TextAlign.Center)
-        }
-        if (action != null) {
-            StateButton(action, accent = accent, onClick = onAction, modifier = Modifier.padding(top = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun StateButton(label: String, accent: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (accent) scheme.primary else Color(0xFF2B2B30),
-            contentColor = if (accent) scheme.onPrimary else Color(0xFFF2F2F3),
-        ),
-        modifier = modifier.heightIn(min = 44.dp).widthIn(min = 96.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-    }
-}
-
-/** A chip over the top of the picture: dragging, a waiting right-click, the hint. */
-@Composable
-private fun Chip(text: String) {
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .widthIn(max = 320.dp)
-            .heightIn(min = 34.dp)
-            .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(17.dp))
-            .padding(horizontal = 14.dp, vertical = 7.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Color.White, textAlign = TextAlign.Center)
-    }
-}
-
-/** A round button in a corner of the portrait picture: the zoom chip, full screen. */
-@Composable
-private fun PictureButton(
-    description: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    round: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .padding(6.dp)
-            .heightIn(min = 44.dp)
-            .widthIn(min = 44.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description }
-            .padding(4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .height(36.dp)
-                .widthIn(min = 36.dp)
-                .background(Color.Black.copy(alpha = 0.66f), RoundedCornerShape(18.dp))
-                .padding(horizontal = if (round) 0.dp else 13.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            content()
-        }
-    }
-}
-
-/** A button in the slim full-screen bar. */
-@Composable
-private fun BarButton(label: String, selected: Boolean = false, description: String = label, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = if (selected) MaterialTheme.colorScheme.primary else Color.White,
-        ),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-        modifier = Modifier
-            .height(36.dp)
-            .semantics {
-                contentDescription = description
-                this.selected = selected
-            },
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-    }
-}
-
-/** The Screen tab's More: the picture's quality and, for a developer, the stats line. */
-@Composable
-private fun MoreMenu(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    dataSaver: Boolean,
-    onDataSaver: (Boolean) -> Unit,
-    developer: Boolean,
-    showStats: Boolean,
-    onShowStats: (Boolean) -> Unit,
-) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.pc_mirror_quality_sharp)) },
-            onClick = {
-                onDataSaver(false)
-                onDismiss()
-            },
-            trailingIcon = { RadioButton(selected = !dataSaver, onClick = null) },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.pc_mirror_quality_saver)) },
-            onClick = {
-                onDataSaver(true)
-                onDismiss()
-            },
-            trailingIcon = { RadioButton(selected = dataSaver, onClick = null) },
-        )
-        if (developer) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.pc_mirror_show_stats)) },
-                onClick = { onShowStats(!showStats) },
-                trailingIcon = { Switch(checked = showStats, onCheckedChange = null) },
-            )
-        }
-    }
-}
-
-/** The developer's stats line (L6): size, codec, decoder, frame rate, data rate and latency. */
-@Composable
-private fun StatsText(line: StatsLine, modifier: Modifier = Modifier) {
-    val codec = when (line.codec) {
-        "h265" -> "HEVC"
-        "av1" -> "AV1"
-        else -> "H.264"
-    }
-    val decoder = stringResource(if (line.hardware) R.string.pc_mirror_stats_hardware else R.string.pc_mirror_stats_software)
-    val text = stringResource(
-        R.string.pc_mirror_stats_line,
-        line.width,
-        line.height,
-        codec,
-        decoder,
-        line.fps,
-        "%.1f".format(line.megabits),
-        line.latencyMs?.toString() ?: "–",
-    )
-    Text(
-        text,
-        style = MaterialTheme.typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 11.sp),
-        color = Color.White,
-        maxLines = 1,
-        modifier = modifier
-            .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-    )
-}
-
-/** The whole PC screen in outline, the part in sight filled (P3, L5). */
-@Composable
-private fun MiniMap(zoom: PcMirrorZoom, aspect: Float) {
-    val description = stringResource(R.string.pc_mirror_minimap_desc)
-    val visible = zoom.visible
-    Canvas(
-        modifier = Modifier
-            .width(MINIMAP_WIDTH)
-            .height(MINIMAP_WIDTH / aspect.coerceIn(0.5f, 4f))
-            .semantics { contentDescription = description },
-    ) {
-        val stroke = 1.dp.toPx()
-        drawRoundRect(color = Color.Black.copy(alpha = 0.66f), cornerRadius = CornerRadius(3.dp.toPx()))
-        drawRoundRect(
-            color = Color.White.copy(alpha = 0.85f),
-            cornerRadius = CornerRadius(3.dp.toPx()),
-            style = Stroke(width = stroke),
-        )
-        drawRect(
-            color = Color.White.copy(alpha = 0.85f),
-            topLeft = androidx.compose.ui.geometry.Offset(visible.left * size.width, visible.top * size.height),
-            size = Size(visible.width * size.width, visible.height * size.height),
-        )
-    }
-}
-
-/** The portrait keys under the picture, as tall as the remote's mouse buttons. */
-private val ACTION_KEY_HEIGHT = 48.dp
-
-/** The keys on the full-screen rails: 44 dp to touch, over their edge. */
-private val RAIL_KEY_HEIGHT = 48.dp
-
-private val MINIMAP_WIDTH = 64.dp
-
 /** The most of the room under the picture the typing input takes. */
 private const val KEYBOARD_ROOM = 0.55f
 
@@ -1832,71 +1200,3 @@ private const val HINT_MS = 8_000L
 private const val PREFS = "pc_mirror"
 private const val KEY_SHOW_STATS = "show_stats"
 private const val KEY_HINT_SEEN = "direct_hint_seen"
-
-/** At most [fraction] of the height on offer, however tall the content. */
-private fun Modifier.atMostFractionOfHeight(fraction: Float): Modifier = layout { measurable, constraints ->
-    val most = if (constraints.hasBoundedHeight) {
-        (constraints.maxHeight * fraction).roundToInt().coerceAtLeast(constraints.minHeight)
-    } else {
-        constraints.maxHeight
-    }
-    val placeable = measurable.measure(constraints.copy(maxHeight = most))
-    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-}
-
-@Composable
-private fun ExpandCollapseIcon(
-    isFullScreen: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val path = remember { Path() }
-    Canvas(modifier = modifier.size(18.dp)) {
-        val w = size.width
-        val h = size.height
-        val stroke = Stroke(
-            width = 1.9.dp.toPx(),
-            cap = StrokeCap.Round,
-            join = StrokeJoin.Round,
-        )
-        fun sx(v: Float) = (v / 24f) * w
-        fun sy(v: Float) = (v / 24f) * h
-
-        path.rewind()
-        if (!isFullScreen) {
-            // Four outward corner brackets (expand to full screen)
-            path.moveTo(sx(4f), sy(9f))
-            path.lineTo(sx(4f), sy(4f))
-            path.lineTo(sx(9f), sy(4f))
-
-            path.moveTo(sx(15f), sy(4f))
-            path.lineTo(sx(20f), sy(4f))
-            path.lineTo(sx(20f), sy(9f))
-
-            path.moveTo(sx(20f), sy(15f))
-            path.lineTo(sx(20f), sy(20f))
-            path.lineTo(sx(15f), sy(20f))
-
-            path.moveTo(sx(9f), sy(20f))
-            path.lineTo(sx(4f), sy(20f))
-            path.lineTo(sx(4f), sy(15f))
-        } else {
-            // Four inward corner brackets (collapse full screen)
-            path.moveTo(sx(4f), sy(9f))
-            path.lineTo(sx(9f), sy(9f))
-            path.lineTo(sx(9f), sy(4f))
-
-            path.moveTo(sx(15f), sy(4f))
-            path.lineTo(sx(15f), sy(9f))
-            path.lineTo(sx(20f), sy(9f))
-
-            path.moveTo(sx(20f), sy(15f))
-            path.lineTo(sx(15f), sy(15f))
-            path.lineTo(sx(15f), sy(20f))
-
-            path.moveTo(sx(9f), sy(20f))
-            path.lineTo(sx(9f), sy(15f))
-            path.lineTo(sx(4f), sy(15f))
-        }
-        drawPath(path = path, color = Color.White, style = stroke)
-    }
-}
