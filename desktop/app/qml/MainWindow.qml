@@ -487,23 +487,7 @@ NativeWindow {
         const item = window.navItems.find((n) => n.page === window.page)
         return item ? item.name : ""
     }
-    // Unread messages and missed calls on the phone on screen, for the sidebar.
-    readonly property var homeSummary: {
-        AppController.homeSummaryRevision
-        if (window.currentDeviceId.length === 0)
-            return ({})
-        try {
-            return JSON.parse(AppController.homeSummary(window.currentDeviceId) || "{}")
-        } catch (e) {
-            return ({})
-        }
-    }
     onCurrentDeviceIdChanged: if (currentDeviceId.length > 0) AppController.watchHomeSummary(currentDeviceId)
-    function navCount(page) {
-        const n = page === "messages" ? window.homeSummary.unreadMessages
-            : (page === "calls" ? window.homeSummary.missedCalls : 0)
-        return n > 0 ? String(n) : ""
-    }
 
     // The phone on screen: its link and battery, for the footer.
     Instantiator {
@@ -570,72 +554,19 @@ NativeWindow {
     }
 
     // ---- Header: the phone picker, then search ----
-    Item {
+    MainHeader {
         id: header
         visible: !window.welcome
         anchors.left: parent.left
         anchors.right: captionButtons.left
         height: Theme.headerHeight
-
-        Rectangle {
-            id: phonePicker
-            x: 12
-            anchors.verticalCenter: parent.verticalCenter
-            width: pickerRow.implicitWidth + 16
-            height: 32
-            radius: Theme.rowRadius
-            color: pickerMouse.containsMouse || phoneMenu.opened ? Theme.raised : "transparent"
-            Accessible.role: Accessible.ButtonMenu
-            Accessible.name: qsTr("Phone: %1").arg(window.currentDeviceName)
-            Row {
-                id: pickerRow
-                anchors.centerIn: parent
-                spacing: 8
-                DeviceMark {
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 18
-                    width: Math.round(height * aspect)
-                    maker: window.currentDeviceMaker
-                    strict: true
-                    fallbackColor: Theme.accent
-                }
-                Txt {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, 220)
-                    text: window.currentDeviceName.length > 0 ? window.currentDeviceName : qsTr("Pair a phone")
-                    weight: 500
-                }
-                Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 14; height: 14
-                    path: Icons.chevronDown
-                    color: Theme.surfaceContentVariant
-                }
-            }
-            MouseArea {
-                id: pickerMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    phoneMenu.actions = window.deviceMenuActions()
-                    phoneMenu.openAt(phonePicker.x, header.height - 6, false, false)
-                }
-            }
-            Component.onCompleted: window.addCaptionHole(phonePicker)
-        }
-        Field {
-            id: headerSearch
-            anchors.left: phonePicker.right
-            anchors.leftMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(parent.width - x - 16, 720)
-            readOnly: true
-            iconPath: Icons.search
-            placeholder: qsTr("Search messages, contacts, apps and actions")
-            keys: Preferences.commandPaletteHotkey.length > 0 ? Preferences.commandPaletteHotkey : "Ctrl K"
-            onPressed: AppController.openCommandPalette()
-            Component.onCompleted: window.addCaptionHole(headerSearch)
+        window: window
+        currentDeviceName: window.currentDeviceName
+        currentDeviceMaker: window.currentDeviceMaker
+        phoneMenuOpened: phoneMenu.opened
+        onPhoneMenuRequested: (x, y) => {
+            phoneMenu.actions = window.deviceMenuActions()
+            phoneMenu.openAt(x, y, false, false)
         }
     }
     Rectangle {
@@ -646,82 +577,18 @@ NativeWindow {
         color: Theme.line
     }
 
-    // ---- Sidebar ----
     // The Agents page can hide it (Ctrl+Shift+[, remembered); every other
     // page shows it, so it's back as soon as you leave.
-    Item {
+    MainSidebar {
         id: sidebar
         visible: !window.welcome && width > 0
         y: Theme.headerHeight
-        readonly property real fullWidth: window.width < 1000 ? 52 : Theme.sidebarWidth
-        readonly property bool hidden: window.page === "agents" && Agents.navHidden
-        // How much of it shows, sliding as it hides and comes back.
-        property real shown: hidden ? 0 : 1
-        Behavior on shown {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: sidebar.hidden ? Theme.largeOut : Theme.largeIn
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: sidebar.hidden ? Theme.easeExit : Theme.easeEnter
-            }
-        }
-        width: Math.round(fullWidth * shown)
         height: parent.height - Theme.headerHeight - Theme.footerHeight
-        clip: true
-        readonly property bool iconsOnly: fullWidth < Theme.sidebarWidth
-
-        Column {
-            x: sidebar.iconsOnly ? 4 : 8
-            y: x
-            width: sidebar.fullWidth - 2 * x
-            height: parent.height - 2 * y
-            spacing: 2
-            Repeater {
-                model: window.navItems
-                ActionRow {
-                    id: navRow
-                    required property var modelData
-                    // Agents counts what certainly needs you, in the warning colour.
-                    readonly property bool agents: modelData.page === "agents"
-                    readonly property int needsYou: agents ? Agents.needsYou : 0
-                    width: parent.width
-                    iconPath: modelData.icon
-                    tint: modelData.tint
-                    title: sidebar.iconsOnly ? "" : modelData.name
-                    accessibleName: navRow.needsYou === 1 ? qsTr("%1, 1 needs you").arg(modelData.name)
-                        : navRow.needsYou > 1 ? qsTr("%1, %2 need you").arg(modelData.name).arg(navRow.needsYou)
-                        : modelData.name
-                    meta: sidebar.iconsOnly || navRow.agents ? "" : window.navCount(modelData.page)
-                    selected: window.page === modelData.page
-                    onClicked: window.page = modelData.page
-                    Txt {
-                        visible: !sidebar.iconsOnly && navRow.needsYou > 0
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: String(navRow.needsYou)
-                        role: "bodySmall"
-                        weight: 600
-                        color: Theme.warning
-                    }
-                    // Icons only: an amber dot on the glyph.
-                    Rectangle {
-                        parent: navRow
-                        visible: sidebar.iconsOnly && navRow.needsYou > 0
-                        x: Theme.rowPadding + 14
-                        y: Math.round(navRow.height / 2) - 10
-                        width: 6
-                        height: 6
-                        radius: 3
-                        color: Theme.tintAmber
-                    }
-                }
-            }
-        }
-        Rectangle {
-            anchors.right: parent.right
-            width: 1
-            height: parent.height
-            color: Theme.line
-        }
+        page: window.page
+        navItems: window.navItems
+        currentDeviceId: window.currentDeviceId
+        windowWidth: window.width
+        onPagePicked: (page) => { window.page = page }
     }
 
     // ---- Pages ----
@@ -775,154 +642,25 @@ NativeWindow {
         }
     }
 
-    // ---- Footer ----
-    Item {
+    MainFooter {
         id: footer
         visible: !window.welcome
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Theme.footerHeight
-
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: Theme.line
-        }
-        Row {
-            id: footerLeft
-            x: 14
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 14
-
-            Rectangle {
-                id: mark
-                anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 20
-                color: "transparent"
-                Accessible.role: Accessible.ButtonMenu
-                Accessible.name: qsTr("G7 Link menu")
-                Icon {
-                    anchors.fill: parent
-                    path: Icons.mark
-                    color: Theme.accent
-                    stroke: 2
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: g7Menu.openAt(footerLeft.x, footer.y, true, false)
-                }
-            }
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: window.page !== "home" && text.length > 0
-                text: window.pageItem && window.pageItem.footerLabel ? window.pageItem.footerLabel : window.pageName
-                role: "bodySmall"
-                muted: true
-            }
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: text.length > 0 && footer.width > (agentPhoneNote.visible ? 1080 : 760)
-                text: window.linkText
-                role: "bodySmall"
-                muted: true
-            }
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: window.currentRow !== null && window.currentRow.battery >= 0
-                text: window.currentRow ? (window.currentRow.charging ? qsTr("%1% · charging") : "%1%").arg(window.currentRow.battery) : ""
-                role: "bodySmall"
-                color: Theme.batteryColor(window.currentRow ? window.currentRow.battery : -1)
-            }
-            // This PC's screen is being shared: say so, with a way to stop.
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: AppController.pcMirrorActive
-                spacing: 8
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 6; height: 6; radius: 3
-                    color: Theme.tintRed
-                }
-                Txt {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: AppController.pcMirrorDeviceName.length > 0
-                        ? qsTr("Sharing screen with %1").arg(AppController.pcMirrorDeviceName)
-                        : qsTr("Sharing screen")
-                    role: "bodySmall"
-                    color: Theme.tintRed
-                }
-                TextAction {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Stop")
-                    Accessible.name: qsTr("Stop sharing this PC's screen")
-                    onClicked: AppController.stopPcMirror()
-                }
-            }
-            AgentPhoneNote {
-                id: agentPhoneNote
-                anchors.verticalCenter: parent.verticalCenter
-                info: window.agentPhone
-                room: footerRight.x - footerLeft.x - x - footerLeft.spacing
-                onShowRequested: window.showAgentPhone()
-            }
-        }
-        Row {
-            id: footerRight
-            anchors.right: parent.right
-            anchors.rightMargin: 14
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-
-            FooterAction {
-                action: window.primaryAction
-                strong: true
-            }
-            FooterAction {
-                action: window.secondaryAction
-            }
-            FooterAction {
-                visible: window.screenActions.length > 0
-                action: ({ label: qsTr("Actions"), keys: "Ctrl B", run: () => window.openActions() })
-            }
-        }
-    }
-    component FooterAction: Row {
-        id: fa
-        property var action: null
-        property bool strong: false
-        visible: action !== null
-        spacing: 6
-        height: 28
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: faText.implicitWidth + 12
-            height: 24
-            radius: Theme.radiusSm
-            color: faMouse.containsMouse ? Theme.raised : "transparent"
-            Txt {
-                id: faText
-                anchors.centerIn: parent
-                text: fa.action ? fa.action.label : ""
-                role: "bodySmall"
-                muted: !fa.strong
-            }
-            MouseArea {
-                id: faMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (fa.action && typeof fa.action.run === "function") fa.action.run()
-            }
-            Accessible.role: Accessible.Button
-            Accessible.name: faText.text
-        }
-        Keycap {
-            anchors.verticalCenter: parent.verticalCenter
-            keys: fa.action && fa.action.keys ? fa.action.keys : ""
-        }
+        page: window.page
+        pageItem: window.pageItem
+        pageName: window.pageName
+        linkText: window.linkText
+        currentRow: window.currentRow
+        agentPhone: window.agentPhone
+        primaryAction: window.primaryAction
+        secondaryAction: window.secondaryAction
+        screenActions: window.screenActions
+        onMenuRequested: (x) => g7Menu.openAt(x, footer.y, true, false)
+        onActionsRequested: window.openActions()
+        onAgentPhoneRequested: window.showAgentPhone()
     }
 
     // Menus stay below the window's own buttons.
@@ -1009,473 +747,15 @@ NativeWindow {
         }
     }
 
-    Sheet {
-        id: ringingSheet
-        opened: AppController.ringingFrom.length > 0
-        dismissable: false
-        cardWidth: 380
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar { anchors.horizontalCenter: parent.horizontalCenter; width: 56; height: 56; iconPath: Icons.ring; emphasized: true }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("%1 is ringing this PC").arg(AppController.ringingFrom)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Stop ringing")
-                onClicked: AppController.stopRinging()
-            }
-        }
-    }
-
-    Sheet {
-        id: remotePromptSheet
-        opened: AppController.remotePromptDeviceId.length > 0
-        cardWidth: 420
-        onOpenedChanged: {
-            if (!opened && AppController.remotePromptDeviceId.length > 0)
-                AppController.dismissRemotePrompt()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.mouse
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Allow %1 to control this PC?").arg(AppController.remotePromptDeviceName)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("%1 wants to use this PC's mouse and keyboard. You can change this in Settings.").arg(AppController.remotePromptDeviceName)
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: AppController.dismissRemotePrompt()
-                }
-                Button {
-                    text: qsTr("Allow")
-                    onClicked: AppController.allowRemoteInput(AppController.remotePromptDeviceId)
-                }
-            }
-        }
-    }
-
-    Sheet {
-        id: agentsPromptSheet
-        opened: AppController.agentsPromptDeviceId.length > 0
-        cardWidth: 440
-        onOpenedChanged: {
-            if (!opened && AppController.agentsPromptDeviceId.length > 0)
-                AppController.dismissAgentsPrompt()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.terminal
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Let %1 use agents on this PC?").arg(AppController.agentsPromptDeviceName)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("It will be able to start Claude and Codex threads in your agent folders, reply to them and approve what they ask. Started from the phone, a thread asks before it changes a file or runs a command that could change something.")
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: AppController.dismissAgentsPrompt()
-                }
-                Button {
-                    text: qsTr("Allow")
-                    onClicked: AppController.allowAgentsPrompt()
-                }
-            }
-        }
-    }
-
-    // A phone asks to add one of this PC's folders as an agent folder while
-    // its "Add agent folders without asking" is off: Allow, or Not now (also
-    // when the sheet is closed). The phone waits; no answer is a refusal.
-    Sheet {
-        id: folderPromptSheet
-        readonly property var prompt: {
-            try {
-                return JSON.parse(Agents.folderPrompt) || ({})
-            } catch (e) {
-                return ({})
-            }
-        }
-        readonly property bool asking: (prompt.place || "").length > 0
-        property bool always: false
-        cardWidth: 460
-        function follow() {
-            if (asking) {
-                always = false
-                open()
-            } else {
-                close()
-            }
-        }
-        onAskingChanged: follow()
-        Component.onCompleted: follow()
-        onDismissed: Agents.folderPromptAnswer(false)
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.folder
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Let %1 start agents in %2?").arg(folderPromptSheet.prompt.deviceName || "")
-                                                          .arg(folderPromptSheet.prompt.name || "")
-                role: "headline"
-                wrapMode: Text.WordWrap
-                elide: Text.ElideNone
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: folderPromptSheet.prompt.place || ""
-                role: "code"
-                muted: true
-                wrapMode: Text.WrapAnywhere
-                elide: Text.ElideNone
-            }
-            Txt {
-                width: parent.width
-                text: qsTr("Agents can read, change and run things in this folder. Its own agent settings, such as hooks and instructions, run there too. It joins your agent folders, and you can remove it in Setup.")
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-                elide: Text.ElideNone
-            }
-            Row {
-                spacing: 8
-                Toggle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    label: qsTr("Don't ask again for this phone")
-                    checked: folderPromptSheet.always
-                    onToggled: (on) => folderPromptSheet.always = on
-                }
-                Txt {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Don't ask again for this phone")
-                    role: "body"
-                }
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: Agents.folderPromptAnswer(false)
-                }
-                Button {
-                    text: qsTr("Allow")
-                    onClicked: {
-                        if (folderPromptSheet.always)
-                            AppController.setDeviceToggle(folderPromptSheet.prompt.device, "agent_folders", true)
-                        Agents.folderPromptAnswer(true)
-                    }
-                }
-            }
-        }
-    }
-
-    Sheet {
-        id: agentSessionsPromptSheet
-        opened: AppController.agentSessionsPromptDeviceId.length > 0
-        cardWidth: 440
-        onOpenedChanged: {
-            if (!opened && AppController.agentSessionsPromptDeviceId.length > 0)
-                AppController.dismissAgentSessionsPrompt()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.terminal
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Let %1 see sessions started on this PC?").arg(AppController.agentSessionsPromptDeviceName)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("It will be able to list and read the Claude and Codex sessions you start here in a terminal or the Claude app, in any folder, including what you and the agent wrote. It can't type into them. Once one ends, it can continue it as a thread in your agent folders. It sees each folder's name, never its path.")
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: AppController.dismissAgentSessionsPrompt()
-                }
-                Button {
-                    text: qsTr("Allow")
-                    onClicked: AppController.allowAgentSessionsPrompt()
-                }
-            }
-        }
-    }
-
-    Sheet {
-        id: agentReplyPromptSheet
-        opened: AppController.agentReplyPromptDeviceId.length > 0
-        cardWidth: 440
-        onOpenedChanged: {
-            if (!opened && AppController.agentReplyPromptDeviceId.length > 0)
-                AppController.dismissAgentReplyPrompt()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.terminal
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Let %1 type replies into Claude and Codex sessions on this PC?").arg(AppController.agentReplyPromptDeviceName)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("When you send a reply from the phone, G7 brings the session's terminal window forward, pastes your message and presses Enter. It won't while the PC is locked or someone is using it, and it asks on the phone the first time for each window.")
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: AppController.dismissAgentReplyPrompt()
-                }
-                Button {
-                    text: qsTr("Allow")
-                    onClicked: AppController.allowAgentReplyPrompt()
-                }
-            }
-        }
-    }
-
-    Sheet {
-        id: blePromptSheet
-        opened: AppController.blePromptDeviceId.length > 0
-        cardWidth: 440
-        onOpenedChanged: {
-            if (!opened && AppController.blePromptDeviceId.length > 0)
-                AppController.dismissBlePrompt()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.bluetooth
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Let %1 use Bluetooth with this PC?").arg(AppController.blePromptDeviceName)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("%1 wants its touchpad and keyboard to reach this PC over Bluetooth. It also lets this PC ring it, turn on its hotspot and pass small copied text with no network. You can change this in Settings.").arg(AppController.blePromptDeviceName)
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: AppController.dismissBlePrompt()
-                }
-                Button {
-                    text: qsTr("Allow")
-                    onClicked: AppController.allowBleLink(AppController.blePromptDeviceId)
-                }
-            }
-        }
-    }
-
-    Sheet {
-        id: pcMirrorPromptSheet
-        opened: AppController.pcMirrorPromptDeviceId.length > 0
-        cardWidth: 460
-        onOpenedChanged: {
-            if (!opened && AppController.pcMirrorPromptDeviceId.length > 0)
-                AppController.dismissPcMirrorPrompt()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.mirror
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Allow %1 to view this PC's screen?").arg(AppController.pcMirrorPromptDeviceName)
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("%1 wants to view this PC's screen. Control needs Remote mouse, keyboard & Deck in Settings.").arg(AppController.pcMirrorPromptDeviceName)
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Not now")
-                    onClicked: AppController.dismissPcMirrorPrompt()
-                }
-                Button {
-                    variant: "tonal"
-                    text: qsTr("Allow")
-                    onClicked: AppController.allowPcMirrorOnce(AppController.pcMirrorPromptDeviceId)
-                }
-                Button {
-                    text: qsTr("Allow for this device")
-                    onClicked: AppController.allowPcMirrorDevice(AppController.pcMirrorPromptDeviceId)
-                }
-            }
-        }
-    }
-
-    Sheet {
-        id: continuityPasteSheet
-        opened: AppController.continuityPastePromptVisible
-        cardWidth: 440
-        onOpenedChanged: {
-            if (!opened && AppController.continuityPastePromptVisible)
-                AppController.dismissContinuityPaste()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Avatar {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 56; height: 56
-                iconPath: Icons.camera
-                emphasized: true
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: AppController.continuityPastePromptTitle.length > 0
-                    ? AppController.continuityPastePromptTitle
-                    : qsTr("Photo ready on clipboard")
-                role: "headline"
-                wrapMode: Text.WordWrap
-            }
-            Txt {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: AppController.continuityPastePromptBody
-                role: "body"
-                muted: true
-                wrapMode: Text.WordWrap
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Button {
-                    variant: "text"
-                    text: qsTr("Keep on clipboard")
-                    onClicked: AppController.dismissContinuityPaste()
-                }
-                Button {
-                    text: qsTr("Paste into active window")
-                    onClicked: AppController.confirmContinuityPaste()
-                }
-            }
-        }
+    MainPrompts {
+        id: prompts
+        anchors.fill: parent
+        z: 100
     }
 
     PairPhoneSheet {
-        blocked: window.showWalkthrough || pairingSheet.opened || ringingSheet.opened || remotePromptSheet.opened
-            || agentsPromptSheet.opened || folderPromptSheet.opened || agentSessionsPromptSheet.opened
-            || agentReplyPromptSheet.opened || blePromptSheet.opened || pcMirrorPromptSheet.opened
-            || continuityPasteSheet.opened || Boolean(doctorLoader.item && doctorLoader.item.opened)
+        blocked: window.showWalkthrough || pairingSheet.opened || prompts.asking
+            || Boolean(doctorLoader.item && doctorLoader.item.opened)
     }
 
     CaptionButtons {

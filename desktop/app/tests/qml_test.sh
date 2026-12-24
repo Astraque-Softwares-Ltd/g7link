@@ -31,7 +31,7 @@ fi
 module="${stage}/qml/app/g7link"
 mkdir -p "${module}"
 cp "${root}"/qml/*.qml "${root}"/qml/components/*.qml "${root}"/qml/pages/*.qml \
-    "${root}"/qml/pages/*/*.qml "${root}"/qml/shelf/*.qml \
+    "${root}"/qml/pages/*/*.qml "${root}"/qml/shelf/*.qml "${root}"/qml/main/*.qml \
     "${root}"/tests/qml/stubs/*.qml "${module}/"
 {
     echo "module app.g7link"

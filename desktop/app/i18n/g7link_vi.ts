@@ -5590,6 +5590,104 @@ Nó cần gì
     </message>
 </context>
 <context>
+    <name>MainFooter</name>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="91"/>
+        <source>Sharing screen with %1</source>
+        <translation>Đang chia sẻ màn hình với %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="92"/>
+        <source>Sharing screen</source>
+        <translation>Đang chia sẻ màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="98"/>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="99"/>
+        <source>Stop sharing this PC&apos;s screen</source>
+        <translation>Dừng chia sẻ màn hình PC này</translation>
+    </message>
+</context>
+<context>
+    <name>MainPrompts</name>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="27"/>
+        <source>%1 is ringing this PC</source>
+        <translation>%1 đang làm PC này đổ chuông</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="33"/>
+        <source>Stop ringing</source>
+        <translation>Dừng đổ chuông</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="59"/>
+        <source>Allow %1 to control this PC?</source>
+        <translation>Cho phép %1 điều khiển PC này?</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="66"/>
+        <source>%1 wants to use this PC&apos;s mouse and keyboard. You can change this in Settings.</source>
+        <translation>%1 muốn dùng chuột và bàn phím của PC này. Bạn có thể thay đổi điều này trong Cài đặt.</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="76"/>
+        <location filename="../qml/main/MainPrompts.qml" line="124"/>
+        <location filename="../qml/main/MainPrompts.qml" line="215"/>
+        <location filename="../qml/main/MainPrompts.qml" line="267"/>
+        <location filename="../qml/main/MainPrompts.qml" line="315"/>
+        <location filename="../qml/main/MainPrompts.qml" line="363"/>
+        <location filename="../qml/main/MainPrompts.qml" line="411"/>
+        <source>Not now</source>
+        <translation>Để sau</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="80"/>
+        <location filename="../qml/main/MainPrompts.qml" line="128"/>
+        <location filename="../qml/main/MainPrompts.qml" line="219"/>
+        <location filename="../qml/main/MainPrompts.qml" line="271"/>
+        <location filename="../qml/main/MainPrompts.qml" line="319"/>
+        <location filename="../qml/main/MainPrompts.qml" line="367"/>
+        <location filename="../qml/main/MainPrompts.qml" line="416"/>
+        <source>Allow</source>
+        <translation>Cho phép</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="394"/>
+        <source>Allow %1 to view this PC&apos;s screen?</source>
+        <translation>Cho phép %1 xem màn hình PC này?</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="401"/>
+        <source>%1 wants to view this PC&apos;s screen. Control needs Remote mouse, keyboard &amp; Deck in Settings.</source>
+        <translation>%1 muốn xem màn hình PC này. Tính năng Điều khiển cần Chuột, bàn phím &amp; Deck từ xa trong Cài đặt.</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="420"/>
+        <source>Allow for this device</source>
+        <translation>Cho phép cho thiết bị này</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="449"/>
+        <source>Photo ready on clipboard</source>
+        <translation>Ảnh đã sẵn sàng trên bảng nhớ tạm</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="466"/>
+        <source>Keep on clipboard</source>
+        <translation>Giữ trên bảng nhớ tạm</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="470"/>
+        <source>Paste into active window</source>
+        <translation>Dán vào cửa sổ đang hoạt động</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <location filename="../../qml/MainWindow.qml" line="587"/>
@@ -5660,26 +5758,6 @@ Nó cần gì
         <translation>Hướng dẫn tính năng</translation>
     </message>
     <message>
-        <location filename="../../qml/MainWindow.qml" line="732"/>
-        <source>Sharing screen with %1</source>
-        <translation>Đang chia sẻ màn hình với %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="733"/>
-        <source>Sharing screen</source>
-        <translation>Đang chia sẻ màn hình</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="802"/>
-        <source>Stop</source>
-        <translation>Dừng</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="803"/>
-        <source>Stop sharing this PC&apos;s screen</source>
-        <translation>Dừng chia sẻ màn hình PC này</translation>
-    </message>
-    <message>
         <location filename="../../qml/MainWindow.qml" line="820"/>
         <source>Commands</source>
         <translation>Lệnh</translation>
@@ -5703,68 +5781,6 @@ Nó cần gì
         <location filename="../../qml/MainWindow.qml" line="847"/>
         <source>Refresh</source>
         <translation>Làm mới</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1046"/>
-        <source>%1 is ringing this PC</source>
-        <translation>%1 đang làm PC này đổ chuông</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1052"/>
-        <source>Stop ringing</source>
-        <translation>Dừng đổ chuông</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1078"/>
-        <source>Allow %1 to control this PC?</source>
-        <translation>Cho phép %1 điều khiển PC này?</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1085"/>
-        <source>%1 wants to use this PC&apos;s mouse and keyboard. You can change this in Settings.</source>
-        <translation>%1 muốn dùng chuột và bàn phím của PC này. Bạn có thể thay đổi điều này trong Cài đặt.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1095"/>
-        <location filename="../../qml/MainWindow.qml" line="1143"/>
-        <source>Not now</source>
-        <translation>Để sau</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1099"/>
-        <location filename="../../qml/MainWindow.qml" line="1148"/>
-        <source>Allow</source>
-        <translation>Cho phép</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1126"/>
-        <source>Allow %1 to view this PC&apos;s screen?</source>
-        <translation>Cho phép %1 xem màn hình PC này?</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1133"/>
-        <source>%1 wants to view this PC&apos;s screen. Control needs Remote mouse, keyboard &amp; Deck in Settings.</source>
-        <translation>%1 muốn xem màn hình PC này. Tính năng Điều khiển cần Chuột, bàn phím &amp; Deck từ xa trong Cài đặt.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1152"/>
-        <source>Allow for this device</source>
-        <translation>Cho phép cho thiết bị này</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1181"/>
-        <source>Photo ready on clipboard</source>
-        <translation>Ảnh đã sẵn sàng trên bảng nhớ tạm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1198"/>
-        <source>Keep on clipboard</source>
-        <translation>Giữ trên bảng nhớ tạm</translation>
-    </message>
-    <message>
-        <location filename="../../qml/MainWindow.qml" line="1202"/>
-        <source>Paste into active window</source>
-        <translation>Dán vào cửa sổ đang hoạt động</translation>
     </message>
 </context>
 <context>

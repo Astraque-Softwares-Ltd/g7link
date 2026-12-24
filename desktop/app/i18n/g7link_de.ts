@@ -5624,6 +5624,104 @@ Voraussetzungen
     </message>
 </context>
 <context>
+    <name>MainFooter</name>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="91"/>
+        <source>Sharing screen with %1</source>
+        <translation>Bildschirm wird mit %1 geteilt</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="92"/>
+        <source>Sharing screen</source>
+        <translation>Bildschirm wird geteilt</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="98"/>
+        <source>Stop</source>
+        <translation>Stoppen</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainFooter.qml" line="99"/>
+        <source>Stop sharing this PC&apos;s screen</source>
+        <translation>Bildschirmfreigabe dieses PCs beenden</translation>
+    </message>
+</context>
+<context>
+    <name>MainPrompts</name>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="27"/>
+        <source>%1 is ringing this PC</source>
+        <translation>%1 lässt diesen PC klingeln</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="33"/>
+        <source>Stop ringing</source>
+        <translation>Klingeln beenden</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="59"/>
+        <source>Allow %1 to control this PC?</source>
+        <translation>Darf %1 diesen PC steuern?</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="66"/>
+        <source>%1 wants to use this PC&apos;s mouse and keyboard. You can change this in Settings.</source>
+        <translation>%1 möchte Maus und Tastatur dieses PCs verwenden. Du kannst dies in den Einstellungen ändern.</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="76"/>
+        <location filename="../qml/main/MainPrompts.qml" line="124"/>
+        <location filename="../qml/main/MainPrompts.qml" line="215"/>
+        <location filename="../qml/main/MainPrompts.qml" line="267"/>
+        <location filename="../qml/main/MainPrompts.qml" line="315"/>
+        <location filename="../qml/main/MainPrompts.qml" line="363"/>
+        <location filename="../qml/main/MainPrompts.qml" line="411"/>
+        <source>Not now</source>
+        <translation>Jetzt nicht</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="80"/>
+        <location filename="../qml/main/MainPrompts.qml" line="128"/>
+        <location filename="../qml/main/MainPrompts.qml" line="219"/>
+        <location filename="../qml/main/MainPrompts.qml" line="271"/>
+        <location filename="../qml/main/MainPrompts.qml" line="319"/>
+        <location filename="../qml/main/MainPrompts.qml" line="367"/>
+        <location filename="../qml/main/MainPrompts.qml" line="416"/>
+        <source>Allow</source>
+        <translation>Erlauben</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="394"/>
+        <source>Allow %1 to view this PC&apos;s screen?</source>
+        <translation>Darf %1 den Bildschirm dieses PCs sehen?</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="401"/>
+        <source>%1 wants to view this PC&apos;s screen. Control needs Remote mouse, keyboard &amp; Deck in Settings.</source>
+        <translation>%1 möchte den Bildschirm dieses PCs sehen. Für die Steuerung muss in den Einstellungen „Remote-Maus, -Tastatur &amp; Deck“ aktiviert sein.</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="420"/>
+        <source>Allow for this device</source>
+        <translation>Für dieses Gerät erlauben</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="449"/>
+        <source>Photo ready on clipboard</source>
+        <translation>Foto in der Zwischenablage bereit</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="466"/>
+        <source>Keep on clipboard</source>
+        <translation>In der Zwischenablage behalten</translation>
+    </message>
+    <message>
+        <location filename="../qml/main/MainPrompts.qml" line="470"/>
+        <source>Paste into active window</source>
+        <translation>In aktives Fenster einfügen</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <location filename="../qml/MainWindow.qml" line="587"/>
@@ -5694,26 +5792,6 @@ Voraussetzungen
         <translation>Funktionsübersicht</translation>
     </message>
     <message>
-        <location filename="../qml/MainWindow.qml" line="732"/>
-        <source>Sharing screen with %1</source>
-        <translation>Bildschirm wird mit %1 geteilt</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="733"/>
-        <source>Sharing screen</source>
-        <translation>Bildschirm wird geteilt</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="802"/>
-        <source>Stop</source>
-        <translation>Stoppen</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="803"/>
-        <source>Stop sharing this PC&apos;s screen</source>
-        <translation>Bildschirmfreigabe dieses PCs beenden</translation>
-    </message>
-    <message>
         <location filename="../qml/MainWindow.qml" line="820"/>
         <source>Commands</source>
         <translation>Befehle</translation>
@@ -5737,68 +5815,6 @@ Voraussetzungen
         <location filename="../qml/MainWindow.qml" line="847"/>
         <source>Refresh</source>
         <translation>Aktualisieren</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1046"/>
-        <source>%1 is ringing this PC</source>
-        <translation>%1 lässt diesen PC klingeln</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1052"/>
-        <source>Stop ringing</source>
-        <translation>Klingeln beenden</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1078"/>
-        <source>Allow %1 to control this PC?</source>
-        <translation>Darf %1 diesen PC steuern?</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1085"/>
-        <source>%1 wants to use this PC&apos;s mouse and keyboard. You can change this in Settings.</source>
-        <translation>%1 möchte Maus und Tastatur dieses PCs verwenden. Du kannst dies in den Einstellungen ändern.</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1095"/>
-        <location filename="../qml/MainWindow.qml" line="1143"/>
-        <source>Not now</source>
-        <translation>Jetzt nicht</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1099"/>
-        <location filename="../qml/MainWindow.qml" line="1148"/>
-        <source>Allow</source>
-        <translation>Erlauben</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1126"/>
-        <source>Allow %1 to view this PC&apos;s screen?</source>
-        <translation>Darf %1 den Bildschirm dieses PCs sehen?</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1133"/>
-        <source>%1 wants to view this PC&apos;s screen. Control needs Remote mouse, keyboard &amp; Deck in Settings.</source>
-        <translation>%1 möchte den Bildschirm dieses PCs sehen. Für die Steuerung muss in den Einstellungen „Remote-Maus, -Tastatur &amp; Deck“ aktiviert sein.</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1152"/>
-        <source>Allow for this device</source>
-        <translation>Für dieses Gerät erlauben</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1181"/>
-        <source>Photo ready on clipboard</source>
-        <translation>Foto in der Zwischenablage bereit</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1198"/>
-        <source>Keep on clipboard</source>
-        <translation>In der Zwischenablage behalten</translation>
-    </message>
-    <message>
-        <location filename="../qml/MainWindow.qml" line="1202"/>
-        <source>Paste into active window</source>
-        <translation>In aktives Fenster einfügen</translation>
     </message>
 </context>
 <context>
