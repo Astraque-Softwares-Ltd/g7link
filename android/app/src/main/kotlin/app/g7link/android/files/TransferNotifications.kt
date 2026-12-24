@@ -15,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.cancelTransfer
 import app.g7link.core.Transfer
 import app.g7link.core.TransferDirection
 import app.g7link.core.TransferStatus

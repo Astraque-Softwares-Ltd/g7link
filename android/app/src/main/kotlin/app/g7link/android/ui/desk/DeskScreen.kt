@@ -80,6 +80,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.deckPress
+import app.g7link.android.core.pcPower
+import app.g7link.android.core.setPcAudio
+import app.g7link.android.core.wake
 import app.g7link.android.ui.remote.RemoteMode
 import app.g7link.core.Link
 import app.g7link.core.MediaAction

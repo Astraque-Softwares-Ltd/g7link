@@ -24,6 +24,8 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.micOpen
+import app.g7link.android.core.micStop
 import app.g7link.core.MirrorSendResult
 import app.g7link.core.VideoPacketKind
 import app.g7link.core.mirrorAudioConfig

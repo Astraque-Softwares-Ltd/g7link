@@ -47,6 +47,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.agentCacheBytes
+import app.g7link.android.core.agentCacheClear
+import app.g7link.android.core.agentCacheKeep
+import app.g7link.android.core.agentCacheKeeps
+import app.g7link.android.core.agentNoticeSettingsChanged
 import app.g7link.android.notifications.AgentNoticeSettings
 import app.g7link.android.notifications.AgentNotifications
 import app.g7link.android.ui.agents.voice.AgentSpeaker

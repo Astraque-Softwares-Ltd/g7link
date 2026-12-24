@@ -87,6 +87,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.cancelCameraCapture
+import app.g7link.android.core.sendCameraCaptureResult
 import app.g7link.android.media.sampleSizeToCover
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.detached

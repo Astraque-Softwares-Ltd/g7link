@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.readWatchFile
 import app.g7link.android.media.WatchOffers
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.remote.PcMirrorView

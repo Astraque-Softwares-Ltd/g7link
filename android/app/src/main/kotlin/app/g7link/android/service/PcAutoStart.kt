@@ -8,6 +8,8 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.edit
 import app.g7link.android.G7LinkApplication
+import app.g7link.android.core.clearMicRequest
+import app.g7link.android.core.clearWebcamRequest
 import app.g7link.android.elevated.Elevated
 import app.g7link.android.mic.MicService
 import app.g7link.android.webcam.WebcamService

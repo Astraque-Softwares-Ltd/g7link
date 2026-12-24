@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.agentScriptRun
+import app.g7link.android.core.agentScriptRuns
+import app.g7link.android.core.agentScriptStop
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7PrimaryButton
 import app.g7link.android.ui.theme.G7RaisedButton

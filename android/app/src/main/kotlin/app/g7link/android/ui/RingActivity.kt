@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.stopRinging
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7LinkTheme
 import app.g7link.android.ui.theme.G7RaisedButton

@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.core.content.edit
 import app.g7link.android.banking.BankingPause
 import app.g7link.android.calls.CallCompanion
+import app.g7link.android.core.elevatedUsbStart
 import app.g7link.android.elevated.Elevated.Reason
 import app.g7link.android.elevated.Elevated.State
 import app.g7link.android.notifications.NotificationListener

@@ -28,6 +28,10 @@ import app.g7link.android.banking.awaitScreenWake
 import app.g7link.android.banking.bankingPollWaitMs
 import app.g7link.android.clipboard.SendActivity
 import app.g7link.android.core.CoreState
+import app.g7link.android.core.lookIfOffline
+import app.g7link.android.core.onScreenInteractiveChanged
+import app.g7link.android.core.reconnectIfOffline
+import app.g7link.android.core.stopRinging
 import app.g7link.android.ui.MainActivity
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.RingActivity

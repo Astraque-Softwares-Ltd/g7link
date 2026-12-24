@@ -22,6 +22,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.mirrorCodecs
+import app.g7link.android.core.mirrorOpen
+import app.g7link.android.core.mirrorOpenAudio
 import app.g7link.android.elevated.AppDisplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

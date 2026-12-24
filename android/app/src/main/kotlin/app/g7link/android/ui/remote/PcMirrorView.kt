@@ -92,6 +92,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.pcMirrorClock
+import app.g7link.android.core.remoteButton
+import app.g7link.android.core.remoteKey
+import app.g7link.android.core.requestPcMirrorKeyframe
+import app.g7link.android.core.sendPcMirrorInput
+import app.g7link.android.core.startPcMirror
+import app.g7link.android.core.stopPcMirror
 import app.g7link.android.elevated.DebuggingSettings
 import app.g7link.android.elevated.Elevated
 import app.g7link.android.mirror.StreamPower

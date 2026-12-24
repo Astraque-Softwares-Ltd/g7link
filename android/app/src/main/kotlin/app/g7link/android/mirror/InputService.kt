@@ -17,6 +17,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import app.g7link.android.G7LinkApplication
+import app.g7link.android.core.refreshNotificationAccess
 import app.g7link.core.MirrorInputEvent
 import app.g7link.core.TouchPhase
 import kotlin.math.abs

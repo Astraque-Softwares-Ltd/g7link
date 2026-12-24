@@ -22,6 +22,15 @@ import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.openLinkOnPc
+import app.g7link.android.core.remoteKey
+import app.g7link.android.core.sendClipboard
+import app.g7link.android.core.sendClipboardImage
+import app.g7link.android.core.sendClipboardInBackground
+import app.g7link.android.core.sendClipboardSensitive
+import app.g7link.android.core.sendFiles
+import app.g7link.android.core.startClipboardSend
+import app.g7link.android.core.toastWhenSent
 import app.g7link.android.files.OutgoingFiles
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.theme.G7LinkTheme

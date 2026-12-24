@@ -68,6 +68,7 @@ import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.PcCapture
 import app.g7link.android.core.PcShot
+import app.g7link.android.core.sendClipboardPng
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.theme.G7Header
 import app.g7link.android.ui.theme.G7LinkTheme

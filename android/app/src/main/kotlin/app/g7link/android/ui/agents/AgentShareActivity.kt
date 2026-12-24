@@ -45,6 +45,9 @@ import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.agentPlacesOffered
+import app.g7link.android.core.agentSaved
+import app.g7link.android.core.agentThreads
 import app.g7link.android.ui.MainActivity
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.theme.G7Icons

@@ -91,6 +91,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.PHONE_SPEAKER_OUTPUT
+import app.g7link.android.core.setPcAudio
+import app.g7link.android.core.setPcAudioOutput
 import app.g7link.android.media.PcArt
 import app.g7link.android.media.PcMedia
 import app.g7link.android.ui.theme.G7Icons

@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.dismissPeerNotification
 import app.g7link.android.ui.MainActivity
 import java.util.concurrent.ConcurrentHashMap
 

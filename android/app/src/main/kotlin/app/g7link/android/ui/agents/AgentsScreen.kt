@@ -63,6 +63,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.agentMark
+import app.g7link.android.core.agentPlacesOffered
+import app.g7link.android.core.agentRename
+import app.g7link.android.core.agentSaved
+import app.g7link.android.core.agentSessionsAsk
+import app.g7link.android.core.agentSessionsIfAllowed
+import app.g7link.android.core.agentShelf
+import app.g7link.android.core.agentThreads
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.theme.G7Header
 import app.g7link.android.ui.theme.G7IconButton

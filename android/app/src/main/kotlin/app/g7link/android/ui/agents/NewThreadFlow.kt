@@ -54,6 +54,12 @@ import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.agentFolderAdd
+import app.g7link.android.core.agentImageSend
+import app.g7link.android.core.agentImageThumb
+import app.g7link.android.core.agentPlaces
+import app.g7link.android.core.agentPlacesOffered
+import app.g7link.android.core.agentStart
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.agents.voice.AgentMicButton
 import app.g7link.android.ui.agents.voice.AgentVoice

@@ -7,6 +7,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import app.g7link.android.G7LinkApplication
+import app.g7link.android.core.agentAnswerFromNotification
+import app.g7link.android.core.agentQuestionFromNotification
+import app.g7link.android.core.agentReplyFromNotification
+import app.g7link.android.core.agentSessionKeep
+import app.g7link.android.core.agentStopFromNotification
 import app.g7link.android.ui.agents.AgentsModel
 import app.g7link.android.ui.agents.voice.AgentSpeaker
 

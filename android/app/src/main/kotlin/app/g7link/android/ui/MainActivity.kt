@@ -22,6 +22,10 @@ import androidx.lifecycle.lifecycleScope
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.core.CoreStatus
 import app.g7link.android.core.LocalNetwork
+import app.g7link.android.core.joinFromOtherApp
+import app.g7link.android.core.refreshNotificationAccess
+import app.g7link.android.core.remoteSlide
+import app.g7link.android.core.setInteractive
 import app.g7link.android.service.ConnectionService
 import app.g7link.android.ui.agents.AgentFocus
 import app.g7link.android.ui.agents.AgentsModel

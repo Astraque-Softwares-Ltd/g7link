@@ -81,6 +81,7 @@ import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.CoreState
 import app.g7link.android.core.Device
+import app.g7link.android.core.sendSavedRecording
 import app.g7link.android.recorder.DeliveryState
 import app.g7link.android.recorder.RecorderService
 import app.g7link.android.recorder.SavedRecording

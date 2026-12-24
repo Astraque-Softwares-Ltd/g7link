@@ -50,6 +50,11 @@ import app.g7link.android.ble.PcBleLink
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
 import app.g7link.android.core.Tailnet
+import app.g7link.android.core.awayReach
+import app.g7link.android.core.peerAddress
+import app.g7link.android.core.refreshNotificationAccess
+import app.g7link.android.core.setRemoteRoute
+import app.g7link.android.core.setUpBluetooth
 import app.g7link.android.ui.home.linkText
 import app.g7link.android.ui.settings.PcAddressDialog
 import app.g7link.android.ui.settings.awayReachText

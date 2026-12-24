@@ -48,6 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.remoteLaser
+import app.g7link.android.core.remoteSlide
 import app.g7link.android.ui.theme.G7RaisedButton
 import kotlin.math.hypot
 import kotlinx.coroutines.delay

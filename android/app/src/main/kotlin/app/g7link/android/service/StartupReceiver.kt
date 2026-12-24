@@ -7,6 +7,7 @@ import android.content.Intent
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.companion.PcBeaconScan
 import app.g7link.android.core.CoreStatus
+import app.g7link.android.core.start
 import app.g7link.android.ui.Preferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

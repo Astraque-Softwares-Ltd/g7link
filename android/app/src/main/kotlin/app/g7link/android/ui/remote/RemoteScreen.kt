@@ -58,6 +58,14 @@ import app.g7link.android.core.Core
 import app.g7link.android.core.Device
 import app.g7link.android.core.PcCaptureState
 import app.g7link.android.core.PcClipNotice
+import app.g7link.android.core.deckPress
+import app.g7link.android.core.pcPower
+import app.g7link.android.core.remoteCheck
+import app.g7link.android.core.remoteClosed
+import app.g7link.android.core.remoteLaser
+import app.g7link.android.core.remoteShown
+import app.g7link.android.core.setPcAudio
+import app.g7link.android.core.wake
 import app.g7link.android.ui.capture.recordLabel
 import app.g7link.android.ui.capture.screenshotLabel
 import app.g7link.android.ui.home.PcSoundRows

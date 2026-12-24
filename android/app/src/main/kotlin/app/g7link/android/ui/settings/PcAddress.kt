@@ -37,6 +37,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.awayReach
+import app.g7link.android.core.peerAddress
+import app.g7link.android.core.setPeerAddress
 import app.g7link.android.ui.theme.G7Row
 import app.g7link.core.AwayReach
 import app.g7link.core.PeerAddressResult

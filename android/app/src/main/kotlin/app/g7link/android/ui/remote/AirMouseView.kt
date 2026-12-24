@@ -43,6 +43,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.remoteButton
+import app.g7link.android.core.remoteMove
+import app.g7link.android.core.remoteScroll
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlinx.coroutines.Job

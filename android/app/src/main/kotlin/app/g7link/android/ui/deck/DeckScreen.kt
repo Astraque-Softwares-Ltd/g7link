@@ -96,6 +96,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.deckPress
+import app.g7link.android.core.remoteCheck
+import app.g7link.android.core.setPcAudio
+import app.g7link.android.core.setPcAudioOutput
 import app.g7link.android.ui.home.PcAudioOutputsDialog
 import app.g7link.android.ui.theme.LocalReducedMotion
 import app.g7link.core.DeckLayout

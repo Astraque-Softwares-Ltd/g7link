@@ -8,6 +8,9 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.positionChange
 import app.g7link.android.core.Core
+import app.g7link.android.core.remoteButton
+import app.g7link.android.core.remoteScroll
+import app.g7link.android.core.sendPcMirrorInput
 import app.g7link.core.MirrorInputEvent
 import app.g7link.core.TouchPhase
 import kotlin.math.abs

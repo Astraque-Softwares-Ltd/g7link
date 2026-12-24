@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.agentDiffFiles
 import app.g7link.android.ui.theme.G7IconButton
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.LocalAppFonts

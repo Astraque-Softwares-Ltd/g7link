@@ -54,6 +54,7 @@ import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
 import app.g7link.android.core.PcCaptureFormat
 import app.g7link.android.core.PcCaptureState
+import app.g7link.android.core.setPcAudioOutput
 import app.g7link.android.ui.capture.rememberElapsed
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.g7Plate

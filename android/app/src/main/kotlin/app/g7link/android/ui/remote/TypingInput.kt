@@ -74,6 +74,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
+import app.g7link.android.core.pasteImageOnPc
+import app.g7link.android.core.pcAppIcon
+import app.g7link.android.core.remoteKey
+import app.g7link.android.core.remoteTextWatch
+import app.g7link.android.core.remoteTyping
+import app.g7link.android.core.sendFiles
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7Keycap
 import app.g7link.android.ui.theme.G7KeycapSurface

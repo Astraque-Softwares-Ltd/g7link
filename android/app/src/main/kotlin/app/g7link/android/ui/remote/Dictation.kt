@@ -54,6 +54,7 @@ import androidx.core.content.ContextCompat
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.PcClipNotice
+import app.g7link.android.core.remoteText
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.g7Tints
 import app.g7link.core.PcClipKind

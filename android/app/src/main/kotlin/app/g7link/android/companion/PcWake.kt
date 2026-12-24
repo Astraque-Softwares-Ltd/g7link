@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.core.CoreStatus
+import app.g7link.android.core.reconnectNow
 import app.g7link.android.service.ConnectionService
 import app.g7link.android.ui.Preferences
 

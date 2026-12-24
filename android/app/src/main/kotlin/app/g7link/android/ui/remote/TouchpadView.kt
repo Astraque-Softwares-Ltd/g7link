@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.PcClipNotice
+import app.g7link.android.core.remoteKey
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7Keycap
 import app.g7link.android.ui.theme.G7Motion

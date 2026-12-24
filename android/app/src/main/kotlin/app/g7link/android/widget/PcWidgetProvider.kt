@@ -19,6 +19,10 @@ import app.g7link.android.clipboard.SendActivity
 import app.g7link.android.core.CoreState
 import app.g7link.android.core.Device
 import app.g7link.android.core.WakeState
+import app.g7link.android.core.pcPower
+import app.g7link.android.core.ring
+import app.g7link.android.core.start
+import app.g7link.android.core.wake
 import app.g7link.android.ui.MainActivity
 import app.g7link.core.Link
 import app.g7link.core.MediaAction

@@ -21,6 +21,9 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.clearWebcamRequest
+import app.g7link.android.core.webcamCodecs
+import app.g7link.android.core.webcamOpenOrMessage
 import app.g7link.android.ui.MainActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

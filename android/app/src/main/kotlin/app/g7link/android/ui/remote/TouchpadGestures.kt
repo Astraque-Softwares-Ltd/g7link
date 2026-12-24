@@ -10,6 +10,9 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.runtime.withFrameNanos
 import app.g7link.android.core.Core
+import app.g7link.android.core.remoteButton
+import app.g7link.android.core.remoteMove
+import app.g7link.android.core.remoteScroll
 import kotlin.math.hypot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

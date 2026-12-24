@@ -12,6 +12,10 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
 import app.g7link.android.G7LinkApplication
+import app.g7link.android.core.notificationAccessChanged
+import app.g7link.android.core.notificationPosted
+import app.g7link.android.core.notificationRemoved
+import app.g7link.android.core.notificationsRefreshed
 
 /**
  * Hands this phone's notifications to the core, which mirrors them to the

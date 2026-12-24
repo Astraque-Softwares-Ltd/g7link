@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import app.g7link.android.G7LinkApplication
+import app.g7link.android.core.connectOverBluetooth
 
 /**
  * Gets what [PcBeaconScan] found, even with the app closed: a beacon whose tag

@@ -17,6 +17,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.g7link.android.G7LinkApplication
 import app.g7link.android.R
+import app.g7link.android.core.clearMicRequest
+import app.g7link.android.core.declineMicRequest
+import app.g7link.android.core.micStop
 
 /**
  * A PC asking for this phone's microphone (`mic.start`). The microphone only turns on when

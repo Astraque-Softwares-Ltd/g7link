@@ -27,6 +27,7 @@ import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
 import app.g7link.android.core.WakeState
+import app.g7link.android.core.recentDrops
 import app.g7link.android.ui.theme.G7Row
 import app.g7link.android.ui.theme.G7RowAction
 import app.g7link.core.LinkDrop

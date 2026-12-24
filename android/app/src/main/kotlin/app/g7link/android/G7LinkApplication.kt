@@ -11,6 +11,14 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.g7link.android.banking.BankingPause
 import app.g7link.android.core.Core
+import app.g7link.android.core.announceUpdate
+import app.g7link.android.core.onElevatedClipboardChanged
+import app.g7link.android.core.onElevatedImageCopied
+import app.g7link.android.core.onElevatedInputBlocked
+import app.g7link.android.core.onElevatedSensitiveCopied
+import app.g7link.android.core.refreshNotificationAccess
+import app.g7link.android.core.start
+import app.g7link.android.core.stop
 import app.g7link.android.elevated.Elevated
 import app.g7link.android.ui.Preferences
 import app.g7link.android.ui.home.ClipPreviewCache

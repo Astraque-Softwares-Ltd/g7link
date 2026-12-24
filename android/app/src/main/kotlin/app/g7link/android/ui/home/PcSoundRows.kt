@@ -45,6 +45,7 @@ import app.g7link.core.AudioOutputDevice
 import app.g7link.core.DeckState
 import kotlin.math.roundToInt
 import app.g7link.android.core.PHONE_SPEAKER_OUTPUT
+import app.g7link.android.core.setPcAudioOutput
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7Row
 import app.g7link.android.ui.theme.G7SwitchRow

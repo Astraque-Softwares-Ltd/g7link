@@ -46,6 +46,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.agentAsk
+import app.g7link.android.core.agentGitCommit
+import app.g7link.android.core.agentGitPatch
+import app.g7link.android.core.agentGitReview
+import app.g7link.android.core.agentGitStatus
+import app.g7link.android.core.agentGitStop
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7PrimaryButton
 import app.g7link.android.ui.theme.G7RaisedButton
