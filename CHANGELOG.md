@@ -4,6 +4,38 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+**Update both together** for the sound and the offline reasons.
+
+### Added
+
+- **G7 Link says why a device is offline.** Home on both sides gives the
+  reason it can tell: asleep, on another network, no network, G7 Link closed,
+  or something in between that blocks the way, and what helps. The Doctor
+  lists the last drops with their reasons.
+
+### Changed
+
+- **The phone's sound on the PC is steadier.** The PC keeps a little more
+  sound ahead when the connection is uneven and less when it isn't, fades
+  instead of clicking where sound stops or skips, and picks up again by itself
+  when its player ends.
+- **Less work in the background.** The PC no longer asks for its lock state,
+  camera, media and network on a timer, folder sync looks at quiet folders
+  every five minutes, and long conversations and agent chats update only
+  what's new.
+
+### Fixed
+
+- **The hotspot is offered only when the PC really has no internet.** It came
+  up when the cable was unplugged while Wi-Fi worked, or the other way round.
+- **Folder sync never takes a file it couldn't read for a deleted one.** When
+  both sides changed a file, every version keeps its own copy, and a new file
+  shows up on the phone only once it is complete.
+- **Closing G7 Link shows on the other device at once** as closed, rather than
+  as a lost connection.
+
 ## 0.1.39 (2026-12-23)
 
 ### Changed
