@@ -133,6 +133,7 @@ impl LocalState {
             BASE_CAPABILITIES.iter().filter(|c| !self.withheld(c)).map(|c| (*c).to_owned()).collect();
         if !matches!(self.device.kind, DeviceKind::Phone | DeviceKind::Tablet) {
             caps.push(g7link_protocol::messages::continuity_camera::RECEIVE.to_owned());
+            caps.push(g7link_protocol::messages::mirror::SOUND_STATS.to_owned());
         }
         if matches!(self.device.kind, DeviceKind::Phone | DeviceKind::Tablet) {
             caps.push(g7link_protocol::messages::agent::REMOTE.to_owned());
@@ -151,7 +152,8 @@ impl LocalState {
     /// Whether this device offers `cap`: `capabilities()` without building the list.
     pub fn offers(&self, cap: &str) -> bool {
         (BASE_CAPABILITIES.contains(&cap) && !self.withheld(cap))
-            || (cap == g7link_protocol::messages::continuity_camera::RECEIVE
+            || ((cap == g7link_protocol::messages::continuity_camera::RECEIVE
+                || cap == g7link_protocol::messages::mirror::SOUND_STATS)
                 && !matches!(self.device.kind, DeviceKind::Phone | DeviceKind::Tablet))
             || (cap == g7link_protocol::messages::agent::REMOTE
                 && matches!(self.device.kind, DeviceKind::Phone | DeviceKind::Tablet))
@@ -259,6 +261,8 @@ pub(crate) struct Shared {
     pub(crate) outgoing_mirror_sessions: Mutex<std::collections::HashSet<(DeviceId, u32)>>,
     /// Peers granted one-time reverse-mirror consent for the current session.
     pub(crate) pc_mirror_sessions: Mutex<std::collections::HashSet<DeviceId>>,
+    /// What phones say about the sound they send here.
+    pub(crate) sound_sources: crate::mirror::SoundSources,
     /// Play on phone offers this PC made, by phone: the player and when.
     pub(crate) watch_offers: Mutex<HashMap<DeviceId, crate::media::WatchOffer>>,
     /// Stop signals for phone webcam streams arriving here, by phone.
@@ -1598,6 +1602,7 @@ impl Shared {
         // The session was removed above, so `on_session_end` won't clear these:
         // a one-time "show my screen" must not outlive the pairing.
         lock(&self.pc_mirror_sessions).remove(peer);
+        self.sound_sources.forget(peer);
         lock(&self.watch_offers).remove(peer);
         self.stop_mic(peer);
         self.stop_showing_all(peer);
@@ -1816,6 +1821,7 @@ impl Shared {
             }
             drop(sessions);
             self.stop_showing_all(&ended.peer);
+            self.sound_sources.session_ended(&ended.peer);
             self.stop_webcam(&ended.peer);
             self.stop_mic(&ended.peer);
             let outgoing = self.take_outgoing_mirror_sessions(&ended.peer);
@@ -2520,6 +2526,7 @@ impl Node {
             mirror_stops: Mutex::new(HashMap::new()),
             outgoing_mirror_sessions: Mutex::new(std::collections::HashSet::new()),
             pc_mirror_sessions: Mutex::new(std::collections::HashSet::new()),
+            sound_sources: Default::default(),
             watch_offers: Mutex::new(HashMap::new()),
             webcam_stops: Mutex::new(HashMap::new()),
             mic_stops: Mutex::new(HashMap::new()),
@@ -4302,6 +4309,12 @@ impl Node {
             }
             other => other,
         }
+    }
+
+    /// PC: the newest figures the phone `peer` sent about the sound it sends
+    /// here, if any (docs/protocol/mirror.md §5.1).
+    pub fn sound_source_figures(&self, peer: DeviceId) -> Option<crate::MirrorSoundStats> {
+        self.shared.sound_sources.get(&peer)
     }
 
     // ---- Webcam (docs/protocol/webcam.md) ----

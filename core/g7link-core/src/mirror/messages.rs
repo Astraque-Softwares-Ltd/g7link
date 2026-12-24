@@ -8,7 +8,8 @@ use g7link_protocol::{
     Envelope, ErrorCode,
     messages::{
         AppActError, MirrorAct, MirrorActed, MirrorClock, MirrorInput, MirrorNotice, MirrorPower,
-        MirrorResize, MirrorSession, MirrorSound, MirrorStart, PhoneApp, PhoneApps, mirror, types,
+        MirrorResize, MirrorSession, MirrorSound, MirrorSoundStats, MirrorStart, PhoneApp, PhoneApps, mirror,
+        types,
     },
 };
 
@@ -118,6 +119,12 @@ pub(crate) async fn handle(
                     session: notice.session,
                     code: notice.code,
                 });
+            }
+        }
+        types::MIRROR_SOUND_STATS => {
+            let stats: MirrorSoundStats = env.body()?;
+            if shared.we_offer(mirror::LISTEN) {
+                shared.sound_sources.heard(&peer, stats);
             }
         }
         types::MIRROR_KEYFRAME => {

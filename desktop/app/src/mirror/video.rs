@@ -29,7 +29,8 @@ use crate::{
     bridge::native::ffi,
     core_host,
     i18n::tr,
-    sys::{audio_out::Player, h264::Decoder, mp4::merge_sps_pps},
+    phone_player::PhonePlayer,
+    sys::{h264::Decoder, mp4::merge_sps_pps},
 };
 
 /// A short burst, rather than seconds of old frames behind the user's input.
@@ -61,7 +62,7 @@ pub(super) enum Item {
 struct Sink {
     window: Window,
     video: OnceLock<Video>,
-    sound: Mutex<Option<Player>>,
+    sound: Mutex<PhonePlayer>,
 }
 
 /// Asks the phone for a keyframe, at most every 500 ms per window: a
@@ -142,7 +143,8 @@ struct Video {
 
 impl Sink {
     fn new(window: Window) -> Sink {
-        Sink { window, video: OnceLock::new(), sound: Mutex::new(None) }
+        let sound = Mutex::new(PhonePlayer::new("window", window.device));
+        Sink { window, video: OnceLock::new(), sound }
     }
 }
 
@@ -265,15 +267,7 @@ impl MirrorSink for Sink {
             rec.on_audio_config(config.rate, config.channels);
         }
         let mut sound = self.sound.lock().unwrap_or_else(|e| e.into_inner());
-        // A new format: a new player (the old one ends when dropped).
-        *sound = match Player::start(config.rate, u16::from(config.channels)) {
-            Ok(player) => Some(player),
-            Err(e) => {
-                tracing::warn!(error = %e, "can't play the phone's sound");
-                None
-            }
-        };
-        set_sound(self.window.device, sound.is_some());
+        set_sound(self.window.device, sound.format(&config));
     }
 
     fn audio(&self, time_us: u64, data: Vec<u8>) {
@@ -288,16 +282,16 @@ impl MirrorSink for Sink {
         {
             tracing::debug!(error = %e, "mirror recording audio packet failed");
         }
+        let mut sound = self.sound.lock().unwrap_or_else(|e| e.into_inner());
         if muted() {
-            return;
-        }
-        if let Some(player) = self.sound.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-            player.push(data);
+            sound.muted();
+        } else {
+            sound.sound(time_us, data);
         }
     }
 
     fn audio_ended(&self) {
-        self.sound.lock().unwrap_or_else(|e| e.into_inner()).take();
+        self.sound.lock().unwrap_or_else(|e| e.into_inner()).end();
         set_sound(self.window.device, false);
     }
 }

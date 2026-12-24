@@ -10,7 +10,7 @@ use g7link_protocol::{
         MirrorAct, MirrorActed, MirrorAudioConfig, MirrorConfig, MirrorInput, MirrorPower, MirrorResize,
         MirrorSession, MirrorSound, MirrorStart, PhoneApp, PhoneApps, mirror, types,
     },
-    read_video_packet,
+    read_video_packet, read_video_packet_max,
 };
 use iroh::endpoint::{RecvStream, SendStream, VarInt};
 
@@ -326,7 +326,7 @@ pub(crate) async fn receive_audio(
     loop {
         let packet = tokio::select! {
             _ = stopped.notified() => break,
-            packet = read_video_packet(&mut recv) => packet,
+            packet = read_video_packet_max(&mut recv, mirror::MAX_SOUND_PACKET) => packet,
         };
         match packet {
             Ok(Some(p)) if p.kind == PacketKind::Config => match MirrorAudioConfig::from_cbor(&p.data) {

@@ -147,6 +147,13 @@ pub use g7link_protocol::messages::clip::{
 pub use g7link_protocol::messages::{
     BleUseReply, BleUseState, RemoteTextState, TextFieldKind, input as remote_limits,
 };
+pub use g7link_protocol::messages::{
+    MirrorSoundStats,
+    mirror::{
+        VIA_HELPER_ALL as SOUND_VIA_HELPER_ALL, VIA_HELPER_APPS as SOUND_VIA_HELPER_APPS,
+        VIA_PLAYBACK as SOUND_VIA_PLAYBACK,
+    },
+};
 pub use g7link_protocol::messages::{media_actions, media_limits, media_loop, media_shuffle};
 pub use g7link_protocol::{
     DeviceId, PacketKind,
@@ -224,7 +231,9 @@ pub use localsend::{
 };
 pub use media::{ArtFormat, BT_MEDIA_TOGGLE, MediaAction, MediaError};
 pub use mic::{MicSink, TOGGLE as MIC_TOGGLE};
-pub use mirror::{AGENT_APPS_TOGGLE, MirrorSend, MirrorSink, MirrorStream, PC_MIRROR_TOGGLE};
+pub use mirror::{
+    AGENT_APPS_TOGGLE, MirrorSend, MirrorSink, MirrorStream, PC_MIRROR_TOGGLE, SoundCaptureFigures,
+};
 pub use node::{DataRetentionCounts, Node, PeerDiagnostics};
 pub use notifications::{NotificationError, SHOW as NOTIFY_SHOW};
 pub use palette::{RolePalette, ThemeScheme, extract_artwork_scheme_rgba};

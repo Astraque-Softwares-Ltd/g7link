@@ -19,7 +19,10 @@ use g7link_protocol::{
 use iroh::endpoint::{RecvStream, SendStream};
 use tokio::sync::mpsc;
 
-use super::{AUDIO_PRIORITY, TOGGLE, VIDEO_PRIORITY, is_local_desktop, pc_mirror_allowed};
+use super::{
+    AUDIO_PRIORITY, TOGGLE, VIDEO_PRIORITY, is_local_desktop, pc_mirror_allowed,
+    sound_source::{SoundCounts, SoundWatch, next_look},
+};
 use crate::{Error, Result, node::Shared, session::Session};
 
 /// Packets waiting to go out, at most. Beyond this the network is behind:
@@ -85,6 +88,8 @@ pub struct MirrorStream {
     holding: Arc<AtomicBool>,
     /// What the pacing did since the stats were last taken.
     pace: Arc<Mutex<PaceStats>>,
+    /// What's counted here of a phone's sound (`sound_source`).
+    pub(super) sound: Option<Arc<SoundCounts>>,
 }
 
 /// What a video stream's pacing did since it was last asked
@@ -159,10 +164,18 @@ impl MirrorStream {
                 if kind == PacketKind::Keyframe {
                     *self.resyncing.lock().unwrap_or_else(|e| e.into_inner()) = false;
                 }
+                if let Some(sound) = &self.sound {
+                    sound.queued(self.queue.max_capacity() - self.queue.capacity());
+                }
                 MirrorSend::Queued
             }
             Err(()) if self.closed.load(Ordering::Acquire) => MirrorSend::Closed,
-            Err(()) if self.audio => MirrorSend::Dropped,
+            Err(()) if self.audio => {
+                if let Some(sound) = &self.sound {
+                    sound.refused();
+                }
+                MirrorSend::Dropped
+            }
             Err(()) => {
                 *self.resyncing.lock().unwrap_or_else(|e| e.into_inner()) = true;
                 MirrorSend::NeedKeyframe
@@ -336,7 +349,7 @@ impl Pacer {
 
 /// Opens a video stream to a PC that asked for the screen, or (`audio`) a
 /// sound stream to one that asked for the sound too.
-pub(crate) async fn open(shared: &Arc<Shared>, session: &Session, audio: bool) -> Result<MirrorStream> {
+pub(crate) async fn open(shared: &Arc<Shared>, session: &Arc<Session>, audio: bool) -> Result<MirrorStream> {
     let allowed = if is_local_desktop(shared) {
         pc_mirror_allowed(shared, &session.peer) || crate::media::watch_open(shared, &session.peer)
     } else {
@@ -369,7 +382,8 @@ pub(crate) async fn open(shared: &Arc<Shared>, session: &Session, audio: bool) -
     } else {
         None
     };
-    Ok(MirrorStream::spawn_stream(send, recv, audio, paced, on_end))
+    let watch = audio.then(|| SoundWatch::new(shared, session));
+    Ok(MirrorStream::spawn_watched(send, recv, audio, paced, on_end, watch))
 }
 
 /// Removes what a keyframe in `batch` replaces: sending it would only delay the
@@ -406,11 +420,23 @@ pub(super) fn peer_reports(shared: &Shared, peer: &DeviceId) -> bool {
 
 impl MirrorStream {
     pub(crate) fn spawn_stream(
+        send: SendStream,
+        recv: RecvStream,
+        audio: bool,
+        paced: bool,
+        on_end: Option<(Arc<Shared>, i64, std::time::Instant)>,
+    ) -> MirrorStream {
+        Self::spawn_watched(send, recv, audio, paced, on_end, None)
+    }
+
+    /// [`Self::spawn_stream`], with `watch` following it.
+    fn spawn_watched(
         mut send: SendStream,
         mut recv: RecvStream,
         audio: bool,
         paced: bool,
         on_end: Option<(Arc<Shared>, i64, std::time::Instant)>,
+        mut watch: Option<SoundWatch>,
     ) -> MirrorStream {
         // Sound and video go out as soon as they're written; sound first.
         let _ = send.set_priority(if audio { AUDIO_PRIORITY } else { VIDEO_PRIORITY });
@@ -436,6 +462,7 @@ impl MirrorStream {
         let held_now = holding.clone();
         let pace = Arc::new(Mutex::new(PaceStats::default()));
         let pace_stats = pace.clone();
+        let sound = watch.as_ref().map(SoundWatch::counts);
         tokio::spawn(async move {
             let mut pacer = paced.then(|| Pacer { stats: pace_stats, ..Pacer::default() });
             let mut reports = [0u8; 256];
@@ -483,6 +510,12 @@ impl MirrorStream {
                             Ok(None) | Err(_) => break,
                         },
                         () = tokio::time::sleep_until(check.unwrap_or(now).into()), if check.is_some() => continue,
+                        () = next_look(&mut watch) => {
+                            if let Some(watch) = &mut watch {
+                                watch.look();
+                            }
+                            continue;
+                        }
                         next = packets.recv(), if !hold => next,
                     };
                     let Some(first) = next else { break };
@@ -506,12 +539,16 @@ impl MirrorStream {
                         send.write_all(&header).await?;
                         send.write_all(&data).await
                     };
+                    let began = Instant::now();
                     // A write that can't finish means megabytes are already waiting: the
                     // viewer is gone or the link is hopeless, and a stop mustn't wait on it.
                     let write_res = tokio::select! {
                         _ = stopped.notified() => break 'stream,
                         res = tokio::time::timeout(Duration::from_secs(5), written) => res,
                     };
+                    if let Some(watch) = &mut watch {
+                        watch.wrote(began.elapsed());
+                    }
                     if !matches!(write_res, Ok(Ok(()))) {
                         break 'stream;
                     }
@@ -520,11 +557,26 @@ impl MirrorStream {
             done.store(true, Ordering::Release);
             held_now.store(false, Ordering::Release);
             let _ = send.finish();
+            if let Some(watch) = watch {
+                watch.ended();
+            }
             if let Some((shared, row_id, started_at)) = on_end {
                 shared.finish_timeline_session(row_id, started_at.elapsed().as_secs().max(1));
             }
         });
-        MirrorStream { queue, closed, stop, resyncing, audio, link_rate, link_bytes, rate, holding, pace }
+        MirrorStream {
+            queue,
+            closed,
+            stop,
+            resyncing,
+            audio,
+            link_rate,
+            link_bytes,
+            rate,
+            holding,
+            pace,
+            sound,
+        }
     }
 }
 

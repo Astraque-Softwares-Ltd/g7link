@@ -24,8 +24,8 @@ use crate::{
     bridge::app::show_message,
     core_host,
     i18n::tr,
+    phone_player::PhonePlayer,
     state::{AppState, Changes},
-    sys::audio_out::Player,
 };
 
 /// How long the phone's prompt may go unanswered.
@@ -297,15 +297,20 @@ pub fn stop_for_window(device: DeviceId) {
 
 /// The sink for `device`'s sound stream while it plays here without a window.
 pub fn sink(device: &DeviceId) -> Option<Arc<dyn MirrorSink>> {
-    active()
-        .filter(|s| s.device == *device)
-        .map(|session| Arc::new(Sink { session, player: Mutex::new(None) }) as Arc<dyn MirrorSink>)
+    active().filter(|s| s.device == *device).map(|session| {
+        let label = match session.scope {
+            Scope::Apps => "apps",
+            Scope::All => "all",
+        };
+        let player = Mutex::new(PhonePlayer::new(label, session.device));
+        Arc::new(Sink { session, player }) as Arc<dyn MirrorSink>
+    })
 }
 
 /// Plays the sound stream; there's no picture with it.
 struct Sink {
     session: Session,
-    player: Mutex<Option<Player>>,
+    player: Mutex<PhonePlayer>,
 }
 
 impl MirrorSink for Sink {
@@ -319,29 +324,26 @@ impl MirrorSink for Sink {
         if !is_current(self.session) {
             return;
         }
-        // A new format: a new player (the old one ends when dropped).
-        let player = Player::start(config.rate, u16::from(config.channels))
-            .inspect_err(|e| tracing::warn!(error = %e, "can't play the phone's sound"))
-            .ok();
-        let playing = player.is_some();
-        *self.player.lock().unwrap_or_else(|e| e.into_inner()) = player;
-        if playing {
+        if self.player.lock().unwrap_or_else(|e| e.into_inner()).format(&config) {
             update_current(self.session, Some(Session { phase: Phase::Playing, ..self.session }));
         }
     }
 
-    fn audio(&self, _time_us: u64, data: Vec<u8>) {
-        // The mirror window's mute is the phone's sound on this PC.
-        if !is_current(self.session) || crate::mirror::muted() {
+    fn audio(&self, time_us: u64, data: Vec<u8>) {
+        if !is_current(self.session) {
             return;
         }
-        if let Some(player) = self.player.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-            player.push(data);
+        let mut player = self.player.lock().unwrap_or_else(|e| e.into_inner());
+        // The mirror window's mute is the phone's sound on this PC.
+        if crate::mirror::muted() {
+            player.muted();
+        } else {
+            player.sound(time_us, data);
         }
     }
 
     fn audio_ended(&self) {
-        self.player.lock().unwrap_or_else(|e| e.into_inner()).take();
+        self.player.lock().unwrap_or_else(|e| e.into_inner()).end();
         // An empty Elevated stream can be followed by the phone's consent
         // prompt. Keep waiting for that fallback until sound plays or times out.
         if clear_current(self.session, Some(Phase::Playing)) {

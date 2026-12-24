@@ -1126,8 +1126,9 @@ async fn report_conn(conn: Connection, counters: Arc<Counters>) {
             return;
         }
         let stats = conn.stats();
-        let rtt = conn.paths().iter().find(|p| p.is_selected()).map_or(Duration::ZERO, |p| p.rtt());
-        wire_stats::conn(stats.lost_packets, 0, rtt, stats.udp_tx.bytes);
+        let path = conn.paths().iter().find(|p| p.is_selected()).map(|p| p.stats());
+        let (cwnd, rtt) = path.map_or((0, Duration::ZERO), |p| (p.cwnd, p.rtt));
+        wire_stats::conn(stats.lost_packets, cwnd, rtt, stats.udp_tx.bytes);
     }
 }
 

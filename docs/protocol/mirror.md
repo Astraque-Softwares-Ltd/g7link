@@ -22,6 +22,7 @@ windows of their own (§6).
 | `mirror.sound` | phone | Shares its sound on its own, without the screen (`sound_only`, §5) |
 | `mirror.virtual_display` | phone | Runs apps on displays of their own, shown in windows on the PC (Elevated, Android 11+) |
 | `mirror.listen` | PC | Plays a mirrored phone's sound |
+| `mirror.sound.stats` | PC | Takes a phone's figures about the sound it sends (§5.1) |
 
 Both devices must allow it: the `mirroring` device toggle, on by default,
 on each side.
@@ -227,7 +228,8 @@ When the PC asked for it, the phone opens a second stream with the header
   channels: uint }`: 16-bit little-endian PCM, channels interleaved, 8 to
   96 kHz, mono or stereo. First, and again if it changes.
 - **frame**: a few milliseconds of sound (Android sends 10 ms of 48 kHz
-  stereo, 1,920 bytes), whole sample frames only.
+  stereo, 1,920 bytes), whole sample frames only. At most 64 KiB: a larger one
+  ends the stream.
 
 A PC that doesn't offer `mirror.listen` resets the stream. The stream ends
 with the video: when either side stops mirroring, or the connection drops.
@@ -256,6 +258,38 @@ from the remote submix, which takes it off the speaker. With only the sound
 (`sound_only`), the phone turns its media volume to 0 for playback capture
 and gives it back afterwards: a loopback capture is fixed volume, so the PC
 still gets it at full level.
+
+### 5.1 Figures
+
+```
+t = "mirror.sound_stats"   b = { last: bool, secs: uint, via: uint, packets: uint, read_gaps: uint,
+                                 read_gap_max_ms: uint, peak: uint, full_scale: uint, dropped: uint,
+                                 queue_max: uint, write_slow: uint, write_max_ms: uint, lost: uint,
+                                 congestion: uint, cwnd_min: uint, rtt_min_ms: uint, rtt_max_ms: uint,
+                                 relay: bool }
+```
+
+When sound is poor, the PC alone can't tell whether it was lost on the phone,
+held up on the way or played late. So a phone tells a PC that offers
+`mirror.sound.stats` how sending went: every 5 seconds while its sound stream
+is open, and once more with `last` when it ends. Not answered. Everything
+counts from the stream's start, and a missing field is 0:
+
+- `via`: 1 for Android's playback capture, 2 for the Elevated helper with all
+  sound, 3 for the helper with only the app windows' (§6). Others are unknown.
+- `packets`; `read_gaps`, the ones that took more than 30 ms to capture, and
+  the longest; `peak`, the highest sample without its sign; `full_scale`, how
+  many samples were at the top of the range.
+- `dropped`, packets the phone threw away because too many were waiting;
+  `queue_max`, the most that waited; `write_slow`, packets that took more than
+  20 ms to hand to QUIC, and the longest.
+- `lost` and `congestion`, packets lost and congestion events on the path in
+  use; `cwnd_min` in bytes; the range of the round trip; `relay`, whether it
+  went through a relay at any time.
+
+They are numbers about the sound, never the sound. A PC takes at most one a
+second, keeps the newest per phone while it's connected, and writes the last
+one in its log, at most every 10 seconds. It changes nothing it does.
 
 ## 6. App windows
 
@@ -361,11 +395,15 @@ newest one the moment the hold ends; it lowers its bitrate only after two
 such measures in a row, each over at least 256 KiB, and never under 2 Mbit/s
 for a sharp picture.
 
-Sound works the same way without keyframes: a packet that doesn't fit is
-dropped on its own. The PC plays from a short buffer (about 40 ms),
-plays silence and refills it when the network stalls, and drops the oldest
-sound when more than 200 ms piles up, so sound stays in step with the
-picture.
+Sound has no keyframes and isn't held: a packet that doesn't fit the phone's
+queue is dropped on its own. That queue, too, fills only once QUIC takes no
+more, so on a link slower than the sound (1.5 Mbit/s) the sound waits in QUIC and
+arrives late. It goes ahead of the picture.
+
+The PC plays from a short buffer: 40 ms at first, and up to 160 ms while the
+network delivers in bursts, for as long as it does. When the buffer runs dry it
+plays silence and starts again at 40 ms. When more than 220 ms piles up it drops
+the oldest sound, so sound stays in step with the picture.
 
 ## 8. Privacy
 

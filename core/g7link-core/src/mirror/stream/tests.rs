@@ -164,6 +164,7 @@ async fn a_full_queue_drops_frames_until_a_keyframe() {
         rate: Arc::default(),
         holding: Arc::default(),
         pace: Arc::default(),
+        sound: None,
     };
     let send = |kind| tokio::task::block_in_place(|| stream.send(kind, 0, vec![1]));
     assert_eq!(send(PacketKind::Keyframe), MirrorSend::Queued);
@@ -195,6 +196,7 @@ async fn sound_drops_only_what_doesnt_fit() {
         rate: Arc::default(),
         holding: Arc::default(),
         pace: Arc::default(),
+        sound: None,
     };
     let send = |kind| tokio::task::block_in_place(|| stream.send(kind, 0, vec![1]));
     assert_eq!(send(PacketKind::Frame), MirrorSend::Queued);
@@ -218,6 +220,7 @@ async fn config_packet_wait_does_not_block_resyncing_lock() {
         rate: Arc::default(),
         holding: Arc::default(),
         pace: Arc::default(),
+        sound: None,
     });
     // Fill the 1-slot queue.
     let s1 = stream.clone();
@@ -242,4 +245,44 @@ async fn config_packet_wait_does_not_block_resyncing_lock() {
     // Drain the queue so the Config send finishes.
     packets.recv().await;
     assert_eq!(config_send.await.unwrap(), MirrorSend::Queued);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_phones_sound_counts_what_waits_and_what_is_refused() {
+    let figures = crate::SoundCaptureFigures { via: 2, packets: 500, peak: 32_768, ..Default::default() };
+    let counts = Arc::<SoundCounts>::default();
+    let (queue, mut packets) = mpsc::channel(3);
+    let mut stream = MirrorStream {
+        queue,
+        closed: Arc::default(),
+        stop: Arc::default(),
+        resyncing: Arc::default(),
+        audio: true,
+        link_rate: Arc::default(),
+        link_bytes: Arc::default(),
+        rate: Arc::default(),
+        holding: Arc::default(),
+        pace: Arc::default(),
+        sound: Some(counts.clone()),
+    };
+    stream.send(PacketKind::Frame, 0, vec![1]);
+    stream.send(PacketKind::Frame, 0, vec![1]);
+    assert_eq!((counts.figures().queue_max, counts.figures().dropped), (2, 0));
+    packets.recv().await;
+    packets.recv().await;
+    stream.send(PacketKind::Frame, 0, vec![1]);
+    assert_eq!(counts.figures().queue_max, 2, "the most there were");
+    for _ in 0..6 {
+        stream.send(PacketKind::Frame, 0, vec![1]);
+    }
+    stream.sound_figures(figures);
+    let counted = counts.figures();
+    assert_eq!((counted.queue_max, counted.dropped), (3, 4));
+    assert_eq!((counted.via, counted.packets, counted.peak), (2, 500, 32_768));
+
+    // The same calls on a stream that isn't a phone's sound.
+    stream.sound = None;
+    stream.sound_figures(figures);
+    assert_eq!(stream.send(PacketKind::Frame, 0, vec![1]), MirrorSend::Dropped);
+    assert_eq!(counts.figures(), counted);
 }

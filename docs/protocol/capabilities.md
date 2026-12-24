@@ -99,6 +99,7 @@ capability is missing.
 | `toggles.show` | Shows a phone's quick settings and sends toggle changes ([toggles](toggles.md)) | app update |
 | `mirror.view` | Shows a phone's screen ([mirroring](mirror.md)) | app update |
 | `mirror.listen` | Plays a mirrored phone's sound ([mirroring](mirror.md)) | app update |
+| `mirror.sound.stats` | Takes a phone's figures about the sound it sends (`mirror.sound_stats`, [mirroring](mirror.md) §5.1) | app update |
 | `files.browse` | Lets a paired phone browse and fetch its files | app update |
 | `storage.mount` | Mounts a paired phone's shared storage in the file manager ([storage](storage.md)) | app update |
 | `input.inject` | Accepts pointer, keyboard and presentation input ([input](remote.md)) | app update |

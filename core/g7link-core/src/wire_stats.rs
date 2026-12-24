@@ -257,7 +257,7 @@ pub(crate) fn starved(late: Duration) {
     tracing::debug!(target: "g7link::wire", event = "starved", late_ms = ms(late));
 }
 
-/// `cwnd` is 0 where the QUIC stack doesn't say it.
+/// `cwnd` is 0 while no path is selected.
 pub(crate) fn conn(lost: u64, cwnd: u64, rtt: Duration, sent_bytes: u64) {
     tracing::debug!(target: "g7link::wire", event = "conn", lost, cwnd, rtt_ms = ms(rtt), sent_bytes);
 }

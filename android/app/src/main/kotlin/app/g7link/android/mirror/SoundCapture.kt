@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import app.g7link.android.elevated.Elevated
 import app.g7link.core.MirrorSendResult
 import app.g7link.core.MirrorStream
+import app.g7link.core.SoundVia
 import app.g7link.core.VideoPacketKind
 import app.g7link.core.mirrorAudioConfig
 import java.net.Socket
@@ -103,6 +104,7 @@ class SoundCapture(
     }
 
     private fun runRecord(record: AudioRecord) {
+        val figures = CaptureFigures()
         try {
             record.startRecording()
             sentSound = true
@@ -110,6 +112,7 @@ class SoundCapture(
             val started = SystemClock.elapsedRealtimeNanos()
             val packet = ByteArray(PACKET_BYTES)
             while (running) {
+                val began = SystemClock.elapsedRealtime()
                 var filled = 0
                 while (filled < packet.size && running) {
                     val read = record.read(packet, filled, packet.size - filled)
@@ -117,6 +120,7 @@ class SoundCapture(
                     filled += read
                 }
                 if (!running) return
+                count(figures, began, packet, SoundVia.PLAYBACK)
                 val time = ((SystemClock.elapsedRealtimeNanos() - started) / 1000).toULong()
                 if (stream.send(VideoPacketKind.FRAME, time, packet.copyOf()) == MirrorSendResult.CLOSED) return
             }
@@ -126,6 +130,7 @@ class SoundCapture(
             running = false
             runCatching { record.stop() }
             record.release()
+            tell(figures, SoundVia.PLAYBACK)
             stream.end()
             onEnded()
         }
@@ -140,12 +145,15 @@ class SoundCapture(
             return
         }
         elevatedSocket = sock
+        val via = if (appsOnly) SoundVia.HELPER_APPS else SoundVia.HELPER_ALL
+        val figures = CaptureFigures()
         try {
             val input = sock.getInputStream()
             val packet = ByteArray(PACKET_BYTES)
             var configSent = false
             var started = 0L
             while (running) {
+                val began = SystemClock.elapsedRealtime()
                 var filled = 0
                 while (filled < packet.size && running) {
                     val read = input.read(packet, filled, packet.size - filled)
@@ -153,6 +161,7 @@ class SoundCapture(
                     filled += read
                 }
                 if (!running) return
+                count(figures, began, packet, via)
                 if (!configSent) {
                     configSent = true
                     sentSound = true
@@ -168,9 +177,20 @@ class SoundCapture(
             running = false
             elevatedSocket = null
             runCatching { sock.close() }
+            tell(figures, via)
             stream.end()
             onEnded()
         }
+    }
+
+    /** Counts a packet whose read began at [began], and tells the core every few seconds. */
+    private fun count(figures: CaptureFigures, began: Long, packet: ByteArray, via: SoundVia) {
+        figures.packet(began, packet)
+        if (figures.packets % PACKETS_PER_TELLING == 0) tell(figures, via)
+    }
+
+    private fun tell(figures: CaptureFigures, via: SoundVia) {
+        runCatching { stream.soundFigures(figures.snapshot(via)) }
     }
 
     fun stop() {
@@ -186,6 +206,8 @@ class SoundCapture(
         private const val CHANNELS = 2
         /** 10 ms of 16-bit stereo. */
         private const val PACKET_BYTES = RATE / 100 * CHANNELS * 2
+        /** 5 s of them. */
+        private const val PACKETS_PER_TELLING = 500
 
         /** Whether this phone can share its sound (Elevated helper or Android 10+ with RECORD_AUDIO). */
         fun canCapture(context: Context): Boolean =

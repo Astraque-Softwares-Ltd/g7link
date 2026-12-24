@@ -8,7 +8,9 @@
 //! encoder is asked for a keyframe to start clean from.
 //!
 //! When the PC asks for it and the phone can, the phone's sound comes on a
-//! second stream (PCM), dropped rather than delayed in the same way.
+//! second stream (PCM). Its packets are dropped only once QUIC takes no more,
+//! which is megabytes later: on a link slower than the sound it waits there,
+//! and the PC drops what comes too late to play.
 //!
 //! Each mirroring is a session the PC numbers: 0 for the phone's screen,
 //! others for apps the phone runs on displays of their own (Elevated), each
@@ -16,6 +18,7 @@
 
 mod clock;
 mod messages;
+mod sound_source;
 mod stream;
 mod viewer;
 
@@ -32,6 +35,8 @@ pub(crate) use crate::lane::{AUDIO_PRIORITY, VIDEO_PRIORITY};
 use crate::node::Shared;
 
 pub(crate) use messages::{handle, notice};
+pub use sound_source::SoundCaptureFigures;
+pub(crate) use sound_source::SoundSources;
 pub(crate) use stream::open;
 pub use stream::{MirrorSend, MirrorStream};
 pub(crate) use viewer::{

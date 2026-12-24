@@ -287,7 +287,7 @@ pub fn lane_of(t: &str) -> Option<Lane> {
         DECK_LAYOUT | DECK_STATE | DECK_PRESS | DECK_AUDIO_SET => Lane::Service(svc::DECK),
         INPUT_EVENT | INPUT_TEXT_WATCH | INPUT_TEXT_STATE | INPUT_TEXT_FOCUS => Lane::Service(svc::INPUT),
         MIRROR_INPUT | MIRROR_KEYFRAME | MIRROR_RESIZE | MIRROR_SOUND | MIRROR_POWER | MIRROR_NOTICE
-        | MIRROR_STOP | MIRROR_CLOCK => Lane::Service(svc::MIRROR),
+        | MIRROR_STOP | MIRROR_CLOCK | MIRROR_SOUND_STATS => Lane::Service(svc::MIRROR),
         WEBCAM_STOP | WEBCAM_KEYFRAME => Lane::Service(svc::WEBCAM),
         MIC_STOP => Lane::Service(svc::MIC),
         ELEVATED_USB_RETRY => Lane::Service(svc::ELEVATED),
@@ -622,6 +622,7 @@ mod tests {
             (TASK_NOTIFY, svc::TASK),
             (MIRROR_STOP, svc::MIRROR),
             (MIRROR_CLOCK, svc::MIRROR),
+            (MIRROR_SOUND_STATS, svc::MIRROR),
             (WEBCAM_KEYFRAME, svc::WEBCAM),
             (CAMERA_CAPTURE_CANCEL, svc::CAMERA),
             (AGENT_SESSION_ITEM, svc::AGENT),

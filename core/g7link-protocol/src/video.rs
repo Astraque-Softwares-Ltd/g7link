@@ -76,6 +76,15 @@ pub fn video_packet_header(
 pub async fn read_video_packet<R: AsyncRead + Unpin>(
     reader: &mut R,
 ) -> Result<Option<VideoPacket>, ProtocolError> {
+    read_video_packet_max(reader, MAX_VIDEO_PACKET - HEADER).await
+}
+
+/// [`read_video_packet`], refusing a packet with more than `max` bytes of data
+/// before anything is allocated for it.
+pub async fn read_video_packet_max<R: AsyncRead + Unpin>(
+    reader: &mut R,
+    max: usize,
+) -> Result<Option<VideoPacket>, ProtocolError> {
     let mut len = [0u8; 4];
     match reader.read_exact(&mut len).await {
         Ok(_) => {}
@@ -83,7 +92,8 @@ pub async fn read_video_packet<R: AsyncRead + Unpin>(
         Err(e) => return Err(e.into()),
     }
     let len = u32::from_be_bytes(len) as usize;
-    if !(HEADER..=MAX_VIDEO_PACKET).contains(&len) {
+    let max = max.saturating_add(HEADER).min(MAX_VIDEO_PACKET);
+    if !(HEADER..=max).contains(&len) {
         return Err(ProtocolError::FrameTooLarge(len));
     }
     let mut header = [0u8; HEADER];
@@ -129,5 +139,27 @@ mod tests {
         assert!(read_video_packet(&mut bytes.as_slice()).await.is_err());
         // A length too short for the header.
         assert!(read_video_packet(&mut [0u8, 0, 0, 3, 1, 2, 3].as_slice()).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_packet_over_the_callers_limit_is_refused_by_its_length_alone() {
+        const MAX: usize = 64 * 1024;
+        // It says 8 MiB. What's behind the length must not be read, nor room be made for it.
+        let mut stream = (MAX_VIDEO_PACKET as u32).to_be_bytes().to_vec();
+        stream.extend_from_slice(&[1; 100]);
+        let mut reader = stream.as_slice();
+        assert!(matches!(
+            read_video_packet_max(&mut reader, MAX).await,
+            Err(ProtocolError::FrameTooLarge(MAX_VIDEO_PACKET))
+        ));
+        assert_eq!(reader.len(), 100, "nothing after the length was read");
+
+        // Exactly the limit is fine, a byte more isn't.
+        for (bytes, fits) in [(MAX, true), (MAX + 1, false)] {
+            let mut stream = video_packet_header(PacketKind::Frame, 7, bytes).unwrap().to_vec();
+            stream.resize(stream.len() + bytes, 3);
+            let read = read_video_packet_max(&mut stream.as_slice(), MAX).await;
+            assert_eq!(read.is_ok_and(|p| p.is_some_and(|p| p.data.len() == bytes)), fits, "{bytes}");
+        }
     }
 }

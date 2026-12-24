@@ -161,6 +161,8 @@ pub mod types {
     pub const MIRROR_STOP: &str = "mirror.stop";
     pub const MIRROR_POWER: &str = "mirror.power";
     pub const MIRROR_SOUND: &str = "mirror.sound";
+    /// Phone to PC: numbers about the sound it sends.
+    pub const MIRROR_SOUND_STATS: &str = "mirror.sound_stats";
     pub const MIRROR_KEYFRAME: &str = "mirror.keyframe";
     pub const MIRROR_RESIZE: &str = "mirror.resize";
     pub const MIRROR_INPUT: &str = "mirror.input";
@@ -1964,6 +1966,9 @@ pub mod mirror {
     /// Offered by phones that share their sound on its own, without the
     /// screen (`MirrorStart::sound_only`).
     pub const SOUND: &str = "mirror.sound";
+    pub use super::sound_stats::{
+        MAX_SOUND_PACKET, SOUND_STATS, VIA_HELPER_ALL, VIA_HELPER_APPS, VIA_PLAYBACK, VIA_UNKNOWN,
+    };
     pub const OP_AUDIO: &str = "audio";
     /// 16-bit little-endian PCM, channels interleaved.
     pub const PCM: &str = "pcm_s16le";
@@ -2008,6 +2013,9 @@ pub mod mirror {
     /// the player's window is gone.
     pub const NOTICE_NO_WINDOW: &str = "no_window";
 }
+
+mod sound_stats;
+pub use sound_stats::MirrorSoundStats;
 
 /// Body of a `mirror.clock` answer (PC → phone): the PC's monotonic clock
 /// (`CLOCK_MONOTONIC` on Linux) in microseconds when it answered: the clock

@@ -29,6 +29,7 @@ mod agent_presence;
 mod agent_reply;
 pub mod agent_rows;
 mod agent_scripts;
+mod sound_figures;
 mod why;
 
 pub use agent_beside::*;
@@ -41,6 +42,7 @@ pub use agent_move::*;
 pub use agent_presence::*;
 pub use agent_reply::*;
 pub use agent_scripts::*;
+pub use sound_figures::*;
 pub use why::*;
 
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(3);
