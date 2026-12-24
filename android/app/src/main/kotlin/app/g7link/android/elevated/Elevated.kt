@@ -731,11 +731,6 @@ object Elevated {
         return send(writer, "C $command")
     }
 
-    /**
-     * Puts a PC's text on the clipboard through the helper, so the phone
-     * doesn't pop up "copied" for a copy made on the PC. False when the
-     * helper isn't running (the app writes it then).
-     */
     /** Has the helper empty the clipboard if `text` is still on it; false if it isn't running. */
     fun clearClipboard(text: String): Boolean {
         val writer = input ?: return false
@@ -743,6 +738,11 @@ object Elevated {
         return send(writer, "X $b64")
     }
 
+    /**
+     * Puts a PC's text on the clipboard through the helper, so the phone
+     * doesn't pop up "copied" for a copy made on the PC. False when the
+     * helper isn't running (the app writes it then).
+     */
     fun setClipboard(text: String, html: String?, sensitive: Boolean = false): Boolean {
         val writer = input ?: return false
         val b64 = { value: String -> android.util.Base64.encodeToString(value.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP) }

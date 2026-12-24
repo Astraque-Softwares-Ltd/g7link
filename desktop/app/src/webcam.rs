@@ -30,7 +30,7 @@ use crate::{
     },
 };
 
-/// Stream key used by `VideoView` in `SettingsPage.qml`.
+/// Stream key used by `VideoView` in `SettingsCamera.qml`.
 pub const PREVIEW_STREAM: &str = "webcam";
 
 /// Packets waiting for the decoder, at most (~2 seconds at 30 fps).

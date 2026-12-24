@@ -27,7 +27,10 @@ struct AacEncoder
     bool eof_sent = false;
     int64_t next_pts = 0;
 
-    AacEncoder(int sample_rate, int channel_count) : channels(std::clamp(channel_count, 1, 2))
+    explicit AacEncoder(int channel_count) : channels(std::clamp(channel_count, 1, 2)) {}
+
+    // Delegates, so that the destructor frees what a failure below leaves.
+    AacEncoder(int sample_rate, int channel_count) : AacEncoder(channel_count)
     {
         if (sample_rate <= 0) throw std::runtime_error("Invalid AAC sample rate");
         const AVCodec* codec = functions.find_encoder("aac");
@@ -129,7 +132,12 @@ struct AacDecoder
     AVPacket* packet = nullptr;
     std::vector<int16_t> samples;
 
-    AacDecoder()
+    struct Unopened {};
+
+    explicit AacDecoder(Unopened) {}
+
+    // As the encoder's.
+    AacDecoder() : AacDecoder(Unopened{})
     {
         const AVCodec* codec = functions.find_decoder("aac");
         if (!codec) throw std::runtime_error("AAC decoder is unavailable");

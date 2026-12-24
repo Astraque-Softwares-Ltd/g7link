@@ -1504,7 +1504,6 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
- "tracing",
 ]
 
 [[package]]
@@ -1571,7 +1570,6 @@ dependencies = [
 name = "g7link-desktop"
 version = "0.1.39"
 dependencies = [
- "anyhow",
  "blake3",
  "cc",
  "cxx",
