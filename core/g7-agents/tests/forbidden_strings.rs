@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 //! Strings that name something G7 must never send, call or open (phase 2 contract §Q7). They may
-//! only appear in tests that check they are absent, so this looks at shipped code only: Rust before
-//! its first `#[cfg(test)]`, and the desktop and Android sources outside their test folders.
+//! only appear in tests that check they are absent, so this looks at shipped code only: Rust without
+//! what `#[cfg(test)]` marks, and the desktop and Android sources outside their test folders.
 
 use std::path::{Path, PathBuf};
 
@@ -65,11 +65,65 @@ fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Rust without what `#[cfg(test)]` marks, with every line in its place; other files as they are.
+/// It goes by rustfmt's layout: an item ends on its first line, or at a line as far in as the marker
+/// that closes it. A split file marks `mod tests;` near its top, so what follows a marker is code.
 fn shipped(path: &Path, text: &str) -> String {
-    if path.extension().is_some_and(|e| e == "rs") {
-        return text.find("#[cfg(test)]").map_or(text, |end| &text[..end]).to_owned();
+    if path.extension().is_none_or(|e| e != "rs") {
+        return text.to_owned();
     }
-    text.to_owned()
+    if path.file_name().is_some_and(|name| name == "tests.rs") {
+        return String::new();
+    }
+    let indent = |line: &str| line.len() - line.trim_start().len();
+    let mut code = String::with_capacity(text.len());
+    let mut lines = text.lines();
+    while let Some(line) = lines.next() {
+        if line.trim() != "#[cfg(test)]" {
+            code.push_str(line);
+            code.push('\n');
+            continue;
+        }
+        code.push('\n');
+        let mut started = false;
+        for item in lines.by_ref() {
+            code.push('\n');
+            let words = item.trim();
+            if !started && (words.starts_with("#[") || words.starts_with("//")) {
+                continue;
+            }
+            let ends = if started {
+                indent(item) == indent(line)
+                    && !words.ends_with('{')
+                    && (words.starts_with(['}', ')']) || words.ends_with(';'))
+            } else {
+                words.ends_with([';', '}', ','])
+            };
+            if ends {
+                break;
+            }
+            started = true;
+        }
+    }
+    code
+}
+
+#[test]
+fn the_scan_reads_on_after_a_test_module() {
+    let text = "use a;\n#[cfg(test)]\nmod tests;\nfn one() {}\nimpl X {\n    #[cfg(test)]\n    fn two(\n        a: u8,\n    ) -> u8 {\n        a\n    }\n    fn three() {}\n}\n#[cfg(test)]\n#[allow(dead_code)]\nmod more {\n    fn four() {}\n}\nfn five() {}\n";
+    let code = shipped(Path::new("a.rs"), text);
+    for name in ["one", "three", "five"] {
+        assert!(code.contains(&format!("fn {name}()")), "{name} is shipped");
+    }
+    for name in ["mod tests", "two", "four"] {
+        assert!(!code.contains(name), "{name} is a test's");
+    }
+    assert_eq!(
+        code.lines().position(|l| l == "fn five() {}"),
+        text.lines().position(|l| l == "fn five() {}")
+    );
+    assert_eq!(shipped(Path::new("a/tests.rs"), text), "");
+    assert_eq!(shipped(Path::new("a.kt"), text), text);
 }
 
 #[test]

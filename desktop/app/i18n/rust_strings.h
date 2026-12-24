@@ -79,41 +79,41 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Agents", "changed since you looked"), // desktop/app/src/agents/history/rewind.rs
     QT_TRANSLATE_NOOP("Agents", "couldn't be changed back"), // desktop/app/src/agents/history/rewind.rs
     QT_TRANSLATE_NOOP("Agents", "not a file"), // desktop/app/src/agents/history/rewind.rs
-    QT_TRANSLATE_NOOP("App", "%1 is offline. Will send when it's back."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Already on clipboard."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Command palette"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Copied to clipboard."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Could not copy to the clipboard."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Couldn't check for updates. Try again."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Downloading the update · %1 of %2"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Downloading the update…"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Find my phone"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "G7 Link · %1"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "G7 Link · %1 devices connected"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "G7 Link · 1 device connected"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "G7 Link · no devices paired"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "G7 Link · not connected"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "No phone is paired yet."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Open G7 Link"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Open copied link on phone"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Pause phone notifications"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Quit G7 Link"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Resume phone notifications"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Scan document with phone"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Send cancelled"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Sending to %1…"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Sent text to %1."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Some history couldn't be cleared. Try again."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Some messages couldn't be cleared. Try again."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Take photo with phone"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "That file is no longer in its saved location."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "The photo couldn't be copied to the clipboard."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "The received file history couldn't be cleared. Try again."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "The update couldn't be installed. Try again."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Toggle Shelf"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Undo"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Wi-Fi %1/4"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Your phone"), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("App", "%1 is offline. Will send when it's back."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("App", "Already on clipboard."), // desktop/app/src/bridge/app/shelf.rs
+    QT_TRANSLATE_NOOP("App", "Command palette"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Copied to clipboard."), // desktop/app/src/bridge/app/clipboard.rs
+    QT_TRANSLATE_NOOP("App", "Could not copy to the clipboard."), // desktop/app/src/bridge/app/clipboard.rs
+    QT_TRANSLATE_NOOP("App", "Couldn't check for updates. Try again."), // desktop/app/src/bridge/app/upkeep.rs
+    QT_TRANSLATE_NOOP("App", "Downloading the update · %1 of %2"), // desktop/app/src/bridge/app/upkeep.rs
+    QT_TRANSLATE_NOOP("App", "Downloading the update…"), // desktop/app/src/bridge/app/upkeep.rs
+    QT_TRANSLATE_NOOP("App", "Find my phone"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "G7 Link · %1"), // desktop/app/src/bridge/app/refresh.rs
+    QT_TRANSLATE_NOOP("App", "G7 Link · %1 devices connected"), // desktop/app/src/bridge/app/refresh.rs
+    QT_TRANSLATE_NOOP("App", "G7 Link · 1 device connected"), // desktop/app/src/bridge/app/refresh.rs
+    QT_TRANSLATE_NOOP("App", "G7 Link · no devices paired"), // desktop/app/src/bridge/app/refresh.rs
+    QT_TRANSLATE_NOOP("App", "G7 Link · not connected"), // desktop/app/src/bridge/app/refresh.rs
+    QT_TRANSLATE_NOOP("App", "No phone is paired yet."), // desktop/app/src/bridge/app/shelf.rs
+    QT_TRANSLATE_NOOP("App", "Open G7 Link"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Open copied link on phone"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Pause phone notifications"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Quit G7 Link"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Resume phone notifications"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Scan document with phone"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Send cancelled"), // desktop/app/src/bridge/app/clipboard.rs
+    QT_TRANSLATE_NOOP("App", "Sending to %1…"), // desktop/app/src/bridge/app/shelf.rs
+    QT_TRANSLATE_NOOP("App", "Sent text to %1."), // desktop/app/src/bridge/app/shelf.rs
+    QT_TRANSLATE_NOOP("App", "Some history couldn't be cleared. Try again."), // desktop/app/src/bridge/app/retention.rs
+    QT_TRANSLATE_NOOP("App", "Some messages couldn't be cleared. Try again."), // desktop/app/src/bridge/app/retention.rs
+    QT_TRANSLATE_NOOP("App", "Take photo with phone"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "That file is no longer in its saved location."), // desktop/app/src/bridge/app/shelf.rs
+    QT_TRANSLATE_NOOP("App", "The photo couldn't be copied to the clipboard."), // desktop/app/src/bridge/app/shelf.rs
+    QT_TRANSLATE_NOOP("App", "The received file history couldn't be cleared. Try again."), // desktop/app/src/bridge/app/retention.rs
+    QT_TRANSLATE_NOOP("App", "The update couldn't be installed. Try again."), // desktop/app/src/bridge/app/upkeep.rs
+    QT_TRANSLATE_NOOP("App", "Toggle Shelf"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Undo"), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("App", "Wi-Fi %1/4"), // desktop/app/src/bridge/app/tasks.rs
+    QT_TRANSLATE_NOOP("App", "Your phone"), // desktop/app/src/bridge/app/any_thread.rs
     QT_TRANSLATE_NOOP("Automations", "Triggered by %1"), // desktop/app/src/automations.rs
     QT_TRANSLATE_NOOP("Battery", "%1 has reached %2% charge"), // desktop/app/src/battery.rs
     QT_TRANSLATE_NOOP("Battery", "%1 is fully charged"), // desktop/app/src/battery.rs
@@ -294,19 +294,19 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Doctor", "Away from home your phone reaches this PC at %1. Allow G7 Link on %2 once here."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Away from home your phone reaches this PC at %1. Allow UDP port %3 on %2 in your firewall."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Away from home, your phone reaches this PC through Tailscale"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Calls and alerts can't play sound yet"), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Calls and alerts can't play sound yet"), // desktop/app/src/linux/doctor/tools.rs
     QT_TRANSLATE_NOOP("Doctor", "Connect it to the same Wi-Fi or wired network as your phone."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Connected to %1"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Connected to a network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Connecting to %1…"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "G7 Link can't show its icon in the top bar"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "G7 Link is in the top bar"), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "G7 Link can't show its icon in the top bar"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "G7 Link is in the top bar"), // desktop/app/src/linux/doctor/tools.rs
     QT_TRANSLATE_NOOP("Doctor", "G7 Link isn't allowed through the firewall"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "GNOME shows app icons there only with the AppIndicator extension. Install it (gnome-shell-extension-appindicator) and turn it on in Extensions."), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Install fuse3 to browse your phone's files in your file manager."), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Install gstreamer1.0-pipewire and gstreamer1.0-tools, and the desktop portal (xdg-desktop-portal) if it's missing."), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Install pipewire-pulse (or pulseaudio-utils) for call audio and Find my PC."), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Install v4l2loopback-dkms, then restart, so apps can use your phone as a camera."), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "GNOME shows app icons there only with the AppIndicator extension. Install it (gnome-shell-extension-appindicator) and turn it on in Extensions."), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Install fuse3 to browse your phone's files in your file manager."), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Install gstreamer1.0-pipewire and gstreamer1.0-tools, and the desktop portal (xdg-desktop-portal) if it's missing."), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Install pipewire-pulse (or pulseaudio-utils) for call audio and Find my PC."), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Install v4l2loopback-dkms, then restart, so apps can use your phone as a camera."), // desktop/app/src/linux/doctor/tools.rs
     QT_TRANSLATE_NOOP("Doctor", "It hasn't connected yet."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Keep %1 reachable in the background (%2)"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Last seen %1."), // desktop/app/src/doctor.rs
@@ -321,17 +321,17 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Doctor", "On public networks the firewall keeps other devices from finding this PC. If it's your home or work network, open network settings and set its firewall zone to Home or Trusted."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "On this network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Over Tailscale"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Phone as webcam is ready"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Phone as webcam needs one more step"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Phone storage can open in your file manager"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Phone storage needs one more step"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Showing this PC's screen needs one more step"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Sound is ready"), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Phone as webcam is ready"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Phone as webcam needs one more step"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Phone storage can open in your file manager"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Phone storage needs one more step"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Showing this PC's screen needs one more step"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Sound is ready"), // desktop/app/src/linux/doctor/tools.rs
     QT_TRANSLATE_NOOP("Doctor", "The firewall blocks G7 Link"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "The firewall is off for this network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "The firewall lets your phone connect"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "The firewall may block your phone on Tailscale"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "The touchpad and keyboard on your phone need the desktop portal (xdg-desktop-portal) or access to /dev/uinput."), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "The touchpad and keyboard on your phone need the desktop portal (xdg-desktop-portal) or access to /dev/uinput."), // desktop/app/src/linux/doctor/tools.rs
     QT_TRANSLATE_NOOP("Doctor", "This PC can see %1 announce itself on the network, but the router is blocking devices from talking directly to each other (often called AP Isolation, Client Isolation, or Guest Wi-Fi). Move both devices off any Guest Wi-Fi network, turn off AP / Client Isolation in your router's Wi-Fi settings, or connect with a USB cable."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "This PC has lost the route to its own network"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "This PC isn't on a network"), // desktop/app/src/doctor.rs
@@ -339,22 +339,22 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Doctor", "This usually takes a few seconds."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "VPNs often keep devices on your network from reaching this PC. If your phone can't connect, try turning it off."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "While away"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Your phone can control this PC"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Your phone can show this PC's screen"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Your phone can't control this PC yet"), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Your phone can control this PC"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Your phone can show this PC's screen"), // desktop/app/src/linux/doctor/tools.rs
+    QT_TRANSLATE_NOOP("Doctor", "Your phone can't control this PC yet"), // desktop/app/src/linux/doctor/tools.rs
     QT_TRANSLATE_NOOP("Doctor", "Your phone may not be able to connect. Allow it once here."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "a minute ago"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "an hour ago"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "just now"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Errors", "Something went wrong: %1"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "That device isn't paired anymore."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "The device declined."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "The device didn't answer in time."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "The device is busy. Try again in a moment."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "The device isn't connected right now."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "The device's app doesn't support that yet."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "Update G7 Link on the device."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Errors", "Update G7 Link on this PC."), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("Errors", "Something went wrong: %1"), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "That device isn't paired anymore."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "The device declined."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "The device didn't answer in time."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "The device is busy. Try again in a moment."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "The device isn't connected right now."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "The device's app doesn't support that yet."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "Update G7 Link on the device."), // desktop/app/src/bridge/app/any_thread.rs
+    QT_TRANSLATE_NOOP("Errors", "Update G7 Link on this PC."), // desktop/app/src/bridge/app/any_thread.rs
     QT_TRANSLATE_NOOP("FolderSync", "Couldn't open the folder on this PC. Check that its disk is connected."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "Couldn't read the folder on the phone. Check that it's connected."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "Couldn't save on this PC, so not everything was synced. Check that the disk isn't full."), // desktop/app/src/folder_sync.rs
@@ -362,75 +362,75 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("FolderSync", "Synced %1 file(s)."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "The phone hasn't let this PC into its files yet. Allow it on the phone."), // desktop/app/src/folder_sync.rs
     QT_TRANSLATE_NOOP("FolderSync", "Waiting for Wi-Fi. Sync on Wi-Fi only is on, and the phone is away."), // desktop/app/src/folder_sync.rs
-    QT_TRANSLATE_NOOP("Guide", "1. Install G7 Link on your Linux PC and your Android phone (Android 8.0 or newer).\n2. Connect both devices to the same Wi-Fi network, or plug your phone into your PC with a USB cable.\n3. Open the Pair step in the setup walkthrough, or click + (Pair a new device) at the bottom of the left rail.\n4. Scan the QR code from the G7 Link Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.\n5. Choose which features to share for that phone and grant only the Android permissions you want to use."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Android permissions and why each is optional"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Automations"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Calls"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Clipboard"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Command palette"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Connection Doctor"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Continuity camera"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Deck"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Drop shelf"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Elevated and Assist modes"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Features guide"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Features reference"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "G7 Island"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "G7 Link links your Android phone and your PC directly on your local network or over a USB cable.\n\nHow it works\n- Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).\n- Every connection is mutually authenticated using Ed25519 device keys generated on each device.\n- There is no user account, no cloud database, and no telemetry.\n\nCapability tiers on Android\n- Standard mode: Works right after installation with standard Android permissions.\n- Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.\n- Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "G7 Link never asks for every permission up front. Each feature works independently:\n\n- Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.\n- SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.\n- Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.\n- Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.\n- Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "G7 Link overview"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Handoff"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "If your phone and PC do not see each other:\n\n1. Open Connection Doctor from Settings › Connection & About or the Command Palette.\n2. Check that your firewall (ufw or firewalld) lets G7 Link through and that NetworkManager doesn't put your Wi-Fi in the public firewall zone. Click Fix in Connection Doctor to open the port.\n3. Verify that both devices are on the same subnet and that guest Wi-Fi client isolation is turned off on your router.\n4. You can also connect over a USB cable with USB debugging enabled; G7 Link automatically sets up a local tunnel."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Install and first-time setup"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Local HTTP API"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Local by default\nYour phone and PC talk directly over your local network or USB cable. When Connect over mobile data is on, encrypted traffic can use a relay when away from home. Automatic update checks contact GitHub Releases and can be turned off in Settings › Connection & About › Check for updates.\n\nEnd-to-end encrypted\nEvery connection uses QUIC with TLS 1.3 and Ed25519 device certificates verified during pairing. Device keys are kept in your desktop keyring (or a file only your account can read) and in the Android Keystore.\n\nPer-device sharing controls\nSensitive capabilities such as Share PC folders, Remote input, and Reverse PC screen mirroring are turned off by default for each paired device until you turn them on."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "LocalSend"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Messages"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Most G7 Link features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:\n\nElevated mode (Wireless debugging or root)\n- Captures the phone screen without showing the Android cast confirmation prompt every time.\n- Streams individual phone apps in separate desktop windows (virtual displays).\n- Controls additional system quick toggles.\n\nAssist mode (Android Accessibility Service)\n- Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.\n- G7 Link never reads screen text or logs keystrokes through the Accessibility service."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Notifications"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Phone as speaker"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Phone as webcam"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Phone controls"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Photos"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Privacy and security"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Remote input"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Screen mirroring"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Select any feature card in the Features guide to inspect its live status, jump directly to its control with Show me, or read how it works and what permissions it uses."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Send files"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Share PC folders"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Share PC screen"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Timeline"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Troubleshooting and Connection Doctor"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Type on phone"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Voice recorder"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Wake PC"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nBrowses recent photos, camera shots, and screenshots on your phone without copying your entire library first. You can view full-resolution images, copy them to the clipboard, save them to disk, or drag them directly into other apps.\n\nWhere to find it\n- Left navigation rail › Photos.\n- Shelf edge panel (Ctrl+Alt+S) › Latest photo and screenshot.\n\nWhat it needs\n- Photos and Media permission granted on your Android phone."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nControls your phone's Do Not Disturb mode, ringer mode (Sound, Vibrate, Silent), flashlight, media volume, screen brightness, Wi-Fi, Bluetooth, and Find My Phone ring from your PC.\n\nWhere to find it\n- Home › Phone controls and Find phone.\n- Command Palette.\n\nWhat it needs\n- Volume, flashlight, and Find My Phone work in Standard mode; Do Not Disturb requires Notification Policy access; Wi-Fi and Bluetooth toggles use Elevated mode on newer Android versions."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nDiscovers and exchanges files with nearby devices running LocalSend v2 on your local network without requiring pairing.\n\nWhere to find it\n- Home › LocalSend nearby, while LocalSend is on.\n- Settings › Files & Sync › LocalSend on local network.\n\nWhat it needs\n- LocalSend on local network turned on in Settings › Files & Sync, and both devices on the same local network."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nDisplays a compact floating pill for incoming calls, live file transfer progress, media playback, and optional notification previews.\n\nWhere to find it\n- Settings › General › G7 Island.\n\nWhat it needs\n- Turn on G7 Island in Settings › General and pick which events should appear."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nExposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger G7 Link actions.\n\nWhere to find it\n- Settings › Connection & About › Local automation API.\n\nWhat it needs\n- Turn on Local automation API in Settings › Connection & About and read the bearer token from api-token.json."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nForwards keystrokes and pasted text from your PC keyboard directly to your phone without needing to mirror the phone screen.\n\nWhere to find it\n- Home › Type on phone.\n- Command Palette › Type on phone with PC keyboard.\n\nWhat it needs\n- Assist mode (Accessibility service), the G7 Link input method, or Elevated mode on your phone."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nInspects your firewall (ufw or firewalld), whether NetworkManager puts your network in the public firewall zone, UDP discovery sockets, and paired phone reachability, and offers one-click fixes.\n\nWhere to find it\n- Settings › Connection & About › Connection Doctor.\n- Command Palette › Connection Doctor.\n\nWhat it needs\n- Always available on your PC."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nKeeps selected folders on your phone (such as DCIM/Camera or Download) and folders on your PC in sync in one-way or two-way mode, and lets your phone browse shared PC folders.\n\nWhere to find it\n- Settings › Files & Sync › Synced folders.\n- Settings › Devices › Remote PC file access, for browsing PC folders from the phone.\n\nWhat it needs\n- Files and media access on your phone and at least one folder sync rule configured in Settings."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nLets you read and send SMS and MMS conversations, plus reply to notification-backed chat threads from messaging apps such as WhatsApp, Signal, and Telegram.\n\nWhere to find it\n- Left navigation rail › Messages.\n- Command Palette (Ctrl+Alt+Space) › type Text followed by a contact name.\n\nWhat it needs\n- SMS and Contacts permissions on your phone for SMS/MMS threads.\n- Notification Access on your phone for messaging app conversations."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nLets your paired phone wake this PC from sleep or soft power-off over your local network using a Wake-on-LAN packet.\n\nWhere to find it\n- Settings › Connection & About › Wake from your phone.\n- On your phone: Home › Wake, shown while the PC is offline.\n\nWhat it needs\n- A network adapter with Wake-on-LAN turned on in BIOS/UEFI and in Linux, with NetworkManager or ethtool (wired Ethernet is most reliable)."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nLets your phone act as a wireless trackpad, keyboard, presentation clicker, and on-screen laser pointer for your PC.\n\nWhere to find it\n- On your phone: Home › Control PC.\n- Settings › Devices › Remote mouse, keyboard & Deck.\n\nWhat it needs\n- The per-device Remote mouse, keyboard & Deck switch on your PC (or approved from the one-time prompt when your phone requests control)."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nMirrors your phone notifications to the Home feed and your desktop's notifications. You can reply inline to messages, click action buttons, dismiss individual notifications or groups, and undo a recent dismissal.\n\nWhere to find it\n- Home › Notifications.\n- Settings › Notifications for per-app rules (Show, Silent, or Hidden) and Do Not Disturb sync.\n- Settings › General › Copy one-time codes.\n\nWhat it needs\n- Notification Access permission enabled for G7 Link on your Android phone.\n- The per-device Notifications toggle enabled on your PC."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nOpens a keyboard-first search bar over actions, contacts, message threads, mirrorable apps, phone quick toggles, clipboard history, and navigation pages.\n\nWhere to find it\n- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the G7 Link window).\n- Commands in the top bar.\n\nWhat it needs\n- Works at any time with zero background memory cost when closed."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nOpens a lightweight panel showing your phone's latest photo, latest screenshot, recent clipboard items, and recent received files. Drag items out into any app, or drop files onto the Shelf to send them to your phone.\n\nWhere to find it\n- Global hotkey Ctrl+Alt+S.\n- Command Palette › Open Shelf.\n- Settings › Shortcuts & Rules › File shelf, to change the hotkey.\n\nWhat it needs\n- Paired phone; Photos permission on your phone for the latest photo and screenshot tiles."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nProvides a unified, searchable chronological feed of files, photos, clipboard items, calls, messages, and voice recordings shared between your phone and PC.\n\nWhere to find it\n- Top bar › Timeline.\n- Home › Timeline.\n\nWhat it needs\n- Works automatically for all paired devices; retention period can be adjusted in Settings › Storage & Privacy."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nReceives voice notes recorded on your phone and saves them to your PC in your chosen audio format (M4A, MP3, WAV, or FLAC).\n\nWhere to find it\n- On your phone: Home › Record.\n- Settings › Files & Sync › Voice recordings.\n\nWhat it needs\n- Microphone permission on your phone when recording a voice note."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nRuns automatic trigger-action rules such as locking your PC when your phone disconnects, pausing media when a call arrives, or running a command when your phone connects.\n\nWhere to find it\n- Settings › Shortcuts & Rules › Trigger-action rules.\n\nWhat it needs\n- Add and turn on one or more rules there."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nSends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, G7 Link places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.\n\nWhere to find it\n- Home › Send files button, drag-and-drop anywhere on the window, Waiting to send card, and Transfers list.\n- Right-click files in your file manager › Send to (your phone). In GNOME Files it's under Scripts. Turn it on or off in Settings › Files & Sync › File manager Send to.\n\nWhat it needs\n- Paired phone and the per-device Files toggle enabled."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nSends web links, video links with their current playback timestamp, map coordinates or street addresses, and documents to your phone so they open immediately in the right app.\n\nWhere to find it\n- Command Palette › Open copied link on phone and Hand off document to phone.\n\nWhat it needs\n- Paired phone; works online or queues automatically when your phone is offline."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nShares copied text, rich HTML/RTF text, images, and small copied file sets between your PC and phone. Keeps an encrypted local history of up to 50 items with pinning and smart context chips for links, phone numbers, addresses, and tracking codes.\n\nWhere to find it\n- Home › Send clipboard.\n- Settings › General › Sync clipboard to phone.\n\nWhat it needs\n- Automatic PC-to-phone clipboard send works whenever your phone is connected.\n- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the G7 Link quick tile, or Elevated mode."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nShows incoming and active phone calls on your PC with Answer, Decline, and Reject with SMS actions, plus browsable call history, contacts, and a dialpad.\n\nWhere to find it\n- Left navigation rail › Calls.\n- Incoming call banner on Home and G7 Island.\n\nWhat it needs\n- Phone, Call Log, and Contacts permissions on your Android phone.\n- Call audio stays on your phone (or a headset paired to your phone); Elevated mode on Android 12+ unlocks mute, speakerphone, hold, and keypad controls."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your PC system audio to your connected phone in real time over the encrypted connection so you can listen through your phone speakers or headphones.\n\nWhere to find it\n- Home › Phone as speaker.\n- Settings › Camera & Audio › Stream PC audio to phone.\n\nWhat it needs\n- Paired phone connected over local Wi-Fi or USB."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your PC's screen to your phone so you can view your desktop from across the room and use your phone as a trackpad or laser pointer.\n\nWhere to find it\n- Started from the G7 Link app on your phone.\n- Settings › Devices › Share PC screen to phone.\n\nWhat it needs\n- The per-device Share PC screen to phone switch on your PC, or one-time approval when your phone requests to view your screen."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your phone camera into the G7 Link Webcam virtual camera so Zoom, Teams, Meet, Discord, and OBS can use your phone's rear or front camera.\n\nWhere to find it\n- Home › Phone as webcam.\n- Settings › Camera & Audio › Start webcam.\n\nWhat it needs\n- Camera permission on your phone.\n- For other apps to see it: the v4l2loopback kernel module from your distribution, then Set up next to Virtual camera add-on in Settings › Camera & Audio (asks for your password once)."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your phone screen into a low-latency desktop window with hardware-accelerated decoding, or opens individual Android apps in their own windows on your PC.\n\nWhere to find it\n- Left navigation rail › Apps.\n- Home › Mirror screen quick action.\n\nWhat it needs\n- Standard mode mirrors the full phone screen after you tap Start now on Android's screen capture prompt.\n- Elevated mode (Wireless debugging or root) skips the prompt and unlocks individual app windows.\n- Assist mode or Elevated mode lets you click, scroll, and type inside the mirrored window."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nSyncs media playback between your phone and PC, switches your PC's audio output and microphone (PipeWire or PulseAudio), and turns your phone into a customizable grid of shortcut tiles, macros, and volume sliders.\n\nWhere to find it\n- Left navigation rail › Deck.\n\nWhat it needs\n- Paired phone over any active connection."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "What it does\nTriggers your phone camera from your PC to snap a photo or scan a document, then copies the result to your clipboard and pastes it into the window you were using. Where your desktop doesn't let G7 Link see that window, press Ctrl+V yourself.\n\nWhere to find it\n- Global shortcuts Ctrl+Alt+C (Take photo with phone) and Ctrl+Alt+D (Scan document with phone). Your desktop may ask you to confirm them once.\n- Home › Continuity Camera.\n\nWhat it needs\n- Camera permission on your phone."), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("Guide", "1. Install G7 Link on your Linux PC and your Android phone (Android 8.0 or newer).\n2. Connect both devices to the same Wi-Fi network, or plug your phone into your PC with a USB cable.\n3. Open the Pair step in the setup walkthrough, or click + (Pair a new device) at the bottom of the left rail.\n4. Scan the QR code from the G7 Link Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.\n5. Choose which features to share for that phone and grant only the Android permissions you want to use."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Android permissions and why each is optional"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Automations"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Calls"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Clipboard"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Command palette"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Connection Doctor"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Continuity camera"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Deck"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Drop shelf"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Elevated and Assist modes"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Features guide"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Features reference"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "G7 Island"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "G7 Link links your Android phone and your PC directly on your local network or over a USB cable.\n\nHow it works\n- Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).\n- Every connection is mutually authenticated using Ed25519 device keys generated on each device.\n- There is no user account, no cloud database, and no telemetry.\n\nCapability tiers on Android\n- Standard mode: Works right after installation with standard Android permissions.\n- Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.\n- Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "G7 Link never asks for every permission up front. Each feature works independently:\n\n- Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.\n- SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.\n- Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.\n- Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.\n- Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "G7 Link overview"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Handoff"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "If your phone and PC do not see each other:\n\n1. Open Connection Doctor from Settings › Connection & About or the Command Palette.\n2. Check that your firewall (ufw or firewalld) lets G7 Link through and that NetworkManager doesn't put your Wi-Fi in the public firewall zone. Click Fix in Connection Doctor to open the port.\n3. Verify that both devices are on the same subnet and that guest Wi-Fi client isolation is turned off on your router.\n4. You can also connect over a USB cable with USB debugging enabled; G7 Link automatically sets up a local tunnel."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Install and first-time setup"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Local HTTP API"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Local by default\nYour phone and PC talk directly over your local network or USB cable. When Connect over mobile data is on, encrypted traffic can use a relay when away from home. Automatic update checks contact GitHub Releases and can be turned off in Settings › Connection & About › Check for updates.\n\nEnd-to-end encrypted\nEvery connection uses QUIC with TLS 1.3 and Ed25519 device certificates verified during pairing. Device keys are kept in your desktop keyring (or a file only your account can read) and in the Android Keystore.\n\nPer-device sharing controls\nSensitive capabilities such as Share PC folders, Remote input, and Reverse PC screen mirroring are turned off by default for each paired device until you turn them on."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "LocalSend"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Messages"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Most G7 Link features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:\n\nElevated mode (Wireless debugging or root)\n- Captures the phone screen without showing the Android cast confirmation prompt every time.\n- Streams individual phone apps in separate desktop windows (virtual displays).\n- Controls additional system quick toggles.\n\nAssist mode (Android Accessibility Service)\n- Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.\n- G7 Link never reads screen text or logs keystrokes through the Accessibility service."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Notifications"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Phone as speaker"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Phone as webcam"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Phone controls"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Photos"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Privacy and security"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Remote input"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Screen mirroring"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Select any feature card in the Features guide to inspect its live status, jump directly to its control with Show me, or read how it works and what permissions it uses."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Send files"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Share PC folders"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Share PC screen"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Timeline"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Troubleshooting and Connection Doctor"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Type on phone"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Voice recorder"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "Wake PC"), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nBrowses recent photos, camera shots, and screenshots on your phone without copying your entire library first. You can view full-resolution images, copy them to the clipboard, save them to disk, or drag them directly into other apps.\n\nWhere to find it\n- Left navigation rail › Photos.\n- Shelf edge panel (Ctrl+Alt+S) › Latest photo and screenshot.\n\nWhat it needs\n- Photos and Media permission granted on your Android phone."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nControls your phone's Do Not Disturb mode, ringer mode (Sound, Vibrate, Silent), flashlight, media volume, screen brightness, Wi-Fi, Bluetooth, and Find My Phone ring from your PC.\n\nWhere to find it\n- Home › Phone controls and Find phone.\n- Command Palette.\n\nWhat it needs\n- Volume, flashlight, and Find My Phone work in Standard mode; Do Not Disturb requires Notification Policy access; Wi-Fi and Bluetooth toggles use Elevated mode on newer Android versions."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nDiscovers and exchanges files with nearby devices running LocalSend v2 on your local network without requiring pairing.\n\nWhere to find it\n- Home › LocalSend nearby, while LocalSend is on.\n- Settings › Files & Sync › LocalSend on local network.\n\nWhat it needs\n- LocalSend on local network turned on in Settings › Files & Sync, and both devices on the same local network."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nDisplays a compact floating pill for incoming calls, live file transfer progress, media playback, and optional notification previews.\n\nWhere to find it\n- Settings › General › G7 Island.\n\nWhat it needs\n- Turn on G7 Island in Settings › General and pick which events should appear."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nExposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger G7 Link actions.\n\nWhere to find it\n- Settings › Connection & About › Local automation API.\n\nWhat it needs\n- Turn on Local automation API in Settings › Connection & About and read the bearer token from api-token.json."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nForwards keystrokes and pasted text from your PC keyboard directly to your phone without needing to mirror the phone screen.\n\nWhere to find it\n- Home › Type on phone.\n- Command Palette › Type on phone with PC keyboard.\n\nWhat it needs\n- Assist mode (Accessibility service), the G7 Link input method, or Elevated mode on your phone."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nInspects your firewall (ufw or firewalld), whether NetworkManager puts your network in the public firewall zone, UDP discovery sockets, and paired phone reachability, and offers one-click fixes.\n\nWhere to find it\n- Settings › Connection & About › Connection Doctor.\n- Command Palette › Connection Doctor.\n\nWhat it needs\n- Always available on your PC."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nKeeps selected folders on your phone (such as DCIM/Camera or Download) and folders on your PC in sync in one-way or two-way mode, and lets your phone browse shared PC folders.\n\nWhere to find it\n- Settings › Files & Sync › Synced folders.\n- Settings › Devices › Remote PC file access, for browsing PC folders from the phone.\n\nWhat it needs\n- Files and media access on your phone and at least one folder sync rule configured in Settings."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nLets you read and send SMS and MMS conversations, plus reply to notification-backed chat threads from messaging apps such as WhatsApp, Signal, and Telegram.\n\nWhere to find it\n- Left navigation rail › Messages.\n- Command Palette (Ctrl+Alt+Space) › type Text followed by a contact name.\n\nWhat it needs\n- SMS and Contacts permissions on your phone for SMS/MMS threads.\n- Notification Access on your phone for messaging app conversations."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nLets your paired phone wake this PC from sleep or soft power-off over your local network using a Wake-on-LAN packet.\n\nWhere to find it\n- Settings › Connection & About › Wake from your phone.\n- On your phone: Home › Wake, shown while the PC is offline.\n\nWhat it needs\n- A network adapter with Wake-on-LAN turned on in BIOS/UEFI and in Linux, with NetworkManager or ethtool (wired Ethernet is most reliable)."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nLets your phone act as a wireless trackpad, keyboard, presentation clicker, and on-screen laser pointer for your PC.\n\nWhere to find it\n- On your phone: Home › Control PC.\n- Settings › Devices › Remote mouse, keyboard & Deck.\n\nWhat it needs\n- The per-device Remote mouse, keyboard & Deck switch on your PC (or approved from the one-time prompt when your phone requests control)."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nMirrors your phone notifications to the Home feed and your desktop's notifications. You can reply inline to messages, click action buttons, dismiss individual notifications or groups, and undo a recent dismissal.\n\nWhere to find it\n- Home › Notifications.\n- Settings › Notifications for per-app rules (Show, Silent, or Hidden) and Do Not Disturb sync.\n- Settings › General › Copy one-time codes.\n\nWhat it needs\n- Notification Access permission enabled for G7 Link on your Android phone.\n- The per-device Notifications toggle enabled on your PC."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nOpens a keyboard-first search bar over actions, contacts, message threads, mirrorable apps, phone quick toggles, clipboard history, and navigation pages.\n\nWhere to find it\n- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the G7 Link window).\n- Commands in the top bar.\n\nWhat it needs\n- Works at any time with zero background memory cost when closed."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nOpens a lightweight panel showing your phone's latest photo, latest screenshot, recent clipboard items, and recent received files. Drag items out into any app, or drop files onto the Shelf to send them to your phone.\n\nWhere to find it\n- Global hotkey Ctrl+Alt+S.\n- Command Palette › Open Shelf.\n- Settings › Shortcuts & Rules › File shelf, to change the hotkey.\n\nWhat it needs\n- Paired phone; Photos permission on your phone for the latest photo and screenshot tiles."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nProvides a unified, searchable chronological feed of files, photos, clipboard items, calls, messages, and voice recordings shared between your phone and PC.\n\nWhere to find it\n- Top bar › Timeline.\n- Home › Timeline.\n\nWhat it needs\n- Works automatically for all paired devices; retention period can be adjusted in Settings › Storage & Privacy."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nReceives voice notes recorded on your phone and saves them to your PC in your chosen audio format (M4A, MP3, WAV, or FLAC).\n\nWhere to find it\n- On your phone: Home › Record.\n- Settings › Files & Sync › Voice recordings.\n\nWhat it needs\n- Microphone permission on your phone when recording a voice note."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nRuns automatic trigger-action rules such as locking your PC when your phone disconnects, pausing media when a call arrives, or running a command when your phone connects.\n\nWhere to find it\n- Settings › Shortcuts & Rules › Trigger-action rules.\n\nWhat it needs\n- Add and turn on one or more rules there."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nSends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, G7 Link places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.\n\nWhere to find it\n- Home › Send files button, drag-and-drop anywhere on the window, Waiting to send card, and Transfers list.\n- Right-click files in your file manager › Send to (your phone). In GNOME Files it's under Scripts. Turn it on or off in Settings › Files & Sync › File manager Send to.\n\nWhat it needs\n- Paired phone and the per-device Files toggle enabled."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nSends web links, video links with their current playback timestamp, map coordinates or street addresses, and documents to your phone so they open immediately in the right app.\n\nWhere to find it\n- Command Palette › Open copied link on phone and Hand off document to phone.\n\nWhat it needs\n- Paired phone; works online or queues automatically when your phone is offline."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nShares copied text, rich HTML/RTF text, images, and small copied file sets between your PC and phone. Keeps an encrypted local history of up to 50 items with pinning and smart context chips for links, phone numbers, addresses, and tracking codes.\n\nWhere to find it\n- Home › Send clipboard.\n- Settings › General › Sync clipboard to phone.\n\nWhat it needs\n- Automatic PC-to-phone clipboard send works whenever your phone is connected.\n- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the G7 Link quick tile, or Elevated mode."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nShows incoming and active phone calls on your PC with Answer, Decline, and Reject with SMS actions, plus browsable call history, contacts, and a dialpad.\n\nWhere to find it\n- Left navigation rail › Calls.\n- Incoming call banner on Home and G7 Island.\n\nWhat it needs\n- Phone, Call Log, and Contacts permissions on your Android phone.\n- Call audio stays on your phone (or a headset paired to your phone); Elevated mode on Android 12+ unlocks mute, speakerphone, hold, and keypad controls."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your PC system audio to your connected phone in real time over the encrypted connection so you can listen through your phone speakers or headphones.\n\nWhere to find it\n- Home › Phone as speaker.\n- Settings › Camera & Audio › Stream PC audio to phone.\n\nWhat it needs\n- Paired phone connected over local Wi-Fi or USB."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your PC's screen to your phone so you can view your desktop from across the room and use your phone as a trackpad or laser pointer.\n\nWhere to find it\n- Started from the G7 Link app on your phone.\n- Settings › Devices › Share PC screen to phone.\n\nWhat it needs\n- The per-device Share PC screen to phone switch on your PC, or one-time approval when your phone requests to view your screen."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your phone camera into the G7 Link Webcam virtual camera so Zoom, Teams, Meet, Discord, and OBS can use your phone's rear or front camera.\n\nWhere to find it\n- Home › Phone as webcam.\n- Settings › Camera & Audio › Start webcam.\n\nWhat it needs\n- Camera permission on your phone.\n- For other apps to see it: the v4l2loopback kernel module from your distribution, then Set up next to Virtual camera add-on in Settings › Camera & Audio (asks for your password once)."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your phone screen into a low-latency desktop window with hardware-accelerated decoding, or opens individual Android apps in their own windows on your PC.\n\nWhere to find it\n- Left navigation rail › Apps.\n- Home › Mirror screen quick action.\n\nWhat it needs\n- Standard mode mirrors the full phone screen after you tap Start now on Android's screen capture prompt.\n- Elevated mode (Wireless debugging or root) skips the prompt and unlocks individual app windows.\n- Assist mode or Elevated mode lets you click, scroll, and type inside the mirrored window."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nSyncs media playback between your phone and PC, switches your PC's audio output and microphone (PipeWire or PulseAudio), and turns your phone into a customizable grid of shortcut tiles, macros, and volume sliders.\n\nWhere to find it\n- Left navigation rail › Deck.\n\nWhat it needs\n- Paired phone over any active connection."), // desktop/app/src/bridge/app/guide.rs
+    QT_TRANSLATE_NOOP("Guide", "What it does\nTriggers your phone camera from your PC to snap a photo or scan a document, then copies the result to your clipboard and pastes it into the window you were using. Where your desktop doesn't let G7 Link see that window, press Ctrl+V yourself.\n\nWhere to find it\n- Global shortcuts Ctrl+Alt+C (Take photo with phone) and Ctrl+Alt+D (Scan document with phone). Your desktop may ask you to confirm them once.\n- Home › Continuity Camera.\n\nWhat it needs\n- Camera permission on your phone."), // desktop/app/src/bridge/app/guide.rs
     QT_TRANSLATE_NOOP("Hotspot", "%1's hotspot didn't show up. Check that it's on, then pick %2 in the Wi-Fi menu."), // desktop/app/src/hotspot.rs
     QT_TRANSLATE_NOOP("Hotspot", "%1's hotspot didn't show up. Pick it in the Wi-Fi menu."), // desktop/app/src/hotspot.rs
     QT_TRANSLATE_NOOP("Hotspot", "%1's hotspot didn't turn on. Turn it on from the phone, and this PC joins it."), // desktop/app/src/hotspot.rs
@@ -465,13 +465,13 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Media", "Media is turned off for that device."), // desktop/app/src/media.rs
     QT_TRANSLATE_NOOP("Media", "That player can't do that."), // desktop/app/src/media.rs
     QT_TRANSLATE_NOOP("Media", "That player isn't playing anymore."), // desktop/app/src/media.rs
-    QT_TRANSLATE_NOOP("Messages", "%1 · Not on the phone now"), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Messages", "All"), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Messages", "Attachment is %1 (MMS supports up to 900 KB)"), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Messages", "Group texts can't be sent from the PC yet."), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Messages", "Only image or voice-note audio files can be attached."), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Messages", "The text wasn't sent: this conversation isn't loaded yet. Try again in a moment."), // desktop/app/src/messages.rs
-    QT_TRANSLATE_NOOP("Messages", "This sender doesn't accept replies."), // desktop/app/src/messages.rs
+    QT_TRANSLATE_NOOP("Messages", "%1 · Not on the phone now"), // desktop/app/src/messages/page.rs
+    QT_TRANSLATE_NOOP("Messages", "All"), // desktop/app/src/messages/page.rs
+    QT_TRANSLATE_NOOP("Messages", "Attachment is %1 (MMS supports up to 900 KB)"), // desktop/app/src/messages/attachments.rs
+    QT_TRANSLATE_NOOP("Messages", "Group texts can't be sent from the PC yet."), // desktop/app/src/messages/sending.rs
+    QT_TRANSLATE_NOOP("Messages", "Only image or voice-note audio files can be attached."), // desktop/app/src/messages/attachments.rs
+    QT_TRANSLATE_NOOP("Messages", "The text wasn't sent: this conversation isn't loaded yet. Try again in a moment."), // desktop/app/src/messages/sending.rs
+    QT_TRANSLATE_NOOP("Messages", "This sender doesn't accept replies."), // desktop/app/src/messages/sending.rs
     QT_TRANSLATE_NOOP("Mirror", "Couldn't start recording."), // desktop/app/src/mirror/capture.rs
     QT_TRANSLATE_NOOP("Mirror", "Mirror recording"), // desktop/app/src/mirror/capture.rs
     QT_TRANSLATE_NOOP("Mirror", "Mirror screenshot"), // desktop/app/src/mirror/capture.rs
@@ -500,16 +500,16 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Mirror", "This phone's app doesn't share its screen yet. Update G7 Link on the phone."), // desktop/app/src/mirror/open.rs
     QT_TRANSLATE_NOOP("Mirror", "Wait for the screen to appear first."), // desktop/app/src/mirror/capture.rs
     QT_TRANSLATE_NOOP("Mirror", "Wireless debugging on the phone doesn't let this PC in. Android forgets a computer after 7 days. Pair it again with a code from the phone, or plug the phone in with its cable."), // desktop/app/src/mirror/apps.rs
-    QT_TRANSLATE_NOOP("Notifications", "Code %1 copied"), // desktop/app/src/notifications.rs
-    QT_TRANSLATE_NOOP("Notifications", "Code copied"), // desktop/app/src/notifications.rs
-    QT_TRANSLATE_NOOP("Notifications", "Copy again"), // desktop/app/src/notifications.rs
-    QT_TRANSLATE_NOOP("Notifications", "Copy code"), // desktop/app/src/notifications.rs
+    QT_TRANSLATE_NOOP("Notifications", "Code %1 copied"), // desktop/app/src/notifications/codes.rs
+    QT_TRANSLATE_NOOP("Notifications", "Code copied"), // desktop/app/src/notifications/codes.rs
+    QT_TRANSLATE_NOOP("Notifications", "Copy again"), // desktop/app/src/notifications/toasts.rs
+    QT_TRANSLATE_NOOP("Notifications", "Copy code"), // desktop/app/src/notifications/codes.rs
     QT_TRANSLATE_NOOP("Notifications", "Dismissed %1 from %2"), // desktop/app/src/bridge/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Dismissed %1 notifications"), // desktop/app/src/bridge/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Dismissed from %1"), // desktop/app/src/bridge/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Notification dismissed"), // desktop/app/src/bridge/notifications.rs
     QT_TRANSLATE_NOOP("Notifications", "Open"), // desktop/app/src/linux/toast/message.rs
-    QT_TRANSLATE_NOOP("Notifications", "Press Ctrl+V to paste · %1"), // desktop/app/src/notifications.rs
+    QT_TRANSLATE_NOOP("Notifications", "Press Ctrl+V to paste · %1"), // desktop/app/src/notifications/codes.rs
     QT_TRANSLATE_NOOP("Notifications", "Reply"), // desktop/app/src/linux/toast/message.rs
     QT_TRANSLATE_NOOP("Notifications", "That notification is gone from the phone."), // desktop/app/src/notifications.rs
     QT_TRANSLATE_NOOP("Obs", "OBS isn't reachable on port %1. Turn on its WebSocket server."), // desktop/app/src/obs.rs
@@ -623,12 +623,12 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Updater", "G7 Link is updated to %1"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Nightly %1"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Nightly %1 (%2)"), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "The download was damaged, so it wasn't installed. Try again."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "The update couldn't be downloaded. Check your internet connection and try again."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "The update couldn't be saved. Check that there's free space and try again."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "The update couldn't be started. Try again."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "The download was damaged, so it wasn't installed. Try again."), // desktop/app/src/updater/install.rs
+    QT_TRANSLATE_NOOP("Updater", "The update couldn't be downloaded. Check your internet connection and try again."), // desktop/app/src/updater/install.rs
+    QT_TRANSLATE_NOOP("Updater", "The update couldn't be saved. Check that there's free space and try again."), // desktop/app/src/updater/install.rs
+    QT_TRANSLATE_NOOP("Updater", "The update couldn't be started. Try again."), // desktop/app/src/updater/install.rs
     QT_TRANSLATE_NOOP("Updater", "The update didn't install"), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "The update is installed. Restart G7 Link to use it."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "The update is installed. Restart G7 Link to use it."), // desktop/app/src/updater/install.rs
     QT_TRANSLATE_NOOP("Updater", "Update now, or later from Settings."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Your phone reconnects on its own."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Webcam", "Starting camera on %1…"), // desktop/app/src/bridge/webcam.rs
