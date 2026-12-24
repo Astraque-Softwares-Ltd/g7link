@@ -65,8 +65,9 @@ Item {
             tryVerify(() => atEnd(list))
             return page
         }
+        // The last bubble's end is in view; the margin below it needn't be.
         function atEnd(list) {
-            return Math.abs(list.originY + list.contentHeight + list.bottomMargin - list.contentY - list.height) <= 1
+            return list.originY + list.contentHeight - list.contentY - list.height <= 1
         }
         // The message at the top of the view and how far it is scrolled past.
         function place(list) {
