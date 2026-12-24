@@ -222,17 +222,26 @@ pub(crate) fn send(shared: &Arc<Shared>, presence: AgentPresence) -> Result<()> 
 }
 
 /// PC: sends a phone that just connected (or was let in) the presence that
-/// still holds, with what's left of its time.
+/// still holds, with what's left of its time. A newer one can be given while
+/// this waits for room, and go out before it: then that one goes out again.
 pub(crate) async fn send_last(shared: &Arc<Shared>, session: &Arc<Session>) {
-    let Some((presence, given)) = shared.agents.presence.lock().last.clone() else { return };
-    let spent = u64::try_from(given.elapsed().as_millis()).unwrap_or(u64::MAX);
-    let ttl_ms = presence.ttl_ms.saturating_sub(spent);
-    if ttl_ms < presence::MIN_TTL_MS {
-        return;
-    }
-    let body = AgentPresence { ttl_ms, ..for_phone(shared, &session.peer, &presence) };
-    if let Ok(env) = Envelope::new(types::AGENT_PRESENCE, &body) {
-        let _ = session.send(env).await;
+    let mut sent = None;
+    loop {
+        let Some((presence, given)) = shared.agents.presence.lock().last.clone() else { return };
+        if sent == Some(given) {
+            return;
+        }
+        let spent = u64::try_from(given.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let ttl_ms = presence.ttl_ms.saturating_sub(spent);
+        if ttl_ms < presence::MIN_TTL_MS {
+            return;
+        }
+        let body = AgentPresence { ttl_ms, ..for_phone(shared, &session.peer, &presence) };
+        let Ok(env) = Envelope::new(types::AGENT_PRESENCE, &body) else { return };
+        if session.send(env).await.is_err() {
+            return;
+        }
+        sent = Some(given);
     }
 }
 
