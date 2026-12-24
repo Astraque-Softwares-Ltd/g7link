@@ -644,6 +644,13 @@ impl Node {
 
     /// Stops all sessions and networking.
     pub async fn shutdown(&self) {
+        // Closed before anything is cancelled: a cancelled session closes its
+        // connection too, with another reason, and the first close is the one
+        // the peer reads ("shutdown" is how it knows the app was closed).
+        let open: Vec<_> = lock(&self.shared.sessions).values().cloned().collect();
+        for session in open {
+            session.close(CLOSE_NORMAL, b"shutdown");
+        }
         self.shared.cancel.cancel();
         self.stop_ringing().await;
         crate::elevated_usb::stop_all(&self.shared);
