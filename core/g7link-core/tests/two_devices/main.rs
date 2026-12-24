@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: MPL-2.0
+//! End-to-end tests: two real nodes talking over localhost.
+
+mod actions;
+mod agent_control;
+mod agent_export;
+mod agent_sessions;
+mod agents;
+mod bluetooth;
+mod bt_media;
+mod calls;
+mod chats;
+mod clipboard;
+mod contacts;
+mod continuity_camera;
+mod deck;
+mod device;
+mod files;
+mod harness;
+mod input;
+mod localsend;
+mod media;
+mod messages;
+mod mirror;
+mod notifications;
+mod pairing;
+mod pc_capture;
+mod photos;
+mod platform;
+mod protocol;
+mod queue;
+mod reconnect;
+mod sound;
+mod storage;
+mod timeline;
+mod toggles;
+mod usb;
+mod webcam;
+mod why;
