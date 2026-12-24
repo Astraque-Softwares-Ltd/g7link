@@ -418,6 +418,8 @@ fn main() {
         .include_dir("cpp")
         .cpp_files([
             "cpp/app_helpers.cpp",
+            "cpp/linux_clipboard.cpp",
+            "cpp/linux_tray.cpp",
             "cpp/native_window.h",
             "cpp/native_window.cpp",
             "cpp/video_view.h",
@@ -453,6 +455,9 @@ fn main() {
     println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN:$ORIGIN/lib:$ORIGIN/../lib:$ORIGIN/../lib/g7link");
     println!("cargo:rerun-if-changed=cpp/app_helpers.h");
     println!("cargo:rerun-if-changed=cpp/app_helpers.cpp");
+    println!("cargo:rerun-if-changed=cpp/linux_clipboard.cpp");
+    println!("cargo:rerun-if-changed=cpp/linux_tray.cpp");
+    println!("cargo:rerun-if-changed=cpp/qt_main_thread.h");
     println!("cargo:rerun-if-changed=cpp/qt_thread_sync.h");
     println!("cargo:rerun-if-changed=cpp/native_window.h");
     println!("cargo:rerun-if-changed=cpp/native_window.cpp");
