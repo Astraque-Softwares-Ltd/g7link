@@ -32,109 +32,118 @@
     </message>
 </context>
 <context>
-    <name>AgentsPage</name>
+    <name>AgentsFolderHeader</name>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="974"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="17"/>
         <source>No folder</source>
         <translation>Không có thư mục</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="980"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="23"/>
         <source>1 thread</source>
         <translation>1 luồng</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="980"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="23"/>
         <source>%1 threads</source>
         <translation>%1 luồng</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="982"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="25"/>
         <source>1 session</source>
         <translation>1 phiên</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="982"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="25"/>
         <source>%1 sessions</source>
         <translation>%1 phiên</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="986"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="29"/>
         <source>1 needs you</source>
         <translation>1 cần bạn</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="986"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="29"/>
         <source>%1 need you</source>
         <translation>%1 cần bạn</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="988"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="31"/>
         <source>1 running</source>
         <translation>1 đang chạy</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="988"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="31"/>
         <source>%1 running</source>
         <translation>%1 đang chạy</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1265"/>
-        <source>Projects</source>
-        <translation>Dự án</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1327"/>
-        <source>%1 more</source>
-        <translation>Thêm %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1374"/>
-        <source>Back to projects</source>
-        <translation>Quay lại dự án</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="2939"/>
-        <location filename="../qml/pages/AgentsPage.qml" line="2966"/>
-        <source>Unsnooze</source>
-        <translation>Hủy tạm ẩn</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="108"/>
-        <source>Paused until %1 · you&apos;ll be told</source>
-        <translation>Tạm dừng đến %1 · bạn sẽ được báo</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="297"/>
-        <source>open on %1</source>
-        <translation>đang mở trên %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="267"/>
-        <source>Limit reached · resets %1</source>
-        <translation>Đã đạt hạn mức · đặt lại lúc %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="268"/>
-        <source>Limit reached</source>
-        <translation>Đã đạt hạn mức</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1002"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="35"/>
         <source>Detached at %1</source>
         <translation>Tách rời tại %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/AgentsPage.qml" line="1006"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="39"/>
         <source>%n changed</source>
         <translation>
             <numerusform>%n thay đổi</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1007"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="40"/>
         <source>%1 is running</source>
         <translation>%1 đang chạy</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsList</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="264"/>
+        <source>Projects</source>
+        <translation>Dự án</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="326"/>
+        <source>%1 more</source>
+        <translation>Thêm %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="373"/>
+        <source>Back to projects</source>
+        <translation>Quay lại dự án</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsMenus</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsMenus.qml" line="130"/>
+        <location filename="../qml/pages/agents/AgentsMenus.qml" line="157"/>
+        <source>Unsnooze</source>
+        <translation>Hủy tạm ẩn</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsState</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="176"/>
+        <source>Paused until %1 · you&apos;ll be told</source>
+        <translation>Tạm dừng đến %1 · bạn sẽ được báo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="315"/>
+        <source>Limit reached · resets %1</source>
+        <translation>Đã đạt hạn mức · đặt lại lúc %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="316"/>
+        <source>Limit reached</source>
+        <translation>Đã đạt hạn mức</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="345"/>
+        <source>open on %1</source>
+        <translation>đang mở trên %1</translation>
     </message>
 </context>
 <context>

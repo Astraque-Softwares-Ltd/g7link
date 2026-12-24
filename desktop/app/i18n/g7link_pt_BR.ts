@@ -32,100 +32,59 @@
     </message>
 </context>
 <context>
-    <name>AgentsPage</name>
+    <name>AgentsFolderHeader</name>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="974"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="17"/>
         <source>No folder</source>
         <translation>Sem pasta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="980"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="23"/>
         <source>1 thread</source>
         <translation>1 conversa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="980"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="23"/>
         <source>%1 threads</source>
         <translation>%1 conversas</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="982"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="25"/>
         <source>1 session</source>
         <translation>1 sessão</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="982"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="25"/>
         <source>%1 sessions</source>
         <translation>%1 sessões</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="986"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="29"/>
         <source>1 needs you</source>
         <translation>1 precisa de você</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="986"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="29"/>
         <source>%1 need you</source>
         <translation>%1 precisam de você</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="988"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="31"/>
         <source>1 running</source>
         <translation>1 em execução</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="988"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="31"/>
         <source>%1 running</source>
         <translation>%1 em execução</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1265"/>
-        <source>Projects</source>
-        <translation>Projetos</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1327"/>
-        <source>%1 more</source>
-        <translation>mais %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1374"/>
-        <source>Back to projects</source>
-        <translation>Voltar aos projetos</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="2939"/>
-        <location filename="../qml/pages/AgentsPage.qml" line="2966"/>
-        <source>Unsnooze</source>
-        <translation>Cancelar adiamento</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="108"/>
-        <source>Paused until %1 · you&apos;ll be told</source>
-        <translation>Pausado até %1 · você será avisado</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="297"/>
-        <source>open on %1</source>
-        <translation>aberto em %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="267"/>
-        <source>Limit reached · resets %1</source>
-        <translation>Limite atingido · redefine %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="268"/>
-        <source>Limit reached</source>
-        <translation>Limite atingido</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1002"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="35"/>
         <source>Detached at %1</source>
         <translation>Desanexado em %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/AgentsPage.qml" line="1006"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="39"/>
         <source>%n changed</source>
         <translation>
             <numerusform>%n alterado</numerusform>
@@ -133,9 +92,59 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1007"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="40"/>
         <source>%1 is running</source>
         <translation>%1 está em execução</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsList</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="264"/>
+        <source>Projects</source>
+        <translation>Projetos</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="326"/>
+        <source>%1 more</source>
+        <translation>mais %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="373"/>
+        <source>Back to projects</source>
+        <translation>Voltar aos projetos</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsMenus</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsMenus.qml" line="130"/>
+        <location filename="../qml/pages/agents/AgentsMenus.qml" line="157"/>
+        <source>Unsnooze</source>
+        <translation>Cancelar adiamento</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsState</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="176"/>
+        <source>Paused until %1 · you&apos;ll be told</source>
+        <translation>Pausado até %1 · você será avisado</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="315"/>
+        <source>Limit reached · resets %1</source>
+        <translation>Limite atingido · redefine %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="316"/>
+        <source>Limit reached</source>
+        <translation>Limite atingido</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="345"/>
+        <source>open on %1</source>
+        <translation>aberto em %1</translation>
     </message>
 </context>
 <context>

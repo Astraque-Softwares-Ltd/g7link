@@ -32,109 +32,118 @@
     </message>
 </context>
 <context>
-    <name>AgentsPage</name>
+    <name>AgentsFolderHeader</name>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="974"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="17"/>
         <source>No folder</source>
         <translation>无文件夹</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="980"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="23"/>
         <source>1 thread</source>
         <translation>1 个会话</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="980"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="23"/>
         <source>%1 threads</source>
         <translation>%1 个会话</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="982"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="25"/>
         <source>1 session</source>
         <translation>1 个电脑会话</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="982"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="25"/>
         <source>%1 sessions</source>
         <translation>%1 个电脑会话</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="986"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="29"/>
         <source>1 needs you</source>
         <translation>1 个需要你</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="986"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="29"/>
         <source>%1 need you</source>
         <translation>%1 个需要你</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="988"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="31"/>
         <source>1 running</source>
         <translation>1 个运行中</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="988"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="31"/>
         <source>%1 running</source>
         <translation>%1 个运行中</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1265"/>
-        <source>Projects</source>
-        <translation>项目</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1327"/>
-        <source>%1 more</source>
-        <translation>还有 %1 个</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1374"/>
-        <source>Back to projects</source>
-        <translation>返回项目</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="2939"/>
-        <location filename="../qml/pages/AgentsPage.qml" line="2966"/>
-        <source>Unsnooze</source>
-        <translation>取消延后</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="108"/>
-        <source>Paused until %1 · you&apos;ll be told</source>
-        <translation>暂停至 %1 · 届时会通知你</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="297"/>
-        <source>open on %1</source>
-        <translation>已在 %1 上打开</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="267"/>
-        <source>Limit reached · resets %1</source>
-        <translation>已达额度上限 · %1 重置</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="268"/>
-        <source>Limit reached</source>
-        <translation>已达额度上限</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1002"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="35"/>
         <source>Detached at %1</source>
         <translation>游离于 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/AgentsPage.qml" line="1006"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="39"/>
         <source>%n changed</source>
         <translation>
             <numerusform>%n 个已更改</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentsPage.qml" line="1007"/>
+        <location filename="../qml/pages/agents/AgentsFolderHeader.qml" line="40"/>
         <source>%1 is running</source>
         <translation>%1 正在运行</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsList</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="264"/>
+        <source>Projects</source>
+        <translation>项目</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="326"/>
+        <source>%1 more</source>
+        <translation>还有 %1 个</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsList.qml" line="373"/>
+        <source>Back to projects</source>
+        <translation>返回项目</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsMenus</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsMenus.qml" line="130"/>
+        <location filename="../qml/pages/agents/AgentsMenus.qml" line="157"/>
+        <source>Unsnooze</source>
+        <translation>取消延后</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsState</name>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="176"/>
+        <source>Paused until %1 · you&apos;ll be told</source>
+        <translation>暂停至 %1 · 届时会通知你</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="315"/>
+        <source>Limit reached · resets %1</source>
+        <translation>已达额度上限 · %1 重置</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="316"/>
+        <source>Limit reached</source>
+        <translation>已达额度上限</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/agents/AgentsState.qml" line="345"/>
+        <source>open on %1</source>
+        <translation>已在 %1 上打开</translation>
     </message>
 </context>
 <context>
