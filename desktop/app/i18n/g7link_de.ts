@@ -9847,6 +9847,130 @@ Voraussetzungen
     </message>
 </context>
 <context>
+    <name>ShelfClipCard</name>
+    <message>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="110"/>
+        <source>Current clip: %1</source>
+        <translation>Aktuelle Zwischenablage: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="111"/>
+        <source>Clipboard is empty</source>
+        <translation>Zwischenablage ist leer</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="164"/>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="201"/>
+        <source>the copied image</source>
+        <translation>das kopierte Bild</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="167"/>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="203"/>
+        <source>the copied text</source>
+        <translation>den kopierten Text</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="197"/>
+        <source>Send to phone</source>
+        <translation>An Gerät senden</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfClipCard.qml" line="208"/>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+</context>
+<context>
+    <name>ShelfDropZone</name>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="65"/>
+        <source>Release to send to %1</source>
+        <translation>Loslassen, um an %1 zu senden</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="68"/>
+        <source>Sent to %1</source>
+        <translation>An %1 gesendet</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="69"/>
+        <source>Queued for %1</source>
+        <translation>Für %1 in der Warteschlange</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="71"/>
+        <source>Send cancelled</source>
+        <translation>Senden abgebrochen</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="107"/>
+        <source>Sending %1 to %2…</source>
+        <translation>Sende %1 an %2…</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="108"/>
+        <source>Sending to %1…</source>
+        <translation>Wird an %1 gesendet…</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfDropZone.qml" line="116"/>
+        <source>Undo</source>
+        <translation>Rückgängig</translation>
+    </message>
+</context>
+<context>
+    <name>ShelfFileRow</name>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="26"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="28"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="30"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="31"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="191"/>
+        <source>Send to phone</source>
+        <translation>An Gerät senden</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="199"/>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfFileRow.qml" line="204"/>
+        <source>Show in folder</source>
+        <translation>Im Ordner anzeigen</translation>
+    </message>
+</context>
+<context>
+    <name>ShelfMediaCard</name>
+    <message>
+        <location filename="../qml/shelf/ShelfMediaCard.qml" line="235"/>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/shelf/ShelfMediaCard.qml" line="241"/>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+</context>
+<context>
     <name>ShelfWindow</name>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="16"/>
@@ -9857,26 +9981,6 @@ Voraussetzungen
         <location filename="../qml/ShelfWindow.qml" line="53"/>
         <source>phone</source>
         <translation>Gerät</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="158"/>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="160"/>
-        <source>%1 KB</source>
-        <translation>%1 KB</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="162"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="163"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="316"/>
@@ -9899,44 +10003,9 @@ Voraussetzungen
         <translation>Shelf schließen</translation>
     </message>
     <message>
-        <location filename="../qml/ShelfWindow.qml" line="397"/>
-        <source>Release to send to %1</source>
-        <translation>Loslassen, um an %1 zu senden</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="400"/>
-        <source>Sent to %1</source>
-        <translation>An %1 gesendet</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="401"/>
-        <source>Queued for %1</source>
-        <translation>Für %1 in der Warteschlange</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="403"/>
-        <source>Send cancelled</source>
-        <translation>Senden abgebrochen</translation>
-    </message>
-    <message>
         <location filename="../qml/ShelfWindow.qml" line="404"/>
         <source>Drop or flick items here to send</source>
         <translation>Elemente zum Senden hier ablegen oder nach oben wischen</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="439"/>
-        <source>Sending %1 to %2…</source>
-        <translation>Sende %1 an %2…</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="440"/>
-        <source>Sending to %1…</source>
-        <translation>Wird an %1 gesendet…</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="450"/>
-        <source>Undo</source>
-        <translation>Rückgängig</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="490"/>
@@ -9959,16 +10028,6 @@ Voraussetzungen
         <translation>Kein aktueller Screenshot</translation>
     </message>
     <message>
-        <location filename="../qml/ShelfWindow.qml" line="739"/>
-        <source>Copy</source>
-        <translation>Kopieren</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="751"/>
-        <source>Open</source>
-        <translation>Öffnen</translation>
-    </message>
-    <message>
         <location filename="../qml/ShelfWindow.qml" line="847"/>
         <source>Current clip</source>
         <translation>Aktuelle Zwischenablage</translation>
@@ -9979,18 +10038,6 @@ Voraussetzungen
         <translation>Zwischenablage an Gerät senden</translation>
     </message>
     <message>
-        <location filename="../qml/ShelfWindow.qml" line="868"/>
-        <location filename="../qml/ShelfWindow.qml" line="987"/>
-        <source>the copied image</source>
-        <translation>das kopierte Bild</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="870"/>
-        <location filename="../qml/ShelfWindow.qml" line="990"/>
-        <source>the copied text</source>
-        <translation>den kopierten Text</translation>
-    </message>
-    <message>
         <source>Clip</source>
         <translation type="vanished">Zwischenablage</translation>
     </message>
@@ -9998,17 +10045,6 @@ Voraussetzungen
         <location filename="../qml/ShelfWindow.qml" line="878"/>
         <source>Copy clip</source>
         <translation>Inhalt kopieren</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="912"/>
-        <location filename="../qml/ShelfWindow.qml" line="933"/>
-        <source>Clipboard is empty</source>
-        <translation>Zwischenablage ist leer</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="932"/>
-        <source>Current clip: %1</source>
-        <translation>Aktuelle Zwischenablage: %1</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="1049"/>
@@ -10021,19 +10057,9 @@ Voraussetzungen
         <translation>Noch keine empfangenen Dateien</translation>
     </message>
     <message>
-        <location filename="../qml/ShelfWindow.qml" line="1248"/>
-        <source>Send to phone</source>
-        <translation>An Gerät senden</translation>
-    </message>
-    <message>
         <location filename="../qml/ShelfWindow.qml" line="1259"/>
         <source>Open file</source>
         <translation>Datei öffnen</translation>
-    </message>
-    <message>
-        <location filename="../qml/ShelfWindow.qml" line="1267"/>
-        <source>Show in folder</source>
-        <translation>Im Ordner anzeigen</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="1282"/>

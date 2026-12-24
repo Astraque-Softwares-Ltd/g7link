@@ -9521,6 +9521,130 @@ What it needs
     </message>
 </context>
 <context>
+    <name>ShelfClipCard</name>
+    <message>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="110"/>
+        <source>Current clip: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="111"/>
+        <source>Clipboard is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="164"/>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="201"/>
+        <source>the copied image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="167"/>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="203"/>
+        <source>the copied text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="197"/>
+        <source>Send to phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfClipCard.qml" line="208"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShelfDropZone</name>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="65"/>
+        <source>Release to send to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="68"/>
+        <source>Sent to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="69"/>
+        <source>Queued for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="71"/>
+        <source>Send cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="107"/>
+        <source>Sending %1 to %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="108"/>
+        <source>Sending to %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfDropZone.qml" line="116"/>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShelfFileRow</name>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="26"/>
+        <source>%1 B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="28"/>
+        <source>%1 KB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="30"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="31"/>
+        <source>%1 GB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="191"/>
+        <source>Send to phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="199"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfFileRow.qml" line="204"/>
+        <source>Show in folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShelfMediaCard</name>
+    <message>
+        <location filename="../../qml/shelf/ShelfMediaCard.qml" line="235"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/shelf/ShelfMediaCard.qml" line="241"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ShelfWindow</name>
     <message>
         <location filename="../../qml/ShelfWindow.qml" line="16"/>
@@ -9530,26 +9654,6 @@ What it needs
     <message>
         <location filename="../../qml/ShelfWindow.qml" line="53"/>
         <source>phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="158"/>
-        <source>%1 B</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="160"/>
-        <source>%1 KB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="162"/>
-        <source>%1 MB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="163"/>
-        <source>%1 GB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9573,43 +9677,8 @@ What it needs
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/ShelfWindow.qml" line="397"/>
-        <source>Release to send to %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="400"/>
-        <source>Sent to %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="401"/>
-        <source>Queued for %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="403"/>
-        <source>Send cancelled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/ShelfWindow.qml" line="404"/>
         <source>Drop or flick items here to send</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="439"/>
-        <source>Sending %1 to %2…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="440"/>
-        <source>Sending to %1…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="450"/>
-        <source>Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9633,16 +9702,6 @@ What it needs
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/ShelfWindow.qml" line="739"/>
-        <source>Copy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="751"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/ShelfWindow.qml" line="847"/>
         <source>Current clip</source>
         <translation type="unfinished"></translation>
@@ -9653,31 +9712,8 @@ What it needs
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/ShelfWindow.qml" line="868"/>
-        <location filename="../../qml/ShelfWindow.qml" line="987"/>
-        <source>the copied image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="870"/>
-        <location filename="../../qml/ShelfWindow.qml" line="990"/>
-        <source>the copied text</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/ShelfWindow.qml" line="878"/>
         <source>Copy clip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="912"/>
-        <location filename="../../qml/ShelfWindow.qml" line="933"/>
-        <source>Clipboard is empty</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="932"/>
-        <source>Current clip: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9691,18 +9727,8 @@ What it needs
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/ShelfWindow.qml" line="1248"/>
-        <source>Send to phone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/ShelfWindow.qml" line="1259"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/ShelfWindow.qml" line="1267"/>
-        <source>Show in folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

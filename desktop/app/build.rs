@@ -152,6 +152,11 @@ const QML: &[&str] = &[
     "qml/pages/guide/GuideCatalog.qml",
     "qml/pages/guide/GuideFeatureList.qml",
     "qml/pages/guide/GuideReader.qml",
+    "qml/shelf/ShelfClipCard.qml",
+    "qml/shelf/ShelfDropZone.qml",
+    "qml/shelf/ShelfFileRow.qml",
+    "qml/shelf/ShelfIcon.qml",
+    "qml/shelf/ShelfMediaCard.qml",
 ];
 
 /// QML singletons.
