@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use super::{
+    install::{
+        PRIVILEGED_DEB_INSTALL_SCRIPT, PRIVILEGED_RPM_INSTALL_SCRIPT, listed_hash, spawn_relauncher,
+        staging_dir,
+    },
+    releases::{
+        Asset, LinuxInstallKind, Release, newer_release, newer_release_for, newer_release_linux_kind,
+    },
+    *,
+};
+
+fn release(tag: &str) -> Release {
+    Release {
+        tag_name: tag.into(),
+        html_url: "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v9".into(),
+        draft: false,
+        prerelease: false,
+        assets: vec![
+            Asset {
+                name: "G7Link-9.0.0-x86_64.AppImage".into(),
+                browser_download_url:
+                    "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-x64"
+                        .into(),
+            },
+            Asset {
+                name: "G7Link-9.0.0-aarch64.AppImage".into(),
+                browser_download_url:
+                    "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-arm64"
+                        .into(),
+            },
+            Asset {
+                name: "g7link_9.0.0_amd64.deb".into(),
+                browser_download_url:
+                    "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/deb-amd64".into(),
+            },
+            Asset {
+                name: "g7link-9.0.0-1.x86_64.rpm".into(),
+                browser_download_url:
+                    "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/rpm-x86_64".into(),
+            },
+            Asset {
+                name: "SHA256SUMS.txt".into(),
+                browser_download_url:
+                    "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/sums".into(),
+            },
+        ],
+    }
+}
+
+#[test]
+fn notices_a_newer_version_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let current = env!("CARGO_PKG_VERSION");
+    // A first run, then the same version again: no update.
+    assert_eq!(note_running_version(dir.path()), None);
+    assert_eq!(note_running_version(dir.path()), None);
+    // An older version ran before this one: updated, said once.
+    std::fs::write(dir.path().join(LAST_VERSION_FILE), "0.0.1\n").unwrap();
+    assert_eq!(note_running_version(dir.path()).as_deref(), Some("0.0.1"));
+    assert_eq!(note_running_version(dir.path()), None);
+    assert_eq!(std::fs::read_to_string(dir.path().join(LAST_VERSION_FILE)).unwrap(), current);
+    // Going back to an older build isn't an update.
+    std::fs::write(dir.path().join(LAST_VERSION_FILE), "999.0.0").unwrap();
+    assert_eq!(note_running_version(dir.path()), None);
+}
+
+#[test]
+fn the_relauncher_refuses_paths_and_versions_that_could_break_its_quotes() {
+    let odd = Path::new("/opt/it's/g7link-desktop");
+    assert!(spawn_relauncher(odd, "0.2.0", false).is_err());
+    let fine = Path::new("/opt/g7link/g7link-desktop");
+    assert!(spawn_relauncher(fine, "0.2.0'; rm -rf x; '", false).is_err());
+}
+
+#[test]
+fn installer_names_that_are_not_plain_file_names_are_refused() {
+    for name in ["../../evil-x86_64.AppImage", "G7Link-9/../x-x86_64.AppImage", "evil-x86_64.AppImage"] {
+        let mut r = release("v9.0.0");
+        r.assets[0].name = name.into();
+        assert!(newer_release_for(r, "0.0.1", "-x86_64.AppImage").is_none(), "{name}");
+    }
+}
+
+#[test]
+fn releases_become_updates_when_newer_and_complete() {
+    let x64 = newer_release_for(release("v9.0.0"), "0.0.1", "-x86_64.AppImage").unwrap();
+    assert_eq!(
+        (x64.version.as_str(), x64.installer_url.as_str()),
+        ("9.0.0", "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-x64")
+    );
+    let arm64 = newer_release_for(release("v9.0.0"), "0.0.1", "-aarch64.AppImage").unwrap();
+    assert_eq!(
+        (arm64.installer_name.as_str(), arm64.installer_url.as_str()),
+        (
+            "G7Link-9.0.0-aarch64.AppImage",
+            "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-arm64"
+        )
+    );
+    assert!(newer_release(release("v0.0.1"), "0.0.1").is_none());
+    let mut draft = release("v9.0.0");
+    draft.prerelease = true;
+    assert!(newer_release(draft, "0.0.1").is_none());
+    let mut no_sums = release("v9.0.0");
+    no_sums.assets.pop();
+    assert!(newer_release(no_sums, "0.0.1").is_none());
+    // Files anywhere but our own releases are never downloaded.
+    for elsewhere in
+        ["https://example.com/setup", "https://github.com/someone/g7link/releases/download/v9/setup"]
+    {
+        let mut moved = release("v9.0.0");
+        moved.assets[0].browser_download_url = elsewhere.into();
+        assert!(newer_release_for(moved, "0.0.1", "-x86_64.AppImage").is_none(), "{elsewhere}");
+        let mut moved_sums = release("v9.0.0");
+        moved_sums.assets.last_mut().unwrap().browser_download_url = elsewhere.into();
+        assert!(newer_release_for(moved_sums, "0.0.1", "-x86_64.AppImage").is_none(), "{elsewhere}");
+    }
+}
+
+#[test]
+fn matches_linux_appimage_and_deb_assets() {
+    let appimage = newer_release_for(release("v9.0.0"), "0.0.1", "-x86_64.AppImage").unwrap();
+    assert_eq!(
+        (appimage.installer_name.as_str(), appimage.installer_url.as_str()),
+        (
+            "G7Link-9.0.0-x86_64.AppImage",
+            "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-x64"
+        )
+    );
+    let deb = newer_release_for(release("v9.0.0"), "0.0.1", "_amd64.deb").unwrap();
+    assert_eq!(
+        (deb.installer_name.as_str(), deb.installer_url.as_str()),
+        (
+            "g7link_9.0.0_amd64.deb",
+            "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/deb-amd64"
+        )
+    );
+    {
+        let picked_appimage =
+            newer_release_linux_kind(release("v9.0.0"), "0.0.1", LinuxInstallKind::AppImage).unwrap();
+        assert!(picked_appimage.installer_name.ends_with(".AppImage"));
+        let picked_deb = newer_release_linux_kind(release("v9.0.0"), "0.0.1", LinuxInstallKind::Deb).unwrap();
+        assert!(picked_deb.installer_name.ends_with(".deb"));
+        assert!(PRIVILEGED_DEB_INSTALL_SCRIPT.contains("install -d -m 0700 -o 0 -g 0"));
+        assert!(PRIVILEGED_DEB_INSTALL_SCRIPT.contains("sha256sum -c --status -"));
+        assert!(PRIVILEGED_DEB_INSTALL_SCRIPT.contains("dpkg -i -- \"$dst\""));
+        let rpm = newer_release_linux_kind(release("v9.0.0"), "0.0.1", LinuxInstallKind::Rpm).unwrap();
+        assert_eq!(rpm.installer_name, "g7link-9.0.0-1.x86_64.rpm");
+        assert!(PRIVILEGED_RPM_INSTALL_SCRIPT.contains("sha256sum -c --status -"));
+        assert!(PRIVILEGED_RPM_INSTALL_SCRIPT.contains("dnf install -y --nogpgcheck -- \"$1\""));
+        // An RPM install never falls back to a tarball, a second copy in /opt.
+        let mut no_rpm = release("v9.0.0");
+        no_rpm.assets.retain(|a| !a.name.ends_with(".rpm"));
+        assert!(newer_release_linux_kind(no_rpm, "0.0.1", LinuxInstallKind::Rpm).is_none());
+        // Nor does an AppImage take a .deb: it would stay as old as it was.
+        let mut no_appimage = release("v9.0.0");
+        no_appimage.assets.retain(|a| !a.name.ends_with(".AppImage"));
+        assert!(newer_release_linux_kind(no_appimage, "0.0.1", LinuxInstallKind::AppImage).is_none());
+    }
+}
+
+#[test]
+fn linux_staging_dir_is_absolute_and_under_g7link_updates() {
+    let dir = staging_dir();
+    assert!(dir.is_absolute(), "staging_dir must be absolute: {}", dir.display());
+    assert!(dir.ends_with("updates"));
+}
+
+#[test]
+fn finds_the_installer_hash() {
+    let hash = "a".repeat(64);
+    let sums = format!("{hash}  G7Link-9.0.0-x86_64.AppImage\n{}  other.txt\n", "b".repeat(64));
+    assert_eq!(listed_hash(&sums, "G7Link-9.0.0-x86_64.AppImage"), Some(hash));
+    assert_eq!(listed_hash(&sums, "missing.AppImage"), None);
+    assert_eq!(listed_hash(&format!("{}  *x.deb", "C".repeat(64)), "x.deb"), Some("c".repeat(64)));
+}
