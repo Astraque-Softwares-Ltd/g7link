@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Updating the app, and Doctor's checks and fixes.
+
+use std::pin::Pin;
+
+use cxx_qt::Threading;
+use cxx_qt_lib::QString;
+
+use super::{any_thread::controller, qobject};
+use crate::{core_host, i18n::tr};
+
+/// Downloads and starts the update (from the app or its notification),
+/// showing how far the download is. The app quits for the installer only
+/// once the download is checked; until then it keeps working.
+pub fn install_update_in_background() {
+    let Some(qt) = controller() else { return };
+    let started = qt.queue(|mut object| {
+        if object.update_busy {
+            return;
+        }
+        object.as_mut().set_update_busy(true);
+        object.as_mut().set_update_progress(-1.0);
+        object.as_mut().set_update_status(QString::from("Downloading the update…"));
+        let qt = object.qt_thread();
+        std::thread::spawn(move || {
+            let progress_qt = qt.clone();
+            // A panic would leave the update busy until a restart: it's a failure.
+            let result = std::panic::catch_unwind(move || {
+                crate::updater::install(move |done, total| {
+                    let fraction =
+                        if total > 0 { (done as f64 / total as f64).clamp(0.0, 1.0) } else { -1.0 };
+                    let text = if total > 0 {
+                        tr!("App", "Downloading the update · %1 of %2", megabytes(done), megabytes(total))
+                    } else {
+                        tr!("App", "Downloading the update…")
+                    };
+                    let _ = progress_qt.queue(move |mut object| {
+                        object.as_mut().set_update_progress(fraction);
+                        object.as_mut().set_update_status(QString::from(&text));
+                    });
+                })
+            })
+            .unwrap_or_else(|_| Err(tr!("App", "The update couldn't be installed. Try again.")));
+            let _ = qt.queue(move |mut object| match result {
+                Ok(()) => {
+                    object.as_mut().set_update_progress(-1.0);
+                    object
+                        .as_mut()
+                        .set_update_status(QString::from("Installing. G7 Link reopens by itself."));
+                }
+                Err(message) => {
+                    object.as_mut().set_update_busy(false);
+                    object.as_mut().set_update_progress(-1.0);
+                    object.as_mut().set_update_status(QString::default());
+                    object.toast(QString::from(&message));
+                }
+            });
+        });
+    });
+    if started.is_err() {
+        tracing::warn!("can't start the update");
+    }
+}
+
+/// `12.3 MB`, for download progress.
+fn megabytes(bytes: u64) -> String {
+    format!("{:.1} MB", bytes as f64 / 1_000_000.0)
+}
+
+/// Runs a Doctor fix (if any), then the checks, off the UI thread; the
+/// findings land in `doctor_checks`.
+fn diagnose_in_background(mut object: Pin<&mut qobject::AppController>, fix: Option<String>) {
+    if object.doctor_busy {
+        return;
+    }
+    object.as_mut().set_doctor_busy(true);
+    let qt = object.qt_thread();
+    let spawned = std::thread::Builder::new().name("doctor".into()).spawn(move || {
+        if let Some(fix) = fix {
+            crate::doctor::fix(&fix);
+            // A reconnect needs a moment to show.
+            if fix == "reconnect" {
+                std::thread::sleep(std::time::Duration::from_secs(3));
+            }
+        }
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() as i64);
+        let (checks, drops) = std::panic::catch_unwind(|| {
+            let facts = crate::doctor::gather();
+            let drops = facts.drops.as_deref().map(crate::why_offline::drops_json);
+            (crate::doctor::diagnose(&facts, now), drops.unwrap_or_default())
+        })
+        .unwrap_or_default();
+        let json = serde_json::to_string(&checks).unwrap_or_else(|_| "[]".into());
+        let _ = qt.queue(move |mut object| {
+            object.as_mut().set_doctor_checks(QString::from(&json));
+            object.as_mut().set_doctor_drops(QString::from(&drops));
+            object.set_doctor_busy(false);
+        });
+    });
+    if spawned.is_err() {
+        object.set_doctor_busy(false);
+    }
+}
+
+impl qobject::AppController {
+    pub fn check_for_updates(mut self: Pin<&mut Self>) {
+        if self.update_busy {
+            return;
+        }
+        self.as_mut().set_update_busy(true);
+        let qt = self.qt_thread();
+        std::thread::spawn(move || {
+            let message = std::panic::catch_unwind(|| crate::updater::check_now(true))
+                .unwrap_or_else(|_| Some(tr!("App", "Couldn't check for updates. Try again.")));
+            let _ = qt.queue(move |mut object| {
+                object.as_mut().set_update_busy(false);
+                if let Some(message) = message {
+                    object.toast(QString::from(&message));
+                }
+            });
+        });
+    }
+
+    pub fn install_update(self: Pin<&mut Self>) {
+        install_update_in_background();
+    }
+
+    pub fn run_doctor(mut self: Pin<&mut Self>) {
+        self.as_mut().doctor_requested();
+        diagnose_in_background(self, None);
+    }
+
+    pub fn recheck_doctor(self: Pin<&mut Self>) {
+        diagnose_in_background(self, None);
+    }
+
+    pub fn doctor_fix(self: Pin<&mut Self>, fix: &QString) {
+        diagnose_in_background(self, Some(String::from(fix)));
+    }
+
+    pub fn logs_url(&self) -> QString {
+        let dir = crate::logging::logs_dir(&core_host::host().data_dir);
+        QString::from(&crate::icons::file_url(&dir))
+    }
+}
