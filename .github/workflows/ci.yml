@@ -145,6 +145,10 @@ jobs:
           arch: linux_gcc_64
           cache: true
           aqtsource: git+https://github.com/miurahr/aqtinstall.git
+      # Pages and components on their own, with stand-ins for the Rust side
+      # (desktop/app/tests/qml). They need no Rust build, so they come first.
+      - name: Page tests
+        run: bash desktop/app/tests/qml_test.sh
       - name: Clippy
         run: cargo clippy --locked -p g7link-desktop -p g7link-vcam --all-targets -- -D warnings
       - name: Tests

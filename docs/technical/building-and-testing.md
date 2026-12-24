@@ -132,6 +132,7 @@ cargo xtask tokens --check
 cargo xtask strings --check
 
 # Desktop app (needs Qt)
+bash desktop/app/tests/qml_test.sh
 cargo clippy --locked -p g7link-desktop -p g7link-vcam --all-targets -- -D warnings
 cargo test --locked -p g7link-desktop -p g7link-vcam
 bash desktop/app/tests/linux_video_dispatch_test.sh
@@ -170,10 +171,6 @@ cargo test -p g7link-ffi
 
 QML component tests (Qt Quick Test) live in
 [`desktop/app/tests/qml`](../../desktop/app/tests/qml), with stubs for the
-Rust singletons in `stubs/`. CI doesn't run them yet. To run one, give
-`qmltestrunner` a module made of the app's QML and the stubs: copy
-`desktop/app/qml/*.qml`, `qml/components/*.qml` and `tests/qml/stubs/*.qml`
-into `<dir>/app/g7link/`, list them in a `qmldir` there (`module app.g7link`,
-then `<Name> 1.0 <Name>.qml` for each, `singleton` first for those with
-`pragma Singleton`), and run `QT_QPA_PLATFORM=offscreen qmltestrunner -import
-<dir> -input desktop/app/tests/qml/tst_mirrorwindow.qml`.
+Rust singletons in `stubs/`. `bash desktop/app/tests/qml_test.sh` runs them
+all off screen, as CI does; name files to run only those:
+`bash desktop/app/tests/qml_test.sh desktop/app/tests/qml/tst_mirrorwindow.qml`.

@@ -19,7 +19,7 @@ if [ -n "${QT_ROOT_DIR:-}" ]; then
     for module in QtCore QtGui QtQml QtQuick QtQuickTest; do
         qt_cflags="${qt_cflags} -I${QT_ROOT_DIR}/include/${module}"
     done
-    qt_libs="-L${QT_ROOT_DIR}/lib -Wl,-rpath,${QT_ROOT_DIR}/lib -lQt6QuickTest -lQt6Quick -lQt6Qml -lQt6Gui -lQt6Core"
+    qt_libs="-L${QT_ROOT_DIR}/lib -Wl,-rpath,${QT_ROOT_DIR}/lib -lQt6QuickTest -lQt6Test -lQt6Quick -lQt6Qml -lQt6Gui -lQt6Core"
     qt_tools="${QT_ROOT_DIR}/libexec"
 else
     qt_cflags="$(pkg-config --cflags Qt6QuickTest Qt6Quick Qt6Qml Qt6Gui Qt6Core)"
