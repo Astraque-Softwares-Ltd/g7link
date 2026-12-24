@@ -1,29 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.g7link.android.elevated
 
-import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
-import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.core.content.edit
 import app.g7link.android.banking.BankingPause
-import app.g7link.android.calls.CallCompanion
-import app.g7link.android.notifications.NotificationListener
 import app.g7link.core.MirrorInputEvent
 import app.g7link.core.TouchPhase
-import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import io.github.muntashirakon.adb.AdbPairingRequiredException
 import io.github.muntashirakon.adb.AdbStream
-import io.github.muntashirakon.adb.android.AdbMdns
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,11 +28,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.OutputStreamWriter
 import java.io.Writer
-import java.net.InetAddress
-import java.security.SecureRandom
 
 /**
  * The Elevated level (docs/PLAN.md §4.6) through the phone's own wireless
@@ -70,7 +59,7 @@ object Elevated {
 
     enum class Reason { WrongCode, NoPairingDialog, NotPaired, RootDenied, ShizukuNotRunning, ShizukuDenied, ShizukuRoot, Other }
 
-    private const val TAG = "Elevated"
+    internal const val TAG = "Elevated"
     private const val LOG_TIMEOUT_MS = 10_000
     private const val PREFS = "elevated"
     private const val PAIRED = "paired"
@@ -83,41 +72,35 @@ object Elevated {
     private const val ROOT = "root"
     /** Set up through Shizuku (the user chose Use Shizuku), see [ShizukuElevated]. */
     private const val SHIZUKU = "shizuku"
-    /** The shell user, which the helper runs as however it's started. */
-    private const val SHELL_UID = "2000"
-    /** The version [compileIfUpdated] last asked Android to compile. */
-    private const val COMPILED_VERSION = "compiled_version"
     /** For the helper to start giving a copied picture's bytes, and between them. */
     private const val COPIED_IMAGE_TIMEOUT_MS = 10_000
-    /** How long after the helper starts the compile waits, so Android has recorded which code starting up uses. */
-    private const val COMPILE_AFTER_MS = 2 * 60_000L
     /** G7 Link turned Wireless debugging on (not the user), so it may turn it off again. */
-    private const val TURNED_ON = "turned_on_wireless_debugging"
+    internal const val TURNED_ON = "turned_on_wireless_debugging"
     /** The notification saying Elevated is paused on a network was shown (once). */
     private const val PAUSED_NOTICE = "paused_notice_shown"
 
-    private val _state = MutableStateFlow<State>(State.NotSetUp)
+    internal val _state = MutableStateFlow<State>(State.NotSetUp)
     val state: StateFlow<State> = _state.asStateFlow()
 
-    private lateinit var context: Context
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val lock = Mutex()
-    private var adb: Connection? = null
-    private var shell: AdbStream? = null
-    private var rootProcess: Process? = null
-    @Volatile private var input: Writer? = null
-    private var socket: java.net.Socket? = null
+    internal lateinit var context: Context
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    internal val lock = Mutex()
+    internal var adb: Connection? = null
+    internal var shell: AdbStream? = null
+    internal var rootProcess: Process? = null
+    @Volatile internal var input: Writer? = null
+    internal var socket: java.net.Socket? = null
     /** Where the helper listens, and the token it wants, while it runs. */
-    @Volatile private var helper: Pair<Int, String>? = null
-    @Volatile private var screenOffRequested = false
+    @Volatile internal var helper: Pair<Int, String>? = null
+    @Volatile internal var screenOffRequested = false
 
     /** True when the running helper was started through root (`su`), not Wireless debugging. */
     @Volatile var rootActive: Boolean = false
-        private set
+        internal set
 
     /** True when the running helper was started through Shizuku. */
     @Volatile var shizukuActive: Boolean = false
-        private set
+        internal set
 
     val running: Boolean get() = input != null
 
@@ -150,9 +133,9 @@ object Elevated {
     fun usesShizuku(): Boolean = prefs().getBoolean(SHIZUKU, false)
 
     /** Set up one way or another, so it should start whenever it can. */
-    private fun isSetUp() = paired() || throughPc() || usesRoot() || usesShizuku()
+    internal fun isSetUp() = paired() || throughPc() || usesRoot() || usesShizuku()
 
-    private fun prefs() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    internal fun prefs() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** The user picked Wireless debugging: root and Shizuku are no longer tried first. */
     fun useWirelessDebugging() {
@@ -264,27 +247,6 @@ object Elevated {
     /** Whether Wireless debugging is on in Developer options, as far as G7 Link knows ([DebuggingSettings]). */
     fun wirelessDebuggingOn(): Boolean = DebuggingSettings.isOn(context, DebuggingSettings.Setting.Wireless) == true
 
-    /**
-     * Whether Wireless debugging is on now. Android 17 doesn't tell apps, so
-     * there it's whether adbd listens for it on this phone.
-     */
-    private suspend fun wirelessDebuggingAnswers(): Boolean =
-        if (DebuggingSettings.hidden) adbdPort() != null else wirelessDebuggingOn()
-
-    /** The port adbd listens on for Wireless debugging, looked for on this phone. */
-    private suspend fun adbdPort(): Int? =
-        runCatching { LoopbackAdb.connectPort(LoopbackAdb.openPorts()) }.getOrNull()
-
-    /** [adbdPort], waited for after Wireless debugging was turned on. */
-    private suspend fun awaitAdbdPort(): Int? = withTimeoutOrNull(ADBD_START_MS) {
-        var port = adbdPort()
-        while (port == null) {
-            delay(ADBD_LOOK_MS)
-            port = adbdPort()
-        }
-        port
-    }
-
     /** Whether the user set Elevated up by pairing Wireless debugging, with G7 Link or a PC (trusted networks apply). */
     fun pairedWithWirelessDebugging(): Boolean = paired() || throughPc()
 
@@ -302,49 +264,8 @@ object Elevated {
         scope.launch { pauseIfUntrusted() }
     }
 
-    /**
-     * Stops a helper started through this phone's Wireless debugging when the
-     * phone is on a Wi-Fi network the user doesn't trust, and turns Wireless
-     * debugging off if G7 Link turned it on. Root, Shizuku and a PC's adb
-     * don't go through it, and carry on.
-     */
-    private suspend fun pauseIfUntrusted() = lock.withLock {
-        if (shell == null) return@withLock
-        val network = TrustedNetworks.current(context)?.takeIf { it.identifiable } ?: return@withLock
-        if (TrustedNetworks.isTrusted(context, network)) return@withLock
-        Log.i(TAG, "paused: this Wi-Fi network isn't trusted")
-        stopLocked()
-        turnOffWirelessDebugging()
-        _state.value = State.Paused(network)
-    }
-
-    private fun watchDebugging() = DebuggingSettings.watch(context) { setting, ours ->
-        input?.let { send(it, DebuggingSettings.REQUEST) }
-        if (setting == DebuggingSettings.Setting.Wireless) onWirelessDebuggingChanged(ours)
-    }
-
-    private var wirelessChange: Job? = null
-
-    /** Wireless debugging was turned on or off, by G7 Link if [ours]. */
-    private fun onWirelessDebuggingChanged(ours: Boolean) {
-        wirelessChange?.cancel()
-        wirelessChange = scope.launch {
-            val on = if (DebuggingSettings.hidden) {
-                // Turned off, adbd still answers for a moment.
-                delay(ADBD_STOP_MS)
-                awaitAdbdPort() != null
-            } else {
-                wirelessDebuggingOn()
-            }
-            DebuggingSettings.note(context, DebuggingSettings.Setting.Wireless, on)
-            // Off, by anyone else: whoever turns it on next owns it.
-            if (!on && !ours) prefs().edit { putBoolean(TURNED_ON, false) }
-            if (on && !running) onNetworkChanged()
-        }
-    }
-
     /** Tries again later, while it can still work: set up, not running, on Wi-Fi (or through root or Shizuku). */
-    private fun scheduleRetry() {
+    internal fun scheduleRetry() {
         if (held || !isSetUp() || running || BankingPause.isPaused(context)) {
             Log.i(TAG, "not trying again: held $held, set up ${isSetUp()}, running $running, paused ${BankingPause.isPaused(context)}")
             return
@@ -365,42 +286,22 @@ object Elevated {
         }
     }
 
-    private fun cancelRetry() {
+    internal fun cancelRetry() {
         retryJob?.cancel()
         retryJob = null
         retryAttempt = 0
     }
 
-    private fun onWifi(): Boolean = runCatching {
+    internal fun onWifi(): Boolean = runCatching {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         connectivity.getNetworkCapabilities(connectivity.activeNetwork)
             ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
     }.getOrDefault(false)
 
-    /** Drops the connection to adbd; the next start makes a fresh one. */
-    private fun discardConnection() {
-        runCatching { adb?.close() }
-        adb = null
-    }
-
     private fun paired() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PAIRED, false)
 
     /** Whether it starts through a PC's adb over Wi-Fi, since this phone isn't paired with itself. */
-    private fun throughPc() = !paired() && prefs().getBoolean(THROUGH_PC, false)
-
-    /** The phone's own adbd, as G7 Link. */
-    private class Connection(context: Context) : AbsAdbConnectionManager() {
-        private val key = AdbKey.load(context.noBackupFilesDir.resolve("adb"))
-
-        init {
-            setApi(Build.VERSION.SDK_INT)
-            setHostAddress("127.0.0.1")
-        }
-
-        override fun getPrivateKey() = key.privateKey
-        override fun getCertificate() = key.certificate
-        override fun getDeviceName() = "G7Link"
-    }
+    internal fun throughPc() = !paired() && prefs().getBoolean(THROUGH_PC, false)
 
     // ---- Pairing ----
 
@@ -431,83 +332,7 @@ object Elevated {
     }
 
     /** The port [connectOverLoopback] took for Wireless debugging last. */
-    private var loopbackPort: Int? = null
-
-    /**
-     * Connects to wireless debugging found on 127.0.0.1 (Android 17 and later,
-     * see [LoopbackAdb], and earlier when mDNS finds nothing), waiting a moment
-     * for it to start listening.
-     */
-    private suspend fun connectOverLoopback(adb: Connection): Boolean {
-        loopbackPort = null
-        val deadline = System.currentTimeMillis() + CONNECT_MS
-        var wait = LOOPBACK_RETRY_MS
-        while (true) {
-            val port = LoopbackAdb.connectPort(LoopbackAdb.openPorts())
-            if (port != null) {
-                loopbackPort = port
-                return adb.connect(LoopbackAdb.HOST, port)
-            }
-            if (System.currentTimeMillis() >= deadline) return false
-            // Each look tries every port on the phone: often at first, then less.
-            delay(wait)
-            wait = (wait * 2).coerceAtMost(LOOPBACK_RETRY_MAX_MS)
-        }
-    }
-
-    /**
-     * Connects to wireless debugging found with mDNS, or else on 127.0.0.1:
-     * some phones and networks never answer the lookup (#147), and adbd
-     * listens on this phone either way. A pairing adbd forgot is still
-     * reported, so the user is asked to pair again.
-     */
-    private suspend fun connectFoundOrLoopback(adb: Connection): Boolean =
-        LoopbackAdb.foundOrLoopback(
-            found = { adb.connectTls(context, CONNECT_MS) },
-            loopback = { connectOverLoopback(adb) },
-            onMissed = { Log.i(TAG, "wireless debugging wasn't found on the network; trying this phone directly", it) },
-        )
-
-    /**
-     * Pairs with the code box open on the screen: the one this phone
-     * announces, or (always, from Android 17) the one found on 127.0.0.1.
-     */
-    private suspend fun pairWithCodeBox(typed: String): CodeBoxPairing.Outcome {
-        val code = CodeBoxPairing.code(typed) ?: return CodeBoxPairing.Outcome.WrongCode
-        val loopback = LoopbackAdb.preferred()
-        var announced = if (loopback) null else discover(AdbMdns.SERVICE_TYPE_TLS_PAIRING)
-        val helperPort = helper?.first
-        return CodeBoxPairing.pair(
-            // The lookup above had its time: one search is enough after it.
-            withinMs = if (loopback) DISCOVERY_MS else 0,
-            everyMs = LOOPBACK_RETRY_MS,
-            find = {
-                announced.also { announced = null }
-                    ?: LoopbackAdb.codeBoxPort(LoopbackAdb.openPorts().filter { it != helperPort })
-            },
-            isOpen = { LoopbackAdb.what(it) == LoopbackAdb.Listener.CodeBox },
-            attempt = { port -> pairOnPort(port, code) },
-        )
-    }
-
-    /** One pairing attempt, on a connection of its own; null once paired, or what went wrong. */
-    private fun pairOnPort(port: Int, code: String): Throwable? = runCatching {
-        LoopbackAdb.limited(port, PAIR_MS) { Connection(context).pair(LoopbackAdb.HOST, it, code) }
-    }.exceptionOrNull()?.also { Log.i(TAG, "no pairing on port $port", it) }
-
-    /** The port a wireless debugging service is announced on, if it shows up soon. */
-    private suspend fun discover(service: String): Int? {
-        val found = CompletableDeferred<Int>()
-        val mdns = AdbMdns(context, service) { _: InetAddress?, port: Int -> if (port > 0) found.complete(port) }
-        mdns.start()
-        return try {
-            withTimeoutOrNull(DISCOVERY_MS) { found.await() }
-        } finally {
-            mdns.stop()
-        }
-    }
-
-    private fun connection(): Connection = adb ?: Connection(context).also { adb = it }
+    internal var loopbackPort: Int? = null
 
     // ---- Starting ----
 
@@ -599,257 +424,6 @@ object Elevated {
         started
     }
 
-    /**
-     * Starts [InputServer] through `su` (Magisk, KernelSU, APatch), without
-     * Wireless debugging. It runs as the shell user, as through Wireless
-     * debugging: root only starts it. A root manager that can't switch to
-     * that user fails here rather than run the helper as root.
-     */
-    private fun tryStartWithRootLocked(): Boolean {
-        if (!isRootAvailable()) return false
-        val uid = asShell("id -u")?.trim()
-        if (uid != SHELL_UID) {
-            Log.i(TAG, "root can't start the helper as the shell user (got ${uid ?: "nothing"})")
-            return false
-        }
-        grants().forEach { asShell(it) }
-        return runCatching {
-            val token = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
-            val apk = context.applicationInfo.sourceDir
-            val cmd = "CLASSPATH=$apk app_process /system/bin ${InputServer::class.java.name} $token"
-            val proc = ProcessBuilder("su", SHELL_UID, "-c", cmd).start()
-            rootProcess = proc
-            val output = proc.inputStream.bufferedReader()
-            val first = output.readLine().orEmpty()
-            val port = first.removePrefix("ready ").toIntOrNull()
-            check(first.startsWith("ready ") && port != null) {
-                "root helper said ${first.ifEmpty { "nothing" }}"
-            }
-            rootActive = true
-            connectSocketLocked(port, token)
-            Thread {
-                runCatching { output.lineSequence().forEach { line -> Log.d(TAG, "root-helper: $line") } }
-                if (rootProcess === proc) {
-                    input = null
-                    rootActive = false
-                    runCatching { socket?.close() }
-                    if (_state.value == State.Running) _state.value = State.Waiting
-                    onChange()
-                    scheduleRetry()
-                }
-            }.start()
-            true
-        }.onFailure {
-            Log.i(TAG, "the helper didn't start through root", it)
-            runCatching { rootProcess?.destroyForcibly() }
-            rootProcess = null
-            rootActive = false
-        }.getOrDefault(false)
-    }
-
-    /**
-     * Starts [InputServer] through Shizuku ([ShizukuElevated]). Leaves the
-     * state saying why when it can't: Shizuku not running (it waits for it),
-     * not allowed, or running as root.
-     */
-    private suspend fun tryStartWithShizukuLocked(): Boolean {
-        val token = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
-        val port = ShizukuElevated.startHelper(context, grants(), token).getOrElse { e ->
-            val problem = (e as? ShizukuElevated.ShizukuProblem)?.problem
-            if (problem == null) Log.i(TAG, "the helper didn't start through Shizuku", e)
-            _state.value = when (problem) {
-                ShizukuElevated.Problem.NotRunning -> State.Waiting
-                null -> State.Failed(Reason.Other)
-                else -> State.Failed(reasonFor(problem))
-            }
-            return false
-        }
-        return runCatching {
-            shizukuActive = true
-            connectSocketLocked(port, token)
-            Log.i(TAG, "started through Shizuku")
-            true
-        }.getOrElse {
-            Log.w(TAG, "the helper started through Shizuku didn't answer", it)
-            shizukuActive = false
-            ShizukuElevated.stop()
-            _state.value = State.Failed(Reason.Other)
-            false
-        }
-    }
-
-    private fun reasonFor(problem: ShizukuElevated.Problem) = when (problem) {
-        ShizukuElevated.Problem.NotRunning -> Reason.ShizukuNotRunning
-        ShizukuElevated.Problem.Denied -> Reason.ShizukuDenied
-        ShizukuElevated.Problem.Root -> Reason.ShizukuRoot
-    }
-
-    /** Runs [command] as the shell user through `su`; its output, or null if it didn't run. */
-    private fun asShell(command: String): String? = runCatching {
-        val process = ProcessBuilder("su", SHELL_UID, "-c", command).redirectErrorStream(true).start()
-        if (!process.waitFor(SU_WAIT_S, java.util.concurrent.TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            return null
-        }
-        process.inputStream.bufferedReader().readText().takeIf { process.exitValue() == 0 }
-    }.getOrNull()
-
-    /**
-     * Wireless debugging back on, when G7 Link may (granted at the first start).
-     * It stays on while the helper runs: the helper is a shell of adbd's, which
-     * ends it when Wireless debugging goes off.
-     */
-    private suspend fun turnOnWirelessDebugging() {
-        if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return
-        if (wirelessDebuggingAnswers()) return
-        if (!DebuggingSettings.write(context, DebuggingSettings.Setting.Wireless, true)) return
-        prefs().edit { putBoolean(TURNED_ON, true) }
-        if (DebuggingSettings.hidden) awaitAdbdPort() else delay(1500) // adbd announces itself.
-    }
-
-    /** Wireless debugging off again, if G7 Link turned it on (one the user turned on stays on). */
-    private fun turnOffWirelessDebugging() {
-        if (!prefs().getBoolean(TURNED_ON, false)) return
-        if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return
-        // Without looking first: Android 17 says it's off when it isn't.
-        if (DebuggingSettings.write(context, DebuggingSettings.Setting.Wireless, false)) {
-            prefs().edit { putBoolean(TURNED_ON, false) }
-        }
-    }
-
-    /** What the shell grants G7 Link once, before the helper starts (however it starts). */
-    private fun grants(): List<String> = buildList {
-        val pkg = context.packageName
-        // Turning wireless debugging back on later is G7 Link's to do.
-        if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) {
-            add("pm grant $pkg ${Manifest.permission.WRITE_SECURE_SETTINGS}")
-        }
-        // Lets Telecom bind the calling companion: mute, speaker, hold and
-        // the keypad from a PC.
-        if (!CallCompanion.allowed(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            add("appops set $pkg ${CallCompanion.OP_NAME} allow")
-        }
-        // Lets the notification listener read one-time codes in notifications
-        // Android 15+ marks sensitive, and refreshes the listener registration
-        // so NotificationManagerService updates its trusted-listener UID set.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            if (!NotificationListener.canReadSensitive(context)) {
-                add("appops set $pkg ${NotificationListener.OP_SENSITIVE_NAME} allow")
-            }
-            if (NotificationListener.hasAccess(context)) {
-                add("cmd notification allow_listener $pkg/${NotificationListener::class.java.name}")
-            }
-        }
-        // Lets PCs toggle Do Not Disturb / silent mode and screen brightness without extra prompts.
-        if (context.getSystemService(android.app.NotificationManager::class.java)?.isNotificationPolicyAccessGranted == false) {
-            add("cmd notification allow_dnd $pkg")
-        }
-        if (!Settings.System.canWrite(context)) {
-            add("appops set $pkg WRITE_SETTINGS allow")
-        }
-        // Pause for banking apps sees which app is in front; only for those using it.
-        if (BankingPause.apps(context).isNotEmpty() && !BankingPause.hasUsageAccess(context)) {
-            add("appops set $pkg GET_USAGE_STATS allow")
-        }
-    }
-
-    private fun launch(adb: Connection) {
-        grants().forEach { run(adb, it) }
-        val token = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
-        val apk = context.applicationInfo.sourceDir
-        val command = "CLASSPATH=$apk app_process /system/bin ${InputServer::class.java.name} $token"
-        val stream = adb.openStream("shell:$command")
-        shell = stream
-        // The helper says "ready <port>" once it listens on loopback.
-        val output = stream.openInputStream().bufferedReader()
-        val first = output.readLine().orEmpty()
-        val port = first.removePrefix("ready ").toIntOrNull()
-        check(first.startsWith("ready ") && port != null) { "the helper said ${first.ifEmpty { "nothing" }}" }
-        connectSocketLocked(port, token)
-        // Watches the helper: when its shell ends, Elevated stops.
-        Thread {
-            runCatching { output.lineSequence().forEach { line -> Log.d(TAG, "helper: $line") } }
-            if (shell === stream) {
-                input = null
-                helper = null
-                runCatching { socket?.close() }
-                if (_state.value == State.Running) _state.value = if (isSetUp()) State.Waiting else State.NotSetUp
-                onChange()
-                scheduleRetry()
-            }
-        }.start()
-    }
-
-    /** Connects to the helper on [port], once it proved it runs as the shell ([HelperProof]). */
-    private fun connectSocketLocked(port: Int, token: String) {
-        check(HelperProof.await(port, token, PROOF_MS)) { "what listens on port $port didn't prove it is the helper" }
-        helper = port to token
-        val local = java.net.Socket(java.net.InetAddress.getLoopbackAddress(), port).apply { tcpNoDelay = true }
-        socket = local
-        val writer = OutputStreamWriter(local.outputStream, Charsets.UTF_8)
-        writer.write("$token\nH\n${DebuggingSettings.REQUEST}\n")
-        writer.flush()
-        input = writer
-        _state.value = State.Running
-        if (screenOffRequested) send(writer, "P 0")
-        compileIfUpdated()
-        if (runsThroughAdb) AdbExpiry.onStarted()
-        Thread {
-            runCatching {
-                local.inputStream.bufferedReader().lineSequence().forEach { line ->
-                    if (line == "BLOCKED") onInputBlocked()
-                    if (line == "CLIPIMG") onImageCopied()
-                    DebuggingSettings.keep(context, line)
-                    if (line.startsWith("CLIP\t")) {
-                        val parts = line.split('\t')
-                        val b64Text = parts.getOrNull(1).orEmpty()
-                        val b64Html = parts.getOrNull(2).orEmpty()
-                        val text = runCatching {
-                            String(android.util.Base64.decode(b64Text, android.util.Base64.DEFAULT), Charsets.UTF_8)
-                        }.getOrDefault("")
-                        val html = if (b64Html.isNotEmpty()) {
-                            runCatching {
-                                String(android.util.Base64.decode(b64Html, android.util.Base64.DEFAULT), Charsets.UTF_8)
-                            }.getOrNull()?.takeIf(String::isNotBlank)
-                        } else {
-                            null
-                        }
-                        if (text.isNotBlank()) {
-                            if (parts.getOrNull(3) == "1") onSensitiveCopied(text) else onClipboardChanged(text, html)
-                        }
-                    }
-                }
-            }
-            if (socket === local) {
-                input = null
-                helper = null
-                shizukuActive = false
-                runCatching { local.close() }
-                if (_state.value == State.Running) _state.value = if (isSetUp()) State.Waiting else State.NotSetUp
-                onChange()
-                scheduleRetry()
-            }
-        }.start()
-        onChange()
-    }
-
-    private var compileJob: Job? = null
-
-    /**
-     * A sideloaded app starts slowly after each install or update, about twice
-     * as slowly, until Android compiles it during idle maintenance, often days
-     * later. With the helper running, ask for that compile now, once per version.
-     */
-    private fun compileIfUpdated() {
-        val version = app.g7link.android.BuildConfig.VERSION_CODE
-        if (app.g7link.android.BuildConfig.DEBUG || compileJob?.isActive == true) return
-        if (prefs().getInt(COMPILED_VERSION, -1) == version) return
-        compileJob = scope.launch {
-            delay(COMPILE_AFTER_MS)
-            if (runCommand(COMPILE_APP_COMMAND)) prefs().edit { putInt(COMPILED_VERSION, version) }
-        }
-    }
-
     /** Whether [uid] is the shell (or root), which no app can run as. */
     internal fun isShell(uid: Int): Boolean =
         uid == android.os.Process.SHELL_UID || uid == android.os.Process.ROOT_UID
@@ -889,25 +463,6 @@ object Elevated {
         }
     }
 
-    /** Runs a shell command to its end; returns what it printed. */
-    private fun run(adb: Connection, command: String): String {
-        val out = java.io.ByteArrayOutputStream()
-        adb.openStream("shell:$command").use { stream ->
-            val input = stream.openInputStream()
-            val buffer = ByteArray(4096)
-            // The library reports the end of a command's output as "Stream closed".
-            try {
-                while (true) {
-                    val n = input.read(buffer)
-                    if (n < 0) break
-                    out.write(buffer, 0, n)
-                }
-            } catch (_: java.io.IOException) {
-            }
-        }
-        return out.toString(Charsets.UTF_8.name())
-    }
-
     /**
      * Starts through a PC this phone is plugged into with USB debugging allowed
      * (`docs/protocol/elevated-usb.md`), when Elevated isn't running. Called when
@@ -916,39 +471,6 @@ object Elevated {
     suspend fun startOverUsb(): Boolean = withContext(Dispatchers.IO) {
         if (held || running || BankingPause.isPaused(context)) return@withContext running
         lock.withLock { running || startOverUsbLocked() }
-    }
-
-    /**
-     * Asks a PC to run the grants and start the helper through its adb, then
-     * connects to it: the PC this phone is plugged into, or, without a cable,
-     * one this phone's Wireless debugging has paired (it is told the port,
-     * which changes each time Wireless debugging turns on). The helper runs
-     * until the cable comes out or the network goes (its socket then closes,
-     * see [connectSocketLocked]).
-     */
-    private suspend fun startOverUsbLocked(): Boolean {
-        val app = context.applicationContext as? app.g7link.android.G7LinkApplication ?: return false
-        val pcs = app.core.state.value.devices.filter { it.online }
-        if (pcs.isEmpty()) return false
-        // That PC's way in: it went off when the phone last left this network.
-        if (throughPc() && TrustedNetworks.current(context)?.let { TrustedNetworks.isTrusted(context, it) } == true) {
-            turnOnWirelessDebugging()
-        }
-        val token = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
-        val apk = context.applicationInfo.sourceDir
-        // Found first: without it a PC searches all of the phone's ports.
-        val wireless = wirelessDebuggingPort()
-        val port = app.core.elevatedUsbStart(apk, token, grants(), wireless) ?: return false
-        return runCatching {
-            connectSocketLocked(port, token)
-            Log.i(TAG, "started through a PC's adb")
-            if (wireless != null) keepRememberingPc()
-            cancelRetry()
-            true
-        }.getOrElse {
-            Log.w(TAG, "the helper a PC started didn't answer", it)
-            false
-        }
     }
 
     /**
@@ -965,7 +487,7 @@ object Elevated {
      * network or the PC's link may not be known yet. Only while that helper
      * runs, which ends with the network it was started over.
      */
-    private fun keepRememberingPc() {
+    internal fun keepRememberingPc() {
         rememberJob?.cancel()
         rememberJob = scope.launch { keepTrying(REMEMBER_MS, goOn = { running }, attempt = ::rememberPc) }
     }
@@ -1004,21 +526,6 @@ object Elevated {
         return true
     }
 
-    /**
-     * The port this phone's Wireless debugging listens on, or null when it's
-     * off, the phone isn't on Wi-Fi, or the port can't be found.
-     */
-    private suspend fun wirelessDebuggingPort(): Int? {
-        if (!onWifi() || (!DebuggingSettings.hidden && !wirelessDebuggingOn())) return null
-        return runCatching {
-            if (LoopbackAdb.preferred()) {
-                LoopbackAdb.connectPort(LoopbackAdb.openPorts())
-            } else {
-                discover(AdbMdns.SERVICE_TYPE_TLS_CONNECT)
-            }
-        }.getOrNull()
-    }
-
     /** Stops the helper and disconnects, and keeps it stopped until [start]. */
     suspend fun stop() = withContext(Dispatchers.IO) {
         held = true
@@ -1034,7 +541,7 @@ object Elevated {
         }
     }
 
-    private fun stopLocked() {
+    internal fun stopLocked() {
         val wasScreenOff = screenOffRequested
         screenOffRequested = false
         val writer = input
@@ -1350,7 +857,7 @@ object Elevated {
      * already running there, so neither Android's main thread nor the core's
      * Tokio worker threads block on loopback socket writes.
      */
-    private fun send(writer: Writer, line: String): Boolean {
+    internal fun send(writer: Writer, line: String): Boolean {
         if (Thread.currentThread() !== offMainThread) {
             offMain.execute { sendNow(writer, line) }
             return true
@@ -1413,19 +920,6 @@ object Elevated {
         }
     }
 
-    /** How long adbd may take to listen once Wireless debugging is on, how often to look, and how long it takes to stop. */
-    private const val ADBD_START_MS = 3_000L
-    private const val ADBD_LOOK_MS = 300L
-    private const val ADBD_STOP_MS = 1_000L
-    private const val DISCOVERY_MS = 10_000L
-    private const val LOOPBACK_RETRY_MS = 700L
-    private const val LOOPBACK_RETRY_MAX_MS = 3_000L
-    private const val PAIR_MS = 6_000L
-    private const val CONNECT_MS = 10_000L
-    /** How long the helper's proof may take after it said "ready"; it is usually there before. */
-    private const val PROOF_MS = 10_000L
-    /** How long a `su` command may take; the first one waits for the root manager's prompt. */
-    private const val SU_WAIT_S = 30L
     /** Waits before each attempt to keep a PC's way in, see [keepRememberingPc]. */
     private val REMEMBER_MS = longArrayOf(0L, 2_000L, 5_000L, 10_000L, 20_000L, 30_000L)
     /** Waits between attempts to start again; the last one repeats. */
