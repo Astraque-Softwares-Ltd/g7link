@@ -7311,6 +7311,64 @@ Neler gerekir
     </message>
 </context>
 <context>
+    <name>PhotosCopyButton</name>
+    <message>
+        <location filename="../qml/pages/photos/PhotosCopyButton.qml" line="20"/>
+        <source>Copy</source>
+        <translation>Kopyala</translation>
+    </message>
+</context>
+<context>
+    <name>PhotosGrid</name>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="35"/>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="50"/>
+        <source>Today</source>
+        <translation>Bugün</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="36"/>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="51"/>
+        <source>Yesterday</source>
+        <translation>Dün</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="106"/>
+        <source>Photos are off for %1</source>
+        <translation>%1 için fotoğraflar kapalı</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="107"/>
+        <source>Allow photos on %1</source>
+        <translation>%1 cihazında fotoğraflara izin verin</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="108"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 bağlı değil</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="109"/>
+        <source>Couldn&apos;t load photos</source>
+        <translation>Fotoğraflar yüklenemedi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="129"/>
+        <source>Try again</source>
+        <translation>Tekrar dene</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="138"/>
+        <source>No photos or videos</source>
+        <translation>Fotoğraf veya video yok</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="386"/>
+        <source>Select photo</source>
+        <translation>Fotoğrafı seç</translation>
+    </message>
+</context>
+<context>
     <name>PhotosPage</name>
     <message>
         <location filename="../qml/pages/PhotosPage.qml" line="46"/>
@@ -7322,43 +7380,6 @@ Neler gerekir
         <location filename="../qml/pages/PhotosPage.qml" line="50"/>
         <source>Album</source>
         <translation>Albüm</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="75"/>
-        <location filename="../qml/pages/PhotosPage.qml" line="90"/>
-        <source>Today</source>
-        <translation>Bugün</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="76"/>
-        <location filename="../qml/pages/PhotosPage.qml" line="91"/>
-        <source>Yesterday</source>
-        <translation>Dün</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="114"/>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 KB</source>
-        <translation>%1 KB</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 TB</source>
-        <translation>%1 TB</translation>
     </message>
     <message>
         <location filename="../qml/pages/PhotosPage.qml" line="239"/>
@@ -7522,21 +7543,6 @@ Neler gerekir
         <translation>Telefonun çöp kutusuna taşınsın mı?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="642"/>
-        <source>Photos are off for %1</source>
-        <translation>%1 için fotoğraflar kapalı</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="643"/>
-        <source>Allow photos on %1</source>
-        <translation>%1 cihazında fotoğraflara izin verin</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="645"/>
-        <source>Couldn&apos;t load photos</source>
-        <translation>Fotoğraflar yüklenemedi</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/PhotosPage.qml" line="654"/>
         <source>Enable Photos in Settings.</source>
         <translation>Ayarlar&apos;da Fotoğraflar&apos;ı etkinleştirin.</translation>
@@ -7550,16 +7556,6 @@ Neler gerekir
         <location filename="../qml/pages/PhotosPage.qml" line="659"/>
         <source>Unable to load photos.</source>
         <translation>Fotoğraflar yüklenemiyor.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="671"/>
-        <source>Try again</source>
-        <translation>Tekrar dene</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="694"/>
-        <source>No photos or videos</source>
-        <translation>Fotoğraf veya video yok</translation>
     </message>
     <message>
         <location filename="../qml/pages/PhotosPage.qml" line="799"/>
@@ -7578,11 +7574,6 @@ Neler gerekir
         <translation>Fotoğraflar&apos;da aç</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="952"/>
-        <source>Loading full resolution…</source>
-        <translation>Tam çözünürlük yükleniyor…</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/PhotosPage.qml" line="1011"/>
         <source>Previous photo</source>
         <translation>Önceki fotoğraf</translation>
@@ -7597,10 +7588,69 @@ Neler gerekir
         <source>%1</source>
         <translation>%1</translation>
     </message>
+</context>
+<context>
+    <name>PhotosViewer</name>
     <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="1293"/>
-        <source>Select photo</source>
-        <translation>Fotoğrafı seç</translation>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="26"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 TB</source>
+        <translation>%1 TB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="102"/>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="192"/>
+        <source>Play video</source>
+        <translation>Videoyu oynat</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="102"/>
+        <source>Open in Photos</source>
+        <translation>Fotoğraflar&apos;da aç</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="111"/>
+        <source>Save</source>
+        <translation>Kaydet</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="117"/>
+        <source>Save to folder…</source>
+        <translation>Klasöre kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="177"/>
+        <source>Loading full resolution…</source>
+        <translation>Tam çözünürlük yükleniyor…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="222"/>
+        <source>Previous photo</source>
+        <translation>Önceki fotoğraf</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="232"/>
+        <source>Next photo</source>
+        <translation>Sonraki fotoğraf</translation>
     </message>
 </context>
 <context>

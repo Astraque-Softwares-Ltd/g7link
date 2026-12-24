@@ -7298,6 +7298,64 @@ O que precisa
     </message>
 </context>
 <context>
+    <name>PhotosCopyButton</name>
+    <message>
+        <location filename="../qml/pages/photos/PhotosCopyButton.qml" line="20"/>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+</context>
+<context>
+    <name>PhotosGrid</name>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="35"/>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="50"/>
+        <source>Today</source>
+        <translation>Hoje</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="36"/>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="51"/>
+        <source>Yesterday</source>
+        <translation>Ontem</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="106"/>
+        <source>Photos are off for %1</source>
+        <translation>O compartilhamento de fotos está desativado para %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="107"/>
+        <source>Allow photos on %1</source>
+        <translation>Permitir acesso a fotos em %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="108"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 não está conectado</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="109"/>
+        <source>Couldn&apos;t load photos</source>
+        <translation>Não foi possível carregar as fotos</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="129"/>
+        <source>Try again</source>
+        <translation>Tentar de novo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="138"/>
+        <source>No photos or videos</source>
+        <translation>Nenhuma foto ou vídeo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="386"/>
+        <source>Select photo</source>
+        <translation>Selecionar foto</translation>
+    </message>
+</context>
+<context>
     <name>PhotosPage</name>
     <message>
         <location filename="../qml/pages/PhotosPage.qml" line="46"/>
@@ -7309,43 +7367,6 @@ O que precisa
         <location filename="../qml/pages/PhotosPage.qml" line="50"/>
         <source>Album</source>
         <translation>Álbum</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="75"/>
-        <location filename="../qml/pages/PhotosPage.qml" line="90"/>
-        <source>Today</source>
-        <translation>Hoje</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="76"/>
-        <location filename="../qml/pages/PhotosPage.qml" line="91"/>
-        <source>Yesterday</source>
-        <translation>Ontem</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="114"/>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 KB</source>
-        <translation>%1 KB</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 TB</source>
-        <translation>%1 TB</translation>
     </message>
     <message>
         <location filename="../qml/pages/PhotosPage.qml" line="239"/>
@@ -7509,21 +7530,6 @@ O que precisa
         <translation>Mover para a lixeira do celular?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="642"/>
-        <source>Photos are off for %1</source>
-        <translation>O compartilhamento de fotos está desativado para %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="643"/>
-        <source>Allow photos on %1</source>
-        <translation>Permitir acesso a fotos em %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="645"/>
-        <source>Couldn&apos;t load photos</source>
-        <translation>Não foi possível carregar as fotos</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/PhotosPage.qml" line="654"/>
         <source>Enable Photos in Settings.</source>
         <translation>Ative Fotos em Configurações.</translation>
@@ -7537,16 +7543,6 @@ O que precisa
         <location filename="../qml/pages/PhotosPage.qml" line="659"/>
         <source>Unable to load photos.</source>
         <translation>Não foi possível carregar as fotos.</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="671"/>
-        <source>Try again</source>
-        <translation>Tentar de novo</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="694"/>
-        <source>No photos or videos</source>
-        <translation>Nenhuma foto ou vídeo</translation>
     </message>
     <message>
         <location filename="../qml/pages/PhotosPage.qml" line="799"/>
@@ -7565,11 +7561,6 @@ O que precisa
         <translation>Abrir no app Fotos</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="952"/>
-        <source>Loading full resolution…</source>
-        <translation>Carregando resolução completa…</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/PhotosPage.qml" line="1011"/>
         <source>Previous photo</source>
         <translation>Foto anterior</translation>
@@ -7584,10 +7575,69 @@ O que precisa
         <source>%1</source>
         <translation>%1</translation>
     </message>
+</context>
+<context>
+    <name>PhotosViewer</name>
     <message>
-        <location filename="../qml/pages/PhotosPage.qml" line="1293"/>
-        <source>Select photo</source>
-        <translation>Selecionar foto</translation>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="26"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 TB</source>
+        <translation>%1 TB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="102"/>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="192"/>
+        <source>Play video</source>
+        <translation>Reproduzir vídeo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="102"/>
+        <source>Open in Photos</source>
+        <translation>Abrir no app Fotos</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="111"/>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="117"/>
+        <source>Save to folder…</source>
+        <translation>Salvar na pasta…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="177"/>
+        <source>Loading full resolution…</source>
+        <translation>Carregando resolução completa…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="222"/>
+        <source>Previous photo</source>
+        <translation>Foto anterior</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="232"/>
+        <source>Next photo</source>
+        <translation>Próxima foto</translation>
     </message>
 </context>
 <context>

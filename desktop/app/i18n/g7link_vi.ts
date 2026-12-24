@@ -7280,6 +7280,64 @@ Nó cần gì
     </message>
 </context>
 <context>
+    <name>PhotosCopyButton</name>
+    <message>
+        <location filename="../qml/pages/photos/PhotosCopyButton.qml" line="20"/>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
+</context>
+<context>
+    <name>PhotosGrid</name>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="35"/>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="50"/>
+        <source>Today</source>
+        <translation>Hôm nay</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="36"/>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="51"/>
+        <source>Yesterday</source>
+        <translation>Hôm qua</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="106"/>
+        <source>Photos are off for %1</source>
+        <translation>Ảnh đã tắt cho %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="107"/>
+        <source>Allow photos on %1</source>
+        <translation>Cho phép ảnh trên %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="108"/>
+        <source>%1 isn&apos;t connected</source>
+        <translation>%1 chưa kết nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="109"/>
+        <source>Couldn&apos;t load photos</source>
+        <translation>Không tải được ảnh</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="129"/>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="138"/>
+        <source>No photos or videos</source>
+        <translation>Không có ảnh hoặc video</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosGrid.qml" line="386"/>
+        <source>Select photo</source>
+        <translation>Chọn ảnh</translation>
+    </message>
+</context>
+<context>
     <name>PhotosPage</name>
     <message>
         <location filename="../../qml/pages/PhotosPage.qml" line="46"/>
@@ -7291,43 +7349,6 @@ Nó cần gì
         <location filename="../../qml/pages/PhotosPage.qml" line="50"/>
         <source>Album</source>
         <translation>Album</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="75"/>
-        <location filename="../../qml/pages/PhotosPage.qml" line="90"/>
-        <source>Today</source>
-        <translation>Hôm nay</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="76"/>
-        <location filename="../../qml/pages/PhotosPage.qml" line="91"/>
-        <source>Yesterday</source>
-        <translation>Hôm qua</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="114"/>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 KB</source>
-        <translation>%1 KB</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="115"/>
-        <source>%1 TB</source>
-        <translation>%1 TB</translation>
     </message>
     <message>
         <location filename="../../qml/pages/PhotosPage.qml" line="239"/>
@@ -7491,21 +7512,6 @@ Nó cần gì
         <translation>Chuyển vào thùng rác của điện thoại?</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="642"/>
-        <source>Photos are off for %1</source>
-        <translation>Ảnh đã tắt cho %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="643"/>
-        <source>Allow photos on %1</source>
-        <translation>Cho phép ảnh trên %1</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="645"/>
-        <source>Couldn&apos;t load photos</source>
-        <translation>Không tải được ảnh</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/PhotosPage.qml" line="654"/>
         <source>Enable Photos in Settings.</source>
         <translation>Bật Ảnh trong Cài đặt.</translation>
@@ -7519,16 +7525,6 @@ Nó cần gì
         <location filename="../../qml/pages/PhotosPage.qml" line="659"/>
         <source>Unable to load photos.</source>
         <translation>Không thể tải ảnh.</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="671"/>
-        <source>Try again</source>
-        <translation>Thử lại</translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="694"/>
-        <source>No photos or videos</source>
-        <translation>Không có ảnh hoặc video</translation>
     </message>
     <message>
         <location filename="../../qml/pages/PhotosPage.qml" line="799"/>
@@ -7547,11 +7543,6 @@ Nó cần gì
         <translation>Mở trong Ảnh</translation>
     </message>
     <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="952"/>
-        <source>Loading full resolution…</source>
-        <translation>Đang tải độ phân giải đầy đủ…</translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/PhotosPage.qml" line="1011"/>
         <source>Previous photo</source>
         <translation>Ảnh trước</translation>
@@ -7566,10 +7557,69 @@ Nó cần gì
         <source>%1</source>
         <translation>%1</translation>
     </message>
+</context>
+<context>
+    <name>PhotosViewer</name>
     <message>
-        <location filename="../../qml/pages/PhotosPage.qml" line="1293"/>
-        <source>Select photo</source>
-        <translation>Chọn ảnh</translation>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="26"/>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="27"/>
+        <source>%1 TB</source>
+        <translation>%1 TB</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="102"/>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="192"/>
+        <source>Play video</source>
+        <translation>Phát video</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="102"/>
+        <source>Open in Photos</source>
+        <translation>Mở trong Ảnh</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="111"/>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="117"/>
+        <source>Save to folder…</source>
+        <translation>Lưu vào thư mục…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="177"/>
+        <source>Loading full resolution…</source>
+        <translation>Đang tải độ phân giải đầy đủ…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="222"/>
+        <source>Previous photo</source>
+        <translation>Ảnh trước</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/photos/PhotosViewer.qml" line="232"/>
+        <source>Next photo</source>
+        <translation>Ảnh tiếp theo</translation>
     </message>
 </context>
 <context>
