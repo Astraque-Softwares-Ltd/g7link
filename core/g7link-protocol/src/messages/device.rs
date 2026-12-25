@@ -390,7 +390,7 @@ pub mod reach {
 /// network.
 #[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeviceReach {
-    /// The sender's own tailnet socket addresses (`"100.78.127.19:7718"`,
+    /// The sender's own tailnet socket addresses (`"100.101.102.103:7718"`,
     /// `"[fd7a:115c:a1e0::1]:7718"`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tailnet: Vec<String>,

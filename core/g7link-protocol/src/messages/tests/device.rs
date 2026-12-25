@@ -298,7 +298,7 @@ fn power_level_wire_names() {
 #[test]
 fn device_reach_validates_bounds_hides_addresses_and_round_trips() {
     let reach = DeviceReach {
-        tailnet: vec!["100.78.127.19:7718".into(), "[fd7a:115c:a1e0::1]:7718".into()],
+        tailnet: vec!["100.101.102.103:7718".into(), "[fd7a:115c:a1e0::1]:7718".into()],
         away: true,
     };
     assert!(reach.is_valid());
@@ -310,7 +310,7 @@ fn device_reach_validates_bounds_hides_addresses_and_round_trips() {
     assert_eq!(back, reach);
     assert_eq!(
         back.addrs(),
-        vec!["100.78.127.19:7718".parse().unwrap(), "[fd7a:115c:a1e0::1]:7718".parse().unwrap()]
+        vec!["100.101.102.103:7718".parse().unwrap(), "[fd7a:115c:a1e0::1]:7718".parse().unwrap()]
     );
 
     // An empty body is the defaults: no addresses, Away mode off.
@@ -322,7 +322,7 @@ fn device_reach_validates_bounds_hides_addresses_and_round_trips() {
     assert_eq!(empty, DeviceReach::default());
     assert!(empty.is_valid() && empty.addrs().is_empty());
 
-    for bad in ["100.78.127.19", "100.78.127.19:0", "fd7a:115c:a1e0::1", "guchu:7718", "", "[::1]:x"] {
+    for bad in ["100.101.102.103", "100.101.102.103:0", "fd7a:115c:a1e0::1", "guchu:7718", "", "[::1]:x"] {
         assert!(!DeviceReach { tailnet: vec![bad.into()], away: false }.is_valid(), "{bad}");
     }
     let too_many = DeviceReach {

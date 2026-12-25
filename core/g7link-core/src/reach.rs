@@ -98,7 +98,7 @@ impl PeerAddress {
     }
 }
 
-/// Canonical text: `guchu`, `guchu:7718`, `100.78.127.19`, `fd7a::1`,
+/// Canonical text: `guchu`, `guchu:7718`, `100.101.102.103`, `fd7a::1`,
 /// `[fd7a::1]:7718`. [`PeerAddress::parse`] reads it back unchanged.
 impl std::fmt::Display for PeerAddress {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -730,8 +730,13 @@ mod tests {
     #[test]
     fn every_accepted_address_form_parses_and_prints_back() {
         let accepted = [
-            ("100.78.127.19", AddressHost::Ip(ip("100.78.127.19")), None, "100.78.127.19"),
-            ("100.78.127.19:7718", AddressHost::Ip(ip("100.78.127.19")), Some(7718), "100.78.127.19:7718"),
+            ("100.101.102.103", AddressHost::Ip(ip("100.101.102.103")), None, "100.101.102.103"),
+            (
+                "100.101.102.103:7718",
+                AddressHost::Ip(ip("100.101.102.103")),
+                Some(7718),
+                "100.101.102.103:7718",
+            ),
             ("  192.168.1.20:40314 ", AddressHost::Ip(ip("192.168.1.20")), Some(40314), "192.168.1.20:40314"),
             ("fd7a:115c:a1e0::1", AddressHost::Ip(ip("fd7a:115c:a1e0::1")), None, "fd7a:115c:a1e0::1"),
             ("[fd7a:115c:a1e0::1]", AddressHost::Ip(ip("fd7a:115c:a1e0::1")), None, "fd7a:115c:a1e0::1"),
@@ -873,17 +878,17 @@ mod tests {
     fn peer_reach_keeps_only_tailnet_addresses_and_reads_its_column_back() {
         let message = DeviceReach {
             tailnet: vec![
-                "100.78.127.19:7718".into(),
+                "100.101.102.103:7718".into(),
                 "192.168.1.20:7718".into(),
                 "[fd7a:115c:a1e0::1]:7718".into(),
             ],
             away: true,
         };
         let reach = PeerReach::from_message(&message);
-        assert_eq!(reach.tailnet, vec![sa("100.78.127.19:7718"), sa("[fd7a:115c:a1e0::1]:7718")]);
+        assert_eq!(reach.tailnet, vec![sa("100.101.102.103:7718"), sa("[fd7a:115c:a1e0::1]:7718")]);
         assert!(reach.away);
         let stored = reach.to_storage_string();
-        assert_eq!(stored, "1|100.78.127.19:7718,[fd7a:115c:a1e0::1]:7718");
+        assert_eq!(stored, "1|100.101.102.103:7718,[fd7a:115c:a1e0::1]:7718");
         assert_eq!(PeerReach::from_storage_str(&stored), Some(reach));
         let none = PeerReach { tailnet: vec![], away: false };
         assert_eq!(PeerReach::from_storage_str(&none.to_storage_string()), Some(none));

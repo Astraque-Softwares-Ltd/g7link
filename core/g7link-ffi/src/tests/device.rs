@@ -32,7 +32,7 @@ fn address_results_and_away_reach_reach_kotlin_one_to_one() {
 fn only_tailscale_ip_literals_are_tailnet_addresses() {
     for yes in [
         "100.64.0.1",
-        "100.78.127.19",
+        "100.101.102.103",
         " 100.127.255.254 ",
         "fd7a:115c:a1e0::5d01:7fd5",
         "fd7a:115c:a1e0::1%tun0",

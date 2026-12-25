@@ -34,7 +34,7 @@ Older versions of the desktop took a free port on first start (for example
 
 After connecting, and whenever either changes, each device sends `device.reach`
 (see [the protocol](../protocol/v1.md)): its own tailnet socket addresses
-(`100.78.127.19:7718`) and whether its Away mode is on. The phone stores what a
+(`100.101.102.103:7718`) and whether its Away mode is on. The phone stores what a
 PC said in its own column (`peers.reach`), so a later connect over the LAN,
 which rewrites the remembered addresses, doesn't drop it. Connect once at home
 with Tailscale up on the PC, and from then on the phone reaches the PC through
@@ -49,7 +49,7 @@ learn tailnet addresses.
 ## Address, on the phone
 
 **Settings › PCs ›** the PC **› Address** takes one address per PC: an IP
-(`100.78.127.19`, `[fd7a:115c:a1e0::1]:7718`) or a name (`guchu`,
+(`100.101.102.103`, `[fd7a:115c:a1e0::1]:7718`) or a name (`guchu`,
 `guchu:7718`). Without a port, the phone tries 7718 and the ports the PC used
 before. It's kept in the phone's trust store and survives restarts. **Clear**
 goes back to **Automatic**.
@@ -112,7 +112,7 @@ the Doctor shows a line right after the firewall check:
 
 | Firewall | Line | Button |
 |---|---|---|
-| Off; or `firewall_tailnet` names this interface and port; or firewalld has the interface in zone `trusted`, or its zone lists `<port>/udp` | Away from home, your phone reaches this PC through Tailscale · At 100.78.127.19. | |
+| Off; or `firewall_tailnet` names this interface and port; or firewalld has the interface in zone `trusted`, or its zone lists `<port>/udp` | Away from home, your phone reaches this PC through Tailscale · At 100.101.102.103. | |
 | ufw, no note | The firewall may block your phone on Tailscale | **Allow** |
 | firewalld, not allowed as above | The same, asking to allow the UDP port on the interface | **Firewall settings** |
 | nftables | The same | |

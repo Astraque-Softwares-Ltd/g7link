@@ -33,7 +33,7 @@ fn facts() -> Facts {
 fn tailnet(firewall: desktop_checks::TailnetFirewall) -> Option<TailnetFact> {
     Some(TailnetFact {
         iface: "tailscale0".into(),
-        addr: "100.78.127.19".parse().unwrap(),
+        addr: "100.101.102.103".parse().unwrap(),
         port: 41641,
         firewall,
     })
@@ -48,7 +48,7 @@ fn tailscale_open_says_how_phones_reach_this_pc_right_after_the_firewall() {
     let at = checks.iter().position(|c| c.id == "tailscale").expect("tailscale check");
     assert_eq!(checks[at - 1].id, "firewall");
     assert_eq!(checks[at].title, "Away from home, your phone reaches this PC through Tailscale");
-    assert_eq!(checks[at].detail, "At 100.78.127.19.");
+    assert_eq!(checks[at].detail, "At 100.101.102.103.");
     assert_eq!(checks[at].fix, None);
 }
 
@@ -62,7 +62,7 @@ fn tailscale_behind_ufw_offers_to_allow_it() {
     assert_eq!(ts.title, "The firewall may block your phone on Tailscale");
     assert_eq!(
         ts.detail,
-        "Away from home your phone reaches this PC at 100.78.127.19. Allow G7 Link on tailscale0 once here."
+        "Away from home your phone reaches this PC at 100.101.102.103. Allow G7 Link on tailscale0 once here."
     );
     assert_eq!(ts.fix, Some("firewall-tailscale"));
 }
@@ -77,7 +77,7 @@ fn tailscale_behind_firewalld_or_nftables_names_the_port() {
     assert_eq!(ts.title, "The firewall may block your phone on Tailscale");
     assert_eq!(
         ts.detail,
-        "Away from home your phone reaches this PC at 100.78.127.19. Allow UDP port 41641 on tailscale0 in your firewall."
+        "Away from home your phone reaches this PC at 100.101.102.103. Allow UDP port 41641 on tailscale0 in your firewall."
     );
     assert_eq!(ts.fix, Some("firewall-settings"));
 

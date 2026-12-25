@@ -240,7 +240,7 @@ fn tailscale_is_found_and_isnt_a_vpn() {
         entry("wlp2s0", Some("192.168.1.20")),
         entry("tailscale0", None),
         entry("tailscale0", Some("fd7a:115c:a1e0::1")),
-        entry("tailscale0", Some("100.78.127.19")),
+        entry("tailscale0", Some("100.101.102.103")),
         entry("tailscale0", Some("fe80::1")),
     ];
     let found = sort_interfaces(&entries, |_| false);
@@ -248,7 +248,7 @@ fn tailscale_is_found_and_isnt_a_vpn() {
     assert_eq!(found.ipv4, ["wlp2s0"]);
     assert_eq!(
         found.tailnet,
-        Some(Tailnet { iface: "tailscale0".into(), addr: "100.78.127.19".parse().unwrap() })
+        Some(Tailnet { iface: "tailscale0".into(), addr: "100.101.102.103".parse().unwrap() })
     );
 
     // Any tunnel with a tailnet address is Tailscale's (another name, IPv6 only).
@@ -275,7 +275,7 @@ fn other_vpns_are_still_vpns() {
     assert!(!found.vpn);
     assert_eq!(found.tailnet, None);
     // WireGuard is one.
-    let entries = [entry("wg0", Some("10.8.0.2")), entry("tailscale0", Some("100.78.127.19"))];
+    let entries = [entry("wg0", Some("10.8.0.2")), entry("tailscale0", Some("100.101.102.103"))];
     let found = sort_interfaces(&entries, |_| true);
     assert!(found.vpn);
     assert!(found.tailnet.is_some());

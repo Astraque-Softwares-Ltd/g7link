@@ -153,7 +153,7 @@ fn reach_and_typed_address_persist_across_reopen() {
     use crate::reach::{AddressHost, PeerAddress, PeerReach};
     let dir = tempfile::tempdir().unwrap();
     let id = DeviceId([8; 32]);
-    let reach = PeerReach { tailnet: vec!["100.78.127.19:7718".parse().unwrap()], away: true };
+    let reach = PeerReach { tailnet: vec!["100.101.102.103:7718".parse().unwrap()], away: true };
     let typed = PeerAddress { host: AddressHost::Name("guchu".into()), port: Some(7718) };
     {
         let store = Store::open(dir.path()).unwrap();
