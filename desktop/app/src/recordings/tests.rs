@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use super::{
-    convert::{convert_audio_in_process, ffmpeg_args},
-    *,
-};
+use super::{convert::ffmpeg_args, *};
 
 #[test]
 fn recordings_keep_the_phones_time() {
@@ -300,7 +297,7 @@ fn in_process_audio_conversion_works_without_ffmpeg() {
 
     for format in [RecordingFormat::Wav, RecordingFormat::Flac, RecordingFormat::Mp3] {
         let dest = dir.path().join(format!("out.{}", format.as_str()));
-        convert_audio_in_process(&src, &dest, format)
+        super::convert::convert_audio_in_process(&src, &dest, format)
             .unwrap_or_else(|| panic!("in-process conversion to {} should succeed", format.as_str()));
         let bytes = fs::read(&dest).unwrap();
         assert!(bytes.len() > 100);
