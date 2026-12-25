@@ -15,13 +15,16 @@ Sheet {
     // this PC away from home ("tailscale"), as opposed to what stands between
     // the phone and this PC at home.
     readonly property bool connectionWell: checks.length > 0
-        && checks.every(c => c.outcome === "ok" || c.id.startsWith("linux-") || c.id === "tailscale")
+        && checks.every(c => c.outcome === "ok" || c.id.startsWith("linux-") || c.id === "tailscale" || c.id === "cards")
+    // The phone gets here, but this PC's own network cards can cut it off.
+    readonly property bool cardsClash: checks.some(c => c.id === "cards")
 
     function fixLabel(fix) {
         switch (fix) {
         case "firewall": return qsTr("Allow")
         case "firewall-tailscale": return qsTr("Allow")
         case "firewall-settings": return qsTr("Firewall settings")
+        case "cards": return qsTr("Fix")
         case "network-settings": return qsTr("Open settings")
         case "reconnect": return qsTr("Reconnect")
         default: return ""
@@ -57,9 +60,11 @@ Sheet {
                   ? qsTr("Checking network and firewall…")
                   : sheet.allWell
                     ? qsTr("Everything looks right.")
-                    : sheet.connectionWell
-                      ? qsTr("Your phone reaches this PC. A few features need a step.")
-                      : qsTr("Your phone can't reach this PC.")
+                    : !sheet.connectionWell
+                      ? qsTr("Your phone can't reach this PC.")
+                      : sheet.cardsClash
+                        ? qsTr("Your phone reaches this PC, but the connection can drop.")
+                        : qsTr("Your phone reaches this PC. A few features need a step.")
         }
 
         Flickable {

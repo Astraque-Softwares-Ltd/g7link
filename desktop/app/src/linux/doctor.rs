@@ -5,6 +5,7 @@ use std::process::Command;
 
 mod firewall;
 mod networks;
+mod own_cards;
 #[cfg(test)]
 mod tests;
 mod tools;
@@ -13,6 +14,7 @@ pub use firewall::{
     Firewall, TailnetFirewall, firewall, firewall_state, fix_firewall, fix_firewall_tailnet, tailnet_firewall,
 };
 pub use networks::{adapters, networks};
+pub use own_cards::{CardClash, card_clash, fix_card_clash};
 pub use tools::{linux_checks, missing_tools};
 
 pub const DEFAULT_PORT: u16 = g7link_core::reach::DEFAULT_PORT;

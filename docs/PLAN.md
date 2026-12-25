@@ -319,7 +319,7 @@ Order of attempts (iroh races paths and keeps the best one; multipath lets two p
 - PC: resume on systemd-logind's sleep signal (D-Bus), a Netlink network-change listener, and BLE advertising through BlueZ so the phone's CDM sees the PC.
 - Heartbeats with adaptive interval, instant reconnect on network change, exponential backoff, and a visible "connection health" indicator.
 
-**Connection Doctor** checks and fixes: firewall rule for ufw or firewalld (`install.sh` adds it, Doctor repairs it), a public NetworkManager firewall zone (with a prompt to switch to Home or Trusted), AP isolation (detected when the relay path works but the LAN path doesn't), VPN split tunnelling, phone battery mode, restricted settings, and Power Level status.
+**Connection Doctor** checks and fixes: firewall rule for ufw or firewalld (`install.sh` adds it, Doctor repairs it), a public NetworkManager firewall zone (with a prompt to switch to Home or Trusted), AP isolation (detected when the relay path works but the LAN path doesn't), VPN split tunnelling, two of the PC's own cards that clash on one network (NetworkManager's log says so; the fix has each answer for its own addresses only), phone battery mode, restricted settings, and Power Level status.
 
 ### 4.5 Protocol
 - One QUIC connection per device pair.

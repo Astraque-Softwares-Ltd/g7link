@@ -2519,6 +2519,16 @@
         <source>just now</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="281"/>
+        <source>%1 and %2 are on the same network and answer for each other, so the connection to your phone can drop or slow down. Fix it once here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="339"/>
+        <source>This PC&apos;s network cards get in each other&apos;s way</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DoctorSheet</name>
@@ -2575,6 +2585,16 @@
     <message>
         <location filename="../../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/DoctorSheet.qml" line="27"/>
+        <source>Fix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/components/DoctorSheet.qml" line="66"/>
+        <source>Your phone reaches this PC, but the connection can drop.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

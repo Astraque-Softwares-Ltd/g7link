@@ -4,6 +4,15 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Added
+
+- **The Doctor spots a cable and Wi-Fi that get in each other's way.** With
+  both on one network, a PC can take its own other card for another device and
+  lose its connection. The Doctor names the two cards and fixes it, for good,
+  with one click.
+
 ## 0.1.40 (2026-12-24)
 
 **Update both together** for the sound and the offline reasons.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::net::IpAddr;
+use std::fs;
+use std::net::{IpAddr, Ipv4Addr};
 
 use super::firewall::{
     Firewall, build_firewalld_fix_script, build_ufw_fix_script, build_ufw_tailnet_script,
@@ -10,6 +11,7 @@ use super::firewall::{
 use super::networks::{
     Network, Tailnet, parse_nmcli_active_networks, parse_nmcli_device_zones, sort_interfaces, sys_net_has_vpn,
 };
+use super::own_cards::{Card, Conflict, build_own_address_script, cards_among, find_clash, parse_conflicts};
 use super::*;
 
 fn parse_ufw_status(output: &str) -> Option<Firewall> {
@@ -313,4 +315,112 @@ tun0:wg0:tun:activated
             Network { name: "Home WiFi".into(), trusted: true },
         ]
     );
+}
+
+const CABLE_MAC: &str = "02:00:00:00:00:01";
+const WIFI_MAC: &str = "02:00:00:00:00:02";
+
+fn card(name: &str, mac: &str, network: [u8; 4]) -> Card {
+    Card {
+        name: name.into(),
+        mac: mac.into(),
+        network: (Ipv4Addr::from(network), Ipv4Addr::new(255, 255, 255, 0)),
+        answers_for_others: true,
+    }
+}
+
+fn cable_and_wifi() -> [Card; 2] {
+    [card("wlo1", WIFI_MAC, [192, 168, 1, 0]), card("eno1", CABLE_MAC, [192, 168, 1, 0])]
+}
+
+#[test]
+fn reads_the_conflicts_in_network_managers_log() {
+    let log = "\
+<info>  [1798115072.8527] device (eno1): conflict detected for IP address 192.168.1.20 with host 02:00:00:00:00:0A
+<info>  [1798115073.1000] device (eno1): state change: ip-config -> activated
+<info>  [1798115074.2000] device (wlo1): conflict detected for IP address 192.168.1.21
+";
+    assert_eq!(parse_conflicts(log), [Conflict { card: "eno1".into(), mac: "02:00:00:00:00:0a".into() }]);
+    assert!(parse_conflicts("").is_empty());
+}
+
+#[test]
+fn own_cards_clash_only_with_a_conflict_between_them() {
+    let conflict = |card: &str, mac: &str| [Conflict { card: card.into(), mac: mac.into() }];
+    let cards = cable_and_wifi();
+    assert_eq!(
+        find_clash(&cards, &conflict("eno1", WIFI_MAC)),
+        Some(CardClash { cards: vec!["eno1".into(), "wlo1".into()], cut_off: vec!["eno1".into()] })
+    );
+    assert_eq!(find_clash(&cards, &[]), None, "two cards on one network are fine by themselves");
+    assert_eq!(find_clash(&cards, &conflict("eno1", "02:00:00:00:00:99")), None, "another device has it");
+    assert_eq!(find_clash(&cards, &conflict("eno1", CABLE_MAC)), None, "a card doesn't clash with itself");
+}
+
+#[test]
+fn a_clash_is_over_once_the_cards_answer_for_themselves_or_are_apart() {
+    let conflicts = [Conflict { card: "eno1".into(), mac: WIFI_MAC.into() }];
+    let mut fixed = cable_and_wifi();
+    fixed[0].answers_for_others = false;
+    assert_eq!(find_clash(&fixed, &conflicts), None);
+
+    let apart = [card("wlo1", WIFI_MAC, [10, 0, 0, 0]), card("eno1", CABLE_MAC, [192, 168, 1, 0])];
+    assert_eq!(find_clash(&apart, &conflicts), None);
+    // Wi-Fi is off.
+    assert_eq!(find_clash(&cable_and_wifi()[1..], &conflicts), None);
+}
+
+#[test]
+fn only_real_cards_count_and_the_higher_setting_applies() {
+    let root = tempfile::tempdir().unwrap();
+    let (sys, conf) = (root.path().join("net"), root.path().join("conf"));
+    let add = |name: &str, real: bool, arp_ignore: &str| {
+        fs::create_dir_all(sys.join(name)).unwrap();
+        if real {
+            fs::create_dir_all(sys.join(name).join("device")).unwrap();
+        }
+        fs::write(sys.join(name).join("address"), "02:00:00:00:00:0A\n").unwrap();
+        fs::create_dir_all(conf.join(name)).unwrap();
+        fs::write(conf.join(name).join("arp_ignore"), arp_ignore).unwrap();
+    };
+    let set_all = |value: &str| {
+        fs::create_dir_all(conf.join("all")).unwrap();
+        fs::write(conf.join("all").join("arp_ignore"), value).unwrap();
+    };
+    add("eno1", true, "0\n");
+    add("wlo1", true, "1\n");
+    add("docker0", false, "0\n");
+    let cards = |last: u8| {
+        let mask = Ipv4Addr::new(255, 255, 255, 0);
+        let addresses = ["eno1", "wlo1", "docker0", "gone0"]
+            .map(|name| (name.to_owned(), Ipv4Addr::new(192, 168, 1, last), mask));
+        cards_among(addresses, &sys, &conf)
+    };
+
+    set_all("0\n");
+    let found = cards(41);
+    assert_eq!(found.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["eno1", "wlo1"]);
+    assert_eq!(found[0].network.0, Ipv4Addr::new(192, 168, 1, 0));
+    assert_eq!(found[0].mac, "02:00:00:00:00:0a");
+    assert!(found[0].answers_for_others);
+    assert!(!found[1].answers_for_others);
+    set_all("2\n");
+    assert!(cards(41).iter().all(|c| !c.answers_for_others));
+}
+
+#[test]
+fn the_card_fix_takes_plain_interface_names_only() {
+    let script = build_own_address_script(&["eno1".into(), "enp3s0.100".into()]).unwrap();
+    for part in [
+        "net/ipv4/conf/eno1/arp_ignore = 1",
+        "net/ipv4/conf/enp3s0.100/arp_announce = 2",
+        "> /etc/sysctl.d/90-g7link-eno1.conf",
+        "echo 1 > /proc/sys/net/ipv4/conf/enp3s0.100/arp_ignore",
+    ] {
+        assert!(script.contains(part), "{part}: {script}");
+    }
+    assert_eq!(build_own_address_script(&[]), None);
+    for refused in ["", "..", "eno1; reboot", "a/b", "$(id)", "'eno1'", "eno1\n", "abcdefghijklmnop"] {
+        assert_eq!(build_own_address_script(&["eno1".into(), refused.into()]), None, "{refused:?}");
+    }
 }

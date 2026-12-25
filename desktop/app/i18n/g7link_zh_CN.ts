@@ -2534,6 +2534,16 @@
         <source>just now</source>
         <translation>刚刚</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="281"/>
+        <source>%1 and %2 are on the same network and answer for each other, so the connection to your phone can drop or slow down. Fix it once here.</source>
+        <translation>%1 和 %2 在同一网络上，并会替对方应答，因此与手机的连接可能会中断或变慢。在此修复一次即可。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="339"/>
+        <source>This PC&apos;s network cards get in each other&apos;s way</source>
+        <translation>这台电脑的网卡互相干扰</translation>
+    </message>
 </context>
 <context>
     <name>DoctorSheet</name>
@@ -2591,6 +2601,16 @@
         <location filename="../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>完成</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="27"/>
+        <source>Fix</source>
+        <translation>修复</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="66"/>
+        <source>Your phone reaches this PC, but the connection can drop.</source>
+        <translation>手机可以连接到这台电脑，但连接可能会中断。</translation>
     </message>
 </context>
 <context>

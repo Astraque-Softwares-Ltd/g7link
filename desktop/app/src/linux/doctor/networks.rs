@@ -118,9 +118,19 @@ fn is_tunnel(name: &str) -> bool {
         .is_ok_and(|kind| kind.trim() == ARPHRD_NONE)
 }
 
+/// An address of an interface that is up.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct UpAddress {
+    pub(super) iface: String,
+    /// `None` for kinds other than IPv4 and IPv6.
+    pub(super) addr: Option<IpAddr>,
+    /// Of an IPv4 address.
+    pub(super) netmask: Option<Ipv4Addr>,
+}
+
 /// The interfaces that are up (not loopback), one entry per address
-/// `getifaddrs` lists: its IPv4 or IPv6 address, or `None` for other kinds.
-fn up_interface_addrs() -> Vec<(String, Option<IpAddr>)> {
+/// `getifaddrs` lists.
+pub(super) fn up_addresses() -> Vec<UpAddress> {
     let mut entries = Vec::new();
     let mut ifap: *mut libc::ifaddrs = std::ptr::null_mut();
 
@@ -160,7 +170,12 @@ fn up_interface_addrs() -> Vec<(String, Option<IpAddr>)> {
                         _ => None,
                     }
                 };
-                entries.push((name.to_owned(), addr));
+                let netmask =
+                    (matches!(addr, Some(IpAddr::V4(_))) && !ifa.ifa_netmask.is_null()).then(|| {
+                        let mask = (*ifa.ifa_netmask.cast::<libc::sockaddr_in>()).sin_addr.s_addr;
+                        Ipv4Addr::from(u32::from_be(mask))
+                    });
+                entries.push(UpAddress { iface: name.to_owned(), addr, netmask });
             }
             libc::freeifaddrs(ifap);
         }
@@ -177,9 +192,9 @@ pub(super) struct Interfaces {
     pub(super) tailnet: Option<Tailnet>,
 }
 
-/// Sorts the `entries` of [`up_interface_addrs`]. Tailscale's interface is
-/// one up with a tailnet address, named `tailscale…` or a tunnel; it isn't
-/// counted as a VPN, and its IPv4 address is preferred.
+/// Sorts `entries`, the interfaces that are up with their addresses.
+/// Tailscale's interface is one up with a tailnet address, named `tailscale…`
+/// or a tunnel; it isn't counted as a VPN, and its IPv4 address is preferred.
 pub(super) fn sort_interfaces(
     entries: &[(String, Option<IpAddr>)],
     is_tunnel: impl Fn(&str) -> bool,
@@ -223,7 +238,8 @@ pub(super) fn sort_interfaces(
 }
 
 pub(super) fn interfaces() -> Interfaces {
-    sort_interfaces(&up_interface_addrs(), is_tunnel)
+    let entries: Vec<_> = up_addresses().into_iter().map(|up| (up.iface, up.addr)).collect();
+    sort_interfaces(&entries, is_tunnel)
 }
 
 /// Whether `/sys/class/net` lists a VPN interface that is up, given its

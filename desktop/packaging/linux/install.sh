@@ -35,6 +35,8 @@ WEBCAM_NAME="G7 Link Webcam"
 VCAM_MODULES_CONF="/etc/modules-load.d/g7link-vcam.conf"
 VCAM_MODPROBE_CONF="/etc/modprobe.d/g7link-vcam.conf"
 UINPUT_RULE="/etc/udev/rules.d/70-g7link-uinput.rules"
+# One per network card the Doctor's fix was used for.
+CARD_CONF_PREFIX="/etc/sysctl.d/90-g7link-"
 UINPUT_MODULES_CONF="/etc/modules-load.d/g7link-uinput.conf"
 PRIVATE_NETS="192.168.0.0/16 10.0.0.0/8 172.16.0.0/12"
 
@@ -606,7 +608,9 @@ uninstall() {
     if [ "$HAVE_ADMIN" -eq 1 ]; then
         admin rm -f "$VCAM_MODULES_CONF" "$VCAM_MODPROBE_CONF" "$UINPUT_RULE" "$UINPUT_MODULES_CONF"
         if has udevadm && [ -d /run/udev ]; then admin udevadm control --reload-rules || true; fi
-        good "Webcam and keyboard settings are removed"
+        # Each card is as the system starts it again after a restart.
+        admin rm -f "$CARD_CONF_PREFIX"*.conf
+        good "Webcam, keyboard and network card settings are removed"
     else
         note "Without administrator rights, settings in /etc stay."
     fi

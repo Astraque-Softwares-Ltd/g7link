@@ -2520,6 +2520,16 @@
         <source>just now</source>
         <translation>agora mesmo</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="281"/>
+        <source>%1 and %2 are on the same network and answer for each other, so the connection to your phone can drop or slow down. Fix it once here.</source>
+        <translation>%1 e %2 estão na mesma rede e respondem uma pela outra, então a conexão com o seu celular pode cair ou ficar lenta. Corrija uma vez aqui.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="339"/>
+        <source>This PC&apos;s network cards get in each other&apos;s way</source>
+        <translation>As placas de rede deste PC atrapalham uma à outra</translation>
+    </message>
 </context>
 <context>
     <name>DoctorSheet</name>
@@ -2577,6 +2587,16 @@
         <location filename="../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>Concluído</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="27"/>
+        <source>Fix</source>
+        <translation>Corrigir</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="66"/>
+        <source>Your phone reaches this PC, but the connection can drop.</source>
+        <translation>Seu celular alcança este PC, mas a conexão pode cair.</translation>
     </message>
 </context>
 <context>

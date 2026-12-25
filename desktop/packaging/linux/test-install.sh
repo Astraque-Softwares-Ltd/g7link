@@ -57,11 +57,14 @@ ROOT_ROUND_TRIP='
     g7link-desktop --version >/dev/null
     g7-agents --version >/dev/null
     test -f /etc/udev/rules.d/70-g7link-uinput.rules
+    mkdir -p /etc/sysctl.d
+    touch /etc/sysctl.d/90-g7link-eth0.conf
     sh /dist/install.sh --uninstall
     hash -r
     ! command -v g7link-desktop
     ! command -v g7-agents
-    ! test -e /etc/udev/rules.d/70-g7link-uinput.rules'
+    ! test -e /etc/udev/rules.d/70-g7link-uinput.rules
+    ! test -e /etc/sysctl.d/90-g7link-eth0.conf'
 
 check deb docker.io/library/ubuntu:24.04 "${ROOT_ROUND_TRIP}"
 check rpm registry.fedoraproject.org/fedora:40 "${ROOT_ROUND_TRIP}"

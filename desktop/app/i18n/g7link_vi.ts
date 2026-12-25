@@ -2519,6 +2519,16 @@
         <source>just now</source>
         <translation>vừa xong</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="281"/>
+        <source>%1 and %2 are on the same network and answer for each other, so the connection to your phone can drop or slow down. Fix it once here.</source>
+        <translation>%1 và %2 ở cùng một mạng và trả lời thay cho nhau, nên kết nối với điện thoại có thể bị ngắt hoặc chậm đi. Sửa một lần tại đây.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="339"/>
+        <source>This PC&apos;s network cards get in each other&apos;s way</source>
+        <translation>Các card mạng của máy tính này cản trở lẫn nhau</translation>
+    </message>
 </context>
 <context>
     <name>DoctorSheet</name>
@@ -2576,6 +2586,16 @@
         <location filename="../../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>Xong</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="27"/>
+        <source>Fix</source>
+        <translation>Sửa</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="66"/>
+        <source>Your phone reaches this PC, but the connection can drop.</source>
+        <translation>Điện thoại của bạn kết nối được với máy tính này, nhưng kết nối có thể bị ngắt.</translation>
     </message>
 </context>
 <context>

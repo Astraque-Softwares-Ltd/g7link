@@ -2534,6 +2534,16 @@
         <source>just now</source>
         <translation>az önce</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="281"/>
+        <source>%1 and %2 are on the same network and answer for each other, so the connection to your phone can drop or slow down. Fix it once here.</source>
+        <translation>%1 ve %2 aynı ağda ve birbirinin yerine yanıt veriyor, bu yüzden telefonunla bağlantı kopabilir veya yavaşlayabilir. Buradan bir kez düzelt.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="339"/>
+        <source>This PC&apos;s network cards get in each other&apos;s way</source>
+        <translation>Bu bilgisayarın ağ kartları birbirini engelliyor</translation>
+    </message>
 </context>
 <context>
     <name>DoctorSheet</name>
@@ -2591,6 +2601,16 @@
         <location filename="../qml/components/DoctorSheet.qml" line="162"/>
         <source>Done</source>
         <translation>Bitti</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="27"/>
+        <source>Fix</source>
+        <translation>Düzelt</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/DoctorSheet.qml" line="66"/>
+        <source>Your phone reaches this PC, but the connection can drop.</source>
+        <translation>Telefonun bu bilgisayara ulaşıyor, ancak bağlantı kopabilir.</translation>
     </message>
 </context>
 <context>
