@@ -31,6 +31,7 @@ use super::{
     quality::{Codec, Shape, open_encoder},
     sound::{SharedVoice, Track, lock},
     source::{Frame, Slot, Taken},
+    stage::Stage,
     timeline::Timeline,
 };
 
@@ -126,6 +127,8 @@ struct Pictures {
     latest: Option<Frame>,
     /// It isn't encoded yet.
     fresh: bool,
+    /// The camera in the video.
+    stage: Option<Stage>,
     recording: bool,
     /// The next picture isn't due before this, in the recording's time.
     due_us: u64,
@@ -137,13 +140,14 @@ struct Pictures {
 }
 
 impl Pictures {
-    fn new(encoder: Box<dyn Encode>, fps: u32, latest: Option<Vec<u8>>) -> Self {
+    fn new(encoder: Box<dyn Encode>, fps: u32, latest: Option<Vec<u8>>, stage: Option<Stage>) -> Self {
         Self {
             encoder,
             effort: Effort::new(fps),
             reading_us: 0,
             latest: latest.map(|nv12| Frame { nv12, at_us: 0, took_us: 0 }),
             fresh: false,
+            stage,
             recording: false,
             due_us: 0,
             last_us: None,
@@ -175,7 +179,9 @@ impl Pictures {
         timeline: &Mutex<Timeline>,
         out: &mut impl FnMut(Piece),
     ) -> Result<(), String> {
-        let came_us = self.latest.as_ref().map(|frame| frame.at_us);
+        let came_us = self.latest.as_ref().filter(|_| self.fresh).map(|frame| frame.at_us);
+        let came_us = came_us.max(self.stage.as_ref().and_then(|stage| stage.news(now_us)));
+        let fresh = came_us.is_some();
         let (now, came, began, hidden, over) = {
             let timeline = lock(timeline);
             let came = came_us.and_then(|at| timeline.time_of(at));
@@ -184,7 +190,7 @@ impl Pictures {
         };
         let Some(now) = now else {
             self.effort.rest();
-            let last = std::mem::take(&mut self.recording) && over && self.fresh;
+            let last = std::mem::take(&mut self.recording) && over;
             // The last picture before the end still belongs to it.
             return match came {
                 Some(came) if last => self.encode(came, out),
@@ -204,24 +210,28 @@ impl Pictures {
             return self.encode(began.unwrap_or(now), out);
         }
         // A little early is on time: pictures don't come in even steps.
-        if self.fresh && now + interval_us / 4 >= self.due_us {
+        if fresh && now + interval_us / 4 >= self.due_us {
             self.due_us = if now > self.due_us + interval_us { now } else { self.due_us } + interval_us;
             return self.encode(came.unwrap_or(now), out);
         }
-        if !self.fresh && self.last_us.is_none_or(|last| now >= last + STILL_US) {
+        if !fresh && self.last_us.is_none_or(|last| now >= last + STILL_US) {
             return self.encode(now, out);
         }
         Ok(())
     }
 
     fn encode(&mut self, time_us: u64, out: &mut impl FnMut(Piece)) -> Result<(), String> {
-        let Some(frame) = &self.latest else { return Ok(()) };
+        let Some(frame) = &mut self.latest else { return Ok(()) };
         self.fresh = false;
         self.encoded += 1;
         // At least a tick of the file's clock after the one before.
         let time_us = self.last_us.map_or(time_us, |last| time_us.max(last + 12));
         self.last_us = Some(time_us);
-        let packets = self.encoder.encode(&frame.nv12, time_us)?;
+        let encoder = &mut self.encoder;
+        let packets = match &mut self.stage {
+            Some(stage) => stage.play(&mut frame.nv12, |nv12| encoder.encode(nv12, time_us)),
+            None => encoder.encode(&frame.nv12, time_us),
+        }?;
         if !self.encoder.runs_behind() {
             self.times.clear();
         }
@@ -281,6 +291,7 @@ pub(crate) struct Parts {
     pub(crate) slot: Arc<Slot>,
     /// What's on the screen now.
     pub(crate) latest: Option<Vec<u8>>,
+    pub(crate) stage: Option<Stage>,
     /// Empty for a recording without sound.
     pub(crate) voices: Vec<SharedVoice>,
     pub(crate) on_fault: OnFault,
@@ -314,7 +325,7 @@ fn thread<T: Send + 'static>(
 
 impl Take {
     pub(crate) fn start(parts: Parts) -> Result<Take, Fault> {
-        let Parts { path, shape, encoder, slot, latest, voices, on_fault } = parts;
+        let Parts { path, shape, encoder, slot, latest, stage, voices, on_fault } = parts;
         // Without a sound encoder here it's a recording without sound.
         let aac = (!voices.is_empty())
             .then(|| LiveAac::new(RATE, SOUND_BITRATE))
@@ -347,8 +358,13 @@ impl Take {
             on_fault: Arc::clone(&on_fault),
         };
         take.writer = Some(thread("recorder-file", move || writer.run(&waiting)).map_err(Fault::Failed)?);
-        let started = take.start_encoding(shape.fps, encoder, slot, latest, voices, aac, pieces, on_fault);
-        match started {
+        let sound = aac.map(|aac| (voices, aac));
+        let pictures = move |encoder| {
+            let mut pictures = Pictures::new(encoder, shape.fps, latest, stage);
+            pictures.effort.go_on_at(slot.fps());
+            (pictures, slot)
+        };
+        match take.start_encoding(encoder, pictures, sound, pieces, on_fault) {
             Ok(()) => Ok(take),
             Err(error) => {
                 take.end(false);
@@ -357,15 +373,11 @@ impl Take {
         }
     }
 
-    #[allow(clippy::too_many_arguments, reason = "the parts of `start`, taken apart once")]
     fn start_encoding(
         &mut self,
-        fps: u32,
         encoder: MakeEncoder,
-        slot: Arc<Slot>,
-        latest: Option<Vec<u8>>,
-        voices: Vec<SharedVoice>,
-        aac: Option<LiveAac>,
+        pictures: impl FnOnce(Box<dyn Encode>) -> (Pictures, Arc<Slot>) + Send + 'static,
+        sound: Option<(Vec<SharedVoice>, LiveAac)>,
         pieces: SyncSender<Piece>,
         on_fault: OnFault,
     ) -> Result<(), String> {
@@ -376,19 +388,18 @@ impl Take {
             move || match encoder() {
                 Ok(encoder) => {
                     let _ = ready.send(Ok(()));
-                    let mut pictures = Pictures::new(encoder, fps, latest);
-                    pictures.effort.go_on_at(slot.fps());
+                    let (pictures, slot) = pictures(encoder);
                     encode_pictures(pictures, &slot, &timeline, &pieces, &on_fault)
                 }
                 Err(error) => {
                     let _ = ready.send(Err(error));
-                    latest
+                    None
                 }
             }
         };
         self.pictures = Some(thread("recorder-video", run)?);
         made.recv().map_err(|_| "the encoder's thread ended".to_owned())??;
-        if let Some(aac) = aac {
+        if let Some((voices, aac)) = sound {
             let track = Track::new(Arc::clone(&self.timeline), voices);
             self.sound =
                 Some(thread("recorder-audio", move || encode_sound(track, aac, &pieces, &on_fault))?);

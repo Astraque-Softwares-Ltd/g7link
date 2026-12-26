@@ -11,7 +11,10 @@ use std::{
     time::Duration,
 };
 
-use crate::pc_mirror::monotonic_us;
+use crate::{
+    pc_mirror::monotonic_us,
+    sys::picture::{Order, Still},
+};
 
 use super::{
     source::{Frame, Slot, Source, nv12_len},
@@ -61,6 +64,15 @@ impl Encode for FakeEncoder {
     fn runs_behind(&self) -> bool {
         self.behind
     }
+}
+
+/// A camera's picture of one colour: blue, green, red.
+pub(super) fn plain_picture((width, height): (u32, u32), [b, g, r]: [u8; 3], at_us: u64) -> Still {
+    let mut still = Still::default();
+    for pixel in still.renew(width, height, Order::Bgrx, at_us).as_chunks_mut::<4>().0 {
+        *pixel = [b, g, r, 255];
+    }
+    still
 }
 
 /// A screen that shows a new picture every `every`.

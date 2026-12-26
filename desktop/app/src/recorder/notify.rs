@@ -9,15 +9,17 @@ use g7link_core::PcCaptureError;
 use crate::{
     i18n::tr,
     sys::{
+        camera::Trouble,
         fmp4::Finished,
         toast::{self, Toast},
     },
 };
 
 use super::{
-    control::{View, Why},
+    control::{Refusal, View, Why},
     desk::Notes,
     session::Phase,
+    source::What,
 };
 
 /// The group of the notification shown while recording.
@@ -54,25 +56,32 @@ fn minutes(secs: u64) -> String {
 }
 
 /// What is wrong with a recording that runs, the most pressing first.
-pub(super) fn trouble_text(room_secs: Option<u64>, slowed: Option<u32>, unheard: bool) -> Option<String> {
-    if let Some(secs) = room_secs {
+pub(super) fn trouble_text(view: &View) -> Option<String> {
+    if let Some(secs) = view.room_secs {
         return Some(tr!("Recorder", "The disk has room for %1 more.", minutes(secs)));
     }
-    if unheard {
+    if view.unheard {
         return Some(tr!("Recorder", "Nothing comes from the microphone. Is it switched off somewhere?"));
     }
-    slowed.map(|fps| tr!("Recorder", "This PC can't keep up. It records %1 frames a second now.", fps))
+    if view.unseen {
+        return Some(tr!("Recorder", "Nothing comes from the camera. Is it still connected?"));
+    }
+    view.slowed.map(|fps| tr!("Recorder", "This PC can't keep up. It records %1 frames a second now.", fps))
 }
 
 /// Shows what the recording is doing.
 pub(super) fn recording(view: &View) {
     let stop = (STOP.to_owned(), tr!("Recorder", "Stop"));
-    let trouble = trouble_text(view.room_secs, view.slowed, view.unheard);
+    let trouble = trouble_text(view);
     match view.phase {
         Phase::Countdown(_) | Phase::Recording => {
             let pause = (PAUSE.to_owned(), tr!("Recorder", "Pause"));
             let body = trouble.unwrap_or_else(|| tr!("Recorder", "Click to pause and open the recorder."));
-            show(tr!("Recorder", "Recording the screen"), body, vec![pause, stop]);
+            let title = match view.filmed {
+                true => tr!("Recorder", "Recording the camera"),
+                false => tr!("Recorder", "Recording the screen"),
+            };
+            show(title, body, vec![pause, stop]);
         }
         Phase::Paused { locked } => {
             let resume = (RESUME.to_owned(), tr!("Recorder", "Resume"));
@@ -87,17 +96,34 @@ pub(super) fn recording(view: &View) {
 }
 
 /// Why a recording that ended by itself did, or `None` when the user ended it.
-pub(super) fn why_text(why: &Why) -> Option<String> {
+pub(super) fn why_text(why: &Why, what: What) -> Option<String> {
     match why {
         Why::Asked => None,
+        Why::ScreenGone if what == What::Camera => Some(tr!("Recorder", "It ended when the camera stopped.")),
         Why::ScreenGone => Some(tr!("Recorder", "It ended when the screen stopped being shared.")),
         Why::NoRoom => Some(tr!("Recorder", "It ended because the disk is almost full.")),
         Why::Failed(_) => Some(tr!("Recorder", "It ended early because something went wrong.")),
     }
 }
 
+/// Why nothing comes from the camera.
+pub(super) fn camera_text(trouble: &Trouble) -> String {
+    match trouble {
+        Trouble::Busy => tr!("Recorder", "Another app is using the camera."),
+        Trouble::Gone => tr!("Recorder", "The camera isn't connected."),
+        Trouble::Forbidden => tr!("Recorder", "This account isn't allowed to use the camera."),
+        Trouble::Failed(_) => {
+            tr!("Recorder", "The camera doesn't work. Plug it in again, or choose another one.")
+        }
+    }
+}
+
 /// Why there's no recording. `None` when the user chose so.
-pub(super) fn refusal_text(error: &PcCaptureError) -> Option<String> {
+pub(super) fn refusal_text(refusal: &Refusal) -> Option<String> {
+    let error = match refusal {
+        Refusal::Camera(trouble) => return Some(camera_text(trouble)),
+        Refusal::Screen(error) => error,
+    };
     match error {
         PcCaptureError::Declined => None,
         PcCaptureError::Locked => Some(tr!("Recorder", "Unlock this PC to record its screen.")),
@@ -145,13 +171,22 @@ pub(super) fn notes_text(notes: Notes) -> Option<String> {
     if notes.unheard {
         return Some(tr!("Recorder", "Nothing came from the microphone. Is it switched off somewhere?"));
     }
+    if notes.no_camera {
+        return Some(tr!("Recorder", "There's no camera in it: none was connected."));
+    }
+    if notes.unseen {
+        return Some(tr!("Recorder", "Nothing came from the camera at the end. It may have been unplugged."));
+    }
     let slowest = notes.slowest?;
     Some(tr!("Recorder", "This PC couldn't keep up, so parts of it have only %1 frames a second.", slowest))
 }
 
 /// `note` is what the user should know about it.
-pub(super) fn saved(file: &Finished, note: Option<String>) {
-    let body = note.unwrap_or_else(|| tr!("Recorder", "Screen recording saved in Videos"));
+pub(super) fn saved(file: &Finished, what: What, note: Option<String>) {
+    let body = note.unwrap_or_else(|| match what {
+        What::Camera => tr!("Recorder", "Camera recording saved in Videos"),
+        _ => tr!("Recorder", "Screen recording saved in Videos"),
+    });
     saved_toast(&file.path, body);
 }
 

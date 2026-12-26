@@ -11,6 +11,7 @@ QtObject {
     property bool locked: false
     property int seconds: 0
     property bool muted: false
+    property string camera: ""
     property string trouble: ""
     property real loud: 0
     property string setup: "{}"
@@ -38,6 +39,14 @@ QtObject {
     function chooseMicrophone(id) { note("chooseMicrophone", [id]) }
     function showLevel(on) { note("showLevel", [on]) }
     function loudness() { return loud }
+    function useCamera(on) { note("useCamera", [on]) }
+    function chooseCamera(id) { note("chooseCamera", [id]) }
+    function showPreview(on) { note("showPreview", [on]) }
+    function setMirrored(on) { note("setMirrored", [on]) }
+    function setBubbleForm(form) { note("setBubbleForm", [form]) }
+    function setBubbleSize(size) { note("setBubbleSize", [size]) }
+    function moveBubble(x, y) { note("moveBubble", [x, y]) }
+    function showCamera(shown) { note("showCamera", [shown]) }
     function setPcSound(on) { note("setPcSound", [on]) }
     function setPointer(on) { note("setPointer", [on]) }
     function setCountdown(seconds) { note("setCountdown", [seconds]) }

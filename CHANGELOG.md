@@ -11,13 +11,14 @@ change things that need a step from you, and its notes say so.
 - **Record this PC's screen.** "Record Screen" in the G7 menu, the command
   palette, the tray and the G7 Linux launcher records the screen, one window
   or an area you draw, with the PC's sound and a microphone, to one MP4 in
-  Videos. Choose the microphone, the picture size, 30 or 60 frames a second
-  and how large the file gets, with a countdown, and pause, resume, start
-  over or stop from the window, the notification or your own shortcuts. Left
-  alone, it picks what the PC keeps up with, and records fewer frames rather
-  than stutter when the PC is busy. It pauses when the PC locks, stops in
-  time when the disk fills up, and gets a recording back after a crash.
-  Nothing leaves the PC.
+  Videos. Your camera can be in it, in a bubble you drag to its place, for a
+  while as all of the picture, or alone. Choose the microphone, the picture
+  size, 30 or 60 frames a second and how large the file gets, with a
+  countdown, and pause, resume, start over or stop from the window, the
+  notification or your own shortcuts. Left alone, it picks what the PC keeps
+  up with, and records fewer frames rather than stutter when the PC is busy.
+  It pauses when the PC locks, stops in time when the disk fills up, and gets
+  a recording back after a crash. Nothing leaves the PC.
 
 ## 0.1.41 (2026-12-25)
 

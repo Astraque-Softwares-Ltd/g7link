@@ -6,7 +6,7 @@ use std::{
     io,
     path::PathBuf,
     sync::{
-        Arc,
+        Arc, Mutex,
         mpsc::{Receiver, RecvTimeoutError, Sender},
     },
     time::{Duration, Instant},
@@ -14,13 +14,15 @@ use std::{
 
 use g7link_core::PcCaptureError;
 
-use crate::sys::fmp4::Finished;
+use crate::sys::{camera::Trouble, fmp4::Finished};
 
 use super::{
+    camera::On,
     quality::Shape,
     session::{Act, Event, Phase, step},
-    sound::Ears,
+    sound::{Ears, lock},
     source::{Source, Taken},
+    stage::{Bubble, Scene, Shown, Stage},
     take::{Fault, MakeEncoder, OnFault, Parts, Take},
 };
 
@@ -32,7 +34,7 @@ const LEAST_SECS: u64 = 60;
 /// Said once when there's room for less than this.
 const LOW_SECS: u64 = 10 * 60;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Command {
     Pause,
     Resume,
@@ -40,6 +42,9 @@ pub(crate) enum Command {
     Cancel,
     Restart,
     Mute(bool),
+    /// Where the camera is in the video.
+    Show(Shown),
+    Move(Bubble),
     /// Of the recording with this number.
     Fault(u32, Fault),
 }
@@ -53,6 +58,29 @@ pub(crate) enum Why {
     Failed(String),
 }
 
+/// Why a recording never began.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    Screen(PcCaptureError),
+    Camera(Trouble),
+}
+
+impl From<PcCaptureError> for Refusal {
+    fn from(error: PcCaptureError) -> Self {
+        Refusal::Screen(error)
+    }
+}
+
+impl From<Trouble> for Refusal {
+    fn from(trouble: Trouble) -> Self {
+        Refusal::Camera(trouble)
+    }
+}
+
+fn failed(error: impl Into<String>) -> Outcome {
+    Outcome::Refused(PcCaptureError::Failed(error.into()).into())
+}
+
 #[derive(Debug)]
 pub(crate) enum Outcome {
     Saved {
@@ -62,7 +90,7 @@ pub(crate) enum Outcome {
     /// Thrown away, or given up before it began.
     Nothing,
     /// It never began.
-    Refused(PcCaptureError),
+    Refused(Refusal),
     NoRoom,
     /// The file couldn't be finished. What is there is recovered at the next
     /// start.
@@ -82,6 +110,20 @@ pub(crate) struct View {
     pub(crate) slowed: Option<u32>,
     /// Nothing comes from the microphone.
     pub(crate) unheard: bool,
+    /// The video's size, once it's known.
+    pub(crate) size: (u32, u32),
+    /// Where the camera is in the video, if there's one over the screen.
+    pub(crate) camera: Option<Shown>,
+    /// Nothing comes from it any more.
+    pub(crate) unseen: bool,
+    /// There's nothing but the camera in it.
+    pub(crate) filmed: bool,
+}
+
+/// The camera over what's recorded.
+pub(crate) struct Over {
+    pub(crate) on: Arc<On>,
+    pub(crate) scene: Arc<Mutex<Scene>>,
 }
 
 /// A screen being captured, and all that's needed to record it.
@@ -92,12 +134,15 @@ pub(crate) struct Opened {
     pub(crate) bitrate: u32,
     pub(crate) encoder: Box<dyn Fn() -> MakeEncoder + Send>,
     pub(crate) ears: Option<Ears>,
+    pub(crate) camera: Option<Over>,
+    /// It's the camera that's recorded, not the screen.
+    pub(crate) filmed: bool,
 }
 
 /// The computer a recording is made on, or a test's.
 pub(crate) trait Desk {
     /// Asks for the screen, which may wait for the user.
-    fn open(&mut self) -> Result<Opened, PcCaptureError>;
+    fn open(&mut self) -> Result<Opened, Refusal>;
     fn locked(&self) -> bool;
     /// Bytes free where recordings go.
     fn free(&self) -> Option<u64>;
@@ -175,10 +220,17 @@ impl Session<'_> {
             }
         };
         let slot = opened.source.slot();
+        self.view.size = (opened.shape.width, opened.shape.height);
+        self.view.camera = opened.camera.as_ref().map(|camera| lock(&camera.scene).shown);
+        self.view.filmed = opened.filmed;
+        if opened.filmed {
+            // The recorder's windows aren't in front of a camera.
+            self.pace.settle = Duration::ZERO;
+        }
         self.opened = Some(opened);
         // The dialog may have been open for long.
         if self.desk.locked() {
-            self.outcome = Outcome::Refused(PcCaptureError::Locked);
+            self.outcome = Outcome::Refused(PcCaptureError::Locked.into());
             return Event::Locked;
         }
         if self.desk.free().is_some_and(|free| free < LEAST_FREE) {
@@ -191,8 +243,7 @@ impl Session<'_> {
                 Event::Ready
             }
             Taken::Nothing | Taken::Ended => {
-                let error = "the screen sent no picture".to_owned();
-                self.outcome = Outcome::Refused(PcCaptureError::Failed(error));
+                self.outcome = failed("the screen sent no picture");
                 Event::Refused
             }
         }
@@ -241,9 +292,21 @@ impl Session<'_> {
                 }
                 self.desk.show(&self.view);
             }
+            Command::Show(shown) => {
+                self.set_scene(|scene| scene.shown = shown);
+                self.view.camera = self.view.camera.map(|_| shown);
+                self.desk.show(&self.view);
+            }
+            Command::Move(bubble) => self.set_scene(|scene| scene.bubble = bubble),
             // One thrown away has no say any more.
             Command::Fault(number, fault) if number == self.number => self.fault(fault),
             Command::Fault(..) => {}
+        }
+    }
+
+    fn set_scene(&self, change: impl FnOnce(&mut Scene)) {
+        if let Some(camera) = self.opened.as_ref().and_then(|opened| opened.camera.as_ref()) {
+            change(&mut lock(&camera.scene));
         }
     }
 
@@ -277,6 +340,7 @@ impl Session<'_> {
         if let Some(opened) = &self.opened {
             self.view.slowed = opened.source.slot().fps().filter(|fps| *fps < opened.shape.fps);
             self.view.unheard = opened.ears.as_ref().is_some_and(Ears::hears_nothing);
+            self.view.unseen = opened.camera.as_ref().is_some_and(|c| c.on.eye().trouble().is_some());
         }
         let planned = self.opened.as_ref().map_or(1, |opened| u64::from(opened.bitrate / 8)).max(1);
         // What it really takes is known after a while, and is often far less.
@@ -350,6 +414,12 @@ impl Session<'_> {
             encoder: (opened.encoder)(),
             slot: opened.source.slot(),
             latest: self.latest.take(),
+            stage: opened.camera.as_ref().map(|camera| {
+                let stage =
+                    Stage::new(Arc::clone(camera.on.eye()), Arc::clone(&camera.scene), self.view.size);
+                stage.eye().tell(&opened.source.slot());
+                stage
+            }),
             voices: opened.ears.as_ref().map(Ears::voices).unwrap_or_default(),
             on_fault,
         };
@@ -363,8 +433,8 @@ impl Session<'_> {
         self.opened = None;
         self.outcome = match fault {
             Fault::Full => Outcome::NoRoom,
-            Fault::ScreenGone => Outcome::Refused(PcCaptureError::Failed("the screen went away".into())),
-            Fault::Failed(error) => Outcome::Refused(PcCaptureError::Failed(error)),
+            Fault::ScreenGone => failed("the screen went away"),
+            Fault::Failed(error) => failed(error),
         };
         self.view.phase = Phase::Idle;
         self.desk.show(&self.view);
@@ -381,8 +451,8 @@ impl Session<'_> {
         match &self.why {
             Why::Asked => Outcome::Nothing,
             Why::NoRoom => Outcome::NoRoom,
-            Why::ScreenGone => Outcome::Refused(PcCaptureError::Failed("the screen went away".into())),
-            Why::Failed(error) => Outcome::Refused(PcCaptureError::Failed(error.clone())),
+            Why::ScreenGone => failed("the screen went away"),
+            Why::Failed(error) => failed(error.as_str()),
         }
     }
 

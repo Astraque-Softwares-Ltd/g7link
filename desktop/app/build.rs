@@ -18,6 +18,7 @@ const QML: &[&str] = &[
     "qml/MirrorWindow.qml",
     "qml/RecorderCountdown.qml",
     "qml/RecorderPicker.qml",
+    "qml/RecorderStage.qml",
     "qml/RecorderWindow.qml",
     "qml/ShelfWindow.qml",
     "qml/components/ActionRow.qml",

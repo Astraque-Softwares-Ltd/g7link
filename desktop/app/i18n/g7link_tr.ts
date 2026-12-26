@@ -8147,6 +8147,56 @@ Neler gerekir
         <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
         <translation>Bu masaüstü, uygulamaların ekranı kaydetmesine izin vermiyor. Wayland&apos;da PipeWire ve bir masaüstü portalı gerekir.</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Nothing comes from the camera. Is it still connected?</source>
+        <translation>Kameradan görüntü gelmiyor. Hâlâ bağlı mı?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>Recording the camera</source>
+        <translation>Kamera kaydediliyor</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>It ended when the camera stopped.</source>
+        <translation>Kamera durunca kayıt sona erdi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Another app is using the camera.</source>
+        <translation>Kamerayı başka bir uygulama kullanıyor.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="600"/>
+        <source>The camera isn&apos;t connected.</source>
+        <translation>Kamera bağlı değil.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="608"/>
+        <source>This account isn&apos;t allowed to use the camera.</source>
+        <translation>Bu hesabın kamerayı kullanma izni yok.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>The camera doesn&apos;t work. Plug it in again, or choose another one.</source>
+        <translation>Kamera çalışmıyor. Yeniden takın veya başka bir kamera seçin.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="605"/>
+        <source>There&apos;s no camera in it: none was connected.</source>
+        <translation>Kayıtta kamera yok: hiçbiri bağlı değildi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Nothing came from the camera at the end. It may have been unplugged.</source>
+        <translation>Sonunda kameradan görüntü gelmedi. Çıkarılmış olabilir.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Camera recording saved in Videos</source>
+        <translation>Kamera kaydı Videolar klasörüne kaydedildi</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8207,6 +8257,54 @@ Neler gerekir
         <location filename="../qml/RecorderPicker.qml" line="322"/>
         <source>Start recording</source>
         <translation>Kaydı başlat</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderStage</name>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="62"/>
+        <source>Place of the camera. The arrow keys move it.</source>
+        <translation>Kameranın yeri. Ok tuşları onu taşır.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="174"/>
+        <source>Circle</source>
+        <translation>Daire</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="175"/>
+        <source>Square</source>
+        <translation>Kare</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="176"/>
+        <source>Wide</source>
+        <translation>Geniş</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="177"/>
+        <source>Tall</source>
+        <translation>Uzun</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Small</source>
+        <translation>Küçük</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Medium</source>
+        <translation>Orta</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="188"/>
+        <source>Large</source>
+        <translation>Büyük</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="198"/>
+        <source>Mirror image</source>
+        <translation>Ayna görüntüsü</translation>
     </message>
 </context>
 <context>
@@ -8545,6 +8643,26 @@ Neler gerekir
         <location filename="../qml/RecorderWindow.qml" line="287"/>
         <source>%1, same as last time</source>
         <translation>%1, son seferki</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="122"/>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>In a corner</source>
+        <translation>Bir köşede</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>Only the camera</source>
+        <translation>Yalnızca kamera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="642"/>
+        <source>Hidden</source>
+        <translation>Gizli</translation>
     </message>
 </context>
 <context>

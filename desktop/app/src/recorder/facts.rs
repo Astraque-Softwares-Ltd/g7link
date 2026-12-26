@@ -8,8 +8,10 @@ use std::sync::{
     atomic::{AtomicU64, Ordering},
 };
 
+use crate::sys::camera::Device;
+
 use super::{
-    Options, Phase, State, changed, data_dir, desk,
+    Options, Phase, State, camera, changed, data_dir, desk,
     devices::Microphones,
     lock, options,
     quality::{self, Level, Shape, chosen, sizes},
@@ -25,10 +27,11 @@ pub(crate) struct Facts {
     /// Whether sound can be recorded at all.
     pub(crate) sound: bool,
     pub(crate) microphones: Microphones,
+    pub(crate) cameras: Vec<Device>,
     /// There's a question which screen, or there was and the answer is kept.
     pub(crate) asks: bool,
     pub(crate) remembered: bool,
-    /// The screen's own size first.
+    /// The screen's own size first, or that of a camera alone.
     pub(crate) sizes: Vec<(u32, u32)>,
     /// What "Automatic" stands for, once that was measured.
     pub(crate) automatic: Option<Shape>,
@@ -57,12 +60,21 @@ fn a_second(options: &Options, shape: Shape, level: Level) -> u64 {
     u64::from((shape.bitrate(level) + sound) / 8).max(1)
 }
 
-fn find((width, height): (u32, u32)) -> Facts {
+/// The size of the picture of the camera that's to be recorded alone.
+fn filmed(options: &Options) -> Option<(u32, u32)> {
+    let wish = options.wish().filter(|_| options.what == What::Camera)?;
+    let mode = camera::chosen(&camera::cameras(), &wish)?.mode(wish.height)?;
+    Some((mode.width, mode.height))
+}
+
+fn find(screen: (u32, u32)) -> Facts {
     let options = options();
+    let (width, height) = filmed(&options).unwrap_or(screen);
     let mut facts = Facts {
         can: source::can_record(),
         sound: sound::available(),
         microphones: Microphones::find(),
+        cameras: camera::cameras(),
         hevc: quality::has_hevc(),
         asks: source::asks_for_screen(),
         remembered: desk::screen_remembered(data_dir(), options.monitor),
@@ -93,7 +105,7 @@ fn measure(width: u32, height: u32) {
     static DONE: Mutex<Option<(i32, u32, u32)>> = Mutex::new(None);
     let state = super::state();
     let this = Some((state.asked, width, height));
-    if width < 2 || height < 2 || state.phase != Phase::Idle || *lock(&DONE) == this {
+    if width < 2 || height < 2 || state.view.phase != Phase::Idle || *lock(&DONE) == this {
         return;
     }
     *lock(&DONE) = this;

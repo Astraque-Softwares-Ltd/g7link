@@ -19,8 +19,10 @@ use crate::{
 };
 
 use super::{
+    camera::Wish,
     quality::{Format, Level, Shape},
     source::{Part, What},
+    stage::Bubble,
     take::reserve_path,
 };
 
@@ -81,6 +83,13 @@ pub(crate) struct Options {
     pub(crate) microphone_device: Option<String>,
     pub(crate) pc_sound: bool,
     pub(crate) pointer: bool,
+    /// The camera over what's recorded.
+    pub(crate) camera: bool,
+    /// The chosen one; `None` is the first there is.
+    pub(crate) camera_device: Option<String>,
+    /// It's shown as in a mirror.
+    pub(crate) mirrored: bool,
+    pub(crate) bubble: Bubble,
     pub(crate) countdown: u8,
     /// The shorter side to record at; `None` picks what this PC keeps up with.
     pub(crate) side: Option<u32>,
@@ -100,6 +109,10 @@ impl Default for Options {
             microphone_device: None,
             pc_sound: true,
             pointer: true,
+            camera: false,
+            camera_device: None,
+            mirrored: false,
+            bubble: Bubble::default(),
             countdown: 3,
             side: None,
             fps: None,
@@ -117,6 +130,14 @@ impl Options {
             options.countdown = Options::default().countdown;
         }
         options
+    }
+
+    /// The camera these need, if they need one. Alone in the picture it's to
+    /// be larger.
+    pub(crate) fn wish(&self) -> Option<Wish> {
+        let alone = self.what == What::Camera;
+        let id = self.camera_device.clone();
+        (alone || self.camera).then_some(Wish { id, height: if alone { 1080 } else { 720 } })
     }
 
     pub(crate) fn save(&self, folder: &Path) -> io::Result<()> {
@@ -258,6 +279,17 @@ mod tests {
         let options = Options::load(folder.path());
         assert!(!options.microphone && options.pc_sound);
         assert_eq!(options.countdown, 3, "not a countdown there is");
+    }
+
+    #[test]
+    fn a_camera_is_wished_for_only_when_its_seen() {
+        let mut options = Options::default();
+        assert_eq!(options.wish(), None);
+        options.camera = true;
+        let height = |options: &Options| options.wish().map(|wish| wish.height);
+        assert_eq!(height(&options), Some(720));
+        (options.camera, options.what) = (false, What::Camera);
+        assert_eq!(height(&options), Some(1080), "it's all there is in the picture");
     }
 
     #[test]

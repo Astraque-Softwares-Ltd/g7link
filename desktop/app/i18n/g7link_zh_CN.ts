@@ -8151,6 +8151,56 @@ What it needs
         <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
         <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire 和桌面门户。</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Nothing comes from the camera. Is it still connected?</source>
+        <translation>摄像头没有画面。它还连接着吗？</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>Recording the camera</source>
+        <translation>正在录制摄像头</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>It ended when the camera stopped.</source>
+        <translation>摄像头停止时录制结束。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Another app is using the camera.</source>
+        <translation>其他应用正在使用摄像头。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="600"/>
+        <source>The camera isn&apos;t connected.</source>
+        <translation>摄像头未连接。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="608"/>
+        <source>This account isn&apos;t allowed to use the camera.</source>
+        <translation>此账户无权使用摄像头。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>The camera doesn&apos;t work. Plug it in again, or choose another one.</source>
+        <translation>摄像头无法工作。请重新插入，或选择其他摄像头。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="605"/>
+        <source>There&apos;s no camera in it: none was connected.</source>
+        <translation>录制内容中没有摄像头画面：当时未连接摄像头。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Nothing came from the camera at the end. It may have been unplugged.</source>
+        <translation>最后没有收到摄像头画面。它可能已被拔出。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Camera recording saved in Videos</source>
+        <translation>摄像头录像已保存到“视频”文件夹</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8211,6 +8261,54 @@ What it needs
         <location filename="../qml/RecorderPicker.qml" line="322"/>
         <source>Start recording</source>
         <translation>开始录制</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderStage</name>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="62"/>
+        <source>Place of the camera. The arrow keys move it.</source>
+        <translation>摄像头画面的位置。用方向键移动。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="174"/>
+        <source>Circle</source>
+        <translation>圆形</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="175"/>
+        <source>Square</source>
+        <translation>方形</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="176"/>
+        <source>Wide</source>
+        <translation>横向</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="177"/>
+        <source>Tall</source>
+        <translation>纵向</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="188"/>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="198"/>
+        <source>Mirror image</source>
+        <translation>镜像画面</translation>
     </message>
 </context>
 <context>
@@ -8549,6 +8647,26 @@ What it needs
         <location filename="../qml/RecorderWindow.qml" line="287"/>
         <source>%1, same as last time</source>
         <translation>%1，与上次相同</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="122"/>
+        <source>Camera</source>
+        <translation>摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>In a corner</source>
+        <translation>在角落</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>Only the camera</source>
+        <translation>仅摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="642"/>
+        <source>Hidden</source>
+        <translation>隐藏</translation>
     </message>
 </context>
 <context>

@@ -4,7 +4,8 @@ use std::os::unix::fs::PermissionsExt;
 use crate::sys::fmp4::read::Reader;
 
 use super::super::{
-    fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH},
+    camera::Eye,
+    fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH, plain_picture},
     source::Source,
     timeline::BLOCK_US,
 };
@@ -26,7 +27,7 @@ struct Simulation {
 impl Simulation {
     fn new(fps: u32, behind: bool) -> Self {
         let encoder = Box::new(FakeEncoder { behind, ..FakeEncoder::default() });
-        let pictures = Pictures::new(encoder, fps, Some(vec![7; 6]));
+        let pictures = Pictures::new(encoder, fps, Some(vec![7; 6]), None);
         let timeline = Mutex::default();
         Self { pictures, timeline, shown: Vec::new(), now: START, costs: (0, 0), rates: Vec::new() }
     }
@@ -102,6 +103,28 @@ fn a_still_screen_is_there_from_the_first_moment_and_costs_little() {
     assert_eq!(simulation.shown[0], (0, true));
     assert_eq!(simulation.shown.len(), 6, "twice a second");
     assert!(simulation.forward());
+}
+
+#[test]
+fn a_face_moves_on_a_screen_that_stands_still() {
+    let eye = Eye::for_tests();
+    let mut simulation = Simulation::new(60, false);
+    simulation.pictures.latest = Some(Frame { nv12: vec![7; 64 * 64 * 3 / 2], at_us: 0, took_us: 0 });
+    simulation.pictures.stage = Some(Stage::new(Arc::clone(&eye), Arc::default(), (64, 64)));
+    lock(&simulation.timeline).start(simulation.now);
+    simulation.run(1_000_000, None);
+    assert_eq!(simulation.shown.len(), 2, "the camera sent nothing yet");
+    for _ in 0..30 {
+        eye.show_for_tests(plain_picture((64, 48), [200; 3], simulation.now - 1_000));
+        simulation.run(35_000, None);
+    }
+    assert_eq!(simulation.shown.len(), 32);
+    assert!(simulation.forward());
+    // While it's paused it isn't even drawn.
+    lock(&simulation.timeline).pause(simulation.now);
+    eye.show_for_tests(plain_picture((64, 48), [200; 3], simulation.now + 9_000));
+    simulation.run(100_000, None);
+    assert_eq!(simulation.shown.len(), 32);
 }
 
 #[test]
@@ -184,6 +207,7 @@ fn parts(folder: &Path, screen: &FakeScreen, encoder: FakeEncoder, on_fault: OnF
         encoder: Box::new(move || Ok(Box::new(encoder))),
         slot: screen.slot(),
         latest: Some(vec![0; 6]),
+        stage: None,
         voices: Vec::new(),
         on_fault,
     }

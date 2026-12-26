@@ -10,17 +10,19 @@ use serde_json::json;
 
 use crate::{
     recorder::{
-        self, Answer, COUNTDOWNS, Ended, Facts, Format, LEAST, Level, Offer, Options, Phase, Question, Spot,
-        What,
+        self, Answer, Bubble, COUNTDOWNS, Ended, Facts, Form, Format, LEAST, Level, Offer, Options, Phase,
+        Question, Shown, Size, Spot, What,
     },
     state::Changes,
-    sys::picture::Area,
+    sys::picture::{Area, Still},
 };
 
 use super::native::ffi;
 
 /// The view of the picture a question is about.
 const STILL: &str = "recorder-still";
+/// The view of the camera.
+const CAMERA: &str = "recorder-camera";
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -43,6 +45,9 @@ pub mod qobject {
         #[qproperty(bool, locked)]
         #[qproperty(i32, seconds)]
         #[qproperty(bool, muted)]
+        // What of the camera is in the video now: "bubble", "whole" for
+        // nothing else, or "nothing"; empty without one over the screen.
+        #[qproperty(QString, camera)]
         // What's wrong with the recording that runs, in words.
         #[qproperty(QString, trouble)]
         #[qproperty(QString, setup)]
@@ -104,6 +109,36 @@ pub mod qobject {
         #[qinvokable]
         fn loudness(self: &Recorder) -> f32;
         #[qinvokable]
+        #[cxx_name = "useCamera"]
+        fn use_camera(self: &Recorder, on: bool);
+        // The id of one of `setup.cameras`.
+        #[qinvokable]
+        #[cxx_name = "chooseCamera"]
+        fn choose_camera(self: &Recorder, id: &QString);
+        // Sends the camera to the "recorder-camera" view, if it's wanted.
+        #[qinvokable]
+        #[cxx_name = "showPreview"]
+        fn show_preview(self: &Recorder, on: bool);
+        #[qinvokable]
+        #[cxx_name = "setMirrored"]
+        fn set_mirrored(self: &Recorder, on: bool);
+        // "circle", "square", "wide" or "tall".
+        #[qinvokable]
+        #[cxx_name = "setBubbleForm"]
+        fn set_bubble_form(self: &Recorder, form: &QString);
+        // "small", "medium" or "large".
+        #[qinvokable]
+        #[cxx_name = "setBubbleSize"]
+        fn set_bubble_size(self: &Recorder, size: &QString);
+        // Where the bubble's middle is to be, from 0 to 1 across the video.
+        #[qinvokable]
+        #[cxx_name = "moveBubble"]
+        fn move_bubble(self: &Recorder, x: f32, y: f32);
+        // One of the values of `camera`.
+        #[qinvokable]
+        #[cxx_name = "showCamera"]
+        fn show_camera(self: &Recorder, shown: &QString);
+        #[qinvokable]
         #[cxx_name = "setPcSound"]
         fn set_pc_sound(self: &Recorder, on: bool);
         #[qinvokable]
@@ -147,6 +182,7 @@ pub struct RecorderRust {
     locked: bool,
     seconds: i32,
     muted: bool,
+    camera: QString,
     trouble: QString,
     setup: QString,
     ended: QString,
@@ -160,8 +196,38 @@ impl cxx_qt::Initialize for qobject::Recorder {
     }
 }
 
-/// The choices, and what there is to choose from.
-fn setup(options: &Options, facts: &Facts) -> String {
+/// How large the video is, or what it will look like.
+fn video_size(options: &Options, facts: &Facts, now: (u32, u32)) -> (u32, u32) {
+    if now != (0, 0) {
+        return now;
+    }
+    let part = options.part.filter(|_| options.what == What::Area).map(|part| part.area);
+    let size = part.map(|area| (area.width, area.height)).or(facts.sizes.first().copied());
+    size.unwrap_or((1920, 1080))
+}
+
+/// Where the bubble is in a video of this size, from 0 to 1 across it.
+fn stage(bubble: &Bubble, (width, height): (u32, u32)) -> serde_json::Value {
+    let place = bubble.place(width, height);
+    let of = |length: u32, all: u32| f64::from(length) / f64::from(all.max(1));
+    json!({
+        "width": width,
+        "height": height,
+        "bubble": {
+            "x": of(place.x, width),
+            "y": of(place.y, height),
+            "width": of(place.width, width),
+            "height": of(place.height, height),
+            "form": bubble.form.name(),
+            "size": bubble.size.name(),
+            "roundness": bubble.roundness(),
+        },
+    })
+}
+
+/// The choices, and what there is to choose from. `size` is the running
+/// recording's.
+fn setup(options: &Options, facts: &Facts, size: (u32, u32), trouble: Option<String>) -> String {
     // More than this PC was found to keep up with.
     let slow_size = |w: u32, h: u32| {
         facts
@@ -181,6 +247,17 @@ fn setup(options: &Options, facts: &Facts) -> String {
         .map(|m| json!({ "id": m.id, "name": m.name, "muted": m.muted, "chosen": Some(m.id.as_str()) == chosen }))
         .collect();
     let current = facts.microphones.current(chosen);
+    let film = options.camera_device.as_deref();
+    let film = facts.cameras.iter().position(|c| Some(c.id.as_str()) == film).unwrap_or(0);
+    let cameras: Vec<_> = facts
+        .cameras
+        .iter()
+        .enumerate()
+        .map(|(i, camera)| {
+            let (width, height) = camera.largest().unwrap_or_default();
+            json!({ "id": camera.id, "name": camera.name, "width": width, "height": height, "chosen": i == film })
+        })
+        .collect();
     let can: Vec<_> = facts.can.iter().map(|what| what.name()).collect();
     let part = options.part.filter(|part| !part.again).map(|part| part.area);
     json!({
@@ -192,6 +269,11 @@ fn setup(options: &Options, facts: &Facts) -> String {
         "microphoneName": current.map(|m| &m.name),
         "microphoneOff": current.is_some_and(|m| m.muted),
         "defaultMicrophone": facts.microphones.current(None).map(|m| &m.name),
+        "camera": options.camera,
+        "cameras": cameras,
+        "cameraTrouble": trouble,
+        "mirrored": options.mirrored,
+        "stage": stage(&options.bubble, video_size(options, facts, size)),
         "pcSound": options.pc_sound,
         "pointer": options.pointer,
         "countdown": options.countdown,
@@ -262,7 +344,8 @@ fn whole(n: u64) -> i32 {
 impl qobject::Recorder {
     fn refresh(mut self: Pin<&mut Self>) {
         let state = recorder::state();
-        let (phase, count, locked) = match state.phase {
+        let view = &state.view;
+        let (phase, count, locked) = match view.phase {
             Phase::Idle => ("idle", 0, false),
             Phase::Arming if matches!(state.question, Question::None) => ("arming", 0, false),
             Phase::Arming => ("choosing", 0, false),
@@ -272,7 +355,12 @@ impl qobject::Recorder {
             Phase::Saving => ("saving", 0, false),
         };
         let options = recorder::options();
-        self.as_mut().set_setup(QString::from(&setup(&options, &state.facts)));
+        self.as_mut().set_setup(QString::from(&setup(
+            &options,
+            &state.facts,
+            view.size,
+            recorder::camera_trouble(),
+        )));
         let question = question(&state.question, options.what.among(&state.facts.can));
         if question.is_empty() && !self.question.is_empty() {
             ffi::video_clear(STILL);
@@ -281,8 +369,9 @@ impl qobject::Recorder {
         self.as_mut().set_ended(QString::from(&ended(&state.ended)));
         self.as_mut().set_count(i32::from(count));
         self.as_mut().set_locked(locked);
-        self.as_mut().set_seconds(whole(state.recorded_secs));
-        self.as_mut().set_muted(state.muted);
+        self.as_mut().set_seconds(whole(view.recorded_secs));
+        self.as_mut().set_muted(view.muted);
+        self.as_mut().set_camera(QString::from(view.camera.map_or("", Shown::name)));
         self.as_mut().set_trouble(QString::from(&recorder::trouble().unwrap_or_default()));
         self.as_mut().set_phase(QString::from(phase));
         self.as_mut().set_asked(state.asked);
@@ -363,6 +452,50 @@ impl qobject::Recorder {
 
     pub fn loudness(&self) -> f32 {
         recorder::level()
+    }
+
+    pub fn use_camera(&self, on: bool) {
+        recorder::change_options(|o| o.camera = on);
+    }
+
+    pub fn choose_camera(&self, id: &QString) {
+        recorder::choose_camera(Some(String::from(id)).filter(|id| !id.is_empty()));
+    }
+
+    pub fn show_preview(&self, on: bool) {
+        let show = |still: Option<&Still>| match still {
+            Some(still) => ffi::video_frame(CAMERA, still.width, still.height, &still.bgrx()),
+            None => ffi::video_clear(CAMERA),
+        };
+        recorder::show_preview(on.then_some(show));
+    }
+
+    pub fn set_mirrored(&self, on: bool) {
+        recorder::change_options(|o| o.mirrored = on);
+    }
+
+    pub fn set_bubble_form(&self, form: &QString) {
+        if let Some(form) = Form::from_name(&String::from(form)) {
+            recorder::change_bubble(|bubble| Bubble { form, ..bubble });
+        }
+    }
+
+    pub fn set_bubble_size(&self, size: &QString) {
+        if let Some(size) = Size::from_name(&String::from(size)) {
+            recorder::change_bubble(|bubble| Bubble { size, ..bubble });
+        }
+    }
+
+    pub fn move_bubble(&self, x: f32, y: f32) {
+        let state = recorder::state();
+        let (width, height) = video_size(&recorder::options(), &state.facts, state.view.size);
+        recorder::change_bubble(|bubble| bubble.moved_to(x, y, width, height));
+    }
+
+    pub fn show_camera(&self, shown: &QString) {
+        if let Some(shown) = Shown::from_name(&String::from(shown)) {
+            recorder::show_camera(shown);
+        }
     }
 
     pub fn set_pc_sound(&self, on: bool) {

@@ -26,16 +26,17 @@ fn even(length: f64) -> usize {
     ((length / 2.0).round() as usize * 2).max(2)
 }
 
-/// Fits an area of `from` into `canvas`: as large as it is if that fits.
-/// Gives how much of the area is used as well: an odd pixel at its edge is
-/// left out, rather than making all of it blurred.
-fn fit(from: (usize, usize), canvas: (usize, usize)) -> ((usize, usize), Place) {
+/// Fits an area of `from` into `canvas`: as large as it is if that fits,
+/// unless it's to be enlarged. Gives how much of the area is used as well: an
+/// odd pixel at its edge is left out, rather than making all of it blurred.
+fn fit(from: (usize, usize), canvas: (usize, usize), enlarge: bool) -> ((usize, usize), Place) {
     let (width, height) = canvas;
-    if from.0 <= width + 1 && from.1 <= height + 1 && from.0 > 1 && from.1 > 1 {
+    if !enlarge && from.0 <= width + 1 && from.1 <= height + 1 && from.0 > 1 && from.1 > 1 {
         let used = ((from.0 & !1).min(width), (from.1 & !1).min(height));
         return (used, centred(used, canvas));
     }
-    let scale = (width as f64 / from.0 as f64).min(height as f64 / from.1 as f64).min(1.0);
+    let scale = (width as f64 / from.0 as f64).min(height as f64 / from.1 as f64);
+    let scale = if enlarge { scale } else { scale.min(1.0) };
     let size = (even(from.0 as f64 * scale).min(width), even(from.1 as f64 * scale).min(height));
     // A hair's breadth of black at an edge is only rounding.
     let size = if width - size.0 <= 4 && height - size.1 <= 4 { canvas } else { size };
@@ -57,7 +58,7 @@ struct Mix {
 }
 
 impl Mix {
-    /// Makes `to` pixels out of `from`, which are at least as many.
+    /// Makes `to` pixels out of `from`.
     fn prepare(&mut self, from: usize, to: usize) {
         if (self.from, self.to) == (from, to) {
             return;
@@ -65,6 +66,9 @@ impl Mix {
         (self.from, self.to) = (from, to);
         self.spans.clear();
         self.parts.clear();
+        if to > from {
+            return self.enlarge();
+        }
         for i in 0..to {
             // From here to there, in parts of `to`.
             let (begin, end) = (i * from, (i + 1) * from);
@@ -79,6 +83,22 @@ impl Mix {
                 given = sum;
             }
             self.spans.push((first, at..self.parts.len()));
+        }
+    }
+
+    /// Each pixel is between the two that are nearest.
+    fn enlarge(&mut self) {
+        let last = self.from - 1;
+        for i in 0..self.to {
+            // Where its middle is, in parts of 256, past the first one's.
+            let at = ((2 * i + 1) * self.from * 128 / self.to).saturating_sub(128).min(last * 256);
+            let (first, part) = (at / 256, (at % 256) as u16);
+            let parts = self.parts.len();
+            self.parts.push(256 - part);
+            if part > 0 {
+                self.parts.push(part);
+            }
+            self.spans.push((first, parts..self.parts.len()));
         }
     }
 
@@ -103,6 +123,8 @@ pub(crate) struct Canvas {
     down: Mix,
     benches: Vec<Bench>,
     most_threads: usize,
+    /// What's smaller is made larger, instead of leaving black around it.
+    enlarge: bool,
 }
 
 /// One area of a picture, as the threads see it.
@@ -126,7 +148,13 @@ impl Canvas {
             down: Mix::default(),
             benches: Vec::new(),
             most_threads: (cores / 2).clamp(1, MOST_THREADS),
+            enlarge: false,
         }
+    }
+
+    /// One that's filled as far as the picture's shape allows.
+    pub(crate) fn filled(width: u32, height: u32) -> Self {
+        Self { enlarge: true, ..Self::new(width, height) }
     }
 
     /// Draws `area` of a picture into `nv12`. False if it isn't all there.
@@ -135,7 +163,7 @@ impl Canvas {
             return false;
         }
         let from = (area.width as usize, area.height as usize);
-        let (used, place) = fit(from, (self.width, self.height));
+        let (used, place) = fit(from, (self.width, self.height), self.enlarge);
         self.across.prepare(used.0, place.width);
         self.down.prepare(used.1, place.height);
         nv12.resize(self.width * self.height * 3 / 2, 0);
@@ -359,25 +387,42 @@ mod tests {
     fn it_fits_without_being_stretched() {
         let place = |x, y, width, height| Place { x, y, width, height };
         // The window's size when the recording began.
-        assert_eq!(fit((800, 600), (800, 600)), ((800, 600), place(0, 0, 800, 600)));
+        assert_eq!(fit((800, 600), (800, 600), false), ((800, 600), place(0, 0, 800, 600)));
         // It got smaller: as large as it is, in the middle.
-        assert_eq!(fit((400, 600), (800, 600)), ((400, 600), place(200, 0, 400, 600)));
-        assert_eq!(fit((401, 299), (800, 600)), ((400, 298), place(200, 150, 400, 298)));
+        assert_eq!(fit((400, 600), (800, 600), false), ((400, 600), place(200, 0, 400, 600)));
+        assert_eq!(fit((401, 299), (800, 600), false), ((400, 298), place(200, 150, 400, 298)));
         // It got larger.
-        assert_eq!(fit((1600, 600), (800, 600)), ((1600, 600), place(0, 150, 800, 300)));
-        assert_eq!(fit((800, 1200), (800, 600)), ((800, 1200), place(200, 0, 400, 600)));
+        assert_eq!(fit((1600, 600), (800, 600), false), ((1600, 600), place(0, 150, 800, 300)));
+        assert_eq!(fit((800, 1200), (800, 600), false), ((800, 1200), place(200, 0, 400, 600)));
         // A screen of an odd size isn't blurred for one pixel.
-        assert_eq!(fit((1367, 769), (1366, 768)), ((1366, 768), place(0, 0, 1366, 768)));
+        assert_eq!(fit((1367, 769), (1366, 768), false), ((1366, 768), place(0, 0, 1366, 768)));
         // Rounding leaves no thin lines at the edges.
-        assert_eq!(fit((1366, 768), (1280, 720)), ((1366, 768), place(0, 0, 1280, 720)));
-        assert_eq!(fit((3440, 1440), (1720, 720)), ((3440, 1440), place(0, 0, 1720, 720)));
-        assert_eq!(fit((5000, 1), (100, 100)), ((5000, 1), place(0, 48, 100, 2)));
+        assert_eq!(fit((1366, 768), (1280, 720), false), ((1366, 768), place(0, 0, 1280, 720)));
+        assert_eq!(fit((3440, 1440), (1720, 720), false), ((3440, 1440), place(0, 0, 1720, 720)));
+        assert_eq!(fit((5000, 1), (100, 100), false), ((5000, 1), place(0, 48, 100, 2)));
         for from in 1..400 {
-            let (used, place) = fit((from * 13, from * 7), (640, 360));
+            let (used, place) = fit((from * 13, from * 7), (640, 360), false);
             assert!(used.0 <= from * 13 && used.1 <= from * 7);
             assert!(place.x + place.width <= 640 && place.y + place.height <= 360, "{from} {place:?}");
             assert!([place.x, place.y, place.width, place.height].iter().all(|n| n % 2 == 0), "{place:?}");
         }
+        // The camera fills what it's given.
+        assert_eq!(fit((400, 300), (800, 600), true), ((400, 300), place(0, 0, 800, 600)));
+        assert_eq!(fit((640, 480), (1920, 1080), true), ((640, 480), place(240, 0, 1440, 1080)));
+    }
+
+    #[test]
+    fn a_small_picture_becomes_a_large_one() {
+        // Black on the left, white on the right.
+        let bytes: Vec<u8> = (0..8 * 8).flat_map(|i| [if i % 8 < 4 { 0 } else { 255 }; 4]).collect();
+        let mut nv12 = Vec::new();
+        assert!(Canvas::filled(32, 32).draw(&picture(&bytes, 8, 8), Area::whole(8, 8), &mut nv12));
+        for row in nv12[..32 * 32].as_chunks::<32>().0 {
+            assert!(row[..14].iter().all(|y| *y == 16) && row[18..].iter().all(|y| *y == 235));
+            assert!(row.is_sorted(), "a smooth edge: {row:?}");
+            assert_eq!(row, &nv12[..32], "the same on every row");
+        }
+        assert!(nv12[32 * 32..].iter().all(|c| (127..=128).contains(c)));
     }
 
     #[test]
@@ -394,7 +439,18 @@ mod tests {
 
     #[test]
     fn the_parts_always_add_up() {
-        for (from, to) in [(1920, 1280), (1366, 1364), (5120, 1), (3, 2), (7, 7), (3840, 1920)] {
+        for (from, to) in [
+            (1920, 1280),
+            (1366, 1364),
+            (5120, 1),
+            (3, 2),
+            (7, 7),
+            (3840, 1920),
+            (1, 9),
+            (2, 5),
+            (720, 1080),
+            (7, 8),
+        ] {
             let mut mix = Mix::default();
             mix.prepare(from, to);
             for i in 0..to {

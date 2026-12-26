@@ -18,6 +18,7 @@ use std::{
 
 use crate::{core_host, state::Changes};
 
+mod camera;
 mod canvas;
 mod choose;
 mod control;
@@ -32,21 +33,26 @@ mod mix;
 mod notify;
 mod options;
 mod pace;
+mod preview;
 mod quality;
 mod session;
 mod sound;
 mod source;
+mod stage;
 mod take;
 mod timeline;
 
 pub(crate) use choose::{Answer, LEAST, Offer, Question, Spot};
-use control::{Command, Outcome, Pace, View};
+pub(crate) use control::View;
+use control::{Command, Outcome, Pace};
 pub(crate) use facts::{Facts, look_at};
 pub use notify::{TOAST_GROUP, on_toast};
 pub(crate) use options::{COUNTDOWNS, Options};
+use preview::Show;
 pub(crate) use quality::{Format, Level};
 pub(crate) use session::Phase;
 pub(crate) use source::What;
+pub(crate) use stage::{Bubble, Form, Shown, Size};
 
 /// How long quitting waits for a recording to be saved.
 const QUIT_SAVE_WAIT: Duration = Duration::from_secs(10);
@@ -69,12 +75,8 @@ pub(crate) enum Ended {
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct State {
-    pub(crate) phase: Phase,
-    pub(crate) recorded_secs: u64,
-    pub(crate) muted: bool,
-    pub(crate) room_secs: Option<u64>,
-    pub(crate) slowed: Option<u32>,
-    pub(crate) unheard: bool,
+    /// What the recording does now.
+    pub(crate) view: View,
     pub(crate) ended: Ended,
     /// Counts the times the recorder's window was asked for.
     pub(crate) asked: i32,
@@ -103,7 +105,17 @@ fn data_dir() -> &'static Path {
 }
 
 fn changed() {
-    core_host::host().hub.changed(Changes::RECORDER);
+    if let Some(host) = core_host::try_host() {
+        host.hub.changed(Changes::RECORDER);
+    }
+}
+
+/// A camera went away, or came back.
+fn camera_changed() {
+    changed();
+    if core_host::try_host().is_some() {
+        facts::look();
+    }
 }
 
 pub(crate) fn state() -> State {
@@ -129,6 +141,7 @@ pub(crate) fn change_options(change: impl FnOnce(&mut Options)) {
         *options != before
     };
     if differs {
+        preview::update(&self::options());
         changed();
         facts::look();
     }
@@ -165,6 +178,36 @@ pub(crate) fn level() -> f32 {
     listen::level()
 }
 
+/// The camera to record; `None` is the first there is.
+pub(crate) fn choose_camera(device: Option<String>) {
+    change_options(|options| {
+        options.camera = true;
+        options.camera_device = device;
+    });
+}
+
+/// Shows the camera in the window, if it's to be recorded.
+pub(crate) fn show_preview(show: Option<Show>) {
+    preview::set(show, &options());
+}
+
+/// Changes how the bubble looks, or where it is, also in a recording that
+/// runs.
+pub(crate) fn change_bubble(change: impl FnOnce(Bubble) -> Bubble) {
+    change_options(|options| options.bubble = change(options.bubble));
+    send(Command::Move(options().bubble));
+}
+
+/// What of the camera is in the video from now on.
+pub(crate) fn show_camera(shown: Shown) {
+    send(Command::Show(shown));
+}
+
+/// Why the camera shows nothing, in words.
+pub(crate) fn camera_trouble() -> Option<String> {
+    camera::trouble().map(|trouble| notify::camera_text(&trouble))
+}
+
 /// The next recording asks which screen.
 pub(crate) fn forget_screen() {
     desk::forget_screen(data_dir());
@@ -173,35 +216,31 @@ pub(crate) fn forget_screen() {
 
 /// Shows what the recording does now.
 fn publish(view: View) {
-    let mut said = {
-        let View { phase, room_secs, slowed, unheard, .. } = view;
-        let before = state();
-        let before = (before.phase, before.room_secs, before.slowed, before.unheard);
-        [before, (phase, room_secs, slowed, unheard)]
-    };
-    let View { phase, recorded_secs, muted, room_secs, slowed, unheard } = view.clone();
-    change_state(|state| {
-        let ended = Ended::Nothing;
-        let before = std::mem::take(state);
-        let question = if phase == Phase::Arming { before.question } else { Question::None };
-        *state = State { phase, recorded_secs, muted, room_secs, slowed, unheard, ended, question, ..before };
-    });
     // The notification changes with what it says, not with every second.
-    for (phase, room, ..) in &mut said {
-        if let Phase::Countdown(_) = phase {
-            *phase = Phase::Recording;
+    let said = |view: &View| View {
+        phase: if let Phase::Countdown(_) = view.phase { Phase::Recording } else { view.phase },
+        room_secs: view.room_secs.map(|_| 0),
+        slowed: view.slowed,
+        unheard: view.unheard,
+        unseen: view.unseen,
+        ..View::default()
+    };
+    let differs = said(&view) != said(&state().view);
+    change_state(|state| {
+        state.ended = Ended::Nothing;
+        if view.phase != Phase::Arming {
+            state.question = Question::None;
         }
-        *room = room.map(|_| 0);
-    }
-    if said[0] != said[1] {
+        state.view = view.clone();
+    });
+    if differs {
         notify::recording(&view);
     }
 }
 
 /// What the user should know about the recording that runs now.
 pub(crate) fn trouble() -> Option<String> {
-    let State { room_secs, slowed, unheard, .. } = state();
-    notify::trouble_text(room_secs, slowed, unheard)
+    notify::trouble_text(&state().view)
 }
 
 /// Finishes what a crash left behind. Once, when the app starts.
@@ -226,17 +265,22 @@ pub(crate) fn start() {
     }
     listen::stop();
     choose::begin();
+    // The window lets go of it now.
+    let (options, camera) = {
+        let options = options();
+        let camera = options.wish().map(|wish| camera::look(&wish, options.mirrored));
+        (options, camera)
+    };
     let (commands, received) = channel();
     let sender = commands.clone();
     let record = move || {
         let files = lock(&FILES);
-        let options = options();
         let pace = Pace::with(options.countdown);
-        let mut here = desk::Here::new(options, data_dir().to_path_buf(), desk::videos());
+        let mut here = desk::Here::new(options, data_dir().to_path_buf(), desk::videos(), camera);
         let outcome = control::run(&mut here, pace, sender, &received);
         drop(files);
         here.learn(&outcome);
-        finish(outcome, here.notes);
+        finish(outcome, here.what(), here.notes);
     };
     match std::thread::Builder::new().name("recorder".into()).spawn(record) {
         Ok(thread) => *running = Some(Running { commands, thread: Some(thread) }),
@@ -244,7 +288,7 @@ pub(crate) fn start() {
     }
 }
 
-fn finish(outcome: Outcome, notes: desk::Notes) {
+fn finish(outcome: Outcome, what: What, notes: desk::Notes) {
     let ended = match outcome {
         Outcome::Saved { file, why } => {
             tracing::info!(
@@ -253,8 +297,8 @@ fn finish(outcome: Outcome, notes: desk::Notes) {
                 ?why,
                 "saved a screen recording"
             );
-            let why = notify::why_text(&why).or_else(|| notify::notes_text(notes));
-            notify::saved(&file, why.clone());
+            let why = notify::why_text(&why, what).or_else(|| notify::notes_text(notes));
+            notify::saved(&file, what, why.clone());
             Ended::Saved { path: file.path, duration: file.duration, bytes: file.bytes, why }
         }
         Outcome::Nothing => Ended::Nothing,
@@ -332,7 +376,7 @@ pub(crate) fn open() {
 
 /// The shortcut: stops a recording, or else brings the window up.
 pub(crate) fn toggle() {
-    match state().phase {
+    match state().view.phase {
         Phase::Idle | Phase::Arming | Phase::Saving => open(),
         Phase::Countdown(_) | Phase::Recording | Phase::Paused { .. } => stop(),
     }
@@ -340,7 +384,7 @@ pub(crate) fn toggle() {
 
 /// The other shortcut: pauses, or goes on.
 pub(crate) fn toggle_pause() {
-    if matches!(state().phase, Phase::Paused { .. }) { resume() } else { pause() }
+    if matches!(state().view.phase, Phase::Paused { .. }) { resume() } else { pause() }
 }
 
 /// The window was closed: how the last recording ended has been seen.
@@ -357,7 +401,7 @@ pub fn shutdown() {
         let Some(running) = running.as_mut() else { return };
         let _ = running.commands.send(Command::Stop);
         // Nothing is recorded yet, and the desktop's dialog may stay open.
-        if state().phase == Phase::Arming {
+        if state().view.phase == Phase::Arming {
             return;
         }
         running.thread.take()
@@ -381,6 +425,7 @@ mod tests {
     fn nothing_here_talks_to_a_network() {
         let sources = [
             include_str!("recorder.rs"),
+            include_str!("recorder/camera.rs"),
             include_str!("recorder/canvas.rs"),
             include_str!("recorder/choose.rs"),
             include_str!("recorder/control.rs"),
@@ -392,15 +437,21 @@ mod tests {
             include_str!("recorder/notify.rs"),
             include_str!("recorder/options.rs"),
             include_str!("recorder/pace.rs"),
+            include_str!("recorder/preview.rs"),
             include_str!("recorder/quality.rs"),
             include_str!("recorder/session.rs"),
             include_str!("recorder/sound.rs"),
             include_str!("recorder/source.rs"),
+            include_str!("recorder/source/filmed.rs"),
             include_str!("recorder/source/live.rs"),
             include_str!("recorder/source/piped.rs"),
             include_str!("recorder/source/x11.rs"),
+            include_str!("recorder/stage.rs"),
             include_str!("recorder/take.rs"),
             include_str!("recorder/timeline.rs"),
+            include_str!("linux/camera.rs"),
+            include_str!("linux/camera/kernel.rs"),
+            include_str!("linux/camera/pixels.rs"),
             include_str!("linux/fmp4.rs"),
             include_str!("linux/picture.rs"),
             include_str!("linux/pipewire.rs"),

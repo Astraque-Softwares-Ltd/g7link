@@ -73,6 +73,7 @@ pub(super) fn choose(ask: &Ask<'_>) -> Result<(Target, Option<Chosen>), PcCaptur
             let part = choose_part(ask, still()?)?;
             Ok((Target::Part(part.area), Some(Chosen::Part(part))))
         }
+        What::Camera => Err(PcCaptureError::Unsupported),
     }
 }
 

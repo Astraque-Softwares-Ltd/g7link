@@ -11,7 +11,8 @@ use std::{
 };
 
 use super::super::{
-    fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH},
+    camera::On,
+    fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH, plain_picture},
     sound::lock,
 };
 use super::*;
@@ -36,6 +37,7 @@ struct FakeDesk {
     knobs: Knobs,
     folder: PathBuf,
     refuses: Option<PcCaptureError>,
+    camera: Option<Over>,
     no_encoder: bool,
     /// The encoder fails at this picture.
     breaks_at: Option<usize>,
@@ -46,9 +48,9 @@ struct FakeDesk {
 }
 
 impl Desk for FakeDesk {
-    fn open(&mut self) -> Result<Opened, PcCaptureError> {
+    fn open(&mut self) -> Result<Opened, Refusal> {
         if let Some(error) = self.refuses.take() {
-            return Err(error);
+            return Err(error.into());
         }
         let screen = FakeScreen::slow(self.reading.max(Duration::from_millis(8)), self.reading);
         *lock(&self.knobs.screen) = Some((screen.plug(), Arc::clone(&screen.allowed)));
@@ -64,6 +66,8 @@ impl Desk for FakeDesk {
                 })
             }),
             ears: None,
+            camera: self.camera.take(),
+            filmed: false,
         })
     }
 
@@ -111,6 +115,7 @@ fn start(countdown: u8, change: impl FnOnce(&mut FakeDesk)) -> Running {
         knobs: knobs.clone(),
         folder: folder.path().to_path_buf(),
         refuses: None,
+        camera: None,
         no_encoder: false,
         breaks_at: None,
         takes: Duration::ZERO,
@@ -134,6 +139,14 @@ impl Running {
         let began = Instant::now();
         while lock(&self.knobs.views).last().map(|v| v.phase) != Some(phase) {
             assert!(began.elapsed() < Duration::from_secs(5), "never {phase:?}");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    fn wait_until(&self, seen: impl Fn(&View) -> bool) {
+        let began = Instant::now();
+        while !lock(&self.knobs.views).last().is_some_and(&seen) {
+            assert!(began.elapsed() < Duration::from_secs(5), "{:?}", lock(&self.knobs.views).last());
             std::thread::sleep(Duration::from_millis(2));
         }
     }
@@ -191,6 +204,32 @@ fn a_lock_pauses_and_the_user_goes_on_when_back() {
     let Outcome::Saved { file, .. } = outcome else { panic!("{outcome:?}") };
     assert_eq!(files, 1);
     assert!(file.duration < Duration::from_millis(400), "without the pause: {:?}", file.duration);
+}
+
+#[test]
+fn the_camera_may_go_and_come_back_while_it_records() {
+    let (on, scene) = (On::for_tests(), Arc::new(Mutex::new(Scene::default())));
+    let eye = Arc::clone(on.eye());
+    let running = start(0, |desk| desk.camera = Some(Over { on, scene: Arc::clone(&scene) }));
+    running.wait_for(Phase::Recording);
+    running.wait_until(|view| view.camera == Some(Shown::Bubble) && !view.unseen);
+    let picture = || plain_picture((64, 48), [9; 3], crate::pc_mirror::monotonic_us());
+    eye.show_for_tests(picture());
+    running.send(Command::Show(Shown::Whole));
+    running.wait_until(|view| view.camera == Some(Shown::Whole));
+    let bubble = Bubble { x: 1.0, ..Bubble::default() };
+    running.send(Command::Move(bubble));
+    eye.end_for_tests();
+    running.wait_until(|view| view.unseen);
+    assert_eq!(*lock(&scene), Scene { shown: Shown::Whole, bubble });
+    eye.show_for_tests(picture());
+    running.wait_until(|view| !view.unseen);
+    assert!(!On::is_off(&eye));
+    running.send(Command::Stop);
+    let (outcome, files) = running.end();
+    assert!(matches!(outcome, Outcome::Saved { why: Why::Asked, .. }), "{outcome:?}");
+    assert_eq!(files, 1);
+    assert!(On::is_off(&eye), "nobody needs it any more");
 }
 
 #[test]
@@ -262,22 +301,22 @@ fn cancelled_or_begun_again_leaves_only_what_was_kept() {
 fn what_cant_begin_says_why_and_leaves_nothing() {
     let running = start(3, |desk| desk.refuses = Some(PcCaptureError::Declined));
     let (outcome, files) = running.end();
-    assert!(matches!(outcome, Outcome::Refused(PcCaptureError::Declined)), "{outcome:?}");
+    assert!(matches!(outcome, Outcome::Refused(Refusal::Screen(PcCaptureError::Declined))), "{outcome:?}");
     assert_eq!(files, 0);
 
     let running = start(3, |desk| desk.knobs.locked.store(true, Ordering::Relaxed));
     let (outcome, _) = running.end();
-    assert!(matches!(outcome, Outcome::Refused(PcCaptureError::Locked)), "{outcome:?}");
+    assert!(matches!(outcome, Outcome::Refused(Refusal::Screen(PcCaptureError::Locked))), "{outcome:?}");
 
     // It broke before there was a picture: that isn't an empty recording.
     let running = start(0, |desk| desk.breaks_at = Some(0));
     let (outcome, files) = running.end();
-    assert!(matches!(outcome, Outcome::Refused(PcCaptureError::Failed(_))), "{outcome:?}");
+    assert!(matches!(outcome, Outcome::Refused(Refusal::Screen(PcCaptureError::Failed(_)))), "{outcome:?}");
     assert_eq!(files, 0);
 
     let running = start(3, |desk| desk.no_encoder = true);
     let (outcome, files) = running.end();
-    assert!(matches!(outcome, Outcome::Refused(PcCaptureError::Failed(_))), "{outcome:?}");
+    assert!(matches!(outcome, Outcome::Refused(Refusal::Screen(PcCaptureError::Failed(_)))), "{outcome:?}");
     assert_eq!(files, 0);
 }
 

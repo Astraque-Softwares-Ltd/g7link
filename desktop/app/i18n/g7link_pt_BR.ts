@@ -8134,6 +8134,56 @@ O que precisa
         <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
         <translation>Este ambiente não deixa os aplicativos gravarem a tela. No Wayland são necessários o PipeWire e um portal de desktop.</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Nothing comes from the camera. Is it still connected?</source>
+        <translation>Nada vem da câmera. Ela ainda está conectada?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>Recording the camera</source>
+        <translation>Gravando a câmera</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>It ended when the camera stopped.</source>
+        <translation>Terminou quando a câmera parou.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Another app is using the camera.</source>
+        <translation>Outro aplicativo está usando a câmera.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="600"/>
+        <source>The camera isn&apos;t connected.</source>
+        <translation>A câmera não está conectada.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="608"/>
+        <source>This account isn&apos;t allowed to use the camera.</source>
+        <translation>Esta conta não tem permissão para usar a câmera.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>The camera doesn&apos;t work. Plug it in again, or choose another one.</source>
+        <translation>A câmera não funciona. Conecte-a de novo ou escolha outra.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="605"/>
+        <source>There&apos;s no camera in it: none was connected.</source>
+        <translation>Não há câmera na gravação: nenhuma estava conectada.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Nothing came from the camera at the end. It may have been unplugged.</source>
+        <translation>No fim, nada mais veio da câmera. Talvez tenha sido desconectada.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Camera recording saved in Videos</source>
+        <translation>Gravação da câmera salva em Vídeos</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8194,6 +8244,54 @@ O que precisa
         <location filename="../qml/RecorderPicker.qml" line="322"/>
         <source>Start recording</source>
         <translation>Começar a gravar</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderStage</name>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="62"/>
+        <source>Place of the camera. The arrow keys move it.</source>
+        <translation>Posição da câmera. As setas a movem.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="174"/>
+        <source>Circle</source>
+        <translation>Círculo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="175"/>
+        <source>Square</source>
+        <translation>Quadrado</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="176"/>
+        <source>Wide</source>
+        <translation>Largo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="177"/>
+        <source>Tall</source>
+        <translation>Alto</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Small</source>
+        <translation>Pequeno</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Medium</source>
+        <translation>Médio</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="188"/>
+        <source>Large</source>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="198"/>
+        <source>Mirror image</source>
+        <translation>Imagem espelhada</translation>
     </message>
 </context>
 <context>
@@ -8532,6 +8630,26 @@ O que precisa
         <location filename="../qml/RecorderWindow.qml" line="287"/>
         <source>%1, same as last time</source>
         <translation>%1, a mesma da última vez</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="122"/>
+        <source>Camera</source>
+        <translation>Câmera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>In a corner</source>
+        <translation>Em um canto</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>Only the camera</source>
+        <translation>Só a câmera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="642"/>
+        <source>Hidden</source>
+        <translation>Oculta</translation>
     </message>
 </context>
 <context>

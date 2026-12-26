@@ -2,8 +2,9 @@
 //! A picture of the screen where the desktop left it, before anything copies it.
 
 /// Which byte of a pixel is red, green and blue.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum Order {
+    #[default]
     Bgrx,
     Rgbx,
     Xrgb,
@@ -76,13 +77,13 @@ impl Picture<'_> {
 }
 
 /// A copy of what a picture shows, to keep.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct Still {
     bytes: Vec<u8>,
     order: Order,
     pub(crate) width: u32,
     pub(crate) height: u32,
-    at_us: u64,
+    pub(crate) at_us: u64,
 }
 
 impl Still {
@@ -95,6 +96,14 @@ impl Still {
         let row = x as usize * 4..(x as usize + width as usize) * 4;
         let bytes = rows.take(height as usize).flat_map(|r| &r[row.clone()]).copied().collect();
         Some(Self { bytes, order: picture.order, width, height, at_us: picture.at_us })
+    }
+
+    /// Makes it another picture, for the caller to draw in full: its rows
+    /// have no gap.
+    pub(crate) fn renew(&mut self, width: u32, height: u32, order: Order, at_us: u64) -> &mut [u8] {
+        self.bytes.resize(width as usize * height as usize * 4, 0);
+        (self.width, self.height, self.order, self.at_us) = (width, height, order, at_us);
+        &mut self.bytes
     }
 
     /// Its rows without a gap, blue first.

@@ -8116,6 +8116,56 @@ Nó cần gì
         <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
         <translation>Môi trường máy tính này không cho ứng dụng ghi màn hình. Trên Wayland cần có PipeWire và một cổng máy tính (portal).</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Nothing comes from the camera. Is it still connected?</source>
+        <translation>Không nhận được hình từ camera. Camera còn được kết nối không?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>Recording the camera</source>
+        <translation>Đang quay bằng camera</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>It ended when the camera stopped.</source>
+        <translation>Bản ghi kết thúc khi camera dừng.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Another app is using the camera.</source>
+        <translation>Một ứng dụng khác đang dùng camera.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="600"/>
+        <source>The camera isn&apos;t connected.</source>
+        <translation>Camera chưa được kết nối.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="608"/>
+        <source>This account isn&apos;t allowed to use the camera.</source>
+        <translation>Tài khoản này không được phép dùng camera.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>The camera doesn&apos;t work. Plug it in again, or choose another one.</source>
+        <translation>Camera không hoạt động. Hãy cắm lại hoặc chọn camera khác.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="605"/>
+        <source>There&apos;s no camera in it: none was connected.</source>
+        <translation>Bản ghi không có hình từ camera: không có camera nào được kết nối.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Nothing came from the camera at the end. It may have been unplugged.</source>
+        <translation>Cuối bản ghi không còn hình từ camera. Có thể camera đã bị rút ra.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Camera recording saved in Videos</source>
+        <translation>Đã lưu bản quay camera trong Video</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8176,6 +8226,54 @@ Nó cần gì
         <location filename="../qml/RecorderPicker.qml" line="322"/>
         <source>Start recording</source>
         <translation>Bắt đầu ghi</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderStage</name>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="62"/>
+        <source>Place of the camera. The arrow keys move it.</source>
+        <translation>Vị trí của camera. Dùng phím mũi tên để di chuyển.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="174"/>
+        <source>Circle</source>
+        <translation>Hình tròn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="175"/>
+        <source>Square</source>
+        <translation>Hình vuông</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="176"/>
+        <source>Wide</source>
+        <translation>Ngang</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="177"/>
+        <source>Tall</source>
+        <translation>Dọc</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Small</source>
+        <translation>Nhỏ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="187"/>
+        <source>Medium</source>
+        <translation>Vừa</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="188"/>
+        <source>Large</source>
+        <translation>Lớn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderStage.qml" line="198"/>
+        <source>Mirror image</source>
+        <translation>Lật như gương</translation>
     </message>
 </context>
 <context>
@@ -8514,6 +8612,26 @@ Nó cần gì
         <location filename="../qml/RecorderWindow.qml" line="287"/>
         <source>%1, same as last time</source>
         <translation>%1, như lần trước</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="122"/>
+        <source>Camera</source>
+        <translation>Máy ảnh</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>In a corner</source>
+        <translation>Ở một góc</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="641"/>
+        <source>Only the camera</source>
+        <translation>Chỉ camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="642"/>
+        <source>Hidden</source>
+        <translation>Ẩn</translation>
     </message>
 </context>
 <context>

@@ -20,14 +20,19 @@ use crate::{
         portal::{self, Negotiated, PortalAsk, PortalNames},
     },
     sys::{
+        camera::Trouble,
         picture::{Area, Still},
         pipewire::{self, PictureStream},
         x11_screen::{self, X11Screen},
     },
 };
 
-use super::choose::{self, Answer, Choose, Offer};
+use super::{
+    camera::{self, On},
+    choose::{self, Answer, Choose, Offer},
+};
 
+mod filmed;
 mod live;
 mod piped;
 mod x11;
@@ -52,6 +57,8 @@ struct Waiting {
     newest: Option<Frame>,
     spare: Vec<Vec<u8>>,
     ended: bool,
+    /// Whoever waits has something else to do.
+    nudged: bool,
 }
 
 /// Hands pictures from the thread that captures to the one that encodes. The
@@ -94,13 +101,20 @@ impl Slot {
         self.arrived.notify_all();
     }
 
-    /// Waits up to `wait` for a picture.
+    /// Wakes whoever waits for a picture: there's another one elsewhere.
+    pub(crate) fn nudge(&self) {
+        self.lock().nudged = true;
+        self.arrived.notify_all();
+    }
+
+    /// Waits up to `wait` for a picture, or a nudge.
     pub(crate) fn take(&self, wait: Duration) -> Taken {
         let waiting = self.lock();
         let (mut waiting, _) = self
             .arrived
-            .wait_timeout_while(waiting, wait, |w| w.newest.is_none() && !w.ended)
+            .wait_timeout_while(waiting, wait, |w| w.newest.is_none() && !w.ended && !w.nudged)
             .unwrap_or_else(|e| e.into_inner());
+        waiting.nudged = false;
         match waiting.newest.take() {
             Some(frame) => Taken::New(frame),
             None if waiting.ended => Taken::Ended,
@@ -177,22 +191,25 @@ pub(crate) enum What {
     Window,
     /// A part of a screen.
     Area,
+    /// Nothing but the camera.
+    Camera,
 }
 
 impl What {
-    const ALL: [What; 3] = [What::Screen, What::Window, What::Area];
+    const ALL: [What; 4] = [What::Screen, What::Window, What::Area, What::Camera];
 
     pub(crate) fn name(self) -> &'static str {
         match self {
             What::Screen => "screen",
             What::Window => "window",
             What::Area => "area",
+            What::Camera => "camera",
         }
     }
 
-    /// This one, or a screen where it can't be recorded.
+    /// This one, or else the first that can be recorded.
     pub(crate) fn among(self, can: &[What]) -> What {
-        if can.contains(&self) { self } else { What::Screen }
+        if can.contains(&self) { self } else { can.first().copied().unwrap_or_default() }
     }
 
     pub(crate) fn from_name(name: &str) -> Option<What> {
@@ -241,6 +258,7 @@ pub(crate) enum Screen {
     },
     Piped(Negotiated),
     X11(X11Screen, (u32, u32)),
+    Camera(Arc<On>, (u32, u32)),
 }
 
 /// On Wayland the X11 screen is there as well, but without the windows that
@@ -252,8 +270,17 @@ fn is_wayland() -> bool {
 
 /// What can be recorded on this desktop.
 pub(crate) fn can_record() -> Vec<What> {
+    let mut can = can_capture();
+    if !camera::cameras().is_empty() {
+        can.push(What::Camera);
+    }
+    can
+}
+
+fn can_capture() -> Vec<What> {
+    let kinds = [What::Screen, What::Window, What::Area];
     if !is_wayland() {
-        return if x11_screen::available() { What::ALL.to_vec() } else { Vec::new() };
+        return if x11_screen::available() { kinds.to_vec() } else { Vec::new() };
     }
     let types = portal::source_types();
     let live = pipewire::available();
@@ -263,8 +290,9 @@ pub(crate) fn can_record() -> Vec<What> {
         // and there's no picture to choose an area on.
         What::Window => types & 2 != 0 && live,
         What::Area => types & 1 != 0 && live,
+        What::Camera => false,
     };
-    What::ALL.into_iter().filter(can).collect()
+    kinds.into_iter().filter(can).collect()
 }
 
 /// Whether there's a question which screen: in the desktop's own dialog, or
@@ -314,6 +342,12 @@ fn choose_part(ask: &Ask<'_>, still: Still) -> Result<Part, PcCaptureError> {
 }
 
 impl Screen {
+    /// Waits for the camera's first picture, which says how large it is.
+    pub(crate) fn film(on: Arc<On>) -> Result<Screen, Trouble> {
+        let first = filmed::first(&on)?;
+        Ok(Screen::Camera(on, (first.width, first.height)))
+    }
+
     /// Asks for the screen, which may wait for the user to choose one.
     pub(crate) fn open(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
         let (screen, chosen) = if is_wayland() { Self::ask_portal(ask)? } else { Self::open_x11(ask)? };
@@ -376,7 +410,7 @@ impl Screen {
             Screen::Live { part: Some(part), .. } => (part.width, part.height),
             Screen::Live { first, .. } => (first.width, first.height),
             Screen::Piped(session) => (session.src_w, session.src_h),
-            Screen::X11(_, size) => *size,
+            Screen::X11(_, size) | Screen::Camera(_, size) => *size,
         }
     }
 
@@ -388,6 +422,7 @@ impl Screen {
             }
             Screen::Piped(session) => Box::new(piped::Piped::start(session, width, height)?),
             Screen::X11(screen, _) => Box::new(x11::X11::start(screen, (width, height), fps)?),
+            Screen::Camera(on, _) => Box::new(filmed::Filmed::start(on, (width, height), fps)?),
         })
     }
 }

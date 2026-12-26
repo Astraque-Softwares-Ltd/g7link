@@ -571,31 +571,41 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("PlayOnPhone", "Tap the notification on %1 to watch."), // desktop/app/src/play_on_phone.rs
     QT_TRANSLATE_NOOP("PlayOnPhone", "Update G7 Link on %1 to play on it."), // desktop/app/src/play_on_phone.rs
     QT_TRANSLATE_NOOP("Prefs", "Connected to OBS."), // desktop/app/src/bridge/prefs.rs
+    QT_TRANSLATE_NOOP("Recorder", "Another app is using the camera."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Camera recording saved in Videos"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Click to open the recorder."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Click to pause and open the recorder."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "G7 Link closed while recording. The recording is recovered."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It ended because the disk is almost full."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It ended early because something went wrong."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "It ended when the camera stopped."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It ended when the screen stopped being shared."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It has no sound: that needs FFmpeg's libavcodec, and parec or pw-record."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It paused when this PC was locked."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Nothing came from the camera at the end. It may have been unplugged."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Nothing came from the microphone. Is it switched off somewhere?"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Nothing comes from the camera. Is it still connected?"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Nothing comes from the microphone. Is it switched off somewhere?"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Open"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Pause"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Recording paused"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Recording the camera"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Recording the screen"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Resume"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Screen recording"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Screen recording saved in Videos"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Show in folder"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Stop"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "The camera doesn't work. Plug it in again, or choose another one."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "The camera isn't connected."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The disk has room for %1 more."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The recording couldn't be finished. G7 Link tries again when it starts next."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The screen couldn't be recorded. Try again, or choose another screen."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "There isn't enough free space in Videos to record."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "There's no camera in it: none was connected."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "This PC can't keep up. It records %1 frames a second now."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "This PC couldn't keep up, so parts of it have only %1 frames a second."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "This account isn't allowed to use the camera."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Unlock this PC to record its screen."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "about %1 minutes"), // desktop/app/src/recorder/notify.rs

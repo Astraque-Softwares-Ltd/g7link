@@ -92,6 +92,9 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2.5"
 zbus = { version = "5", default-features = false, features = ["tokio", "blocking-api"] }
+# Unpacks a camera's pictures, 30 a second, into memory that's used again. The
+# image crate comes with it.
+zune-jpeg = "0.5"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

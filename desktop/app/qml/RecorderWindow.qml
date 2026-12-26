@@ -25,6 +25,14 @@ Window {
     // Said once it was looked for: this desktop has no way to record it.
     readonly property bool impossible: setup.known === true && setup.available !== true
     readonly property bool wholeScreen: setup.what === "screen"
+    // Nothing but the camera.
+    readonly property bool filming: setup.what === "camera"
+    // Its size is known before it starts.
+    readonly property bool sized: wholeScreen || filming
+    readonly property var cameras: setup.cameras || []
+    readonly property var camera: cameras.find((c) => c.chosen) || null
+    readonly property bool usesCamera: camera !== null && (filming || setup.camera === true)
+    readonly property bool watching: visible && ((choosing && !arming && usesCamera) || (paused && Recorder.camera.length > 0))
     // This PC can't record sound.
     readonly property bool silent: setup.known === true && setup.hasSound === false
     // There's a microphone, and it's to be recorded.
@@ -98,20 +106,20 @@ Window {
             list.push({
                 label: !first ? qsTr("%1p").arg(size.side) : wholeScreen ? qsTr("As the screen") : qsTr("Full size"),
                 // A window or a part of the screen has its own size.
-                detail: !wholeScreen ? "" : size.slow ? qsTr("%1 · may stutter").arg(sizeText(size)) : sizeText(size),
+                detail: !sized ? "" : size.slow ? qsTr("%1 · may stutter").arg(sizeText(size)) : sizeText(size),
                 checked: chosenSize === size && setup.side > 0, run: () => Recorder.setSide(size.side)
             })
         }
         return list
     }
     readonly property string sizeMeta: {
-        const found = (size) => wholeScreen ? sizeText(size) : (sizeActions.find((a) => a.checked) || {}).label || ""
+        const found = (size) => sized ? sizeText(size) : (sizeActions.find((a) => a.checked) || {}).label || ""
         return setup.side > 0 && chosenSize ? found(chosenSize)
             : setup.automatic && wholeScreen ? qsTr("Automatic · %1").arg(sizeText(setup.automatic)) : qsTr("Automatic")
     }
     readonly property var whatOptions: [
         { value: "screen", label: qsTr("Screen") }, { value: "window", label: qsTr("Window") },
-        { value: "area", label: qsTr("Area") }
+        { value: "area", label: qsTr("Area") }, { value: "camera", label: qsTr("Camera") }
     ].filter((what) => (setup.can || []).includes(what.value))
     readonly property var rateActions: [
         { label: qsTr("Automatic"), detail: setup.automatic && wholeScreen ? qsTr("%1 a second").arg(setup.automatic.fps) : "",
@@ -148,6 +156,10 @@ Window {
         })
         return list
     }
+    readonly property var cameraActions: cameras.map((camera) => ({
+        label: camera.name, detail: sizeText(camera), checked: camera.chosen,
+        run: () => Recorder.chooseCamera(camera.id)
+    }))
     function countdownText(seconds) {
         return seconds > 0 ? qsTr("%1 seconds").arg(seconds) : qsTr("None")
     }
@@ -155,9 +167,14 @@ Window {
     Component.onCompleted: {
         look()
         Recorder.showLevel(listening)
+        Recorder.showPreview(watching)
     }
-    Component.onDestruction: Recorder.showLevel(false)
+    Component.onDestruction: {
+        Recorder.showLevel(false)
+        Recorder.showPreview(false)
+    }
     onListeningChanged: Recorder.showLevel(listening)
+    onWatchingChanged: Recorder.showPreview(watching)
     onScreenChanged: look()
     // What's connected may have changed meanwhile.
     onActiveChanged: if (active && choosing && !arming) look()
@@ -262,7 +279,7 @@ Window {
                         // desktop may still ask: only a kept answer can be changed.
                         // Which window is asked each time.
                         readonly property bool window: win.setup.what === "window"
-                        visible: win.setup.asks === true || window
+                        visible: (win.setup.asks === true && !win.filming) || window
                         width: parent.width
                         iconPath: Icons.desktop
                         tint: Theme.tintBlue
@@ -292,6 +309,60 @@ Window {
                             role: "bodySmall"
                             color: Theme.accent
                             text: qsTr("Change")
+                        }
+                    }
+                    ActionRow {
+                        id: cameraRow
+                        objectName: "cameraRow"
+                        readonly property bool several: win.cameras.length > 1 && win.usesCamera
+                        enabled: win.camera !== null
+                        width: parent.width
+                        iconPath: Icons.camera
+                        tint: Theme.tintBlue
+                        title: qsTr("Camera")
+                        meta: win.setup.known === true && !win.camera ? qsTr("None connected") : ""
+                        activeFocusOnTab: several
+                        interactive: several || !win.filming
+                        onClicked: {
+                            if (several)
+                                win.openMenu(cameraRow, win.cameraActions)
+                            else
+                                Recorder.useCamera(!win.setup.camera)
+                        }
+                        Txt {
+                            objectName: "cameraName"
+                            visible: win.usesCamera
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, win.filming ? 200 : 150)
+                            role: "bodySmall"
+                            muted: true
+                            text: win.camera ? win.camera.name : ""
+                        }
+                        Icon {
+                            visible: cameraRow.several
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 14; height: 14
+                            path: Icons.chevronDown
+                            color: Theme.surfaceContentVariant
+                        }
+                        Toggle {
+                            visible: !win.filming
+                            label: qsTr("Camera")
+                            checked: win.setup.camera === true && win.camera !== null
+                            onToggled: (on) => Recorder.useCamera(on)
+                        }
+                    }
+                    Item {
+                        visible: win.usesCamera
+                        width: parent.width
+                        height: stage.implicitHeight + 14
+                        RecorderStage {
+                            id: stage
+                            objectName: "stage"
+                            x: 10; y: 4
+                            width: parent.width - 20
+                            setup: win.setup
+                            alone: win.filming
                         }
                     }
                     ActionRow {
@@ -359,6 +430,7 @@ Window {
                     }
                     ActionRow {
                         objectName: "pointerRow"
+                        visible: !win.filming
                         width: parent.width
                         iconPath: Icons.mouse
                         tint: Theme.tintGreen
@@ -390,6 +462,8 @@ Window {
                     MenuRow {
                         id: rateRow
                         objectName: "rateRow"
+                        // A camera sends what it sends.
+                        visible: !win.filming
                         iconPath: Icons.video
                         tint: Theme.tintLavender
                         title: qsTr("Smoothness")
@@ -547,6 +621,28 @@ Window {
                             iconPath: Icons.stopSquare
                             text: qsTr("Stop and save")
                             onClicked: Recorder.stop()
+                        }
+                    }
+                    Column {
+                        visible: Recorder.camera.length > 0
+                        width: parent.width
+                        enabled: win.paused
+                        spacing: 6
+                        RecorderStage {
+                            objectName: "pausedStage"
+                            width: parent.width
+                            setup: win.setup
+                            shown: Recorder.camera
+                        }
+                        Segmented {
+                            objectName: "shown"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            options: [
+                                { value: "bubble", label: qsTr("In a corner") }, { value: "whole", label: qsTr("Only the camera") },
+                                { value: "nothing", label: qsTr("Hidden") }
+                            ]
+                            value: Recorder.camera
+                            onPicked: (shown) => Recorder.showCamera(shown)
                         }
                     }
                     Column {

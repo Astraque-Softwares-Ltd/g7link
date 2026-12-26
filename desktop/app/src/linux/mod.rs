@@ -11,6 +11,7 @@ pub mod ble_beacon;
 mod ble_gatt;
 pub mod browser;
 pub mod bt_hfp;
+pub(crate) mod camera;
 pub mod clipboard;
 pub mod confined;
 pub mod data_control;
