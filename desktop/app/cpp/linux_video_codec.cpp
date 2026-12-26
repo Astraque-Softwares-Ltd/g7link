@@ -215,10 +215,11 @@ extern "C" void g7link_video_decoder_flush(void* pointer)
     decoder.functions.packet_unref(decoder.packet);
 }
 
-extern "C" void* g7link_video_aac_encoder_create(int sample_rate, int channels, char* error, size_t capacity)
+extern "C" void* g7link_video_aac_encoder_create(int sample_rate, int channels, int bitrate,
+                                                 char* error, size_t capacity)
 {
     try {
-        return new AacEncoder(sample_rate, channels);
+        return new AacEncoder(sample_rate, channels, bitrate);
     } catch (const std::exception& failure) {
         report(error, capacity, failure);
         return nullptr;

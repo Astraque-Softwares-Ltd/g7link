@@ -54,7 +54,7 @@ int main()
     decoder.functions.frame_free(&planar);
 
     char error[256]{};
-    void* aac_enc = g7link_video_aac_encoder_create(48000, 2, error, sizeof(error));
+    void* aac_enc = g7link_video_aac_encoder_create(48000, 2, 128000, error, sizeof(error));
     void* aac_dec = g7link_video_aac_decoder_create(error, sizeof(error));
     assert(aac_enc && aac_dec);
     std::vector<int16_t> pcm(4096 * 2, 1000);

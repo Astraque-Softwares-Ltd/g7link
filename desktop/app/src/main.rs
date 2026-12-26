@@ -53,6 +53,7 @@ mod photo_backup;
 mod photos;
 mod play_on_phone;
 mod qr;
+mod recorder;
 mod recordings;
 mod remote;
 mod send_to;
@@ -377,7 +378,10 @@ fn parse_options_from<I: IntoIterator<Item = std::ffi::OsString>>(iter: I) -> Op
         // as positional arguments without `--share`.
         share_targets = paths.into_iter().map(|p| p.to_string_lossy().into_owned()).collect();
     }
-    if matches!(options.task.as_deref(), Some("send-clipboard" | "find-phone" | "take-photo")) {
+    if matches!(
+        options.task.as_deref(),
+        Some("send-clipboard" | "find-phone" | "take-photo" | "record-screen")
+    ) {
         options.minimized = true;
     }
     if !share_targets.is_empty() {
@@ -628,12 +632,8 @@ fn main() -> ExitCode {
     webcam::init(&settings);
     phone_mic::init(&settings);
     local_api::init(&settings);
-    sys::tray::update_hotkeys(
-        &settings.continuity_photo_hotkey,
-        &settings.continuity_scan_hotkey,
-        &settings.command_palette_hotkey,
-        &settings.shelf_hotkey,
-    );
+    sys::tray::update_hotkeys(settings.hotkeys());
+    recorder::init();
     let updated_from = updater::note_running_version(&data_dir);
     if updated_from.is_some() {
         let asked = settings::Settings::update(&data_dir, |s| {
@@ -736,6 +736,7 @@ fn main() -> ExitCode {
     mirror::stop_decoders();
     pc_audio_stream::set_enabled(false);
     pc_capture::shutdown();
+    recorder::shutdown();
     pc_mirror::stop_all();
     local_api::stop();
     sys::ble_beacon::stop();

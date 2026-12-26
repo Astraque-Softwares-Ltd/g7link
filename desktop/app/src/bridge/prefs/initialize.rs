@@ -71,6 +71,8 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().set_continuity_scan_hotkey(QString::from(&settings.continuity_scan_hotkey));
         self.as_mut().set_command_palette_hotkey(QString::from(&settings.command_palette_hotkey));
         self.as_mut().set_shelf_hotkey(QString::from(&settings.shelf_hotkey));
+        self.as_mut().set_recorder_hotkey(QString::from(&settings.recorder_hotkey));
+        self.as_mut().set_recorder_pause_hotkey(QString::from(&settings.recorder_pause_hotkey));
         self.as_mut().set_local_api_enabled(settings.local_api_enabled);
         self.as_mut().set_local_api_port(i32::from(settings.local_api_port));
         let token_path = crate::local_api::token_file_path();
@@ -111,12 +113,7 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().set_window_width(settings.window_width as i32);
         self.as_mut().set_window_height(settings.window_height as i32);
         self.as_mut().set_window_maximized(settings.window_maximized);
-        crate::sys::tray::update_hotkeys(
-            &settings.continuity_photo_hotkey,
-            &settings.continuity_scan_hotkey,
-            &settings.command_palette_hotkey,
-            &settings.shelf_hotkey,
-        );
+        crate::sys::tray::update_hotkeys(settings.hotkeys());
         crate::recordings::init(&settings);
 
         // What the page shows of the file: later, only what changes is written.
@@ -279,45 +276,37 @@ impl cxx_qt::Initialize for qobject::Preferences {
             .release();
         self.as_mut()
             .on_continuity_photo_hotkey_changed(|p| {
-                crate::sys::tray::update_hotkeys(
-                    &String::from(&p.continuity_photo_hotkey),
-                    &String::from(&p.continuity_scan_hotkey),
-                    &String::from(&p.command_palette_hotkey),
-                    &String::from(&p.shelf_hotkey),
-                );
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
                 p.save();
             })
             .release();
         self.as_mut()
             .on_continuity_scan_hotkey_changed(|p| {
-                crate::sys::tray::update_hotkeys(
-                    &String::from(&p.continuity_photo_hotkey),
-                    &String::from(&p.continuity_scan_hotkey),
-                    &String::from(&p.command_palette_hotkey),
-                    &String::from(&p.shelf_hotkey),
-                );
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
                 p.save();
             })
             .release();
         self.as_mut()
             .on_command_palette_hotkey_changed(|p| {
-                crate::sys::tray::update_hotkeys(
-                    &String::from(&p.continuity_photo_hotkey),
-                    &String::from(&p.continuity_scan_hotkey),
-                    &String::from(&p.command_palette_hotkey),
-                    &String::from(&p.shelf_hotkey),
-                );
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
                 p.save();
             })
             .release();
         self.as_mut()
             .on_shelf_hotkey_changed(|p| {
-                crate::sys::tray::update_hotkeys(
-                    &String::from(&p.continuity_photo_hotkey),
-                    &String::from(&p.continuity_scan_hotkey),
-                    &String::from(&p.command_palette_hotkey),
-                    &String::from(&p.shelf_hotkey),
-                );
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
+                p.save();
+            })
+            .release();
+        self.as_mut()
+            .on_recorder_hotkey_changed(|p| {
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
+                p.save();
+            })
+            .release();
+        self.as_mut()
+            .on_recorder_pause_hotkey_changed(|p| {
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
                 p.save();
             })
             .release();

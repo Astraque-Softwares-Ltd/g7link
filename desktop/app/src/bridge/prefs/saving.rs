@@ -67,6 +67,8 @@ impl qobject::Preferences {
             continuity_scan_hotkey: String::from(&p.continuity_scan_hotkey),
             command_palette_hotkey: String::from(&p.command_palette_hotkey),
             shelf_hotkey: String::from(&p.shelf_hotkey),
+            recorder_hotkey: String::from(&p.recorder_hotkey),
+            recorder_pause_hotkey: String::from(&p.recorder_pause_hotkey),
             local_api_enabled: p.local_api_enabled,
             local_api_port: u16::try_from(p.local_api_port)
                 .ok()

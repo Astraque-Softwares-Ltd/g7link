@@ -83,6 +83,7 @@ void linux_tray_setup(
     rust::Str open_label,
     rust::Str command_palette_label,
     rust::Str shelf_label,
+    rust::Str record_screen_label,
     rust::Str take_photo_label,
     rust::Str scan_document_label,
     rust::Str find_phone_label,

@@ -37,6 +37,10 @@ pub fn execute(id: &str) -> Option<PaletteUiAction> {
         crate::bridge::app::toggle_shelf_from_anywhere();
         return None;
     }
+    if id == "action:record_screen" {
+        crate::recorder::open();
+        return None;
+    }
     if id == "action:continuity_photo" {
         crate::continuity_camera::start("photo");
         return None;

@@ -43,7 +43,8 @@ int g7link_video_encoder_receive(void* encoder, const uint8_t** bytes, size_t* l
 void g7link_video_encoder_request_keyframe(void* encoder);
 bool g7link_video_encoder_set_bitrate(void* encoder, int bitrate);
 
-void* g7link_video_aac_encoder_create(int sample_rate, int channels, char* error, size_t capacity);
+void* g7link_video_aac_encoder_create(int sample_rate, int channels, int bitrate,
+                                         char* error, size_t capacity);
 void g7link_video_aac_encoder_destroy(void* encoder);
 // Pass nullptr or zero frames to flush remaining samples and signal end-of-stream.
 int g7link_video_aac_encoder_send(void* encoder, const int16_t* pcm, size_t frames,

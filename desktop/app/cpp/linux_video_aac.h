@@ -30,16 +30,16 @@ struct AacEncoder
     explicit AacEncoder(int channel_count) : channels(std::clamp(channel_count, 1, 2)) {}
 
     // Delegates, so that the destructor frees what a failure below leaves.
-    AacEncoder(int sample_rate, int channel_count) : AacEncoder(channel_count)
+    AacEncoder(int sample_rate, int channel_count, int bitrate) : AacEncoder(channel_count)
     {
-        if (sample_rate <= 0) throw std::runtime_error("Invalid AAC sample rate");
+        if (sample_rate <= 0 || bitrate <= 0) throw std::runtime_error("Invalid AAC rate");
         const AVCodec* codec = functions.find_encoder("aac");
         if (!codec) throw std::runtime_error("AAC encoder is unavailable");
         context = functions.alloc_context(codec);
         if (!context) throw std::bad_alloc();
         context->sample_fmt = AV_SAMPLE_FMT_FLTP;
         context->sample_rate = sample_rate;
-        context->bit_rate = 128000;
+        context->bit_rate = bitrate;
         context->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         functions.channel_layout_default(&context->ch_layout, channels);
         functions.check(functions.open(context, codec, nullptr), "Open AAC encoder");

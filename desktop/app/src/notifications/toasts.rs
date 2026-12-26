@@ -318,6 +318,14 @@ pub fn on_toast(event: ToastEvent) {
             return;
         }
         ToastEvent::Dismissed { device, .. } if device == crate::pc_capture::TOAST_GROUP => return,
+        // The user's own recording: Pause, Resume and Stop.
+        ToastEvent::Opened { device, .. } if device == crate::recorder::TOAST_GROUP => {
+            return crate::recorder::on_toast(None);
+        }
+        ToastEvent::Action { device, action, .. } if device == crate::recorder::TOAST_GROUP => {
+            return crate::recorder::on_toast(Some(action.as_str()));
+        }
+        ToastEvent::Dismissed { device, .. } if device == crate::recorder::TOAST_GROUP => return,
         // A link a phone sent: only Open opens it.
         ToastEvent::Action { device, key, action } if device == crate::links::PROMPT_GROUP => {
             return crate::links::on_prompt(key, Some(action.as_str()));

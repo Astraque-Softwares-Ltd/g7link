@@ -57,6 +57,7 @@ void linux_tray_setup(
     rust::Str open_label,
     rust::Str command_palette_label,
     rust::Str shelf_label,
+    rust::Str record_screen_label,
     rust::Str take_photo_label,
     rust::Str scan_document_label,
     rust::Str find_phone_label,
@@ -69,6 +70,7 @@ void linux_tray_setup(
     const QString openStr = QString::fromUtf8(open_label.data(), static_cast<qsizetype>(open_label.size()));
     const QString paletteStr = QString::fromUtf8(command_palette_label.data(), static_cast<qsizetype>(command_palette_label.size()));
     const QString shelfStr = QString::fromUtf8(shelf_label.data(), static_cast<qsizetype>(shelf_label.size()));
+    const QString recordStr = QString::fromUtf8(record_screen_label.data(), static_cast<qsizetype>(record_screen_label.size()));
     const QString photoStr = QString::fromUtf8(take_photo_label.data(), static_cast<qsizetype>(take_photo_label.size()));
     const QString scanStr = QString::fromUtf8(scan_document_label.data(), static_cast<qsizetype>(scan_document_label.size()));
     const QString findPhoneStr = QString::fromUtf8(find_phone_label.data(), static_cast<qsizetype>(find_phone_label.size()));
@@ -97,7 +99,7 @@ void linux_tray_setup(
         }
 
         // Menu order matches src/linux/tray.rs:
-        // Take Photo, Scan Document, Separator, Open, Command Palette, Shelf, Find Phone, Open Link, Separator, Quit.
+        // Take Photo, Scan Document, Separator, Open, Command Palette, Shelf, Record Screen, Find Phone, Open Link, Separator, Quit.
         const bool enabled = st.phoneActionsEnabled;
         auto *menu = new QMenu();
         QAction *takePhoto = menu->addAction(photoStr);
@@ -112,6 +114,7 @@ void linux_tray_setup(
         QObject::connect(menu->addAction(openStr), &QAction::triggered, menu, []() { pushTrayAction("OPEN"); });
         QObject::connect(menu->addAction(paletteStr), &QAction::triggered, menu, []() { pushTrayAction("COMMAND_PALETTE"); });
         QObject::connect(menu->addAction(shelfStr), &QAction::triggered, menu, []() { pushTrayAction("SHELF"); });
+        QObject::connect(menu->addAction(recordStr), &QAction::triggered, menu, []() { pushTrayAction("RECORD_SCREEN"); });
 
         QAction *findPhone = menu->addAction(findPhoneStr);
         findPhone->setEnabled(enabled);

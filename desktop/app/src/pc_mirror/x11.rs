@@ -155,7 +155,7 @@ fn with_x11_display<R>(f: impl FnOnce(&X11Api, *mut std::ffi::c_void) -> Option<
     })
 }
 
-pub(super) fn primary_screen_dimensions() -> (u32, u32) {
+pub(crate) fn primary_screen_dimensions() -> (u32, u32) {
     with_x11_display(|api, dpy| unsafe {
         let root = (api.default_root_window)(dpy);
         let mut attrs: XWindowAttributes = std::mem::zeroed();
@@ -166,6 +166,21 @@ pub(super) fn primary_screen_dimensions() -> (u32, u32) {
         }
     })
     .unwrap_or((1920, 1080))
+}
+
+/// Whether there's an X11 screen to read.
+pub(crate) fn x11_available() -> bool {
+    std::env::var_os("DISPLAY").is_some() && x11_api().is_some()
+}
+
+/// The whole X11 screen at `width` x `height`, with or without the pointer.
+pub(crate) fn capture_x11(pointer: bool, width: u32, height: u32, bgra: &mut Vec<u8>) -> bool {
+    let side = |length: u32| i32::try_from(length).unwrap_or(i32::MAX);
+    let whole = (!pointer).then(|| {
+        let (width, height) = primary_screen_dimensions();
+        crate::sys::browser::Rect { left: 0, top: 0, right: side(width), bottom: side(height) }
+    });
+    capture_screen(whole, width, height, bgra).is_some()
 }
 
 fn draw_cursor_pointer(bgra: &mut [u8], dst_w: u32, dst_h: u32, cx: i32, cy: i32) {

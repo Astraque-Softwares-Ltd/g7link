@@ -47,7 +47,7 @@ Item {
             call: Theme.tintTeal, callIncoming: Theme.tintTeal, callOutgoing: Theme.tintTeal, person: Theme.tintTeal,
             messages: Theme.tintBlue, bell: Theme.tintBlue, send: Theme.tintAmber, folder: Theme.tintAmber,
             download: Theme.tintAmber, power: Theme.tintRed, callMissed: Theme.tintRed, lock: Theme.tintTeal,
-            deck: Theme.tintGreen, battery: Theme.tintGreen, settings: Theme.surfaceContentVariant
+            record: Theme.tintRed, deck: Theme.tintGreen, battery: Theme.tintGreen, settings: Theme.surfaceContentVariant
         }
         if (item.icon && byIcon[item.icon] !== undefined)
             return byIcon[item.icon]

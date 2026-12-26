@@ -323,6 +323,11 @@
         <source>Your phone</source>
         <translation>Điện thoại của bạn</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="101"/>
+        <source>Record screen</source>
+        <translation>Ghi màn hình</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -1551,6 +1556,16 @@
         <location filename="../rust_strings.h" line="161"/>
         <source>Wake-on-LAN on %1 is %2. Check Settings.</source>
         <translation>Wake-on-LAN trên %1 đang %2. Kiểm tra Cài đặt.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="204"/>
+        <source>Record Screen</source>
+        <translation>Ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="205"/>
+        <source>Record this PC&apos;s screen, its sound and your microphone to a video</source>
+        <translation>Ghi màn hình, âm thanh của PC này và micrô của bạn thành video</translation>
     </message>
 </context>
 <context>
@@ -5985,6 +6000,11 @@ Nó cần gì
         <source>Refresh</source>
         <translation>Làm mới</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="541"/>
+        <source>Record screen</source>
+        <translation>Ghi màn hình</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -7947,6 +7967,430 @@ Nó cần gì
         <location filename="../rust_strings.h" line="441"/>
         <source>Connected to OBS.</source>
         <translation>Đã kết nối với OBS.</translation>
+    </message>
+</context>
+<context>
+    <name>Recorder</name>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>about a minute</source>
+        <translation>khoảng một phút</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="596"/>
+        <source>about %1 minutes</source>
+        <translation>khoảng %1 phút</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="589"/>
+        <source>Stop</source>
+        <translation>Dừng</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="590"/>
+        <source>The disk has room for %1 more.</source>
+        <translation>Ổ đĩa còn đủ chỗ cho %1 nữa.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Click to pause and open the recorder.</source>
+        <translation>Nhấp để tạm dừng và mở trình ghi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="584"/>
+        <source>Recording the screen</source>
+        <translation>Đang ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Resume</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It paused when this PC was locked.</source>
+        <translation>Bản ghi tạm dừng khi PC này bị khóa.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Click to open the recorder.</source>
+        <translation>Nhấp để mở trình ghi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>Recording paused</source>
+        <translation>Đã tạm dừng ghi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="579"/>
+        <source>It ended when the screen stopped being shared.</source>
+        <translation>Bản ghi kết thúc khi màn hình ngừng được chia sẻ.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="577"/>
+        <source>It ended because the disk is almost full.</source>
+        <translation>Bản ghi kết thúc vì ổ đĩa sắp đầy.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="578"/>
+        <source>It ended early because something went wrong.</source>
+        <translation>Bản ghi kết thúc sớm vì có lỗi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="595"/>
+        <source>Unlock this PC to record its screen.</source>
+        <translation>Mở khóa PC này để ghi màn hình.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="594"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>Môi trường máy tính này không cho ứng dụng ghi màn hình. Trên Wayland cần có PipeWire, phần bổ trợ PipeWire của GStreamer và một cổng máy tính (portal).</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>The screen couldn&apos;t be recorded. Try again, or choose another screen.</source>
+        <translation>Không thể ghi màn hình. Hãy thử lại hoặc chọn màn hình khác.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="593"/>
+        <source>There isn&apos;t enough free space in Videos to record.</source>
+        <translation>Không đủ chỗ trống trong Video để ghi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>Open</source>
+        <translation>Mở</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="588"/>
+        <source>Show in folder</source>
+        <translation>Hiển thị trong thư mục</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Screen recording saved in Videos</source>
+        <translation>Đã lưu bản ghi màn hình trong Video</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="576"/>
+        <source>G7 Link closed while recording. The recording is recovered.</source>
+        <translation>G7 Link đã đóng khi đang ghi. Bản ghi đã được khôi phục.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="586"/>
+        <source>Screen recording</source>
+        <translation>Bản ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="591"/>
+        <source>The recording couldn&apos;t be finished. G7 Link tries again when it starts next.</source>
+        <translation>Không thể hoàn tất bản ghi. G7 Link sẽ thử lại vào lần khởi động tới.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It has no sound: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>Bản ghi không có tiếng: cần có libavcodec của FFmpeg, và parec hoặc pw-record.</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderCountdown</name>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="11"/>
+        <source>Recording starts soon</source>
+        <translation>Sắp bắt đầu ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="35"/>
+        <source>Recording in %1. Press Escape to cancel.</source>
+        <translation>Ghi sau %1. Nhấn Escape để hủy.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="55"/>
+        <source>Click to cancel</source>
+        <translation>Nhấp để hủy</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderWindow</name>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="29"/>
+        <source>Record Screen</source>
+        <translation>Ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="66"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="70"/>
+        <source>Room for at least %1 hours in Videos</source>
+        <translation>Đủ chỗ cho ít nhất %1 giờ trong Video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="71"/>
+        <source>Almost no room left in Videos</source>
+        <translation>Video gần như hết chỗ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="72"/>
+        <source>Room for at least %1 minutes in Videos</source>
+        <translation>Đủ chỗ cho ít nhất %1 phút trong Video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>Automatic</source>
+        <translation>Tự động</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>the most this PC keeps up with</source>
+        <translation>mức cao nhất PC này theo kịp</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>As the screen</source>
+        <translation>Như màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>%1p</source>
+        <translation>%1p</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="99"/>
+        <source>%1 a second</source>
+        <translation>%1 mỗi giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="101"/>
+        <source>60 frames a second</source>
+        <translation>60 khung hình mỗi giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="102"/>
+        <source>30 frames a second</source>
+        <translation>30 khung hình mỗi giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Smaller</source>
+        <translation>Nhỏ hơn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Balanced</source>
+        <translation>Cân bằng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Best</source>
+        <translation>Tốt nhất</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="108"/>
+        <source>up to %1 a minute</source>
+        <translation>tối đa %1 mỗi phút</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>%1 seconds</source>
+        <translation>%1 giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>None</source>
+        <translation>Không có</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="173"/>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="209"/>
+        <source>Screen</source>
+        <translation>Màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Same as last time</source>
+        <translation>Như lần trước</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Asked when you start</source>
+        <translation>Hỏi khi bắt đầu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="217"/>
+        <source>Change</source>
+        <translation>Thay đổi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="226"/>
+        <source>Microphone</source>
+        <translation>Micrô</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="227"/>
+        <source>None connected</source>
+        <translation>Chưa kết nối</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="241"/>
+        <source>PC sound</source>
+        <translation>Âm thanh PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="255"/>
+        <source>Pointer</source>
+        <translation>Con trỏ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="276"/>
+        <source>Picture size</source>
+        <translation>Kích thước hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="278"/>
+        <source>Automatic · %1</source>
+        <translation>Tự động · %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="286"/>
+        <source>Smoothness</source>
+        <translation>Độ mượt</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="287"/>
+        <source>%1 frames a second</source>
+        <translation>%1 khung hình mỗi giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="288"/>
+        <source>Automatic · %1 a second</source>
+        <translation>Tự động · %1 mỗi giây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="296"/>
+        <source>File</source>
+        <translation>Tệp</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="305"/>
+        <source>Countdown</source>
+        <translation>Đếm ngược</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="328"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>Môi trường máy tính này không cho ứng dụng ghi màn hình. Trên Wayland cần có PipeWire, phần bổ trợ PipeWire của GStreamer và một cổng máy tính (portal).</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Getting ready…</source>
+        <translation>Đang chuẩn bị…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Start recording</source>
+        <translation>Bắt đầu ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="350"/>
+        <source>Saved in Videos</source>
+        <translation>Lưu trong Video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="381"/>
+        <source>Saving…</source>
+        <translation>Đang lưu…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused when this PC was locked</source>
+        <translation>Đã tạm dừng khi PC này bị khóa</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused</source>
+        <translation>Đã tạm dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="394"/>
+        <source>Resume</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="403"/>
+        <source>Stop and save</source>
+        <translation>Dừng và lưu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="431"/>
+        <source>Start over</source>
+        <translation>Ghi lại từ đầu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete this recording?</source>
+        <translation>Xóa bản ghi này?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="440"/>
+        <source>Click again</source>
+        <translation>Nhấp lần nữa</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="474"/>
+        <source>%1 · %2 · saved in Videos</source>
+        <translation>%1 · %2 · đã lưu trong Video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="497"/>
+        <source>Play</source>
+        <translation>Phát</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="505"/>
+        <source>Show in folder</source>
+        <translation>Hiển thị trong thư mục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="513"/>
+        <source>Record again</source>
+        <translation>Ghi tiếp</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="231"/>
+        <source>Not available</source>
+        <translation>Không khả dụng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="346"/>
+        <source>Recordings have no sound here: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>Bản ghi ở đây không có tiếng: cần có libavcodec của FFmpeg, và parec hoặc pw-record.</translation>
     </message>
 </context>
 <context>
@@ -9994,6 +10438,36 @@ Nó cần gì
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="460"/>
         <source>Remove password</source>
         <translation>Gỡ mật khẩu</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="80"/>
+        <source>Turn off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Press the keys</source>
+        <translation>Nhấn các phím</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="115"/>
+        <source>Shortcut: %1</source>
+        <translation>Phím tắt: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="347"/>
+        <source>Record the screen, or stop</source>
+        <translation>Ghi màn hình hoặc dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="354"/>
+        <source>Pause or resume the recording</source>
+        <translation>Tạm dừng hoặc tiếp tục ghi</translation>
     </message>
 </context>
 <context>

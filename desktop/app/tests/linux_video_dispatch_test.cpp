@@ -71,7 +71,7 @@ extern "C" int g7link_video_encoder_send(void* p, const uint8_t*, size_t n, int6
 extern "C" int g7link_video_encoder_receive(void*, const uint8_t**, size_t*, bool*, char*, size_t) { return 0; }
 extern "C" void g7link_video_encoder_request_keyframe(void*) {}
 extern "C" bool g7link_video_encoder_set_bitrate(void* p, int bitrate) { return p == &object && bitrate == 123; }
-extern "C" void* g7link_video_aac_encoder_create(int, int, char*, size_t)
+extern "C" void* g7link_video_aac_encoder_create(int, int, int, char*, size_t)
 {
 #ifdef TEST_AVAILABLE
     return &object;
@@ -140,7 +140,7 @@ int main(int argc, char** argv)
     char error[128]{};
     auto* encoder = g7link_video_encoder_create(false, 320, 240, 30, 123, error, sizeof(error));
     auto* decoder = g7link_video_decoder_create(false, error, sizeof(error));
-    auto* aac_encoder = g7link_video_aac_encoder_create(48000, 2, error, sizeof(error));
+    auto* aac_encoder = g7link_video_aac_encoder_create(48000, 2, 128000, error, sizeof(error));
     auto* aac_decoder = g7link_video_aac_decoder_create(error, sizeof(error));
     if (argc > 1 && std::strcmp(argv[1], "none") == 0) {
         assert(!encoder && !decoder && !aac_encoder && !aac_decoder);

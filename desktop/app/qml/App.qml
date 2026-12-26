@@ -108,6 +108,33 @@ QtObject {
     }
     readonly property bool startMinimized: Qt.application.arguments.indexOf("--minimized") >= 0
         || Qt.application.arguments.indexOf("--send-to") >= 0
+        || Qt.application.arguments.indexOf("record-screen") >= 0
+
+    // The screen recorder: its window comes when it's asked for, and is gone
+    // while anything is recorded, so it's never in the video.
+    property bool recorderWanted: false
+    readonly property Loader recorderLoader: Loader {
+        active: app.recorderWanted && Recorder.phase !== "countdown" && Recorder.phase !== "recording"
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderWindow.qml" : ""
+        onLoaded: item.closed.connect(() => { app.recorderWanted = false })
+    }
+    readonly property Loader recorderCountdown: Loader {
+        active: Recorder.phase === "countdown"
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderCountdown.qml" : ""
+    }
+    readonly property Connections recorder: Connections {
+        target: Recorder
+        function onAskedChanged() {
+            app.recorderWanted = true
+            if (app.recorderLoader.item)
+                app.recorderLoader.item.bringToFront()
+        }
+        function onPhaseChanged() {
+            // What it was opened for is over once the recording runs.
+            if (Recorder.phase === "recording")
+                app.recorderWanted = false
+        }
+    }
 
     readonly property Timer trayTrimTimer: Timer {
         interval: 350
@@ -152,6 +179,7 @@ QtObject {
         app.syncMirrorWindows()
         app.syncShelfWindow()
         app.syncIslandWindow()
+        app.recorderWanted = Recorder.asked > 0
         if (!startMinimized)
             showMain()
         else

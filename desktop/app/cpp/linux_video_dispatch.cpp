@@ -269,9 +269,10 @@ extern "C" bool g7link_video_encoder_set_bitrate(void* p, int bitrate)
     return h->backend->encoder_set_bitrate(h->object, bitrate);
 }
 
-extern "C" void* g7link_video_aac_encoder_create(int sample_rate, int channels, char* error, size_t capacity)
+extern "C" void* g7link_video_aac_encoder_create(int sample_rate, int channels, int bitrate,
+                                                 char* error, size_t capacity)
 {
-    return create([&](const Backend& b) { return b.aac_encoder_create(sample_rate, channels, error, capacity); },
+    return create([&](const Backend& b) { return b.aac_encoder_create(sample_rate, channels, bitrate, error, capacity); },
                   [](const Backend& b, void* p) { b.aac_encoder_destroy(p); }, error, capacity);
 }
 extern "C" void g7link_video_aac_encoder_destroy(void* p)

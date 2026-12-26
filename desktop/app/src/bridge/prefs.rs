@@ -97,6 +97,8 @@ pub mod qobject {
         #[qproperty(QString, command_palette_hotkey)]
         /// Global hotkey for the Shelf panel (e.g. `"Ctrl+Alt+S"`).
         #[qproperty(QString, shelf_hotkey)]
+        #[qproperty(QString, recorder_hotkey)]
+        #[qproperty(QString, recorder_pause_hotkey)]
         /// Opt-in localhost HTTP/JSON + SSE automation API (`127.0.0.1`).
         #[qproperty(bool, local_api_enabled)]
         /// TCP port for the localhost automation API (default `53320`).
@@ -348,6 +350,8 @@ pub struct PreferencesRust {
     continuity_scan_hotkey: QString,
     command_palette_hotkey: QString,
     shelf_hotkey: QString,
+    recorder_hotkey: QString,
+    recorder_pause_hotkey: QString,
     local_api_enabled: bool,
     local_api_port: i32,
     local_api_token_path: QString,

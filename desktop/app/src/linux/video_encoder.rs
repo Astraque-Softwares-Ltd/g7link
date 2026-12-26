@@ -47,6 +47,7 @@ const REASON_BYTES: usize = 2048;
 
 pub(crate) struct Encoder {
     native: NonNull<c_void>,
+    last_input: Instant,
     last_output: Instant,
 }
 
@@ -72,7 +73,8 @@ impl Encoder {
             )
         };
         let native = NonNull::new(native).ok_or_else(|| error_message(&error))?;
-        let encoder = Self { native, last_output: Instant::now() };
+        let now = Instant::now();
+        let encoder = Self { native, last_input: now, last_output: now };
         tracing::info!(codec, backend = %encoder.backend(), "Linux hardware encoder initialized");
         Ok(encoder)
     }
@@ -122,6 +124,12 @@ impl Encoder {
     ) -> Result<Vec<(bool, Vec<u8>)>, String> {
         if stop.load(Ordering::Relaxed) {
             return Ok(Vec::new());
+        }
+        // Without pictures there's no output to expect: a recording counts
+        // down first, and pauses.
+        let before = std::mem::replace(&mut self.last_input, Instant::now());
+        if before.elapsed() >= Duration::from_secs(1) {
+            self.last_output = Instant::now();
         }
         let mut packets = Vec::new();
         self.receive(&mut packets)?;

@@ -1,0 +1,428 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Carries a recording from the question which screen to the saved file, on a
+//! thread of its own: the rules are `session`'s, the work is `take`'s.
+
+use std::{
+    io,
+    path::PathBuf,
+    sync::{
+        Arc,
+        mpsc::{Receiver, RecvTimeoutError, Sender},
+    },
+    time::{Duration, Instant},
+};
+
+use g7link_core::PcCaptureError;
+
+use crate::sys::fmp4::Finished;
+
+use super::{
+    quality::Shape,
+    session::{Act, Event, Phase, step},
+    sound::Ears,
+    source::{Source, Taken},
+    take::{Fault, MakeEncoder, OnFault, Parts, Take},
+};
+
+/// How long the first picture of a screen may take.
+const FIRST_PICTURE: Duration = Duration::from_secs(10);
+/// Less free than this ends a recording, and so does a minute's worth.
+const LEAST_FREE: u64 = 300 << 20;
+const LEAST_SECS: u64 = 60;
+/// Said once when there's room for less than this.
+const LOW_SECS: u64 = 10 * 60;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Command {
+    Pause,
+    Resume,
+    Stop,
+    Cancel,
+    Restart,
+    Mute(bool),
+    /// Of the recording with this number.
+    Fault(u32, Fault),
+}
+
+/// Why a recording ended.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Why {
+    Asked,
+    ScreenGone,
+    NoRoom,
+    Failed(String),
+}
+
+#[derive(Debug)]
+pub(crate) enum Outcome {
+    Saved {
+        file: Finished,
+        why: Why,
+    },
+    /// Thrown away, or given up before it began.
+    Nothing,
+    /// It never began.
+    Refused(PcCaptureError),
+    NoRoom,
+    /// The file couldn't be finished. What is there is recovered at the next
+    /// start.
+    Broken(String),
+}
+
+/// What the user sees of a recording.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct View {
+    pub(crate) phase: Phase,
+    pub(crate) recorded_secs: u64,
+    pub(crate) muted: bool,
+    /// For how long there's room, once that's little.
+    pub(crate) room_secs: Option<u64>,
+}
+
+/// A screen being captured, and all that's needed to record it.
+pub(crate) struct Opened {
+    pub(crate) source: Box<dyn Source>,
+    pub(crate) shape: Shape,
+    /// Bits a second, sound included.
+    pub(crate) bitrate: u32,
+    pub(crate) encoder: Box<dyn Fn() -> MakeEncoder + Send>,
+    pub(crate) ears: Option<Ears>,
+}
+
+/// The computer a recording is made on, or a test's.
+pub(crate) trait Desk {
+    /// Asks for the screen, which may wait for the user.
+    fn open(&mut self) -> Result<Opened, PcCaptureError>;
+    fn locked(&self) -> bool;
+    /// Bytes free where recordings go.
+    fn free(&self) -> Option<u64>;
+    /// A new recording's path, noted for a crash; `finished` strikes it out.
+    fn new_file(&mut self) -> io::Result<PathBuf>;
+    fn finished(&mut self, path: &std::path::Path);
+    fn show(&mut self, view: &View);
+}
+
+/// The waits, shorter in tests.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Pace {
+    pub(crate) countdown: u8,
+    pub(crate) second: Duration,
+    /// How long the recorder's own windows take to be gone from the screen.
+    pub(crate) settle: Duration,
+}
+
+impl Pace {
+    pub(crate) fn with(countdown: u8) -> Self {
+        Self { countdown, second: Duration::from_secs(1), settle: Duration::from_millis(400) }
+    }
+}
+
+struct Session<'a> {
+    desk: &'a mut dyn Desk,
+    pace: Pace,
+    commands: Sender<Command>,
+    view: View,
+    opened: Option<Opened>,
+    take: Option<Take>,
+    path: Option<PathBuf>,
+    /// Counts the recordings, from 1.
+    number: u32,
+    /// What was on the screen last.
+    latest: Option<Vec<u8>>,
+    why: Why,
+    outcome: Outcome,
+}
+
+/// Runs a recording until it's over. `commands` is what `sender` sends to.
+pub(crate) fn run(
+    desk: &mut dyn Desk,
+    pace: Pace,
+    sender: Sender<Command>,
+    commands: &Receiver<Command>,
+) -> Outcome {
+    let mut session = Session {
+        desk,
+        pace,
+        commands: sender,
+        view: View { phase: Phase::Arming, ..View::default() },
+        opened: None,
+        take: None,
+        path: None,
+        number: 0,
+        latest: None,
+        why: Why::Asked,
+        outcome: Outcome::Nothing,
+    };
+    session.desk.show(&session.view);
+    let ready = session.arm();
+    session.event(ready);
+    session.watch(commands);
+    session.outcome
+}
+
+impl Session<'_> {
+    fn arm(&mut self) -> Event {
+        let opened = match self.desk.open() {
+            Ok(opened) => opened,
+            Err(error) => {
+                self.outcome = Outcome::Refused(error);
+                return Event::Refused;
+            }
+        };
+        let slot = opened.source.slot();
+        self.opened = Some(opened);
+        // The dialog may have been open for long.
+        if self.desk.locked() {
+            self.outcome = Outcome::Refused(PcCaptureError::Locked);
+            return Event::Locked;
+        }
+        if self.desk.free().is_some_and(|free| free < LEAST_FREE) {
+            self.outcome = Outcome::NoRoom;
+            return Event::NoRoom;
+        }
+        match slot.take(FIRST_PICTURE) {
+            Taken::New(frame) => {
+                self.latest = Some(frame.nv12);
+                Event::Ready
+            }
+            Taken::Nothing | Taken::Ended => {
+                let error = "the screen sent no picture".to_owned();
+                self.outcome = Outcome::Refused(PcCaptureError::Failed(error));
+                Event::Refused
+            }
+        }
+    }
+
+    fn watch(&mut self, commands: &Receiver<Command>) {
+        let second = self.pace.second;
+        let (mut next_second, mut next_look) = (Instant::now() + second, Instant::now() + second);
+        while self.view.phase != Phase::Idle {
+            let counting = matches!(self.view.phase, Phase::Countdown(_));
+            let next = if counting { next_second.min(next_look) } else { next_look };
+            match commands.recv_timeout(next.saturating_duration_since(Instant::now())) {
+                Ok(command) => {
+                    if command == Command::Restart {
+                        next_second = Instant::now() + second;
+                    }
+                    self.command(command);
+                }
+                Err(RecvTimeoutError::Timeout) => {}
+                // It holds a sender itself, so this can't be.
+                Err(RecvTimeoutError::Disconnected) => self.event(Event::Stop),
+            }
+            let now = Instant::now();
+            if counting && now >= next_second {
+                next_second += second;
+                self.event(Event::Second);
+            }
+            if now >= next_look {
+                next_look = now + second;
+                self.look();
+            }
+        }
+    }
+
+    fn command(&mut self, command: Command) {
+        match command {
+            Command::Pause => self.event(Event::Pause),
+            Command::Resume => self.event(Event::Resume),
+            Command::Stop => self.event(Event::Stop),
+            Command::Cancel => self.event(Event::Cancel),
+            Command::Restart => self.event(Event::Restart),
+            Command::Mute(muted) => {
+                self.view.muted = muted;
+                if let Some(ears) = self.opened.as_ref().and_then(|o| o.ears.as_ref()) {
+                    ears.mute_microphone(muted);
+                }
+                self.desk.show(&self.view);
+            }
+            // One thrown away has no say any more.
+            Command::Fault(number, fault) if number == self.number => self.fault(fault),
+            Command::Fault(..) => {}
+        }
+    }
+
+    fn fault(&mut self, fault: Fault) {
+        let (why, event) = match fault {
+            Fault::Full => (Why::NoRoom, Event::NoRoom),
+            Fault::ScreenGone => (Why::ScreenGone, Event::ScreenGone),
+            Fault::Failed(error) => (Why::Failed(error), Event::Broken),
+        };
+        // The first reason counts: what comes after follows from it.
+        if self.why == Why::Asked && self.view.phase != Phase::Idle {
+            self.why = why;
+        }
+        self.event(event);
+    }
+
+    /// Looks at what can end or pause a recording from outside, once a second.
+    fn look(&mut self) {
+        if matches!(self.view.phase, Phase::Idle | Phase::Saving) {
+            return;
+        }
+        if self.view.phase != (Phase::Paused { locked: true }) && self.desk.locked() {
+            self.event(Event::Locked);
+        }
+        if self.opened.as_ref().is_some_and(|opened| !opened.source.allowed()) {
+            return self.fault(Fault::ScreenGone);
+        }
+        let Some(take) = &self.take else { return };
+        let recorded = take.recorded().as_secs();
+        self.view.recorded_secs = recorded;
+        let planned = self.opened.as_ref().map_or(1, |opened| u64::from(opened.bitrate / 8)).max(1);
+        // What it really takes is known after a while, and is often far less.
+        let a_second = if recorded < 20 { planned } else { (take.bytes() / recorded).max(1) };
+        if let Some(free) = self.desk.free() {
+            let least = LEAST_FREE.max(a_second.saturating_mul(LEAST_SECS));
+            if free <= least {
+                return self.fault(Fault::Full);
+            }
+            let room = (free - least) / a_second;
+            self.view.room_secs = (room < LOW_SECS).then_some(room);
+        }
+        self.desk.show(&self.view);
+    }
+
+    fn event(&mut self, event: Event) {
+        let (phase, acts) = step(self.view.phase, event, self.pace.countdown);
+        if phase == self.view.phase && acts.is_empty() {
+            return;
+        }
+        // The recording stands still before anything about it is shown, or
+        // that would be in the picture.
+        match acts.first() {
+            Some(Act::Pause) => self.with_take(Take::pause),
+            Some(Act::Save | Act::Discard) => self.with_take(Take::stop),
+            _ => {}
+        }
+        self.view.phase = phase;
+        self.desk.show(&self.view);
+        for act in acts {
+            match act {
+                Act::Prepare => {
+                    if let Err(fault) = self.prepare() {
+                        return self.give_up(fault);
+                    }
+                }
+                Act::Begin => self.with_take(|take| take.begin(self.pace.settle)),
+                Act::Resume => self.with_take(|take| take.resume(self.pace.settle)),
+                Act::Pause => {}
+                Act::Save => self.save(),
+                Act::Discard => self.discard(),
+                Act::Release => self.opened = None,
+            }
+        }
+        if phase == Phase::Saving {
+            self.event(Event::Saved);
+        }
+    }
+
+    fn with_take(&self, act: impl FnOnce(&Take)) {
+        if let Some(take) = &self.take {
+            act(take);
+        }
+    }
+
+    fn prepare(&mut self) -> Result<(), Fault> {
+        let opened = self.opened.as_ref().ok_or(Fault::ScreenGone)?;
+        self.view.recorded_secs = 0;
+        self.why = Why::Asked;
+        let failed = |error: io::Error| Fault::Failed(error.to_string());
+        let path = self.desk.new_file().map_err(failed)?;
+        self.path = Some(path.clone());
+        self.number += 1;
+        let (number, commands) = (self.number, self.commands.clone());
+        let on_fault: OnFault = Arc::new(move |fault| {
+            let _ = commands.send(Command::Fault(number, fault));
+        });
+        let parts = Parts {
+            path,
+            shape: opened.shape,
+            encoder: (opened.encoder)(),
+            slot: opened.source.slot(),
+            latest: self.latest.take(),
+            voices: opened.ears.as_ref().map(Ears::voices).unwrap_or_default(),
+            on_fault,
+        };
+        self.take = Some(Take::start(parts)?);
+        Ok(())
+    }
+
+    /// Nothing could be prepared: there's no recording.
+    fn give_up(&mut self, fault: Fault) {
+        self.struck();
+        self.opened = None;
+        self.outcome = match fault {
+            Fault::Full => Outcome::NoRoom,
+            Fault::ScreenGone => Outcome::Refused(PcCaptureError::Failed("the screen went away".into())),
+            Fault::Failed(error) => Outcome::Refused(PcCaptureError::Failed(error)),
+        };
+        self.view.phase = Phase::Idle;
+        self.desk.show(&self.view);
+    }
+
+    fn struck(&mut self) {
+        if let Some(path) = self.path.take() {
+            self.desk.finished(&path);
+        }
+    }
+
+    /// Why there's nothing to keep.
+    fn nothing(&self) -> Outcome {
+        match &self.why {
+            Why::Asked => Outcome::Nothing,
+            Why::NoRoom => Outcome::NoRoom,
+            Why::ScreenGone => Outcome::Refused(PcCaptureError::Failed("the screen went away".into())),
+            Why::Failed(error) => Outcome::Refused(PcCaptureError::Failed(error.clone())),
+        }
+    }
+
+    fn save(&mut self) {
+        let Some(mut take) = self.take.take() else { return };
+        self.outcome = match take.end(true).file {
+            Ok(Some(file)) => {
+                // Stopped before the fault it met was heard.
+                if let (Why::Asked, Some(lost)) = (&self.why, file.lost) {
+                    self.why = why_lost(lost);
+                }
+                Outcome::Saved { file, why: self.why.clone() }
+            }
+            Ok(None) => self.nothing(),
+            // Without a single picture there is no file any more.
+            Err(error) if self.path.as_ref().is_none_or(|path| !path.exists()) => {
+                if self.why == Why::Asked && error.kind() != io::ErrorKind::UnexpectedEof {
+                    self.why = why_lost(error.kind());
+                }
+                self.nothing()
+            }
+            Err(error) => {
+                tracing::warn!(%error, "can't finish the recording");
+                self.outcome = Outcome::Broken(error.to_string());
+                return;
+            }
+        };
+        self.struck();
+    }
+
+    fn discard(&mut self) {
+        let Some(mut take) = self.take.take() else { return };
+        let ended = take.end(false);
+        self.latest = ended.latest;
+        if let Err(error) = ended.file {
+            tracing::warn!(%error, "can't delete the recording");
+        }
+        // Also when it's still there: it mustn't come back as a recovered one.
+        self.struck();
+        self.outcome = self.nothing();
+    }
+}
+
+fn why_lost(kind: io::ErrorKind) -> Why {
+    match kind {
+        io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded => Why::NoRoom,
+        kind => Why::Failed(kind.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests;

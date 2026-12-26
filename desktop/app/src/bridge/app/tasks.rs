@@ -22,6 +22,11 @@ pub fn handle_jump_task(action: &str) {
     if action.is_empty() {
         return;
     }
+    // A window of its own, with nothing of the main one's.
+    if action == "record-screen" {
+        crate::recorder::open();
+        return;
+    }
     let Some(qt) = controller() else {
         PENDING_JUMP_TASKS.lock().unwrap_or_else(|e| e.into_inner()).push(action);
         return;
@@ -172,6 +177,9 @@ pub(super) fn on_tray_event(qt: &CxxQtThread<qobject::AppController>, event: tra
         tray::TrayEvent::Shelf => {
             let _ = qt.queue(|object| object.toggle_shelf());
         }
+        tray::TrayEvent::Record => crate::recorder::toggle(),
+        tray::TrayEvent::PauseRecording => crate::recorder::toggle_pause(),
+        tray::TrayEvent::OpenRecorder => crate::recorder::open(),
         tray::TrayEvent::TakePhoto => crate::continuity_camera::start("photo"),
         tray::TrayEvent::ScanDocument => crate::continuity_camera::start("scan"),
         tray::TrayEvent::OpenLinkOnPhone => crate::links::open_copied_link_on_phone(),

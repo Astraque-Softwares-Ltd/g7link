@@ -153,6 +153,16 @@ impl ScreenEncoder {
         }
     }
 
+    /// Has every keyframe carry the same parameter sets, for a file that keeps
+    /// them once. FFmpeg's encoders do so by themselves.
+    pub(crate) fn keep_parameter_sets(&self) -> bool {
+        match &self.codec {
+            Codec::OpenH264(encoder) => encoder.keep_parameter_sets(),
+            #[cfg(linux_ffmpeg_video)]
+            Codec::Hardware(_) => true,
+        }
+    }
+
     pub(crate) fn set_bitrate(&self, bitrate: u32) -> bool {
         match &self.codec {
             Codec::OpenH264(encoder) => encoder.set_bitrate(bitrate),

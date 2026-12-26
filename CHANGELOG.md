@@ -4,6 +4,18 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Added
+
+- **Record this PC's screen.** "Record Screen" in the G7 menu, the command
+  palette, the tray and the G7 Linux launcher records the screen, the PC's
+  sound and a microphone to one MP4 in Videos. Choose the picture size, 30 or
+  60 frames a second and how large the file gets, with a countdown, and pause,
+  resume, start over or stop from the window, the notification or your own
+  shortcuts. It pauses when the PC locks, stops in time when the disk fills
+  up, and gets a recording back after a crash. Nothing leaves the PC.
+
 ## 0.1.41 (2026-12-25)
 
 ### Added

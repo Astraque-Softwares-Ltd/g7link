@@ -245,6 +245,30 @@ impl OpenH264Encoder {
         }
     }
 
+    /// Has every keyframe carry the same parameter sets, numbered alike. By
+    /// itself OpenH264 numbers them anew each time.
+    pub(crate) fn keep_parameter_sets(&self) -> bool {
+        if self.encoder.is_null() {
+            return false;
+        }
+        // SAFETY: the encoder is live, and the eighth entry of its table is
+        // `SetOption`, which reads one int for this option.
+        unsafe {
+            let vtable = *(self.encoder as *const *const usize);
+            let set_option: unsafe extern "C" fn(
+                *mut std::ffi::c_void,
+                std::ffi::c_int,
+                *mut std::ffi::c_void,
+            ) -> std::ffi::c_int = std::mem::transmute(*vtable.add(7));
+            let mut constant: std::ffi::c_int = 0; // CONSTANT_ID
+            set_option(
+                self.encoder,
+                22, // ENCODER_OPTION_SPS_PPS_ID_STRATEGY
+                (&mut constant as *mut std::ffi::c_int).cast(),
+            ) == 0
+        }
+    }
+
     pub(crate) fn set_bitrate(&self, bitrate: u32) -> bool {
         if self.encoder.is_null() {
             return false;

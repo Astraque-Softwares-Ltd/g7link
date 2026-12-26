@@ -136,6 +136,7 @@ impl cxx_qt::Initialize for qobject::AppController {
             open: tr!("App", "Open G7 Link"),
             command_palette: tr!("App", "Command palette"),
             shelf: tr!("App", "Toggle Shelf"),
+            record_screen: tr!("App", "Record screen"),
             take_photo: tr!("App", "Take photo with phone"),
             scan_document: tr!("App", "Scan document with phone"),
             find_phone: tr!("App", "Find my phone"),

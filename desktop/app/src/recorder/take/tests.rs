@@ -1,0 +1,266 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+use std::os::unix::fs::PermissionsExt;
+
+use crate::sys::fmp4::read::Reader;
+
+use super::super::{
+    fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH},
+    source::Source,
+    timeline::BLOCK_US,
+};
+use super::*;
+
+const START: u64 = 1_000_000;
+
+/// Runs `Pictures` over a simulated stretch of time, a look every 5 ms.
+struct Simulation {
+    pictures: Pictures,
+    timeline: Mutex<Timeline>,
+    shown: Vec<(u64, bool)>,
+    now: u64,
+}
+
+impl Simulation {
+    fn new(fps: u32, behind: bool) -> Self {
+        let encoder = Box::new(FakeEncoder { behind, ..FakeEncoder::default() });
+        let pictures = Pictures::new(encoder, fps, Some(vec![7; 6]));
+        Self { pictures, timeline: Mutex::default(), shown: Vec::new(), now: START }
+    }
+
+    /// `every` is how often the screen changes, in microseconds.
+    fn run(&mut self, for_us: u64, every: Option<u64>) {
+        let until = self.now + for_us;
+        while self.now < until {
+            if let Some(every) = every
+                && self.now / every != (self.now - 5_000) / every
+            {
+                self.pictures.take(Frame { nv12: vec![1; 6], at_us: self.now - 2_000 });
+            }
+            let shown = &mut self.shown;
+            self.pictures
+                .step(self.now, &self.timeline, &mut |piece| {
+                    if let Piece::Picture { time_us, keyframe, .. } = piece {
+                        shown.push((time_us, keyframe));
+                    }
+                })
+                .expect("nothing fails here");
+            self.now += 5_000;
+        }
+    }
+
+    fn forward(&self) -> bool {
+        self.shown.is_sorted_by(|a, b| a.0 < b.0)
+    }
+}
+
+#[test]
+fn a_busy_screen_is_recorded_at_the_rate_chosen() {
+    for (fps, every) in [(30, 6_944), (60, 6_944), (30, 16_667), (60, 16_667), (30, 33_333)] {
+        let mut simulation = Simulation::new(fps, false);
+        lock(&simulation.timeline).start(START);
+        simulation.run(4_000_000, Some(every));
+        let expected = 4 * fps as usize;
+        let count = simulation.shown.len();
+        assert!(simulation.forward());
+        assert!(count.abs_diff(expected) <= expected / 10, "{count} of {expected} at {fps}, {every}");
+    }
+}
+
+#[test]
+fn a_still_screen_is_there_from_the_first_moment_and_costs_little() {
+    let mut simulation = Simulation::new(60, false);
+    simulation.run(100_000, None);
+    assert!(simulation.shown.is_empty(), "not recording yet");
+    lock(&simulation.timeline).start(simulation.now);
+    simulation.run(3_000_000, None);
+    assert_eq!(simulation.shown[0], (0, true));
+    assert_eq!(simulation.shown.len(), 6, "twice a second");
+    assert!(simulation.forward());
+}
+
+#[test]
+fn a_pause_shows_nothing_and_the_time_goes_on_after_it() {
+    let mut simulation = Simulation::new(30, false);
+    lock(&simulation.timeline).start(START);
+    simulation.run(1_000_000, Some(16_667));
+    lock(&simulation.timeline).pause(simulation.now);
+    let before = simulation.shown.len();
+    simulation.run(5_000_000, Some(16_667));
+    assert!(simulation.shown.len() <= before + 1, "at most what came before the pause");
+    let before = simulation.shown.len();
+    lock(&simulation.timeline).resume(simulation.now);
+    simulation.run(1_000_000, Some(16_667));
+    let (time, keyframe) = simulation.shown[before];
+    assert!(keyframe, "a new scene can be sought to");
+    assert!((1_000_000..1_050_000).contains(&time), "{time}");
+    assert!(simulation.forward());
+    assert!(simulation.shown.last().is_some_and(|(time, _)| *time < 2_000_000));
+}
+
+#[test]
+fn the_recorders_own_windows_are_not_in_the_picture() {
+    let mut simulation = Simulation::new(30, false);
+    let begin = |simulation: &Simulation, how: fn(&mut Timeline, u64)| {
+        let mut timeline = lock(&simulation.timeline);
+        how(&mut timeline, simulation.now);
+        timeline.hide(simulation.now + 400_000);
+    };
+    begin(&simulation, Timeline::start);
+    simulation.run(395_000, Some(16_667));
+    assert!(simulation.shown.is_empty(), "the countdown may still be there");
+    simulation.run(605_000, Some(16_667));
+    assert_eq!(simulation.shown[0], (0, true), "the first one stands for the time before it");
+    assert!((395_000..450_000).contains(&simulation.shown[1].0), "{:?}", simulation.shown[1]);
+
+    lock(&simulation.timeline).pause(simulation.now);
+    simulation.run(1_000_000, Some(16_667));
+    let before = simulation.shown.len();
+    begin(&simulation, Timeline::resume);
+    simulation.run(395_000, Some(16_667));
+    assert_eq!(simulation.shown.len(), before);
+    simulation.run(605_000, Some(16_667));
+    assert_eq!(simulation.shown[before], (1_000_000, true));
+    assert!(simulation.forward());
+}
+
+#[test]
+fn the_last_change_before_the_end_is_kept() {
+    let mut simulation = Simulation::new(30, false);
+    lock(&simulation.timeline).start(START);
+    simulation.run(1_000_000, None);
+    let before = simulation.shown.len();
+    // Too soon after another to be encoded at once, and then it's over.
+    let at_us = simulation.now - 1_000;
+    simulation.pictures.due_us = 9_000_000;
+    simulation.pictures.take(Frame { nv12: vec![9; 6], at_us });
+    lock(&simulation.timeline).stop(simulation.now);
+    simulation.now += 50_000;
+    simulation.run(20_000, None);
+    assert_eq!(simulation.shown.len(), before + 1);
+    assert_eq!(simulation.shown[before].0, at_us - START);
+}
+
+#[test]
+fn an_encoder_that_runs_behind_keeps_each_pictures_time() {
+    let mut simulation = Simulation::new(30, true);
+    lock(&simulation.timeline).start(START);
+    simulation.run(2_000_000, None);
+    let (mut late, behind) = (Simulation::new(30, false), simulation.shown);
+    lock(&late.timeline).start(START);
+    late.run(2_000_000, None);
+    assert_eq!(behind, late.shown[..late.shown.len() - 1], "all but the one it still holds");
+}
+
+fn parts(folder: &Path, screen: &FakeScreen, encoder: FakeEncoder, on_fault: OnFault) -> Parts {
+    Parts {
+        path: folder.join("a.mp4"),
+        shape: Shape { width: WIDTH, height: HEIGHT, fps: 60 },
+        encoder: Box::new(move || Ok(Box::new(encoder))),
+        slot: screen.slot(),
+        latest: Some(vec![0; 6]),
+        voices: Vec::new(),
+        on_fault,
+    }
+}
+
+fn no_faults() -> OnFault {
+    Arc::new(|fault| panic!("nothing goes wrong here: {fault:?}"))
+}
+
+#[test]
+fn a_recording_is_as_long_as_it_was_recorded() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let screen = FakeScreen::new(Duration::from_millis(10));
+    let mut take =
+        Take::start(parts(folder.path(), &screen, FakeEncoder::default(), no_faults())).expect("it starts");
+    let path = folder.path().join("a.mp4");
+    let mode = fs::metadata(&path).expect("it's there").permissions().mode();
+    assert_eq!(mode & 0o777, 0o600, "nobody else may read it");
+    std::thread::sleep(Duration::from_millis(60));
+    take.begin(Duration::ZERO);
+    std::thread::sleep(Duration::from_millis(300));
+    take.pause();
+    std::thread::sleep(Duration::from_millis(200));
+    take.resume(Duration::ZERO);
+    std::thread::sleep(Duration::from_millis(200));
+    take.stop();
+    let recorded = take.recorded();
+    std::thread::sleep(Duration::from_millis(50));
+    assert_eq!(take.recorded(), recorded, "nothing after the stop");
+    let ended = take.end(true);
+    assert!(ended.latest.is_some());
+    let file = ended.file.expect("saved").expect("kept");
+    assert!((490..700).contains(&recorded.as_millis()), "{recorded:?}");
+    assert!(file.duration.abs_diff(recorded) <= Duration::from_micros(BLOCK_US), "{:?}", file.duration);
+    let reader = Reader::open(&path).expect("it reads back");
+    let times: Vec<u64> = reader.pictures.samples.iter().map(|s| s.time).collect();
+    assert!(times.is_sorted_by(|a, b| a < b) && times[0] == 0 && times.len() > 15, "{times:?}");
+    let files: Vec<_> = fs::read_dir(folder.path()).expect("the folder").flatten().collect();
+    assert_eq!(files.len(), 1, "the reserve is gone: {files:?}");
+}
+
+#[test]
+fn thrown_away_means_gone() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let screen = FakeScreen::new(Duration::from_millis(10));
+    let mut take =
+        Take::start(parts(folder.path(), &screen, FakeEncoder::default(), no_faults())).expect("it starts");
+    take.begin(Duration::ZERO);
+    std::thread::sleep(Duration::from_millis(80));
+    assert!(matches!(take.end(false).file, Ok(None)));
+    assert_eq!(fs::read_dir(folder.path()).expect("the folder").count(), 0);
+}
+
+#[test]
+fn what_was_recorded_before_a_failure_is_saved() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let screen = FakeScreen::new(Duration::from_millis(10));
+    let (told, faults) = std::sync::mpsc::channel();
+    let on_fault: OnFault = Arc::new(move |fault| {
+        let _ = told.send(fault);
+    });
+    let encoder = FakeEncoder { breaks_at: Some(10), ..FakeEncoder::default() };
+    let mut take = Take::start(parts(folder.path(), &screen, encoder, on_fault)).expect("it starts");
+    take.begin(Duration::ZERO);
+    let fault = faults.recv_timeout(Duration::from_secs(5)).expect("it's told");
+    assert_eq!(fault, Fault::Failed("the encoder broke".into()));
+    let file = take.end(true).file.expect("saved").expect("kept");
+    assert!(file.duration > Duration::from_millis(100));
+    assert_eq!(Reader::open(&file.path).expect("it reads back").pictures.samples.len(), 10);
+}
+
+#[test]
+fn without_an_encoder_nothing_is_left() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let screen = FakeScreen::new(Duration::from_millis(10));
+    let mut parts = parts(folder.path(), &screen, FakeEncoder::default(), no_faults());
+    parts.encoder = Box::new(|| Err("none here".into()));
+    assert!(matches!(Take::start(parts), Err(Fault::Failed(error)) if error == "none here"));
+    assert_eq!(fs::read_dir(folder.path()).expect("the folder").count(), 0);
+}
+
+/// Every keyframe names the parameter sets the file began with: a player
+/// reads them once. Nothing to check on a computer without an encoder.
+#[test]
+fn a_real_encoder_makes_one_readable_file() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let screen = FakeScreen::new(Duration::from_millis(10));
+    let mut parts = parts(folder.path(), &screen, FakeEncoder::default(), no_faults());
+    parts.shape.fps = 30;
+    parts.encoder = screen_encoder(parts.shape, 500_000, |_| {});
+    parts.latest = None;
+    let Ok(mut take) = Take::start(parts) else { return };
+    take.begin(Duration::ZERO);
+    for _ in 0..3 {
+        std::thread::sleep(Duration::from_millis(150));
+        take.pause();
+        std::thread::sleep(Duration::from_millis(30));
+        take.resume(Duration::ZERO);
+    }
+    std::thread::sleep(Duration::from_millis(100));
+    let file = take.end(true).file.expect("saved").expect("kept");
+    let reader = Reader::open(&file.path).expect("it reads back");
+    let keyframes = reader.pictures.samples.iter().filter(|s| s.keyframe).count();
+    assert!(keyframes >= 4, "one for each stretch: {keyframes}");
+    assert!(reader.pictures.samples.len() > 10);
+}

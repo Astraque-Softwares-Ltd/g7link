@@ -16,6 +16,7 @@ unsafe extern "C" {
     fn g7link_video_aac_encoder_create(
         sample_rate: std::ffi::c_int,
         channels: std::ffi::c_int,
+        bitrate: std::ffi::c_int,
         error: *mut std::ffi::c_char,
         capacity: usize,
     ) -> *mut std::ffi::c_void;
@@ -63,6 +64,7 @@ pub(super) fn encode_pcm_to_aac(
         let enc = g7link_video_aac_encoder_create(
             rate as std::ffi::c_int,
             ch as std::ffi::c_int,
+            128_000,
             error.as_mut_ptr(),
             error.len(),
         );
@@ -146,6 +148,107 @@ pub(super) fn encode_pcm_to_aac(
 #[cfg(not(linux_ffmpeg_video))]
 pub(super) fn encode_pcm_to_aac(_rate: u32, _channels: u8, _pcm_s16le: impl Read) -> Option<EncodedAacTrack> {
     None
+}
+
+/// Sound encoded as it is recorded: 16-bit stereo in, AAC-LC frames of 1024
+/// samples out.
+#[derive(Debug)]
+pub(crate) struct LiveAac {
+    #[cfg(linux_ffmpeg_video)]
+    encoder: std::ptr::NonNull<std::ffi::c_void>,
+}
+
+// SAFETY: the encoder keeps no thread-local state, and `&mut self` keeps its
+// use to one thread at a time.
+#[cfg(linux_ffmpeg_video)]
+unsafe impl Send for LiveAac {}
+
+impl LiveAac {
+    /// Samples the encoder puts before the first real one.
+    pub(crate) const PRIMING: u32 = 1024;
+
+    #[cfg(linux_ffmpeg_video)]
+    pub(crate) fn new(rate: u32, bitrate: u32) -> Result<Self, String> {
+        let number = |value: u32| i32::try_from(value).map_err(|_| "Sound setting is too large".to_owned());
+        let mut error = [0 as std::ffi::c_char; 256];
+        // SAFETY: the settings are copied, and only the error buffer is written.
+        let encoder = unsafe {
+            g7link_video_aac_encoder_create(
+                number(rate)?,
+                2,
+                number(bitrate)?,
+                error.as_mut_ptr(),
+                error.len(),
+            )
+        };
+        let encoder = std::ptr::NonNull::new(encoder).ok_or_else(|| said(&error))?;
+        Ok(Self { encoder })
+    }
+
+    #[cfg(not(linux_ffmpeg_video))]
+    pub(crate) fn new(_rate: u32, _bitrate: u32) -> Result<Self, String> {
+        Err("sound needs FFmpeg's development libraries at build time".into())
+    }
+
+    /// Encodes `pcm` (left and right in turn), giving each frame that's ready
+    /// to `frame`. An empty `pcm` ends the sound: what's left comes out.
+    #[cfg(linux_ffmpeg_video)]
+    pub(crate) fn encode(&mut self, pcm: &[i16], mut frame: impl FnMut(&[u8])) -> Result<(), String> {
+        let mut error = [0 as std::ffi::c_char; 256];
+        let samples = if pcm.is_empty() { std::ptr::null() } else { pcm.as_ptr() };
+        // SAFETY: `pcm` holds that many pairs and is copied during the call.
+        let sent = unsafe {
+            g7link_video_aac_encoder_send(
+                self.encoder.as_ptr(),
+                samples,
+                pcm.len() / 2,
+                error.as_mut_ptr(),
+                error.len(),
+            )
+        };
+        if sent < 0 {
+            return Err(said(&error));
+        }
+        loop {
+            let (mut bytes, mut length) = (std::ptr::null(), 0);
+            // SAFETY: the pointers are to locals, and the encoder is live.
+            let got = unsafe {
+                g7link_video_aac_encoder_receive(
+                    self.encoder.as_ptr(),
+                    &mut bytes,
+                    &mut length,
+                    error.as_mut_ptr(),
+                    error.len(),
+                )
+            };
+            match got {
+                0 => return Ok(()),
+                // SAFETY: the packet stays valid until the next receive.
+                1.. if !bytes.is_null() => frame(unsafe { std::slice::from_raw_parts(bytes, length) }),
+                1.. => {}
+                _ => return Err(said(&error)),
+            }
+        }
+    }
+
+    #[cfg(not(linux_ffmpeg_video))]
+    pub(crate) fn encode(&mut self, _pcm: &[i16], _frame: impl FnMut(&[u8])) -> Result<(), String> {
+        Err("no sound encoder".into())
+    }
+}
+
+#[cfg(linux_ffmpeg_video)]
+impl Drop for LiveAac {
+    fn drop(&mut self) {
+        // SAFETY: this is its only owner.
+        unsafe { g7link_video_aac_encoder_destroy(self.encoder.as_ptr()) };
+    }
+}
+
+#[cfg(linux_ffmpeg_video)]
+fn said(error: &[std::ffi::c_char]) -> String {
+    // SAFETY: the buffer starts as zeros and the native side ends what it writes.
+    unsafe { std::ffi::CStr::from_ptr(error.as_ptr()) }.to_string_lossy().into_owned()
 }
 
 pub(super) fn aac_lc_audio_specific_config(sample_rate: u32, channels: u8) -> [u8; 2] {

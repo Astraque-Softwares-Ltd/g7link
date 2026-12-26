@@ -323,6 +323,11 @@
         <source>Your phone</source>
         <translation>你的手机</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="101"/>
+        <source>Record screen</source>
+        <translation>录制屏幕</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -1566,6 +1571,16 @@
         <location filename="rust_strings.h" line="161"/>
         <source>Wake-on-LAN on %1 is %2. Check Settings.</source>
         <translation>%1 上的网络唤醒状态为 %2。请检查设置。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="204"/>
+        <source>Record Screen</source>
+        <translation>录制屏幕</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="205"/>
+        <source>Record this PC&apos;s screen, its sound and your microphone to a video</source>
+        <translation>将此电脑的屏幕、声音和你的麦克风录制成视频</translation>
     </message>
 </context>
 <context>
@@ -6016,6 +6031,11 @@ What it needs
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="541"/>
+        <source>Record screen</source>
+        <translation>录制屏幕</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -7982,6 +8002,430 @@ What it needs
         <location filename="rust_strings.h" line="441"/>
         <source>Connected to OBS.</source>
         <translation>已连接到 OBS。</translation>
+    </message>
+</context>
+<context>
+    <name>Recorder</name>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>about a minute</source>
+        <translation>大约 1 分钟</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="596"/>
+        <source>about %1 minutes</source>
+        <translation>大约 %1 分钟</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="589"/>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="590"/>
+        <source>The disk has room for %1 more.</source>
+        <translation>磁盘还能录制%1。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Pause</source>
+        <translation>暂停</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Click to pause and open the recorder.</source>
+        <translation>点击以暂停并打开录制窗口。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="584"/>
+        <source>Recording the screen</source>
+        <translation>正在录制屏幕</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Resume</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It paused when this PC was locked.</source>
+        <translation>此电脑锁定时已暂停。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Click to open the recorder.</source>
+        <translation>点击打开录制窗口。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>Recording paused</source>
+        <translation>录制已暂停</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="579"/>
+        <source>It ended when the screen stopped being shared.</source>
+        <translation>屏幕停止共享时录制已结束。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="577"/>
+        <source>It ended because the disk is almost full.</source>
+        <translation>磁盘快满了，录制已结束。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="578"/>
+        <source>It ended early because something went wrong.</source>
+        <translation>出现问题，录制提前结束。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="595"/>
+        <source>Unlock this PC to record its screen.</source>
+        <translation>请先解锁此电脑再录制屏幕。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="594"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire、GStreamer 的 PipeWire 插件和桌面门户。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>The screen couldn&apos;t be recorded. Try again, or choose another screen.</source>
+        <translation>无法录制屏幕。请重试，或选择其他屏幕。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="593"/>
+        <source>There isn&apos;t enough free space in Videos to record.</source>
+        <translation>“视频”文件夹没有足够的空间来录制。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>Open</source>
+        <translation>打开</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="588"/>
+        <source>Show in folder</source>
+        <translation>在文件夹中显示</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Screen recording saved in Videos</source>
+        <translation>屏幕录制已保存到“视频”文件夹</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="576"/>
+        <source>G7 Link closed while recording. The recording is recovered.</source>
+        <translation>G7 Link 在录制时关闭。录制内容已恢复。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="586"/>
+        <source>Screen recording</source>
+        <translation>屏幕录制</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="591"/>
+        <source>The recording couldn&apos;t be finished. G7 Link tries again when it starts next.</source>
+        <translation>无法完成录制。G7 Link 下次启动时会重试。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It has no sound: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>录制没有声音：需要 FFmpeg 的 libavcodec，以及 parec 或 pw-record。</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderCountdown</name>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="11"/>
+        <source>Recording starts soon</source>
+        <translation>即将开始录制</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="35"/>
+        <source>Recording in %1. Press Escape to cancel.</source>
+        <translation>%1 秒后开始录制。按 Escape 取消。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="55"/>
+        <source>Click to cancel</source>
+        <translation>点击取消</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderWindow</name>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="29"/>
+        <source>Record Screen</source>
+        <translation>录制屏幕</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="66"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="70"/>
+        <source>Room for at least %1 hours in Videos</source>
+        <translation>“视频”文件夹至少还能录 %1 小时</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="71"/>
+        <source>Almost no room left in Videos</source>
+        <translation>“视频”文件夹几乎没有空间了</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="72"/>
+        <source>Room for at least %1 minutes in Videos</source>
+        <translation>“视频”文件夹至少还能录 %1 分钟</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>the most this PC keeps up with</source>
+        <translation>此电脑能流畅录制的最高值</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>As the screen</source>
+        <translation>与屏幕相同</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>%1p</source>
+        <translation>%1p</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="99"/>
+        <source>%1 a second</source>
+        <translation>每秒 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="101"/>
+        <source>60 frames a second</source>
+        <translation>每秒 60 帧</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="102"/>
+        <source>30 frames a second</source>
+        <translation>每秒 30 帧</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Smaller</source>
+        <translation>更小</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Balanced</source>
+        <translation>均衡</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Best</source>
+        <translation>最佳</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="108"/>
+        <source>up to %1 a minute</source>
+        <translation>每分钟最多 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>%1 seconds</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="173"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="209"/>
+        <source>Screen</source>
+        <translation>屏幕</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Same as last time</source>
+        <translation>与上次相同</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Asked when you start</source>
+        <translation>开始时询问</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="217"/>
+        <source>Change</source>
+        <translation>更改</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="226"/>
+        <source>Microphone</source>
+        <translation>麦克风</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="227"/>
+        <source>None connected</source>
+        <translation>未连接</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="241"/>
+        <source>PC sound</source>
+        <translation>电脑声音</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="255"/>
+        <source>Pointer</source>
+        <translation>鼠标指针</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="276"/>
+        <source>Picture size</source>
+        <translation>画面尺寸</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="278"/>
+        <source>Automatic · %1</source>
+        <translation>自动 · %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="286"/>
+        <source>Smoothness</source>
+        <translation>流畅度</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="287"/>
+        <source>%1 frames a second</source>
+        <translation>每秒 %1 帧</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="288"/>
+        <source>Automatic · %1 a second</source>
+        <translation>自动 · 每秒 %1 帧</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="296"/>
+        <source>File</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="305"/>
+        <source>Countdown</source>
+        <translation>倒计时</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="328"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire、GStreamer 的 PipeWire 插件和桌面门户。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Getting ready…</source>
+        <translation>正在准备…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Start recording</source>
+        <translation>开始录制</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="350"/>
+        <source>Saved in Videos</source>
+        <translation>保存到“视频”文件夹</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="381"/>
+        <source>Saving…</source>
+        <translation>正在保存…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused when this PC was locked</source>
+        <translation>此电脑锁定时已暂停</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="394"/>
+        <source>Resume</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="403"/>
+        <source>Stop and save</source>
+        <translation>停止并保存</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="431"/>
+        <source>Start over</source>
+        <translation>重新开始</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete this recording?</source>
+        <translation>删除此录制？</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="440"/>
+        <source>Click again</source>
+        <translation>再次点击</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="474"/>
+        <source>%1 · %2 · saved in Videos</source>
+        <translation>%1 · %2 · 已保存到“视频”</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="497"/>
+        <source>Play</source>
+        <translation>播放</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="505"/>
+        <source>Show in folder</source>
+        <translation>在文件夹中显示</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="513"/>
+        <source>Record again</source>
+        <translation>再录一段</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="231"/>
+        <source>Not available</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="346"/>
+        <source>Recordings have no sound here: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>此处的录制没有声音：需要 FFmpeg 的 libavcodec，以及 parec 或 pw-record。</translation>
     </message>
 </context>
 <context>
@@ -10041,6 +10485,36 @@ What it needs
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="460"/>
         <source>Remove password</source>
         <translation>移除密码</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="80"/>
+        <source>Turn off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Press the keys</source>
+        <translation>请按下按键</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Off</source>
+        <translation>已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="115"/>
+        <source>Shortcut: %1</source>
+        <translation>快捷键：%1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="347"/>
+        <source>Record the screen, or stop</source>
+        <translation>录制屏幕或停止</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="354"/>
+        <source>Pause or resume the recording</source>
+        <translation>暂停或继续录制</translation>
     </message>
 </context>
 <context>

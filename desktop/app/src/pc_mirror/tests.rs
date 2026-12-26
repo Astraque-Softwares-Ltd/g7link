@@ -6,7 +6,10 @@ use super::encoder::{Codec, has_h264_idr, has_h265_irap, has_h265_parameters, ne
 use super::openh264::OpenH264Encoder;
 use super::pacing::{FrameGate, FrameSlot, Next, monotonic_us, p50_p95, percentile_ms};
 use super::pixels::{bgra_to_nv12_padded, scale_bgra};
-use super::screencast::{caps_size, pipeline_args, probe_args};
+use super::portal::{
+    caps_size, create_options, is_gone, probe_args, read_restore_token, save_restore_token, select_options,
+};
+use super::screencast::{phone_ask, pipeline_args};
 use super::size::{
     MAX_BITRATE, MAX_EDGE, MIN_BITRATE, SAVER_BITRATE, SHARP_MAX_BITRATE, StreamSize, bitrate_floor,
     bitrate_for, stream_bitrate,
@@ -18,14 +21,43 @@ fn the_screen_choice_survives_a_restart_privately() {
     use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("token");
-    assert_eq!(super::screencast::read_restore_token(&path), None);
-    super::screencast::save_restore_token(&path, "first").unwrap();
-    assert_eq!(super::screencast::read_restore_token(&path).as_deref(), Some("first"));
-    super::screencast::save_restore_token(&path, "second").unwrap();
-    assert_eq!(super::screencast::read_restore_token(&path).as_deref(), Some("second"));
+    assert_eq!(read_restore_token(&path), None);
+    save_restore_token(&path, "first").unwrap();
+    assert_eq!(read_restore_token(&path).as_deref(), Some("first"));
+    save_restore_token(&path, "second").unwrap();
+    assert_eq!(read_restore_token(&path).as_deref(), Some("second"));
     assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
     std::fs::write(&path, "  ").unwrap();
-    assert_eq!(super::screencast::read_restore_token(&path), None);
+    assert_eq!(read_restore_token(&path), None);
+}
+
+#[test]
+fn the_phone_features_ask_the_portal_for_what_they_always_did() {
+    use zbus::zvariant::Value;
+    let pid = std::process::id();
+    let ask = phone_ask(2, "/nowhere/token".into());
+    let created = create_options(&ask);
+    assert_eq!(created.len(), 2);
+    assert_eq!(created["handle_token"], Value::from(format!("g7link_sc_req1_{pid}")));
+    assert_eq!(created["session_handle_token"], Value::from(format!("g7link_sc_sess_{pid}")));
+    let selected = select_options(&ask, Some("earlier"));
+    assert_eq!(selected.len(), 6);
+    assert_eq!(selected["handle_token"], Value::from(format!("g7link_sc_req2_{pid}")));
+    assert_eq!(selected["types"], Value::from(1u32));
+    assert_eq!(selected["multiple"], Value::from(false));
+    assert_eq!(selected["cursor_mode"], Value::from(2u32));
+    assert_eq!(selected["persist_mode"], Value::from(2u32));
+    assert_eq!(selected["restore_token"], Value::from("earlier"));
+    assert!(!select_options(&ask, None).contains_key("restore_token"));
+    assert_eq!(ask.names.requests[2], format!("g7link_sc_req3_{pid}"));
+}
+
+#[test]
+fn a_session_is_gone_only_when_the_bus_says_so() {
+    assert!(is_gone("org.freedesktop.DBus.Error.UnknownObject"));
+    assert!(is_gone("org.freedesktop.DBus.Error.UnknownMethod"));
+    assert!(!is_gone("org.freedesktop.DBus.Error.NoReply"));
+    assert!(!is_gone("org.freedesktop.DBus.Error.AccessDenied"));
 }
 
 #[test]

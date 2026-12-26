@@ -98,6 +98,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("App", "Open copied link on phone"), // desktop/app/src/bridge/app/initialize.rs
     QT_TRANSLATE_NOOP("App", "Pause phone notifications"), // desktop/app/src/bridge/app/initialize.rs
     QT_TRANSLATE_NOOP("App", "Quit G7 Link"), // desktop/app/src/bridge/app/initialize.rs
+    QT_TRANSLATE_NOOP("App", "Record screen"), // desktop/app/src/bridge/app/initialize.rs
     QT_TRANSLATE_NOOP("App", "Resume phone notifications"), // desktop/app/src/bridge/app/initialize.rs
     QT_TRANSLATE_NOOP("App", "Scan document with phone"), // desktop/app/src/bridge/app/initialize.rs
     QT_TRANSLATE_NOOP("App", "Send cancelled"), // desktop/app/src/bridge/app/clipboard.rs
@@ -200,6 +201,8 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("CommandPalette", "Ready on %1"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Recent Activity"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Reconnect paired phones and refresh notifications and media"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Record Screen"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Record this PC's screen, its sound and your microphone to a video"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Record voice"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Resume phone notifications"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Ringer: Silent"), // desktop/app/src/command_palette/candidates.rs
@@ -568,6 +571,31 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("PlayOnPhone", "Tap the notification on %1 to watch."), // desktop/app/src/play_on_phone.rs
     QT_TRANSLATE_NOOP("PlayOnPhone", "Update G7 Link on %1 to play on it."), // desktop/app/src/play_on_phone.rs
     QT_TRANSLATE_NOOP("Prefs", "Connected to OBS."), // desktop/app/src/bridge/prefs.rs
+    QT_TRANSLATE_NOOP("Recorder", "Click to open the recorder."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Click to pause and open the recorder."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "G7 Link closed while recording. The recording is recovered."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "It ended because the disk is almost full."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "It ended early because something went wrong."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "It ended when the screen stopped being shared."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "It has no sound: that needs FFmpeg's libavcodec, and parec or pw-record."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "It paused when this PC was locked."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Open"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Pause"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Recording paused"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Recording the screen"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Resume"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Screen recording"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Screen recording saved in Videos"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Show in folder"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Stop"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "The disk has room for %1 more."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "The recording couldn't be finished. G7 Link tries again when it starts next."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "The screen couldn't be recorded. Try again, or choose another screen."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "There isn't enough free space in Videos to record."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire, GStreamer's PipeWire plugin and a desktop portal."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Unlock this PC to record its screen."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "about %1 minutes"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "about a minute"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recordings", "Recording from %1 saved"), // desktop/app/src/recordings.rs
     QT_TRANSLATE_NOOP("SendTo", "Copied to your phone's clipboard."), // desktop/app/src/send_to.rs
     QT_TRANSLATE_NOOP("SendTo", "Couldn't reach %1."), // desktop/app/src/send_to.rs

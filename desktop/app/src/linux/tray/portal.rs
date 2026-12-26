@@ -25,6 +25,8 @@ pub(crate) fn parse_portal_shortcut_id(id: &str) -> Option<TrayEvent> {
         "scan-document" => Some(TrayEvent::ScanDocument),
         "command-palette" => Some(TrayEvent::CommandPalette),
         "shelf" => Some(TrayEvent::Shelf),
+        "record-screen" => Some(TrayEvent::Record),
+        "pause-recording" => Some(TrayEvent::PauseRecording),
         _ => None,
     }
 }
@@ -81,12 +83,14 @@ fn bind_portal_global_shortcuts(
 ) -> bool {
     use zbus::zvariant::Value;
 
-    let (photo, scan, palette, shelf) = HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let hotkeys = HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let specs = [
-        ("take-photo", "Take photo with phone", photo.as_str()),
-        ("scan-document", "Scan document with phone", scan.as_str()),
-        ("command-palette", "Open Command Palette", palette.as_str()),
-        ("shelf", "Open File Shelf", shelf.as_str()),
+        ("take-photo", "Take photo with phone", hotkeys.photo.as_str()),
+        ("scan-document", "Scan document with phone", hotkeys.scan.as_str()),
+        ("command-palette", "Open Command Palette", hotkeys.palette.as_str()),
+        ("shelf", "Open File Shelf", hotkeys.shelf.as_str()),
+        ("record-screen", "Record the screen, or stop", hotkeys.record.as_str()),
+        ("pause-recording", "Pause or resume the recording", hotkeys.record_pause.as_str()),
     ];
 
     let mut shortcuts: Vec<(&str, HashMap<&str, Value<'_>>)> = Vec::new();

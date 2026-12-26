@@ -107,6 +107,17 @@ pub(super) fn build_candidates() -> Vec<PaletteCandidate> {
         base_boost: 91,
     });
     out.push(PaletteCandidate {
+        id: "action:record_screen".into(),
+        title: tr!("CommandPalette", "Record Screen"),
+        subtitle: tr!("CommandPalette", "Record this PC's screen, its sound and your microphone to a video"),
+        category: "Actions".into(),
+        icon: "record".into(),
+        badge: String::new(),
+        shortcut: settings.recorder_hotkey.clone(),
+        keywords: "record screen recorder capture video desktop microphone loom".into(),
+        base_boost: 90,
+    });
+    out.push(PaletteCandidate {
         id: "action:continuity_photo".into(),
         title: tr!("CommandPalette", "Take photo with phone"),
         subtitle: tr!("CommandPalette", "Capture a photo on your phone and paste it into the active window"),

@@ -20,6 +20,9 @@ G7 Link persists all relational state in an embedded SQLite database (`g7link.db
 │   └── <queue_id>/               Staged copies of ephemeral Android ContentResolver FDs
 ├── notification-rules.json       Per-app notification mute/banner rules (desktop)
 ├── notification-history.json     24-hour notification history cache (desktop)
+├── recorder.json                 Screen recorder choices, and what this PC keeps up with (desktop)
+├── recorder-journal.json         Paths of recordings not finished yet (desktop)
+├── recorder-screen-token         The desktop portal's token for the chosen screen (desktop)
 └── api-token.json                256-bit Bearer token for opt-in localhost HTTP API (desktop)
 ```
 

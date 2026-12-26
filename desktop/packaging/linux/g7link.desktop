@@ -12,7 +12,7 @@ Keywords=android;phone;phone link;link;sync;clipboard;notifications;files;mirror
 StartupNotify=true
 StartupWMClass=g7link
 MimeType=x-scheme-handler/g7link;x-scheme-handler/tel;x-scheme-handler/sms;x-scheme-handler/smsto;x-scheme-handler/mms;x-scheme-handler/mmsto;x-scheme-handler/geo;
-Actions=send-files;send-clipboard;find-phone;take-photo;open-timeline;
+Actions=send-files;send-clipboard;find-phone;take-photo;record-screen;open-timeline;
 
 [Desktop Action send-files]
 Name=Send files to phone
@@ -29,6 +29,10 @@ Exec=g7link-desktop --task find-phone
 [Desktop Action take-photo]
 Name=Take photo with phone
 Exec=g7link-desktop --task take-photo
+
+[Desktop Action record-screen]
+Name=Record Screen
+Exec=g7link-desktop --task record-screen
 
 [Desktop Action open-timeline]
 Name=Open Timeline

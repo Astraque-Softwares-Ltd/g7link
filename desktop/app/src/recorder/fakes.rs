@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! A screen and an encoder for the recorder's tests: nothing here touches a
+//! real one.
+
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    thread::JoinHandle,
+    time::Duration,
+};
+
+use crate::pc_mirror::monotonic_us;
+
+use super::{
+    source::{Frame, Slot, Source, nv12_len},
+    take::Encode,
+};
+
+pub(super) const WIDTH: u32 = 64;
+pub(super) const HEIGHT: u32 = 64;
+
+/// H.264 parameter sets for a 64 x 64 picture.
+const SETS: [u8; 21] =
+    [0, 0, 0, 1, 0x67, 0x42, 0xC0, 0x1F, 0xDA, 0x10, 0x90, 0x99, 0x20, 0, 0, 0, 1, 0x68, 0xCE, 0x3C, 0x80];
+
+/// Encodes nothing: a packet is its picture's first byte.
+#[derive(Debug, Default)]
+pub(super) struct FakeEncoder {
+    pub(super) behind: bool,
+    /// It fails at this picture.
+    pub(super) breaks_at: Option<usize>,
+    pub(super) pictures: usize,
+    pub(super) keyframe: bool,
+    pub(super) held: Option<(bool, Vec<u8>)>,
+}
+
+impl Encode for FakeEncoder {
+    fn encode(&mut self, nv12: &[u8], _time_us: u64) -> Result<Vec<(bool, Vec<u8>)>, String> {
+        if self.breaks_at == Some(self.pictures) {
+            return Err("the encoder broke".into());
+        }
+        let keyframe = std::mem::take(&mut self.keyframe) || self.pictures == 0;
+        self.pictures += 1;
+        let mut packet = if keyframe { SETS.to_vec() } else { Vec::new() };
+        // One byte of the picture, never one that looks like a start code.
+        packet.extend([0, 0, 0, 1, if keyframe { 0x65 } else { 0x41 }, 0x80 | nv12[0], 0x80]);
+        let packet = (keyframe, packet);
+        let out = if self.behind { self.held.replace(packet) } else { Some(packet) };
+        Ok(out.into_iter().collect())
+    }
+
+    fn request_keyframe(&mut self) {
+        self.keyframe = true;
+    }
+
+    fn runs_behind(&self) -> bool {
+        self.behind
+    }
+}
+
+/// A screen that shows a new picture every `every`.
+pub(super) struct FakeScreen {
+    slot: Arc<Slot>,
+    stop: Arc<AtomicBool>,
+    pub(super) allowed: Arc<AtomicBool>,
+    painter: Option<JoinHandle<()>>,
+}
+
+impl FakeScreen {
+    pub(super) fn new(every: Duration) -> Self {
+        let slot = Arc::new(Slot::default());
+        let stop = Arc::new(AtomicBool::new(false));
+        let paint = {
+            let (slot, stop) = (Arc::clone(&slot), Arc::clone(&stop));
+            move || {
+                let mut shade = 0u8;
+                let mut nv12 = Vec::new();
+                while !stop.load(Ordering::Relaxed) {
+                    nv12.clear();
+                    nv12.resize(nv12_len(WIDTH, HEIGHT), shade & 0x7F);
+                    nv12 = slot.put(Frame { nv12, at_us: monotonic_us() });
+                    shade = shade.wrapping_add(1);
+                    std::thread::sleep(every);
+                }
+                slot.end();
+            }
+        };
+        let painter = Some(std::thread::spawn(paint));
+        Self { slot, stop, allowed: Arc::new(AtomicBool::new(true)), painter }
+    }
+
+    /// Unplugs it.
+    pub(super) fn plug(&self) -> Arc<AtomicBool> {
+        Arc::clone(&self.stop)
+    }
+}
+
+impl Source for FakeScreen {
+    fn slot(&self) -> Arc<Slot> {
+        Arc::clone(&self.slot)
+    }
+
+    fn allowed(&self) -> bool {
+        self.allowed.load(Ordering::Relaxed)
+    }
+}
+
+impl Drop for FakeScreen {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(painter) = self.painter.take() {
+            let _ = painter.join();
+        }
+    }
+}

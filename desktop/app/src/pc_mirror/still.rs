@@ -7,9 +7,8 @@ use std::time::{Duration, Instant};
 use g7link_core::{CapturePrompt, PcCaptureError};
 
 use super::pixels::scale_bgra;
-use super::screencast::{
-    WAYLAND_CASTER, WaylandScreenCaster, is_wayland_screencast_available, open_pipewire_remote, portal_failed,
-};
+use super::portal::{open_pipewire_remote, portal_failed};
+use super::screencast::{WAYLAND_CASTER, WaylandScreenCaster, is_wayland_screencast_available};
 use super::size::target_dimensions;
 use super::x11::{capture_screen, grab_still_x11, primary_screen_dimensions, x11_api};
 

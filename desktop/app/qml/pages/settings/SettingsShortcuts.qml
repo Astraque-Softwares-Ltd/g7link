@@ -64,6 +64,61 @@ Column {
 
     spacing: 14
 
+    // A shortcut that's off until the user presses one here.
+    component ShortcutRow: SettingRow {
+        id: shortcut
+        property string combo
+        signal chosen(string combo)
+        width: parent.width
+        Row {
+            spacing: 6
+            Button {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: shortcut.combo.length > 0
+                variant: "text"
+                size: "sm"
+                text: qsTr("Turn off")
+                onClicked: shortcut.chosen("")
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 124
+                height: 28
+                radius: Theme.radiusSm
+                color: Theme.raised
+                border.width: input.activeFocus ? 1 : 0
+                border.color: Theme.focusRing
+                activeFocusOnTab: false
+                TextInput {
+                    id: input
+                    objectName: "input"
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    verticalAlignment: TextInput.AlignVCenter
+                    horizontalAlignment: TextInput.AlignHCenter
+                    activeFocusOnTab: true
+                    readOnly: true
+                    font.family: Theme.fontUi
+                    font.pixelSize: 12
+                    color: shortcut.combo.length > 0 ? Theme.surfaceContent : Theme.surfaceContentVariant
+                    clip: true
+                    text: activeFocus ? qsTr("Press the keys") : shortcut.combo.length > 0 ? shortcut.combo : qsTr("Off")
+                    Keys.onPressed: (event) => {
+                        const combo = section.formatKeyCombo(event)
+                        if (combo.length > 0) {
+                            shortcut.chosen(combo)
+                            focus = false
+                            event.accepted = true
+                        }
+                    }
+                    Accessible.name: qsTr("Shortcut: %1").arg(shortcut.title)
+                    Accessible.description: shortcut.combo
+                }
+            }
+        }
+    }
+
     SettingGroup {
         width: parent.width
         Column {
@@ -285,6 +340,20 @@ Column {
                         }
                     }
                 }
+            }
+            ShortcutRow {
+                objectName: "recorderShortcut"
+                iconPath: Icons.record
+                title: qsTr("Record the screen, or stop")
+                combo: Preferences.recorderHotkey
+                onChosen: (combo) => Preferences.recorderHotkey = combo
+            }
+            ShortcutRow {
+                objectName: "recorderPauseShortcut"
+                iconPath: Icons.pause
+                title: qsTr("Pause or resume the recording")
+                combo: Preferences.recorderPauseHotkey
+                onChosen: (combo) => Preferences.recorderPauseHotkey = combo
             }
         }
     }

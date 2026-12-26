@@ -95,6 +95,7 @@ pub mod ffi {
             open_label: &str,
             command_palette_label: &str,
             shelf_label: &str,
+            record_screen_label: &str,
             take_photo_label: &str,
             scan_document_label: &str,
             find_phone_label: &str,

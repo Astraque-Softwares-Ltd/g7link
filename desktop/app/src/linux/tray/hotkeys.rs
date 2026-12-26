@@ -22,8 +22,28 @@ pub const MOD_CONTROL: u32 = 0x0002;
 pub const MOD_SHIFT: u32 = 0x0004;
 pub const MOD_WIN: u32 = 0x0008;
 pub const MOD_NOREPEAT: u32 = 0x4000;
-pub(super) static HOTKEY_SPECS: Mutex<(String, String, String, String)> =
-    Mutex::new((String::new(), String::new(), String::new(), String::new()));
+
+/// The shortcuts that work anywhere, as the user wrote them. An empty one is off.
+#[derive(Debug, Clone, Default)]
+pub struct Hotkeys {
+    pub photo: String,
+    pub scan: String,
+    pub palette: String,
+    pub shelf: String,
+    /// Records the screen, or stops recording it.
+    pub record: String,
+    /// Pauses the recording, or goes on with it.
+    pub record_pause: String,
+}
+
+pub(super) static HOTKEY_SPECS: Mutex<Hotkeys> = Mutex::new(Hotkeys {
+    photo: String::new(),
+    scan: String::new(),
+    palette: String::new(),
+    shelf: String::new(),
+    record: String::new(),
+    record_pause: String::new(),
+});
 pub(super) static HOTKEY_GENERATION: AtomicU64 = AtomicU64::new(1);
 
 /// Parses a hotkey string such as `"Ctrl+Alt+C"`, `"Ctrl+Alt+Space"` or `"Ctrl+Shift+F9"` into
@@ -102,17 +122,9 @@ pub fn parse_hotkey(spec: &str) -> Option<(u32, u32)> {
     Some((mods | MOD_NOREPEAT, vk))
 }
 
-/// Updates the Continuity Camera, Command Palette, and Shelf global hotkeys
-/// (`photo_spec`, `scan_spec`, `palette_spec`, and `shelf_spec`).
-pub fn update_hotkeys(photo_spec: &str, scan_spec: &str, palette_spec: &str, shelf_spec: &str) {
-    let mut specs = HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner());
-    *specs = (
-        photo_spec.trim().to_owned(),
-        scan_spec.trim().to_owned(),
-        palette_spec.trim().to_owned(),
-        shelf_spec.trim().to_owned(),
-    );
-    drop(specs);
+/// Uses these shortcuts from now on.
+pub fn update_hotkeys(hotkeys: Hotkeys) {
+    *HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()) = hotkeys;
     HOTKEY_GENERATION.fetch_add(1, Ordering::Release);
     wake_hotkey_loop();
 }
@@ -293,13 +305,14 @@ pub(super) fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
         while !stop.load(Ordering::Acquire) {
             let current_gen = HOTKEY_GENERATION.load(Ordering::Acquire);
             if current_gen != applied_gen {
-                let (photo, scan, palette, shelf) =
-                    HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                let specs = HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone();
                 let targets = [
-                    (photo.as_str(), TrayEvent::TakePhoto),
-                    (scan.as_str(), TrayEvent::ScanDocument),
-                    (palette.as_str(), TrayEvent::CommandPalette),
-                    (shelf.as_str(), TrayEvent::Shelf),
+                    (specs.photo.as_str(), TrayEvent::TakePhoto),
+                    (specs.scan.as_str(), TrayEvent::ScanDocument),
+                    (specs.palette.as_str(), TrayEvent::CommandPalette),
+                    (specs.shelf.as_str(), TrayEvent::Shelf),
+                    (specs.record.as_str(), TrayEvent::Record),
+                    (specs.record_pause.as_str(), TrayEvent::PauseRecording),
                 ];
 
                 let _ = with_x11_error_guard(x_set_error_handler, x_sync, dpy, || {

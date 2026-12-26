@@ -324,6 +324,11 @@
         <source>Your phone</source>
         <translation>Seu celular</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="101"/>
+        <source>Record screen</source>
+        <translation>Gravar tela</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -1552,6 +1557,16 @@
         <location filename="rust_strings.h" line="161"/>
         <source>Wake-on-LAN on %1 is %2. Check Settings.</source>
         <translation>O Wake-on-LAN em %1 está %2. Confira em Configurações.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="204"/>
+        <source>Record Screen</source>
+        <translation>Gravar tela</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="205"/>
+        <source>Record this PC&apos;s screen, its sound and your microphone to a video</source>
+        <translation>Grave a tela e o som deste PC e o seu microfone em um vídeo</translation>
     </message>
 </context>
 <context>
@@ -6000,6 +6015,11 @@ O que precisa
         <source>Refresh</source>
         <translation>Atualizar</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="541"/>
+        <source>Record screen</source>
+        <translation>Gravar tela</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -7965,6 +7985,430 @@ O que precisa
         <location filename="rust_strings.h" line="441"/>
         <source>Connected to OBS.</source>
         <translation>Conectado ao OBS.</translation>
+    </message>
+</context>
+<context>
+    <name>Recorder</name>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>about a minute</source>
+        <translation>cerca de um minuto</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="596"/>
+        <source>about %1 minutes</source>
+        <translation>cerca de %1 minutos</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="589"/>
+        <source>Stop</source>
+        <translation>Parar</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="590"/>
+        <source>The disk has room for %1 more.</source>
+        <translation>O disco tem espaço para mais %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Click to pause and open the recorder.</source>
+        <translation>Clique para pausar e abrir o gravador.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="584"/>
+        <source>Recording the screen</source>
+        <translation>Gravando a tela</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Resume</source>
+        <translation>Retomar</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It paused when this PC was locked.</source>
+        <translation>Ela foi pausada quando este PC foi bloqueado.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Click to open the recorder.</source>
+        <translation>Clique para abrir o gravador.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>Recording paused</source>
+        <translation>Gravação pausada</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="579"/>
+        <source>It ended when the screen stopped being shared.</source>
+        <translation>Ela terminou quando a tela deixou de ser compartilhada.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="577"/>
+        <source>It ended because the disk is almost full.</source>
+        <translation>Ela terminou porque o disco está quase cheio.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="578"/>
+        <source>It ended early because something went wrong.</source>
+        <translation>Ela terminou antes porque algo deu errado.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="595"/>
+        <source>Unlock this PC to record its screen.</source>
+        <translation>Desbloqueie este PC para gravar a tela.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="594"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>Este ambiente não deixa os aplicativos gravarem a tela. No Wayland são necessários o PipeWire, o plugin PipeWire do GStreamer e um portal de desktop.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>The screen couldn&apos;t be recorded. Try again, or choose another screen.</source>
+        <translation>Não foi possível gravar a tela. Tente de novo ou escolha outra tela.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="593"/>
+        <source>There isn&apos;t enough free space in Videos to record.</source>
+        <translation>Não há espaço livre suficiente em Vídeos para gravar.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="588"/>
+        <source>Show in folder</source>
+        <translation>Mostrar na pasta</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Screen recording saved in Videos</source>
+        <translation>Gravação de tela salva em Vídeos</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="576"/>
+        <source>G7 Link closed while recording. The recording is recovered.</source>
+        <translation>O G7 Link fechou durante a gravação. A gravação foi recuperada.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="586"/>
+        <source>Screen recording</source>
+        <translation>Gravação de tela</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="591"/>
+        <source>The recording couldn&apos;t be finished. G7 Link tries again when it starts next.</source>
+        <translation>Não foi possível concluir a gravação. O G7 Link tenta de novo quando for aberto.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It has no sound: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>Ela ficou sem som: é preciso ter o libavcodec do FFmpeg e o parec ou o pw-record.</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderCountdown</name>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="11"/>
+        <source>Recording starts soon</source>
+        <translation>A gravação já vai começar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="35"/>
+        <source>Recording in %1. Press Escape to cancel.</source>
+        <translation>Gravando em %1. Pressione Escape para cancelar.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="55"/>
+        <source>Click to cancel</source>
+        <translation>Clique para cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderWindow</name>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="29"/>
+        <source>Record Screen</source>
+        <translation>Gravar tela</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="66"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="70"/>
+        <source>Room for at least %1 hours in Videos</source>
+        <translation>Espaço para pelo menos %1 horas em Vídeos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="71"/>
+        <source>Almost no room left in Videos</source>
+        <translation>Quase não há espaço em Vídeos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="72"/>
+        <source>Room for at least %1 minutes in Videos</source>
+        <translation>Espaço para pelo menos %1 minutos em Vídeos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>the most this PC keeps up with</source>
+        <translation>o máximo que este PC acompanha</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>As the screen</source>
+        <translation>Igual à tela</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>%1p</source>
+        <translation>%1p</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="99"/>
+        <source>%1 a second</source>
+        <translation>%1 por segundo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="101"/>
+        <source>60 frames a second</source>
+        <translation>60 quadros por segundo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="102"/>
+        <source>30 frames a second</source>
+        <translation>30 quadros por segundo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Smaller</source>
+        <translation>Menor</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Balanced</source>
+        <translation>Equilibrado</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Best</source>
+        <translation>Melhor</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="108"/>
+        <source>up to %1 a minute</source>
+        <translation>até %1 por minuto</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>%1 seconds</source>
+        <translation>%1 segundos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>None</source>
+        <translation>Nenhuma</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="173"/>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="209"/>
+        <source>Screen</source>
+        <translation>Tela</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Same as last time</source>
+        <translation>A mesma da última vez</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Asked when you start</source>
+        <translation>Perguntada ao começar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="217"/>
+        <source>Change</source>
+        <translation>Alterar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="226"/>
+        <source>Microphone</source>
+        <translation>Microfone</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="227"/>
+        <source>None connected</source>
+        <translation>Nenhum conectado</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="241"/>
+        <source>PC sound</source>
+        <translation>Som do PC</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="255"/>
+        <source>Pointer</source>
+        <translation>Ponteiro</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="276"/>
+        <source>Picture size</source>
+        <translation>Tamanho da imagem</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="278"/>
+        <source>Automatic · %1</source>
+        <translation>Automático · %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="286"/>
+        <source>Smoothness</source>
+        <translation>Fluidez</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="287"/>
+        <source>%1 frames a second</source>
+        <translation>%1 quadros por segundo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="288"/>
+        <source>Automatic · %1 a second</source>
+        <translation>Automático · %1 por segundo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="296"/>
+        <source>File</source>
+        <translation>Arquivo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="305"/>
+        <source>Countdown</source>
+        <translation>Contagem regressiva</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="328"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>Este ambiente não deixa os aplicativos gravarem a tela. No Wayland são necessários o PipeWire, o plugin PipeWire do GStreamer e um portal de desktop.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Getting ready…</source>
+        <translation>Preparando…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Start recording</source>
+        <translation>Começar a gravar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="350"/>
+        <source>Saved in Videos</source>
+        <translation>Salvo em Vídeos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="381"/>
+        <source>Saving…</source>
+        <translation>Salvando…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused when this PC was locked</source>
+        <translation>Pausada quando este PC foi bloqueado</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused</source>
+        <translation>Pausada</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="394"/>
+        <source>Resume</source>
+        <translation>Retomar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="403"/>
+        <source>Stop and save</source>
+        <translation>Parar e salvar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="431"/>
+        <source>Start over</source>
+        <translation>Recomeçar</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete this recording?</source>
+        <translation>Excluir esta gravação?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete</source>
+        <translation>Excluir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="440"/>
+        <source>Click again</source>
+        <translation>Clique de novo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="474"/>
+        <source>%1 · %2 · saved in Videos</source>
+        <translation>%1 · %2 · salva em Vídeos</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="497"/>
+        <source>Play</source>
+        <translation>Reproduzir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="505"/>
+        <source>Show in folder</source>
+        <translation>Mostrar na pasta</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="513"/>
+        <source>Record again</source>
+        <translation>Gravar de novo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="231"/>
+        <source>Not available</source>
+        <translation>Não disponível</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="346"/>
+        <source>Recordings have no sound here: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>As gravações aqui ficam sem som: é preciso ter o libavcodec do FFmpeg e o parec ou o pw-record.</translation>
     </message>
 </context>
 <context>
@@ -10016,6 +10460,36 @@ O que precisa
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="460"/>
         <source>Remove password</source>
         <translation>Remover senha</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="80"/>
+        <source>Turn off</source>
+        <translation>Desligar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Press the keys</source>
+        <translation>Pressione as teclas</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Off</source>
+        <translation>Desativado</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="115"/>
+        <source>Shortcut: %1</source>
+        <translation>Atalho: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="347"/>
+        <source>Record the screen, or stop</source>
+        <translation>Gravar a tela ou parar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="354"/>
+        <source>Pause or resume the recording</source>
+        <translation>Pausar ou retomar a gravação</translation>
     </message>
 </context>
 <context>

@@ -112,6 +112,7 @@ fn tray_lifecycle_and_window_tracking_work() {
         open: "Open".into(),
         command_palette: "Command Palette".into(),
         shelf: "Shelf".into(),
+        record_screen: "Record screen".into(),
         take_photo: "Take photo".into(),
         scan_document: "Scan document".into(),
         find_phone: "Find phone".into(),
@@ -132,6 +133,7 @@ fn parse_tray_helper_action_maps_all_menu_items() {
     assert_eq!(parse_tray_helper_action("OPEN\n"), Some(TrayEvent::Open));
     assert_eq!(parse_tray_helper_action("COMMAND_PALETTE"), Some(TrayEvent::CommandPalette));
     assert_eq!(parse_tray_helper_action("SHELF"), Some(TrayEvent::Shelf));
+    assert_eq!(parse_tray_helper_action("RECORD_SCREEN"), Some(TrayEvent::OpenRecorder));
     assert_eq!(parse_tray_helper_action("TAKE_PHOTO"), Some(TrayEvent::TakePhoto));
     assert_eq!(parse_tray_helper_action("SCAN_DOCUMENT"), Some(TrayEvent::ScanDocument));
     assert_eq!(parse_tray_helper_action("FIND_PHONE"), Some(TrayEvent::FindPhone));
@@ -190,6 +192,8 @@ fn portal_shortcut_mapping_and_triggers_work() {
     assert_eq!(parse_portal_shortcut_id("scan-document"), Some(TrayEvent::ScanDocument));
     assert_eq!(parse_portal_shortcut_id("command-palette"), Some(TrayEvent::CommandPalette));
     assert_eq!(parse_portal_shortcut_id("shelf"), Some(TrayEvent::Shelf));
+    assert_eq!(parse_portal_shortcut_id("record-screen"), Some(TrayEvent::Record));
+    assert_eq!(parse_portal_shortcut_id("pause-recording"), Some(TrayEvent::PauseRecording));
     assert_eq!(parse_portal_shortcut_id("unknown"), None);
 
     assert_eq!(hotkey_to_portal_trigger("Ctrl+Alt+C").as_deref(), Some("CTRL+ALT+c"));
@@ -217,6 +221,6 @@ fn x11_hotkey_mapping_covers_modifiers_and_virtual_keys() {
     assert_eq!(vk_to_x11_keysym(0xFFFF), None);
 
     let before = HOTKEY_GENERATION.load(Ordering::Acquire);
-    update_hotkeys("Ctrl+Alt+C", "Ctrl+Alt+D", "Ctrl+Alt+Space", "Ctrl+Alt+S");
+    update_hotkeys(Hotkeys { shelf: "Ctrl+Alt+S".into(), ..Hotkeys::default() });
     assert!(HOTKEY_GENERATION.load(Ordering::Acquire) > before);
 }

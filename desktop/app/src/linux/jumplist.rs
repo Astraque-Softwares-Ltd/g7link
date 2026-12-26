@@ -17,6 +17,7 @@ pub const TASKS: &[(&str, &str, &str)] = &[
     ("send-clipboard", "Send clipboard to phone", "Send what's currently copied on this PC to your phone"),
     ("find-phone", "Find my phone", "Make your paired phone ring"),
     ("take-photo", "Take photo with phone", "Capture a photo with your phone camera and paste it here"),
+    ("record-screen", "Record Screen", "Record this PC's screen and sound to a video"),
     ("open-timeline", "Open Timeline", "Open the chronological activity feed in G7 Link"),
 ];
 
@@ -163,9 +164,19 @@ mod tests {
 
     #[test]
     fn all_defined_tasks_have_non_empty_metadata() {
-        assert_eq!(TASKS.len(), 5);
+        assert_eq!(TASKS.len(), 6);
         let ids: Vec<&str> = TASKS.iter().map(|(id, _, _)| *id).collect();
-        assert_eq!(ids, vec!["send-files", "send-clipboard", "find-phone", "take-photo", "open-timeline"]);
+        assert_eq!(
+            ids,
+            vec![
+                "send-files",
+                "send-clipboard",
+                "find-phone",
+                "take-photo",
+                "record-screen",
+                "open-timeline"
+            ]
+        );
         for &(action, title, tip) in TASKS {
             assert!(!action.is_empty());
             assert!(!title.is_empty());
@@ -188,7 +199,9 @@ mod tests {
             "MimeType=x-scheme-handler/g7link;x-scheme-handler/tel;x-scheme-handler/sms;x-scheme-handler/mms;x-scheme-handler/geo;"
         ));
         assert!(text.contains("StartupWMClass=g7link"));
-        assert!(text.contains("Actions=send-files;send-clipboard;find-phone;take-photo;open-timeline;"));
+        assert!(text.contains(
+            "Actions=send-files;send-clipboard;find-phone;take-photo;record-screen;open-timeline;"
+        ));
         assert!(text.contains(&format!("Icon={}", icon.display())));
 
         for &(action, title, _) in TASKS {

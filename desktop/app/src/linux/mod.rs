@@ -18,6 +18,7 @@ pub mod dir_watch;
 pub mod doctor;
 pub mod elevated;
 pub mod field_identity;
+pub mod fmp4;
 pub mod h264;
 pub mod http;
 pub mod icon;

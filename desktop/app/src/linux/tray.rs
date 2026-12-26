@@ -22,7 +22,7 @@ mod tests;
 mod windows;
 mod x11;
 
-pub use hotkeys::update_hotkeys;
+pub use hotkeys::{Hotkeys, update_hotkeys};
 use hotkeys::{spawn_x11_hotkey_thread, wake_hotkey_loop};
 use portal::{spawn_portal_appearance_listener, spawn_wayland_global_shortcuts_listener};
 pub(crate) use sleep::HOLD_FOR as SLEEP_HOLD;
@@ -38,6 +38,12 @@ pub enum TrayEvent {
     Open,
     CommandPalette,
     Shelf,
+    /// Open the screen recorder, or stop a recording.
+    Record,
+    /// Pause the screen recording, or go on with it.
+    PauseRecording,
+    /// Open the screen recorder, pausing a recording.
+    OpenRecorder,
     TakePhoto,
     ScanDocument,
     FindPhone,
@@ -60,6 +66,7 @@ pub struct MenuLabels {
     pub open: String,
     pub command_palette: String,
     pub shelf: String,
+    pub record_screen: String,
     pub take_photo: String,
     pub scan_document: String,
     pub find_phone: String,
@@ -123,6 +130,7 @@ pub(crate) fn parse_tray_helper_action(line: &str) -> Option<TrayEvent> {
         "OPEN" => Some(TrayEvent::Open),
         "COMMAND_PALETTE" => Some(TrayEvent::CommandPalette),
         "SHELF" => Some(TrayEvent::Shelf),
+        "RECORD_SCREEN" => Some(TrayEvent::OpenRecorder),
         "TAKE_PHOTO" => Some(TrayEvent::TakePhoto),
         "SCAN_DOCUMENT" => Some(TrayEvent::ScanDocument),
         "FIND_PHONE" => Some(TrayEvent::FindPhone),
@@ -180,6 +188,7 @@ impl Tray {
                 &labels.open,
                 &labels.command_palette,
                 &labels.shelf,
+                &labels.record_screen,
                 &labels.take_photo,
                 &labels.scan_document,
                 &labels.find_phone,

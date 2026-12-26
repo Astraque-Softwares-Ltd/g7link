@@ -323,6 +323,11 @@
         <source>Your phone</source>
         <translation>Telefonunuz</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="101"/>
+        <source>Record screen</source>
+        <translation>Ekranı kaydet</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -1566,6 +1571,16 @@
         <location filename="rust_strings.h" line="161"/>
         <source>Wake-on-LAN on %1 is %2. Check Settings.</source>
         <translation>%1 üzerinde Wake-on-LAN durumu: %2. Ayarlar&apos;ı kontrol edin.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="204"/>
+        <source>Record Screen</source>
+        <translation>Ekranı kaydet</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="205"/>
+        <source>Record this PC&apos;s screen, its sound and your microphone to a video</source>
+        <translation>Bu bilgisayarın ekranını, sesini ve mikrofonunuzu video olarak kaydedin</translation>
     </message>
 </context>
 <context>
@@ -6012,6 +6027,11 @@ Neler gerekir
         <source>Refresh</source>
         <translation>Yenile</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="541"/>
+        <source>Record screen</source>
+        <translation>Ekranı kaydet</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -7978,6 +7998,430 @@ Neler gerekir
         <location filename="rust_strings.h" line="441"/>
         <source>Connected to OBS.</source>
         <translation>OBS&apos;ye bağlanıldı.</translation>
+    </message>
+</context>
+<context>
+    <name>Recorder</name>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>about a minute</source>
+        <translation>yaklaşık bir dakika</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="596"/>
+        <source>about %1 minutes</source>
+        <translation>yaklaşık %1 dakika</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="589"/>
+        <source>Stop</source>
+        <translation>Durdur</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="590"/>
+        <source>The disk has room for %1 more.</source>
+        <translation>Diskte %1 daha kaydedecek yer var.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Pause</source>
+        <translation>Duraklat</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="575"/>
+        <source>Click to pause and open the recorder.</source>
+        <translation>Duraklatıp kaydediciyi açmak için tıklayın.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="584"/>
+        <source>Recording the screen</source>
+        <translation>Ekran kaydediliyor</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="585"/>
+        <source>Resume</source>
+        <translation>Devam ettir</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It paused when this PC was locked.</source>
+        <translation>Bu bilgisayar kilitlenince duraklatıldı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="574"/>
+        <source>Click to open the recorder.</source>
+        <translation>Kaydediciyi açmak için tıklayın.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>Recording paused</source>
+        <translation>Kayıt duraklatıldı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="579"/>
+        <source>It ended when the screen stopped being shared.</source>
+        <translation>Ekran paylaşımı durunca kayıt sona erdi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="577"/>
+        <source>It ended because the disk is almost full.</source>
+        <translation>Disk neredeyse dolduğu için kayıt sona erdi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="578"/>
+        <source>It ended early because something went wrong.</source>
+        <translation>Bir sorun çıktığı için kayıt erken sona erdi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="595"/>
+        <source>Unlock this PC to record its screen.</source>
+        <translation>Ekranını kaydetmek için bu bilgisayarın kilidini açın.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="594"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>Bu masaüstü, uygulamaların ekranı kaydetmesine izin vermiyor. Wayland&apos;da PipeWire, GStreamer&apos;ın PipeWire eklentisi ve bir masaüstü portalı gerekir.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="592"/>
+        <source>The screen couldn&apos;t be recorded. Try again, or choose another screen.</source>
+        <translation>Ekran kaydedilemedi. Yeniden deneyin veya başka bir ekran seçin.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="593"/>
+        <source>There isn&apos;t enough free space in Videos to record.</source>
+        <translation>Videolar klasöründe kayıt için yeterli boş yer yok.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>Open</source>
+        <translation>Aç</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="588"/>
+        <source>Show in folder</source>
+        <translation>Klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="587"/>
+        <source>Screen recording saved in Videos</source>
+        <translation>Ekran kaydı Videolar klasörüne kaydedildi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="576"/>
+        <source>G7 Link closed while recording. The recording is recovered.</source>
+        <translation>G7 Link kayıt sırasında kapandı. Kayıt kurtarıldı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="586"/>
+        <source>Screen recording</source>
+        <translation>Ekran kaydı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="591"/>
+        <source>The recording couldn&apos;t be finished. G7 Link tries again when it starts next.</source>
+        <translation>Kayıt tamamlanamadı. G7 Link bir sonraki açılışta yeniden dener.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="580"/>
+        <source>It has no sound: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>Kayıtta ses yok: bunun için FFmpeg&apos;in libavcodec&apos;i ve parec ya da pw-record gerekir.</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderCountdown</name>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="11"/>
+        <source>Recording starts soon</source>
+        <translation>Kayıt birazdan başlıyor</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="35"/>
+        <source>Recording in %1. Press Escape to cancel.</source>
+        <translation>%1 saniye sonra kayıt başlıyor. İptal etmek için Escape tuşuna basın.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderCountdown.qml" line="55"/>
+        <source>Click to cancel</source>
+        <translation>İptal etmek için tıklayın</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderWindow</name>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="29"/>
+        <source>Record Screen</source>
+        <translation>Ekranı kaydet</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="64"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="66"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="70"/>
+        <source>Room for at least %1 hours in Videos</source>
+        <translation>Videolar klasöründe en az %1 saatlik yer var</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="71"/>
+        <source>Almost no room left in Videos</source>
+        <translation>Videolar klasöründe neredeyse yer kalmadı</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="72"/>
+        <source>Room for at least %1 minutes in Videos</source>
+        <translation>Videolar klasöründe en az %1 dakikalık yer var</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>Automatic</source>
+        <translation>Otomatik</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="86"/>
+        <source>the most this PC keeps up with</source>
+        <translation>bu bilgisayarın yetişebildiği en iyisi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>As the screen</source>
+        <translation>Ekranla aynı</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="92"/>
+        <source>%1p</source>
+        <translation>%1p</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="99"/>
+        <source>%1 a second</source>
+        <translation>saniyede %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="101"/>
+        <source>60 frames a second</source>
+        <translation>Saniyede 60 kare</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="102"/>
+        <source>30 frames a second</source>
+        <translation>Saniyede 30 kare</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Smaller</source>
+        <translation>Daha küçük</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Balanced</source>
+        <translation>Dengeli</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="104"/>
+        <source>Best</source>
+        <translation>En iyi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="108"/>
+        <source>up to %1 a minute</source>
+        <translation>dakikada en çok %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>%1 seconds</source>
+        <translation>%1 saniye</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>None</source>
+        <translation>Yok</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="173"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="209"/>
+        <source>Screen</source>
+        <translation>Ekran</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Same as last time</source>
+        <translation>Son seferki</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="210"/>
+        <source>Asked when you start</source>
+        <translation>Başlarken sorulur</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="217"/>
+        <source>Change</source>
+        <translation>Değiştir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="226"/>
+        <source>Microphone</source>
+        <translation>Mikrofon</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="227"/>
+        <source>None connected</source>
+        <translation>Bağlı değil</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="241"/>
+        <source>PC sound</source>
+        <translation>Bilgisayar sesi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="255"/>
+        <source>Pointer</source>
+        <translation>İmleç</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="276"/>
+        <source>Picture size</source>
+        <translation>Görüntü boyutu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="278"/>
+        <source>Automatic · %1</source>
+        <translation>Otomatik · %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="286"/>
+        <source>Smoothness</source>
+        <translation>Akıcılık</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="287"/>
+        <source>%1 frames a second</source>
+        <translation>Saniyede %1 kare</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="288"/>
+        <source>Automatic · %1 a second</source>
+        <translation>Otomatik · saniyede %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="296"/>
+        <source>File</source>
+        <translation>Dosya</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="305"/>
+        <source>Countdown</source>
+        <translation>Geri sayım</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="328"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
+        <translation>Bu masaüstü, uygulamaların ekranı kaydetmesine izin vermiyor. Wayland&apos;da PipeWire, GStreamer&apos;ın PipeWire eklentisi ve bir masaüstü portalı gerekir.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Getting ready…</source>
+        <translation>Hazırlanıyor…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="339"/>
+        <source>Start recording</source>
+        <translation>Kaydı başlat</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="350"/>
+        <source>Saved in Videos</source>
+        <translation>Videolar klasörüne kaydedilir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="381"/>
+        <source>Saving…</source>
+        <translation>Kaydediliyor…</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused when this PC was locked</source>
+        <translation>Bu bilgisayar kilitlenince duraklatıldı</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="382"/>
+        <source>Paused</source>
+        <translation>Duraklatıldı</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="394"/>
+        <source>Resume</source>
+        <translation>Devam ettir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="403"/>
+        <source>Stop and save</source>
+        <translation>Bitir ve kaydet</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="431"/>
+        <source>Start over</source>
+        <translation>Baştan başla</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete this recording?</source>
+        <translation>Bu kayıt silinsin mi?</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="439"/>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="440"/>
+        <source>Click again</source>
+        <translation>Yeniden tıklayın</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="474"/>
+        <source>%1 · %2 · saved in Videos</source>
+        <translation>%1 · %2 · Videolar klasöründe</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="497"/>
+        <source>Play</source>
+        <translation>Oynat</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="505"/>
+        <source>Show in folder</source>
+        <translation>Klasörde göster</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="513"/>
+        <source>Record again</source>
+        <translation>Yeniden kaydet</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="231"/>
+        <source>Not available</source>
+        <translation>Kullanılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="346"/>
+        <source>Recordings have no sound here: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
+        <translation>Burada kayıtlarda ses olmaz: bunun için FFmpeg&apos;in libavcodec&apos;i ve parec ya da pw-record gerekir.</translation>
     </message>
 </context>
 <context>
@@ -10037,6 +10481,36 @@ Neler gerekir
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="460"/>
         <source>Remove password</source>
         <translation>Parolayı kaldır</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="80"/>
+        <source>Turn off</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Press the keys</source>
+        <translation>Tuşlara basın</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="106"/>
+        <source>Off</source>
+        <translation>Kapalı</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="115"/>
+        <source>Shortcut: %1</source>
+        <translation>Kısayol: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="347"/>
+        <source>Record the screen, or stop</source>
+        <translation>Ekranı kaydet veya durdur</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="354"/>
+        <source>Pause or resume the recording</source>
+        <translation>Kaydı duraklat veya sürdür</translation>
     </message>
 </context>
 <context>

@@ -16,6 +16,7 @@ mod encoder;
 mod openh264;
 mod pacing;
 mod pixels;
+pub(crate) mod portal;
 mod screencast;
 mod size;
 mod sound;
@@ -27,14 +28,16 @@ mod x11;
 
 pub(crate) use encoder::ScreenEncoder;
 use openh264::openh264_enc_api;
+pub(crate) use pacing::monotonic_us;
 pub(crate) use pixels::bgra_to_nv12;
 use screencast::is_wayland_screencast_available;
-pub(crate) use screencast::{pipewire_capture_installed, release_screencast};
+pub(crate) use screencast::{pipewire_capture_installed, release_screencast, uses_screencast};
 pub(crate) use size::target_dimensions;
 pub use sound::set_mute_while_watched;
 pub(crate) use still::{FeedFrame, RECORD_MAX_EDGE, ScreenFeed, grab_still};
 use stream::run_capture_loop;
 use x11::x11_api;
+pub(crate) use x11::{capture_x11, primary_screen_dimensions, x11_available};
 
 struct ActiveSession {
     peer: DeviceId,

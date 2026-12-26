@@ -216,6 +216,10 @@ pub struct Settings {
     /// Global hotkey to slide out the Shelf panel at the screen edge (e.g. `"Ctrl+Alt+S"`, or `""` to disable).
     #[serde(alias = "shelf_hotkey")]
     pub shelf_hotkey: String,
+    /// Global hotkey that opens the screen recorder, or stops a recording. Off by default.
+    pub recorder_hotkey: String,
+    /// Global hotkey that pauses a screen recording, or goes on with it. Off by default.
+    pub recorder_pause_hotkey: String,
     /// Whether the localhost HTTP/JSON automation API (`127.0.0.1:<local_api_port>`) is enabled (off by default).
     #[serde(default, alias = "local_api_enabled")]
     pub local_api_enabled: bool,
@@ -330,6 +334,18 @@ pub struct Settings {
 }
 
 impl Settings {
+    pub fn hotkeys(&self) -> crate::sys::tray::Hotkeys {
+        let own = |spec: &String| spec.trim().to_owned();
+        crate::sys::tray::Hotkeys {
+            photo: own(&self.continuity_photo_hotkey),
+            scan: own(&self.continuity_scan_hotkey),
+            palette: own(&self.command_palette_hotkey),
+            shelf: own(&self.shelf_hotkey),
+            record: own(&self.recorder_hotkey),
+            record_pause: own(&self.recorder_pause_hotkey),
+        }
+    }
+
     /// Someone who updated is asked for a star right away, unless they already
     /// answered: an answer stays through every update. Whether anything changed.
     pub fn ask_for_star_after_update(&mut self) -> bool {
@@ -384,6 +400,8 @@ impl Default for Settings {
             continuity_scan_hotkey: "Ctrl+Alt+D".into(),
             command_palette_hotkey: "Ctrl+Alt+Space".into(),
             shelf_hotkey: "Ctrl+Alt+S".into(),
+            recorder_hotkey: String::new(),
+            recorder_pause_hotkey: String::new(),
             local_api_enabled: false,
             local_api_port: default_local_api_port(),
             clipboard_auto_copy_received_files: true,
