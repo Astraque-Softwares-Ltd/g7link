@@ -75,6 +75,29 @@ impl Negotiated {
         }
     }
 
+    /// Another connection to the stream, as one can be read only once.
+    pub(crate) fn connect_again(&mut self) -> Result<(), PcCaptureError> {
+        self.remote = open_pipewire_remote(&self.conn, &self.session)?;
+        Ok(())
+    }
+
+    /// Asks the stream itself how large it is. The portal's size is in the
+    /// compositor's logical pixels. Under fractional scaling (GNOME, KDE) the
+    /// stream itself is larger, and sizing the picture by the portal's number
+    /// would scale every frame down: the stream's own size is the screen's.
+    pub(crate) fn measure(&mut self) {
+        let portal = (self.src_w, self.src_h);
+        let Some(size) = stream_size(&self.remote, self.node_id) else { return };
+        if size != portal {
+            tracing::info!(
+                stream = format!("{}x{}", size.0, size.1),
+                portal = format!("{}x{}", portal.0, portal.1),
+                "the screen is larger than the portal says"
+            );
+        }
+        (self.src_w, self.src_h) = size;
+    }
+
     /// Ends the session, and with it the desktop's sharing indicator.
     pub(crate) fn close(&self) {
         let _ = self.conn.call_method(
@@ -163,12 +186,37 @@ pub(super) fn select_options<'a>(ask: &'a PortalAsk, restore: Option<&'a str>) -
     options
 }
 
-/// Opens a ScreenCast session. `prompt` hears when the portal likely asks
-/// the user: it has no earlier choice to restore, or doesn't answer at once.
+/// What the portal can share: 1 is a monitor, 2 a window. Nothing where it
+/// can't, or there's no portal.
+pub(crate) fn source_types() -> u32 {
+    let ask = || -> zbus::Result<u32> {
+        let conn = zbus::blocking::Connection::session()?;
+        let reply = conn.call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.DBus.Properties"),
+            "Get",
+            &("org.freedesktop.portal.ScreenCast", "AvailableSourceTypes"),
+        )?;
+        let types: zbus::zvariant::OwnedValue = reply.body().deserialize()?;
+        Ok(u32::try_from(types)?)
+    };
+    ask().unwrap_or_default()
+}
+
+/// Opens a ScreenCast session and finds out how large its stream is.
 pub(crate) fn negotiate(
     ask: &PortalAsk,
     prompt: Option<CapturePrompt>,
 ) -> Result<Negotiated, PcCaptureError> {
+    let mut session = self::ask(ask, prompt)?;
+    session.measure();
+    Ok(session)
+}
+
+/// Opens a ScreenCast session. `prompt` hears when the portal likely asks
+/// the user: it has no earlier choice to restore, or doesn't answer at once.
+pub(crate) fn ask(ask: &PortalAsk, prompt: Option<CapturePrompt>) -> Result<Negotiated, PcCaptureError> {
     use std::collections::HashMap;
     use zbus::zvariant::{ObjectPath, OwnedObjectPath, OwnedValue, Value};
 
@@ -272,24 +320,6 @@ pub(crate) fn negotiate(
     // The stream is only readable through the PipeWire connection
     // the portal opens for this session.
     let remote = open_pipewire_remote(&conn, &session_path_str)?;
-    // The portal's size is in the compositor's logical pixels. Under
-    // fractional scaling (GNOME, KDE) the stream itself is larger, and
-    // sizing the picture by the portal's number would scale every
-    // frame down: the stream's own size is the screen's.
-    let (src_w, src_h) = match stream_size(&remote, node_id) {
-        Some(size) => {
-            if size != (src_w, src_h) {
-                tracing::info!(
-                    stream = format!("{}x{}", size.0, size.1),
-                    portal = format!("{src_w}x{src_h}"),
-                    "the screen is larger than the portal says"
-                );
-            }
-            size
-        }
-        None => (src_w, src_h),
-    };
-
     Ok(Negotiated { conn, session: session_path_str, remote, node_id, src_w, src_h })
 }
 

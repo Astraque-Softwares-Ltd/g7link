@@ -1,36 +1,50 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Where a recording gets the screen from: the desktop portal's screencast on
+//! Where a recording gets its pictures from: the desktop portal's screencast on
 //! Wayland, or the X11 screen. Whichever works here is found when it's opened.
 
 use std::{
-    io::Read,
-    os::fd::OwnedFd,
     path::PathBuf,
-    process::Child,
     sync::{
         Arc, Condvar, Mutex, MutexGuard,
         atomic::{AtomicBool, AtomicU32, Ordering},
     },
     thread::JoinHandle,
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use g7link_core::PcCaptureError;
 
-use crate::pc_mirror::{
-    self, bgra_to_nv12, monotonic_us,
-    portal::{self, Negotiated, PortalAsk, PortalNames},
+use crate::{
+    pc_mirror::{
+        self,
+        portal::{self, Negotiated, PortalAsk, PortalNames},
+    },
+    sys::{
+        picture::{Area, Still},
+        pipewire::{self, PictureStream},
+        x11_screen::{self, X11Screen},
+    },
 };
+
+use super::choose::{self, Answer, Choose, Offer};
+
+mod live;
+mod piped;
+mod x11;
 
 /// The largest side a screen may have.
 const MAX_SIDE: u32 = 16_384;
+/// The most pictures a second that are ever recorded.
+const MOST_FPS: u32 = 60;
 
 /// A picture as the encoders take it: NV12, BT.709, limited range.
 #[derive(Debug, Default)]
 pub(crate) struct Frame {
     pub(crate) nv12: Vec<u8>,
-    /// When it reached the app, on the monotonic clock in microseconds.
+    /// When it was on the screen, on the monotonic clock in microseconds.
     pub(crate) at_us: u64,
+    /// How long reading it kept this app busy.
+    pub(crate) took_us: u64,
 }
 
 #[derive(Debug, Default)]
@@ -46,6 +60,8 @@ struct Waiting {
 pub(crate) struct Slot {
     waiting: Mutex<Waiting>,
     arrived: Condvar,
+    /// The pictures a second that are used now; 0 is all of them.
+    fps: AtomicU32,
 }
 
 #[derive(Debug)]
@@ -92,6 +108,15 @@ impl Slot {
         }
     }
 
+    /// How many pictures a second are used from now on.
+    pub(crate) fn set_fps(&self, fps: u32) {
+        self.fps.store(fps, Ordering::Relaxed);
+    }
+
+    pub(crate) fn fps(&self) -> Option<u32> {
+        Some(self.fps.load(Ordering::Relaxed)).filter(|fps| *fps > 0)
+    }
+
     pub(crate) fn give_back(&self, buffer: Vec<u8>) {
         let mut waiting = self.lock();
         if waiting.spare.len() < 3 {
@@ -108,71 +133,262 @@ pub(crate) trait Source: Send {
     fn allowed(&self) -> bool;
 }
 
-/// A screen that may be captured, before anything is read at full size.
-#[derive(Debug)]
-pub(crate) enum Screen {
-    Portal(Negotiated),
-    X11 { width: u32, height: u32, pointer: bool },
+/// A thread that puts pictures into a slot. Dropping it stops the thread.
+struct Reader {
+    stop: Arc<AtomicBool>,
+    thread: Option<JoinHandle<()>>,
+    slot: Arc<Slot>,
 }
 
-/// Whether this desktop lets the screen be recorded at all.
-pub(crate) fn available() -> bool {
-    if std::env::var_os("WAYLAND_DISPLAY").is_some() {
-        pc_mirror::uses_screencast()
-    } else {
-        pc_mirror::x11_available()
+impl Reader {
+    /// `read` works until it's told to stop, or there's nothing more to read.
+    fn start(read: impl FnOnce(&AtomicBool, &Slot) + Send + 'static) -> Result<Self, String> {
+        let (stop, slot) = (Arc::new(AtomicBool::new(false)), Arc::new(Slot::default()));
+        let work = {
+            let (stop, slot) = (Arc::clone(&stop), Arc::clone(&slot));
+            move || {
+                read(&stop, &slot);
+                slot.end();
+            }
+        };
+        let thread = std::thread::Builder::new()
+            .name("recorder-screen".into())
+            .spawn(work)
+            .map_err(|e| e.to_string())?;
+        Ok(Self { stop, thread: Some(thread), slot })
     }
 }
 
+impl Drop for Reader {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+/// What a recording shows.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum What {
+    #[default]
+    Screen,
+    Window,
+    /// A part of a screen.
+    Area,
+}
+
+impl What {
+    const ALL: [What; 3] = [What::Screen, What::Window, What::Area];
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            What::Screen => "screen",
+            What::Window => "window",
+            What::Area => "area",
+        }
+    }
+
+    /// This one, or a screen where it can't be recorded.
+    pub(crate) fn among(self, can: &[What]) -> What {
+        if can.contains(&self) { self } else { What::Screen }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<What> {
+        Self::ALL.into_iter().find(|what| what.name() == name)
+    }
+}
+
+/// The part of a screen the user chose.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct Part {
+    /// How large the screen was.
+    pub(crate) screen: (u32, u32),
+    pub(crate) area: Area,
+    /// The user wants to choose again, beginning with this one.
+    #[serde(default)]
+    pub(crate) again: bool,
+}
+
+/// What to open.
+pub(crate) struct Ask<'a> {
+    pub(crate) what: What,
+    pub(crate) pointer: bool,
+    /// Where the desktop's answer is kept for the next time.
+    pub(crate) remember: PathBuf,
+    /// What was chosen the last time.
+    pub(crate) part: Option<Part>,
+    pub(crate) monitor: Option<Area>,
+    pub(crate) choose: &'a dyn Choose,
+}
+
+/// What the user chose just now, to remember.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Chosen {
+    Part(Part),
+    Monitor(Area),
+}
+
+/// Something on the screen that may be captured, before it's captured.
+pub(crate) enum Screen {
+    /// Read in this process, with its first picture.
+    Live {
+        session: Negotiated,
+        stream: PictureStream,
+        first: Still,
+        part: Option<Area>,
+    },
+    Piped(Negotiated),
+    X11(X11Screen, (u32, u32)),
+}
+
+/// On Wayland the X11 screen is there as well, but without the windows that
+/// are Wayland's own.
+fn is_wayland() -> bool {
+    std::env::var_os("WAYLAND_DISPLAY").is_some()
+        || std::env::var_os("XDG_SESSION_TYPE").is_some_and(|kind| kind == "wayland")
+}
+
+/// What can be recorded on this desktop.
+pub(crate) fn can_record() -> Vec<What> {
+    if !is_wayland() {
+        return if x11_screen::available() { What::ALL.to_vec() } else { Vec::new() };
+    }
+    let types = portal::source_types();
+    let live = pipewire::available();
+    let can = |what: &What| match what {
+        What::Screen => types & 1 != 0 && (live || pc_mirror::uses_screencast()),
+        // Without the library a window's place in its picture isn't known,
+        // and there's no picture to choose an area on.
+        What::Window => types & 2 != 0 && live,
+        What::Area => types & 1 != 0 && live,
+    };
+    What::ALL.into_iter().filter(can).collect()
+}
+
+/// Whether there's a question which screen: in the desktop's own dialog, or
+/// here where there are several.
+pub(crate) fn asks_for_screen() -> bool {
+    is_wayland() || x11_screen::monitors().len() > 1
+}
+
+/// Whether `monitor` is still there, where it was.
+pub(crate) fn has_monitor(monitor: Area) -> bool {
+    !is_wayland() && x11_screen::monitors().iter().any(|m| m.area == monitor)
+}
+
 /// What the recorder asks the portal for: one monitor, chosen in the desktop's
-/// own dialog and remembered in `remember`. The names are the recorder's own,
-/// new each time, so it can run beside the phone's screencast.
-pub(crate) fn screen_ask(pointer: bool, remember: PathBuf) -> PortalAsk {
+/// own dialog and remembered, or one window, asked for each time. The names
+/// are the recorder's own, new each time, so it can run beside the phone's
+/// screencast.
+fn portal_ask(ask: &Ask<'_>) -> PortalAsk {
     static NEXT: AtomicU32 = AtomicU32::new(1);
     let (pid, n) = (std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+    let window = ask.what == What::Window;
     PortalAsk {
-        types: 1,
-        cursor_mode: if pointer { 2 } else { 1 },
+        types: if window { 2 } else { 1 },
+        cursor_mode: if ask.pointer { 2 } else { 1 },
         names: PortalNames {
             requests: ["create", "select", "start"].map(|kind| format!("g7link_rec_{kind}_{pid}_{n}")),
             session: format!("g7link_rec_session_{pid}_{n}"),
         },
-        remember: Some(remember),
+        remember: (!window).then(|| ask.remember.clone()),
+    }
+}
+
+/// The part of a screen of this size that was recorded the last time.
+fn part_as_before(ask: &Ask<'_>, screen: (u32, u32)) -> Option<Area> {
+    let part = ask.part.filter(|part| part.screen == screen && !part.again)?;
+    choose::fit(part.area, Area::whole(screen.0, screen.1))
+}
+
+/// Has the user choose a part of `still`.
+fn choose_part(ask: &Ask<'_>, still: Still) -> Result<Part, PcCaptureError> {
+    let screen = (still.width, still.height);
+    let before = ask.part.filter(|part| part.screen == screen).map(|part| part.area);
+    match ask.choose.choose(still, Offer::Part(before)) {
+        Some(Answer::Part(area)) => Ok(Part { screen, area, again: false }),
+        _ => Err(PcCaptureError::Declined),
     }
 }
 
 impl Screen {
     /// Asks for the screen, which may wait for the user to choose one.
-    pub(crate) fn open(pointer: bool, remember: PathBuf) -> Result<Screen, PcCaptureError> {
-        if !available() {
-            return Err(PcCaptureError::Unsupported);
-        }
-        let screen = if pc_mirror::uses_screencast() {
-            Screen::Portal(portal::negotiate(&screen_ask(pointer, remember), None)?)
-        } else {
-            let (width, height) = pc_mirror::primary_screen_dimensions();
-            Screen::X11 { width, height, pointer }
-        };
+    pub(crate) fn open(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
+        let (screen, chosen) = if is_wayland() { Self::ask_portal(ask)? } else { Self::open_x11(ask)? };
         let (width, height) = screen.size();
         if !(2..=MAX_SIDE).contains(&width) || !(2..=MAX_SIDE).contains(&height) {
             return Err(PcCaptureError::Failed(format!("a {width}x{height} screen")));
         }
-        Ok(screen)
+        Ok((screen, chosen))
+    }
+
+    fn open_x11(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
+        let (target, chosen) = x11::choose(ask)?;
+        let screen = X11Screen::open(target, ask.pointer).map_err(PcCaptureError::Failed)?;
+        let size = screen.size().ok_or_else(|| PcCaptureError::Failed("the window is gone".into()))?;
+        Ok((Screen::X11(screen, size), chosen))
+    }
+
+    fn ask_portal(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
+        let mut session = portal::ask(&portal_ask(ask), None)?;
+        let (stream, first) = match live::open(&session) {
+            Ok(opened) => opened,
+            Err(error) if ask.what == What::Screen && pc_mirror::uses_screencast() => {
+                tracing::warn!(%error, "can't read the screen in this process; GStreamer has to");
+                session.connect_again()?;
+                session.measure();
+                return Ok((Screen::Piped(session), None));
+            }
+            Err(error) => {
+                session.close();
+                return Err(PcCaptureError::Failed(error));
+            }
+        };
+        let mut screen = Screen::Live { session, stream, first, part: None };
+        if ask.what != What::Area {
+            return Ok((screen, None));
+        }
+        let Screen::Live { session, stream, first, part } = &mut screen else { unreachable!() };
+        *part = part_as_before(ask, (first.width, first.height));
+        if part.is_some() {
+            return Ok((screen, None));
+        }
+        ask.choose.clear();
+        if let Some(cleared) = live::newest(stream) {
+            *first = cleared;
+        }
+        match choose_part(ask, first.clone()) {
+            Ok(chosen) => {
+                *part = Some(chosen.area);
+                Ok((screen, Some(Chosen::Part(chosen))))
+            }
+            Err(error) => {
+                session.close();
+                Err(error)
+            }
+        }
     }
 
     pub(crate) fn size(&self) -> (u32, u32) {
         match self {
-            Screen::Portal(session) => (session.src_w, session.src_h),
-            Screen::X11 { width, height, .. } => (*width, *height),
+            Screen::Live { part: Some(part), .. } => (part.width, part.height),
+            Screen::Live { first, .. } => (first.width, first.height),
+            Screen::Piped(session) => (session.src_w, session.src_h),
+            Screen::X11(_, size) => *size,
         }
     }
 
     /// Starts capturing at `width` x `height`, at most `fps` a second.
     pub(crate) fn start(self, width: u32, height: u32, fps: u32) -> Result<Box<dyn Source>, String> {
-        match self {
-            Screen::Portal(session) => Ok(Box::new(Cast::start(session, width, height)?)),
-            Screen::X11 { pointer, .. } => Ok(Box::new(X11::start(width, height, fps, pointer)?)),
-        }
+        Ok(match self {
+            Screen::Live { session, stream, first, part } => {
+                Box::new(live::Live::start(session, stream, first, part, (width, height), fps)?)
+            }
+            Screen::Piped(session) => Box::new(piped::Piped::start(session, width, height)?),
+            Screen::X11(screen, _) => Box::new(x11::X11::start(screen, (width, height), fps)?),
+        })
     }
 }
 
@@ -181,194 +397,37 @@ pub(crate) fn nv12_len(width: u32, height: u32) -> usize {
     width as usize * height as usize * 3 / 2
 }
 
-// ---- Wayland ----
-
-/// The portal's stream, read by gst-launch.
-struct Cast {
-    session: Negotiated,
-    child: Child,
-    reader: Option<JoinHandle<()>>,
-    slot: Arc<Slot>,
-}
-
-/// gst-launch arguments: stream `node_id` through the portal's PipeWire
-/// connection `fd`, whole and unstretched at `width` x `height`, as NV12 to
-/// stdout. Scaled before it's converted: that's less to convert.
-pub(crate) fn cast_args(fd: i32, node_id: u32, width: u32, height: u32) -> Vec<String> {
-    let caps = format!(
-        "video/x-raw,format=NV12,width={width},height={height},pixel-aspect-ratio=1/1,colorimetry=bt709"
-    );
-    let source = [format!("fd={fd}"), format!("path={node_id}")];
-    ["-q", "pipewiresrc", &source[0], &source[1], "do-timestamp=true", "!"]
-        .into_iter()
-        .chain(["videoscale", "add-borders=true", "!", "videoconvert", "n-threads=0", "!"])
-        .chain([caps.as_str(), "!", "fdsink", "fd=1"])
-        .map(str::to_owned)
-        .collect()
-}
-
-/// GStreamer pads each row of NV12 to four bytes.
-fn padded(width: u32) -> usize {
-    (width as usize).next_multiple_of(4)
-}
-
-/// Takes the padding out of a picture's rows.
-fn unpad(nv12: &mut Vec<u8>, width: u32, height: u32) {
-    let (stride, width, rows) = (padded(width), width as usize, height as usize * 3 / 2);
-    if stride == width {
-        return;
-    }
-    for row in 1..rows {
-        nv12.copy_within(row * stride..row * stride + width, row * width);
-    }
-    nv12.truncate(rows * width);
-}
-
-/// Reads pictures from `pipe` into `slot` until it ends.
-fn read_pictures(mut pipe: impl Read, width: u32, height: u32, slot: &Slot) {
-    let piped = padded(width) * height as usize * 3 / 2;
-    let mut nv12 = vec![0; piped];
-    loop {
-        if pipe.read_exact(&mut nv12).is_err() {
-            return slot.end();
-        }
-        let at_us = monotonic_us();
-        unpad(&mut nv12, width, height);
-        nv12 = slot.put(Frame { nv12, at_us });
-        // Without its padding it's shorter, and a new buffer is empty.
-        nv12.resize(piped, 0);
-    }
-}
-
-impl Cast {
-    fn start(session: Negotiated, width: u32, height: u32) -> Result<Self, String> {
-        let remote: &OwnedFd = &session.remote;
-        let args = cast_args(portal::REMOTE_FD, session.node_id, width, height);
-        let mut command = portal::gst_launch(remote, args);
-        crate::sys::ends_with_app(&mut command);
-        let mut child = command.spawn().map_err(|e| format!("gst-launch: {e}"))?;
-        let slot = Arc::new(Slot::default());
-        let started = child.stdout.take().ok_or("no output".to_owned()).and_then(|pipe| {
-            let slot = Arc::clone(&slot);
-            let read = move || read_pictures(pipe, width, height, &slot);
-            std::thread::Builder::new().name("recorder-screen".into()).spawn(read).map_err(|e| e.to_string())
-        });
-        match started {
-            Ok(reader) => Ok(Self { session, child, reader: Some(reader), slot }),
-            Err(error) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                Err(error)
-            }
-        }
-    }
-}
-
-impl Source for Cast {
-    fn slot(&self) -> Arc<Slot> {
-        Arc::clone(&self.slot)
-    }
-
-    fn allowed(&self) -> bool {
-        self.session.alive()
-    }
-}
-
-impl Drop for Cast {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-        self.session.close();
-        if let Some(reader) = self.reader.take() {
-            let _ = reader.join();
-        }
-    }
-}
-
-// ---- X11 ----
-
-/// The X11 screen, read `fps` times a second.
-struct X11 {
-    stop: Arc<AtomicBool>,
-    reader: Option<JoinHandle<()>>,
-    slot: Arc<Slot>,
-}
-
-/// Failed reads in a row before the screen counts as gone (about a second).
-const X11_TRIES: u32 = 60;
-
-impl X11 {
-    fn start(width: u32, height: u32, fps: u32, pointer: bool) -> Result<Self, String> {
-        let slot = Arc::new(Slot::default());
-        let stop = Arc::new(AtomicBool::new(false));
-        let read = {
-            let (slot, stop) = (Arc::clone(&slot), Arc::clone(&stop));
-            move || {
-                let interval = Duration::from_secs(1) / fps.max(1);
-                let (mut bgra, mut before, mut nv12) = (Vec::new(), Vec::new(), Vec::new());
-                let mut failed = 0;
-                while !stop.load(Ordering::Relaxed) {
-                    let began = Instant::now();
-                    if pc_mirror::capture_x11(pointer, width, height, &mut bgra) {
-                        failed = 0;
-                        // A screen that stands still costs only the reading.
-                        if bgra != before {
-                            let at_us = monotonic_us();
-                            bgra_to_nv12(&bgra, width as usize, height as usize, &mut nv12);
-                            nv12 = slot.put(Frame { nv12, at_us });
-                            std::mem::swap(&mut bgra, &mut before);
-                        }
-                    } else {
-                        failed += 1;
-                        if failed > X11_TRIES {
-                            break;
-                        }
-                    }
-                    std::thread::sleep(interval.saturating_sub(began.elapsed()));
-                }
-                slot.end();
-            }
-        };
-        let reader = std::thread::Builder::new()
-            .name("recorder-screen".into())
-            .spawn(read)
-            .map_err(|e| e.to_string())?;
-        Ok(Self { stop, reader: Some(reader), slot })
-    }
-}
-
-impl Source for X11 {
-    fn slot(&self) -> Arc<Slot> {
-        Arc::clone(&self.slot)
-    }
-
-    fn allowed(&self) -> bool {
-        true
-    }
-}
-
-impl Drop for X11 {
-    fn drop(&mut self) {
-        self.stop.store(true, Ordering::Relaxed);
-        if let Some(reader) = self.reader.take() {
-            let _ = reader.join();
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sys::picture::{Order, Picture};
 
     const NOW: Duration = Duration::ZERO;
+
+    /// Answers with this part, and keeps the one it was offered.
+    #[derive(Default)]
+    struct Chooser(Option<Area>, Mutex<Option<Offer>>);
+
+    impl Choose for Chooser {
+        fn clear(&self) {}
+
+        fn choose(&self, _: Still, offer: Offer) -> Option<Answer> {
+            *self.1.lock().unwrap() = Some(offer);
+            self.0.map(Answer::Part)
+        }
+    }
+
+    fn ask(what: What, pointer: bool, part: Option<Part>, choose: &Chooser) -> Ask<'_> {
+        Ask { what, pointer, remember: "a".into(), part, monitor: None, choose }
+    }
 
     #[test]
     fn the_newest_picture_wins_and_buffers_go_round() {
         let slot = Slot::default();
         assert!(matches!(slot.take(NOW), Taken::Nothing));
-        let next = slot.put(Frame { nv12: vec![1; 6], at_us: 1 });
+        let next = slot.put(Frame { nv12: vec![1; 6], at_us: 1, took_us: 0 });
         assert!(next.is_empty(), "none to reuse yet");
-        let next = slot.put(Frame { nv12: vec![2; 6], at_us: 2 });
+        let next = slot.put(Frame { nv12: vec![2; 6], at_us: 2, took_us: 0 });
         assert_eq!(next, vec![1; 6], "the one nobody took");
         let Taken::New(frame) = slot.take(NOW) else { panic!("a picture waits") };
         assert_eq!((frame.at_us, frame.nv12.as_slice()), (2, [2u8; 6].as_slice()));
@@ -380,41 +439,67 @@ mod tests {
     }
 
     #[test]
-    fn padding_is_taken_out_of_every_row() {
-        // 6 x 4, padded to 8: each row is its number, and 99 is padding.
-        let piped: Vec<u8> = (0..6u8).flat_map(|row| [[row; 6].as_slice(), &[99; 2]].concat()).collect();
-        let slot = Slot::default();
-        read_pictures([piped.as_slice(), &piped[..7]].concat().as_slice(), 6, 4, &slot);
-        let Taken::New(frame) = slot.take(NOW) else { panic!("a whole picture came") };
-        assert_eq!(frame.nv12.len(), nv12_len(6, 4));
-        assert_eq!(frame.nv12, (0..6u8).flat_map(|row| [row; 6]).collect::<Vec<_>>());
-        assert!(matches!(slot.take(NOW), Taken::Ended), "half a picture isn't one");
-    }
-
-    #[test]
-    fn the_screen_is_read_whole_and_unstretched() {
-        let args = cast_args(3, 57, 1366, 768).join(" ");
-        assert!(args.starts_with("-q pipewiresrc fd=3 path=57 "), "{args}");
-        assert!(args.contains("videoscale add-borders=true"));
-        assert!(args.contains("format=NV12,width=1366,height=768,pixel-aspect-ratio=1/1"));
-        assert!(args.ends_with("fdsink fd=1"));
-    }
-
-    #[test]
     fn every_session_has_names_of_its_own() {
         let names = |ask: PortalAsk| {
             let mut all = ask.names.requests.to_vec();
             all.push(ask.names.session);
             all
         };
-        let first = screen_ask(true, "a".into());
-        assert_eq!((first.types, first.cursor_mode), (1, 2));
-        let second = screen_ask(false, "a".into());
-        assert_eq!(second.cursor_mode, 1);
+        let chooser = Chooser::default();
+        let ask = |what, pointer| portal_ask(&ask(what, pointer, None, &chooser));
+        let first = ask(What::Screen, true);
+        assert_eq!((first.types, first.cursor_mode, first.remember.is_some()), (1, 2, true));
+        let second = ask(What::Window, false);
+        assert_eq!((second.types, second.cursor_mode), (2, 1));
+        assert!(second.remember.is_none(), "the next window is another one");
+        let third = ask(What::Area, true);
+        assert_eq!((third.types, third.remember), (1, first.remember.clone()), "of the same screen");
         let mut all = [names(first), names(second)].concat();
         assert!(all.iter().all(|n| n.starts_with("g7link_rec_")), "never the phone's `g7link_sc_`");
         all.sort();
         all.dedup();
         assert_eq!(all.len(), 8);
+    }
+    #[test]
+    fn an_area_is_asked_for_once_per_screen() {
+        let still = || {
+            let picture = Picture {
+                bytes: &[0; 640 * 480 * 4],
+                stride: 640 * 4,
+                order: Order::Bgrx,
+                shown: Area::whole(640, 480),
+                at_us: 0,
+            };
+            Still::of(&picture).expect("a whole picture")
+        };
+        let area = Area { x: 10, y: 20, width: 320, height: 240 };
+        let chooser = Chooser(Some(area), Mutex::default());
+        let offered = || chooser.1.lock().unwrap().take();
+        let new = choose_part(&ask(What::Area, true, None, &chooser), still()).expect("chosen");
+        assert_eq!(new, Part { screen: (640, 480), area, again: false });
+        assert_eq!(offered(), Some(Offer::Part(None)));
+
+        let as_before = |part, screen| part_as_before(&ask(What::Area, true, Some(part), &chooser), screen);
+        assert_eq!(as_before(new, (640, 480)), Some(area));
+        assert_eq!(as_before(new, (1920, 1080)), None, "another screen");
+        let broken = Part { area: Area { x: 600, ..area }, ..new };
+        assert_eq!(as_before(broken, (640, 480)), None);
+        let again = Part { again: true, ..new };
+        assert_eq!(as_before(again, (640, 480)), None);
+        choose_part(&ask(What::Area, true, Some(again), &chooser), still()).expect("chosen");
+        assert_eq!(offered(), Some(Offer::Part(Some(area))), "it begins with the last one");
+
+        let nothing = Chooser::default();
+        let declined = choose_part(&ask(What::Area, true, None, &nothing), still());
+        assert!(matches!(declined, Err(PcCaptureError::Declined)));
+    }
+
+    #[test]
+    fn what_to_record_has_a_name() {
+        for what in What::ALL {
+            assert_eq!(What::from_name(what.name()), Some(what));
+            assert_eq!(serde_json::to_value(what).unwrap(), what.name());
+        }
+        assert_eq!(What::from_name("everything"), None);
     }
 }

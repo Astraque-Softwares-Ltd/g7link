@@ -97,8 +97,13 @@ Recommends:     xdg-utils
 Recommends:     wl-clipboard
 Recommends:     xclip
 Recommends:     libXtst
+Recommends:     libXext
+Recommends:     libXfixes
+Recommends:     libXcomposite
+Recommends:     libXrandr
 Recommends:     pulseaudio-utils
 Recommends:     pipewire-utils
+Recommends:     pipewire-libs
 Recommends:     pipewire-gstreamer
 Recommends:     gstreamer1-plugins-base
 Recommends:     libavcodec-free

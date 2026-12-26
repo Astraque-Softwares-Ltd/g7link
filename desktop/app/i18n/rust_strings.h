@@ -579,6 +579,8 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "It ended when the screen stopped being shared."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It has no sound: that needs FFmpeg's libavcodec, and parec or pw-record."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It paused when this PC was locked."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Nothing came from the microphone. Is it switched off somewhere?"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Nothing comes from the microphone. Is it switched off somewhere?"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Open"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Pause"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Recording paused"), // desktop/app/src/recorder/notify.rs
@@ -592,7 +594,9 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "The recording couldn't be finished. G7 Link tries again when it starts next."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The screen couldn't be recorded. Try again, or choose another screen."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "There isn't enough free space in Videos to record."), // desktop/app/src/recorder/notify.rs
-    QT_TRANSLATE_NOOP("Recorder", "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire, GStreamer's PipeWire plugin and a desktop portal."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "This PC can't keep up. It records %1 frames a second now."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "This PC couldn't keep up, so parts of it have only %1 frames a second."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Unlock this PC to record its screen."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "about %1 minutes"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "about a minute"), // desktop/app/src/recorder/notify.rs

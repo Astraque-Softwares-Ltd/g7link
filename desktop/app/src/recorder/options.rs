@@ -12,11 +12,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     atomic_file,
-    sys::fmp4::{self, Finished},
+    sys::{
+        fmp4::{self, Finished},
+        picture::Area,
+    },
 };
 
 use super::{
-    quality::{Level, Shape},
+    quality::{Format, Level, Shape},
+    source::{Part, What},
     take::reserve_path,
 };
 
@@ -28,6 +32,9 @@ const MOST_MEASURED: usize = 8;
 /// How often a screen is measured at most.
 const TIMES: u8 = 3;
 
+/// So many recordings in a row that couldn't be kept up with mean it.
+const SLOW_TIMES: u8 = 2;
+
 /// The countdowns offered, in seconds.
 pub(crate) const COUNTDOWNS: [u8; 4] = [0, 3, 5, 10];
 
@@ -36,16 +43,22 @@ pub(crate) const COUNTDOWNS: [u8; 4] = [0, 3, 5, 10];
 pub(crate) struct Measured {
     pub(crate) width: u32,
     pub(crate) height: u32,
+    /// What the user wanted then.
+    #[serde(default)]
+    pub(crate) format: Format,
     pub(crate) encoder: String,
     pub(crate) shape: Shape,
     /// How often it was measured.
     #[serde(default)]
     pub(crate) times: u8,
+    /// Recordings in a row that had to be slowed down.
+    #[serde(default)]
+    pub(crate) slow: u8,
 }
 
 impl Measured {
-    pub(crate) fn new(width: u32, height: u32, encoder: String, shape: Shape) -> Self {
-        Self { width, height, encoder, shape, times: 1 }
+    pub(crate) fn new(width: u32, height: u32, format: Format, encoder: String, shape: Shape) -> Self {
+        Self { width, height, format, encoder, shape, times: 1, slow: 0 }
     }
 
     /// Less than the best is measured again the next few times: the computer
@@ -58,7 +71,14 @@ impl Measured {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Options {
+    pub(crate) what: What,
+    /// The part of a screen recorded last.
+    pub(crate) part: Option<Part>,
+    /// The monitor to record, where the desktop has no dialog for it.
+    pub(crate) monitor: Option<Area>,
     pub(crate) microphone: bool,
+    /// The sound server's name of the chosen one; `None` is its default.
+    pub(crate) microphone_device: Option<String>,
     pub(crate) pc_sound: bool,
     pub(crate) pointer: bool,
     pub(crate) countdown: u8,
@@ -66,19 +86,25 @@ pub(crate) struct Options {
     pub(crate) side: Option<u32>,
     pub(crate) fps: Option<u32>,
     pub(crate) level: Level,
+    pub(crate) format: Format,
     pub(crate) measured: Vec<Measured>,
 }
 
 impl Default for Options {
     fn default() -> Self {
         Self {
+            what: What::default(),
+            part: None,
+            monitor: None,
             microphone: true,
+            microphone_device: None,
             pc_sound: true,
             pointer: true,
             countdown: 3,
             side: None,
             fps: None,
             level: Level::default(),
+            format: Format::default(),
             measured: Vec::new(),
         }
     }
@@ -98,7 +124,7 @@ impl Options {
     }
 
     pub(crate) fn measured_for(&self, width: u32, height: u32) -> Option<&Measured> {
-        self.measured.iter().find(|m| (m.width, m.height) == (width, height))
+        self.measured.iter().find(|m| (m.width, m.height, m.format) == (width, height, self.format))
     }
 
     /// Keeps the best shape found with the same encoder.
@@ -106,6 +132,7 @@ impl Options {
         let before = self.measured_for(measured.width, measured.height);
         if let Some(before) = before.filter(|b| b.encoder == measured.encoder) {
             measured.times = before.times.saturating_add(1);
+            measured.slow = before.slow;
             if before.shape.rank() > measured.shape.rank() {
                 measured.shape = before.shape;
             }
@@ -119,7 +146,22 @@ impl Options {
 
     /// The screen is measured again the next time.
     pub(crate) fn forget(&mut self, width: u32, height: u32) {
-        self.measured.retain(|m| (m.width, m.height) != (width, height));
+        let format = self.format;
+        self.measured.retain(|m| (m.width, m.height, m.format) != (width, height, format));
+    }
+
+    /// A recording of this screen is over that did, or didn't, have to be
+    /// `slowed` down. After two in a row the next one begins with less.
+    pub(crate) fn lived_through(&mut self, width: u32, height: u32, slowed: bool) {
+        let format = self.format;
+        let same = |m: &&mut Measured| (m.width, m.height, m.format) == (width, height, format);
+        let Some(measured) = self.measured.iter_mut().find(same) else { return };
+        measured.slow = if slowed { measured.slow + 1 } else { 0 };
+        if measured.slow >= SLOW_TIMES {
+            measured.shape = measured.shape.easier(width, height);
+            measured.times = TIMES;
+            measured.slow = 0;
+        }
     }
 }
 
@@ -201,10 +243,10 @@ mod tests {
         let folder = tempfile::tempdir().expect("a folder");
         assert_eq!(Options::load(folder.path()), Options::default());
         let mut options = Options { microphone: false, side: Some(1080), ..Options::default() };
-        let shape = Shape { width: 1920, height: 1080, fps: 60 };
+        let shape = Shape::new(1920, 1080, 60);
         for width in 1..=10 {
             let encoder = "test".to_owned();
-            options.remember(Measured::new(width, 9, encoder, shape));
+            options.remember(Measured::new(width, 9, Format::Automatic, encoder, shape));
         }
         assert_eq!(options.measured.len(), MOST_MEASURED);
         assert!(options.measured_for(1, 9).is_none() && options.measured_for(10, 9).is_some());
@@ -220,10 +262,10 @@ mod tests {
 
     #[test]
     fn a_pc_that_was_busy_once_is_measured_again() {
-        let shape = |width, height, fps| Shape { width, height, fps };
+        let shape = |width, height, fps| Shape::new(width, height, fps);
         let mut options = Options::default();
         let mut found = |encoder: &str, shape| {
-            options.remember(Measured::new(1600, 900, encoder.into(), shape));
+            options.remember(Measured::new(1600, 900, Format::Automatic, encoder.into(), shape));
             let kept = options.measured_for(1600, 900).expect("it's there");
             (kept.shape, kept.stands())
         };
@@ -233,6 +275,27 @@ mod tests {
         assert_eq!(found("a", small), (medium, true), "the best of three");
         assert_eq!(found("b", small), (small, false), "another encoder begins anew");
         assert_eq!(found("b", shape(1600, 900, 60)), (shape(1600, 900, 60), true), "there's no better one");
+    }
+
+    #[test]
+    fn what_cant_be_kept_up_with_twice_isnt_tried_again() {
+        let mut options = Options::default();
+        let format = Format::Automatic;
+        options.remember(Measured::new(1920, 1080, format, "a".into(), Shape::new(1920, 1080, 60)));
+        let mut over = |slowed| {
+            options.lived_through(1920, 1080, slowed);
+            let kept = options.measured_for(1920, 1080).expect("it's there");
+            assert!(kept.stands());
+            (kept.shape.height, kept.shape.fps)
+        };
+        assert_eq!(over(true), (1080, 60));
+        assert_eq!(over(false), (1080, 60), "it was only busy");
+        assert_eq!(over(true), (1080, 60));
+        assert_eq!(over(true), (1080, 30));
+        assert_eq!((over(true), over(true)), ((1080, 30), (720, 30)));
+        options.format = Format::Hevc;
+        assert!(options.measured_for(1920, 1080).is_none(), "that's another question");
+        options.lived_through(1920, 1080, true);
     }
 
     #[test]

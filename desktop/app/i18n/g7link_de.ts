@@ -8088,11 +8088,6 @@ Voraussetzungen
         <translation>Entsperre diesen PC, um seinen Bildschirm aufzunehmen.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="594"/>
-        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
-        <translation>Auf diesem Desktop können Apps den Bildschirm nicht aufnehmen. Unter Wayland sind PipeWire, das PipeWire-Plugin von GStreamer und ein Desktop-Portal nötig.</translation>
-    </message>
-    <message>
         <location filename="rust_strings.h" line="592"/>
         <source>The screen couldn&apos;t be recorded. Try again, or choose another screen.</source>
         <translation>Der Bildschirm konnte nicht aufgenommen werden. Versuche es erneut oder wähle einen anderen Bildschirm.</translation>
@@ -8137,6 +8132,31 @@ Voraussetzungen
         <source>It has no sound: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
         <translation>Sie hat keinen Ton: Dafür sind libavcodec von FFmpeg und parec oder pw-record nötig.</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>Nothing comes from the microphone. Is it switched off somewhere?</source>
+        <translation>Vom Mikrofon kommt nichts. Ist es irgendwo ausgeschaltet?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>This PC can&apos;t keep up. It records %1 frames a second now.</source>
+        <translation>Dieser PC kommt nicht nach. Er nimmt jetzt %1 Bilder pro Sekunde auf.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Nothing came from the microphone. Is it switched off somewhere?</source>
+        <translation>Vom Mikrofon kam nichts. Ist es irgendwo ausgeschaltet?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="598"/>
+        <source>This PC couldn&apos;t keep up, so parts of it have only %1 frames a second.</source>
+        <translation>Dieser PC kam nicht nach, darum haben Teile davon nur %1 Bilder pro Sekunde.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
+        <translation>Auf diesem Desktop können Apps den Bildschirm nicht aufnehmen. Unter Wayland sind PipeWire und ein Desktop-Portal nötig.</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8154,6 +8174,49 @@ Voraussetzungen
         <location filename="../qml/RecorderCountdown.qml" line="55"/>
         <source>Click to cancel</source>
         <translation>Zum Abbrechen klicken</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderPicker</name>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="33"/>
+        <source>Choose what to record</source>
+        <translation>Auswählen, was aufgenommen wird</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="261"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="293"/>
+        <source>Drag over the part you want to record</source>
+        <translation>Den Bereich aufziehen, der aufgenommen werden soll</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="295"/>
+        <source>Click the window you want to record</source>
+        <translation>Auf das Fenster klicken, das aufgenommen werden soll</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="296"/>
+        <source>Click the screen you want to record</source>
+        <translation>Auf den Bildschirm klicken, der aufgenommen werden soll</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="303"/>
+        <source>Any shape</source>
+        <translation>Beliebig</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="313"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="322"/>
+        <source>Start recording</source>
+        <translation>Aufnahme starten</translation>
     </message>
 </context>
 <context>
@@ -8339,11 +8402,6 @@ Voraussetzungen
         <translation>Countdown</translation>
     </message>
     <message>
-        <location filename="../qml/RecorderWindow.qml" line="328"/>
-        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
-        <translation>Auf diesem Desktop können Apps den Bildschirm nicht aufnehmen. Unter Wayland sind PipeWire, das PipeWire-Plugin von GStreamer und ein Desktop-Portal nötig.</translation>
-    </message>
-    <message>
         <location filename="../qml/RecorderWindow.qml" line="339"/>
         <source>Getting ready…</source>
         <translation>Wird vorbereitet …</translation>
@@ -8432,6 +8490,71 @@ Voraussetzungen
         <location filename="../qml/RecorderWindow.qml" line="346"/>
         <source>Recordings have no sound here: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
         <translation>Aufnahmen haben hier keinen Ton: Dafür sind libavcodec von FFmpeg und parec oder pw-record nötig.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="98"/>
+        <source>%1 · may stutter</source>
+        <translation>%1 · kann ruckeln</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="107"/>
+        <source>may stutter</source>
+        <translation>kann ruckeln</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="122"/>
+        <source>plays everywhere</source>
+        <translation>läuft überall</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="124"/>
+        <source>smaller, for newer players</source>
+        <translation>kleiner, für neuere Player</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="130"/>
+        <source>switched off</source>
+        <translation>ausgeschaltet</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="134"/>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="374"/>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="420"/>
+        <source>The microphone is off in this PC&apos;s sound settings.</source>
+        <translation>Das Mikrofon ist in den Toneinstellungen aus.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="99"/>
+        <source>Full size</source>
+        <translation>Volle Größe</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>Window</source>
+        <translation>Fenster</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="114"/>
+        <source>Area</source>
+        <translation>Bereich</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="448"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
+        <translation>Auf diesem Desktop können Apps den Bildschirm nicht aufnehmen. Unter Wayland sind PipeWire und ein Desktop-Portal nötig.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="287"/>
+        <source>%1, same as last time</source>
+        <translation>%1, wie beim letzten Mal</translation>
     </message>
 </context>
 <context>

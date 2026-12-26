@@ -3,11 +3,15 @@
 //! sizes come from the screen, and what this one can keep up with is measured
 //! by encoding a few pictures.
 
-use std::time::{Duration, Instant};
+use std::{
+    sync::OnceLock,
+    time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
 
 use super::source::nv12_len;
+use crate::pc_mirror::ScreenEncoder;
 
 /// Frame rates offered.
 pub(crate) const RATES: [u32; 2] = [60, 30];
@@ -52,18 +56,102 @@ impl Level {
     }
 }
 
-/// The size and rate of a recording.
+/// How the pictures are encoded. H.264 plays everywhere; HEVC has room for
+/// the largest screens and makes smaller files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Codec {
+    #[default]
+    H264,
+    Hevc,
+}
+
+impl Codec {
+    /// What the encoders call it.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Codec::H264 => "h264",
+            Codec::Hevc => "h265",
+        }
+    }
+
+    /// The part of H.264's bits it needs for the same picture.
+    fn bits(self) -> f64 {
+        match self {
+            Codec::H264 => 1.0,
+            Codec::Hevc => 0.65,
+        }
+    }
+}
+
+/// Which of them the user wants.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Format {
+    /// H.264, and HEVC for what is too large for it.
+    #[default]
+    Automatic,
+    H264,
+    Hevc,
+}
+
+impl Format {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Format::Automatic => "automatic",
+            Format::H264 => "h264",
+            Format::Hevc => "hevc",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Format> {
+        [Format::Automatic, Format::H264, Format::Hevc].into_iter().find(|format| format.name() == name)
+    }
+
+    /// What to try for a picture of this size, the best first.
+    fn codecs(self, width: u32, height: u32) -> &'static [Codec] {
+        match self {
+            Format::H264 => &[Codec::H264],
+            Format::Automatic if !beyond_h264(width, height) => &[Codec::H264, Codec::Hevc],
+            Format::Automatic | Format::Hevc => &[Codec::Hevc, Codec::H264],
+        }
+    }
+}
+
+/// Whether a picture is larger than H.264 has a level for (5.2), or wider than
+/// the graphics cards' H.264 encoders go.
+fn beyond_h264(width: u32, height: u32) -> bool {
+    width.max(height) > 4096 || u64::from(width) * u64::from(height) > 4096 * 2304
+}
+
+/// The size, rate and codec of a recording.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Shape {
     pub(crate) width: u32,
     pub(crate) height: u32,
     pub(crate) fps: u32,
+    #[serde(default)]
+    pub(crate) codec: Codec,
 }
 
 impl Shape {
+    pub(crate) fn new(width: u32, height: u32, fps: u32) -> Shape {
+        Shape { width, height, fps, codec: Codec::H264 }
+    }
+
     pub(crate) fn bitrate(self, level: Level) -> u32 {
         let pixels = f64::from(self.width) * f64::from(self.height) * f64::from(self.fps);
-        (pixels * level.bits()).clamp(1_000_000.0, 400_000_000.0) as u32
+        (pixels * level.bits() * self.codec.bits()).clamp(1_000_000.0, 400_000_000.0) as u32
+    }
+
+    /// What's less work, on a `width` x `height` screen: a lower rate, and
+    /// then the next smaller size. The smallest stays as it is.
+    pub(crate) fn easier(self, width: u32, height: u32) -> Shape {
+        if let Some(fps) = RATES.into_iter().find(|fps| *fps < self.fps) {
+            return Shape { fps, ..self };
+        }
+        let smaller = sizes(width, height).into_iter().find(|(w, h)| *w < self.width && *h < self.height);
+        smaller.map_or(self, |(width, height)| Shape { width, height, ..self })
     }
 
     /// The larger of two is better, and then the smoother one.
@@ -73,7 +161,7 @@ impl Shape {
 
     /// The best there is for a `width` x `height` screen.
     pub(crate) fn best(width: u32, height: u32) -> Shape {
-        Shape { width: even(width), height: even(height), fps: RATES[0] }
+        Shape::new(even(width), even(height), RATES[0])
     }
 
     fn frame_time(self) -> Duration {
@@ -107,19 +195,40 @@ pub(crate) trait Measure {
 
 /// The largest shape this computer keeps up with, trying the best first. If
 /// it keeps up with none, the smallest one that works at all.
-pub(crate) fn pick(width: u32, height: u32, measure: &mut impl Measure) -> Option<Shape> {
+pub(crate) fn pick(width: u32, height: u32, format: Format, measure: &mut impl Measure) -> Option<Shape> {
     let mut works = None;
     for (width, height) in sizes(width, height) {
-        for fps in RATES {
-            let shape = Shape { width, height, fps };
-            let Some(took) = measure.measure(shape) else { break };
-            if took <= shape.frame_time().mul_f64(BUDGET) {
+        for codec in format.codecs(width, height) {
+            let shape = |fps| Shape { width, height, fps, codec: *codec };
+            let Some(took) = measure.measure(shape(RATES[0])) else { continue };
+            let keeps_up = |shape: &Shape| took <= shape.frame_time().mul_f64(BUDGET);
+            if let Some(shape) = RATES.map(shape).into_iter().find(keeps_up) {
                 return Some(shape);
             }
-            works = Some(shape);
+            works = Some(shape(RATES[1]));
+            break;
         }
     }
     works
+}
+
+/// What a `wanted` shape becomes on this computer: the codec that takes its
+/// size, or else the next smaller size. Only what may be too large for H.264
+/// is tried.
+pub(crate) fn settle(screen: (u32, u32), wanted: Shape, format: Format, measure: &mut impl Measure) -> Shape {
+    let fits = |(width, height): &(u32, u32)| *width <= wanted.width && *height <= wanted.height;
+    for (width, height) in sizes(screen.0, screen.1).into_iter().filter(fits) {
+        let codecs = format.codecs(width, height);
+        let shape = Shape { width, height, codec: codecs[0], ..wanted };
+        if shape.codec == Codec::H264 && !beyond_h264(width, height) {
+            return shape;
+        }
+        let shapes = codecs.iter().map(|codec| Shape { codec: *codec, ..shape });
+        if let Some(works) = shapes.into_iter().find(|shape| measure.measure(*shape).is_some()) {
+            return works;
+        }
+    }
+    wanted
 }
 
 /// The shape for what the user chose (a shorter side, a rate), the rest from
@@ -134,18 +243,19 @@ pub(crate) fn chosen(
 ) -> Shape {
     let sizes = sizes(width, height);
     let own = sizes[0];
-    let picked = picked.unwrap_or(Shape { width: own.0, height: own.1, fps: 30 });
+    let picked = picked.unwrap_or(Shape::new(own.0, own.1, 30));
     let (width, height) = match side {
         None => (picked.width, picked.height),
         Some(side) => sizes.iter().copied().find(|(w, h)| *w.min(h) <= side).unwrap_or(own),
     };
-    Shape { width, height, fps: fps.filter(|fps| RATES.contains(fps)).unwrap_or(picked.fps) }
+    let fps = fps.filter(|fps| RATES.contains(fps)).unwrap_or(picked.fps);
+    Shape { width, height, fps, codec: picked.codec }
 }
 
 /// Measures with this computer's own encoder.
 #[derive(Debug, Default)]
 pub(crate) struct Encoders {
-    size: Option<(u32, u32, Option<Duration>)>,
+    last: Option<(Shape, Option<Duration>)>,
     name: Option<String>,
 }
 
@@ -154,13 +264,19 @@ impl Encoders {
     pub(crate) fn name(self) -> Option<String> {
         self.name
     }
+
+    /// Whether two names are the same encoder: what follows the first word is
+    /// how it's set for one recording.
+    pub(crate) fn same(one: &str, other: &str) -> bool {
+        one.split(' ').next() == other.split(' ').next()
+    }
 }
 
 impl Measure for Encoders {
     fn measure(&mut self, shape: Shape) -> Option<Duration> {
-        // The time for a picture hardly depends on the rate: one try per size.
-        if let Some((width, height, took)) = self.size
-            && (width, height) == (shape.width, shape.height)
+        // The time for a picture hardly depends on the rate.
+        if let Some((last, took)) = self.last
+            && last == (Shape { fps: last.fps, ..shape })
         {
             return took;
         }
@@ -168,21 +284,41 @@ impl Measure for Encoders {
         tracing::info!(
             width = shape.width,
             height = shape.height,
+            codec = shape.codec.name(),
             ms = took.map(|t| t.as_secs_f64() * 1000.0),
             "measured the encoder for a recording"
         );
-        self.size = Some((shape.width, shape.height, took));
+        self.last = Some((shape, took));
         took
     }
+}
+
+/// This computer's encoder for a recording.
+pub(crate) fn open_encoder(shape: Shape, bitrate: u32) -> Result<ScreenEncoder, String> {
+    ScreenEncoder::new_for_codec(shape.codec.name(), shape.width, shape.height, shape.fps, bitrate)
+}
+
+static HEVC: OnceLock<bool> = OnceLock::new();
+
+/// Whether this computer can make HEVC, as far as it was tried.
+pub(crate) fn has_hevc() -> bool {
+    HEVC.get().copied().unwrap_or(false)
+}
+
+/// Tries whether it can, once. Only a graphics card does here.
+pub(crate) fn try_hevc() -> bool {
+    *HEVC.get_or_init(|| {
+        let shape = Shape { codec: Codec::Hevc, ..Shape::new(1280, 720, 30) };
+        open_encoder(shape, shape.bitrate(Level::Standard)).is_ok()
+    })
 }
 
 fn encode_test_pictures(shape: Shape, name: &mut Option<String>) -> Option<Duration> {
     let never = std::sync::atomic::AtomicBool::new(false);
     let bitrate = shape.bitrate(Level::Standard);
-    let mut encoder =
-        crate::pc_mirror::ScreenEncoder::new_for_codec("h264", shape.width, shape.height, shape.fps, bitrate)
-            .inspect_err(|error| tracing::info!(%error, "no encoder for a recording at this size"))
-            .ok()?;
+    let mut encoder = open_encoder(shape, bitrate)
+        .inspect_err(|error| tracing::info!(%error, "no encoder for a recording at this size"))
+        .ok()?;
     *name = Some(encoder.name());
     let mut nv12 = Vec::new();
     let (mut took, mut came) = (Vec::new(), false);
@@ -227,23 +363,27 @@ mod tests {
     use super::*;
 
     /// A computer that needs `ns` for a pixel, and can't encode a longer side
-    /// than `most`.
+    /// than `most`, or `hevc` in HEVC.
     struct Fake {
         ns: f64,
         most: u32,
+        hevc: u32,
     }
 
     impl Measure for Fake {
         fn measure(&mut self, shape: Shape) -> Option<Duration> {
             let pixels = f64::from(shape.width) * f64::from(shape.height);
-            let fits = shape.width.max(shape.height) <= self.most;
+            let most = if shape.codec == Codec::Hevc { self.hevc } else { self.most };
+            let fits = shape.width.max(shape.height) <= most;
             fits.then(|| Duration::from_secs_f64(pixels * self.ns / 1e9))
         }
     }
 
     fn shape(width: u32, height: u32, fps: u32) -> Shape {
-        Shape { width, height, fps }
+        Shape::new(width, height, fps)
     }
+
+    const AUTO: Format = Format::Automatic;
 
     #[test]
     fn sizes_are_the_screens_own_and_smaller_ones_of_its_shape() {
@@ -261,23 +401,60 @@ mod tests {
 
     #[test]
     fn a_fast_computer_records_the_whole_screen_smoothly_and_a_slow_one_what_it_can() {
-        let mut fast = Fake { ns: 0.4, most: 8192 };
-        assert_eq!(pick(3840, 2160, &mut fast), Some(shape(3840, 2160, 60)));
-        let mut fair = Fake { ns: 4.0, most: 8192 };
-        assert_eq!(pick(1920, 1080, &mut fair), Some(shape(1920, 1080, 30)));
-        let mut slow = Fake { ns: 7.0, most: 8192 };
-        assert_eq!(pick(3840, 2160, &mut slow), Some(shape(1280, 720, 30)));
-        assert_eq!(pick(1366, 768, &mut slow), Some(shape(1366, 768, 30)));
-        let mut hopeless = Fake { ns: 100.0, most: 8192 };
-        assert_eq!(pick(1920, 1080, &mut hopeless), Some(shape(1280, 720, 30)));
+        let mut fast = Fake { ns: 0.4, most: 8192, hevc: 0 };
+        assert_eq!(pick(3840, 2160, AUTO, &mut fast), Some(shape(3840, 2160, 60)));
+        let mut fair = Fake { ns: 4.0, most: 8192, hevc: 0 };
+        assert_eq!(pick(1920, 1080, AUTO, &mut fair), Some(shape(1920, 1080, 30)));
+        let mut slow = Fake { ns: 7.0, most: 8192, hevc: 0 };
+        assert_eq!(pick(3840, 2160, AUTO, &mut slow), Some(shape(1280, 720, 30)));
+        assert_eq!(pick(1366, 768, AUTO, &mut slow), Some(shape(1366, 768, 30)));
+        let mut hopeless = Fake { ns: 100.0, most: 8192, hevc: 0 };
+        assert_eq!(pick(1920, 1080, AUTO, &mut hopeless), Some(shape(1280, 720, 30)));
     }
 
     #[test]
     fn a_size_the_encoder_refuses_gives_way_to_one_it_takes() {
-        let mut narrow = Fake { ns: 0.4, most: 4096 };
-        assert_eq!(pick(5120, 1440, &mut narrow), Some(shape(3840, 1080, 60)));
-        assert_eq!(pick(5120, 2880, &mut narrow), Some(shape(3840, 2160, 60)));
-        assert_eq!(pick(1920, 1080, &mut Fake { ns: 0.4, most: 100 }), None);
+        let mut narrow = Fake { ns: 0.4, most: 4096, hevc: 0 };
+        assert_eq!(pick(5120, 1440, AUTO, &mut narrow), Some(shape(3840, 1080, 60)));
+        assert_eq!(pick(5120, 2880, AUTO, &mut narrow), Some(shape(3840, 2160, 60)));
+        assert_eq!(pick(1920, 1080, AUTO, &mut Fake { ns: 0.4, most: 100, hevc: 0 }), None);
+    }
+
+    #[test]
+    fn a_screen_too_large_for_h264_is_recorded_whole_in_hevc() {
+        let hevc = |width, height| Shape { codec: Codec::Hevc, ..shape(width, height, 60) };
+        let mut card = Fake { ns: 0.2, most: 4096, hevc: 8192 };
+        assert_eq!(pick(5120, 1440, AUTO, &mut card), Some(hevc(5120, 1440)));
+        assert_eq!(pick(5120, 2880, AUTO, &mut card), Some(hevc(5120, 2880)));
+        assert_eq!(pick(3840, 2160, AUTO, &mut card), Some(shape(3840, 2160, 60)), "H.264 where it can");
+        assert_eq!(pick(5120, 1440, Format::H264, &mut card), Some(shape(3840, 1080, 60)));
+        assert_eq!(pick(1920, 1080, Format::Hevc, &mut card), Some(hevc(1920, 1080)));
+        let mut without = Fake { ns: 0.2, most: 4096, hevc: 0 };
+        assert_eq!(pick(1920, 1080, Format::Hevc, &mut without), Some(shape(1920, 1080, 60)));
+
+        // Sizes the user chose, which aren't measured.
+        let whole = shape(5120, 1440, 30);
+        let settled = |format, card: &mut Fake| settle((5120, 1440), whole, format, card);
+        assert_eq!(settled(AUTO, &mut card), Shape { codec: Codec::Hevc, ..whole });
+        assert_eq!(settled(Format::H264, &mut card), shape(3840, 1080, 30));
+        assert_eq!(settled(AUTO, &mut without), shape(3840, 1080, 30));
+        let never = &mut Fake { ns: 0.2, most: 0, hevc: 0 };
+        assert_eq!(
+            settle((1920, 1080), shape(1280, 720, 60), AUTO, never),
+            shape(1280, 720, 60),
+            "not tried"
+        );
+    }
+
+    #[test]
+    fn less_work_is_a_lower_rate_and_then_a_smaller_picture() {
+        let mut now = shape(2560, 1440, 60);
+        let mut steps = Vec::new();
+        for _ in 0..5 {
+            now = now.easier(2560, 1440);
+            steps.push((now.height, now.fps));
+        }
+        assert_eq!(steps, [(1440, 30), (1080, 30), (720, 30), (720, 30), (720, 30)]);
     }
 
     #[test]
@@ -297,6 +474,8 @@ mod tests {
         assert!(hd.bitrate(Level::Low) < hd.bitrate(Level::Standard));
         assert!(hd.bitrate(Level::High) > hd.bitrate(Level::Standard));
         assert_eq!(shape(320, 240, 30).bitrate(Level::Low), 1_000_000);
+        let hevc = Shape { codec: Codec::Hevc, ..hd };
+        assert!(hevc.bitrate(Level::Standard) < hd.bitrate(Level::Standard));
     }
 
     #[test]

@@ -24,8 +24,9 @@ Item {
 
         function setup(extra) {
             return JSON.stringify(Object.assign({
+                what: "screen", can: ["screen", "window", "area"], part: null,
                 microphone: true, pcSound: true, pointer: true, countdown: 3, countdowns: [0, 3, 5, 10],
-                side: 0, fps: 0, level: "standard", known: true, available: true, hasSound: true, hasMicrophone: true,
+                side: 0, fps: 0, level: "standard", format: "automatic", known: true, available: true, hasSound: true, hasMicrophone: true,
                 asks: true, remembered: true,
                 sizes: [{ side: 1440, width: 3440, height: 1440 }, { side: 1080, width: 2580, height: 1080 },
                         { side: 720, width: 1720, height: 720 }],
@@ -62,7 +63,7 @@ Item {
                     return
                 if (node.spec !== undefined && node.text !== undefined && node.text.length > 0) {
                     const at = node.mapToItem(win.contentItem, 0, 0)
-                    if (at.x < 0 || at.x + node.width > win.width || (node.truncated && node.objectName !== "savedName"))
+                    if (at.x < 0 || at.x + node.width > win.width || (node.truncated && !["savedName", "microphoneName"].includes(node.objectName)))
                         bad.push(node.text)
                 }
                 for (const child of node.children)
@@ -88,7 +89,15 @@ Item {
             Recorder.setup = "{}"
             Recorder.muted = false
             Recorder.locked = false
+            Recorder.trouble = ""
+            Recorder.loud = 0
         }
+
+        readonly property var microphones: [
+            { id: "lid", name: "Built-in Audio Analog Stereo", muted: false, chosen: false },
+            { id: "desk", name: "USB microphone", muted: false, chosen: true },
+            { id: "camera", name: "Webcam", muted: true, chosen: false }
+        ]
 
         function test_one_click_starts_with_the_last_choices() {
             open()
@@ -126,6 +135,103 @@ Item {
             compare(Recorder.last(), ["setPointer", false])
             mouseClick(item("screenRow"), 60, 18)
             compare(Recorder.last(), ["forgetScreen"])
+        }
+
+        function test_a_screen_a_window_or_an_area() {
+            open()
+            verify(item("what").visible && !item("areaRow").visible)
+            item("what").picked("area")
+            compare(Recorder.last(), ["setWhat", "area"])
+            Recorder.setup = setup({ what: "area" })
+            settle()
+            checkTexts()
+            compare(item("areaRow").meta, "Asked when you start")
+            compare(item("sizeRow").meta, "Automatic")
+            compare(win.sizeActions.map((a) => a.label), ["Automatic", "Full size", "1080p", "720p"])
+            mouseClick(item("areaRow"), 60, 18)
+            compare(Recorder.last(), ["setWhat", "area"], "there's nothing to change yet")
+            Recorder.setup = setup({ what: "area", part: { width: 1280, height: 720 }, side: 1080 })
+            compare(item("areaRow").meta, "1280 × 720, same as last time")
+            compare(item("sizeRow").meta, "1080p")
+            checkTexts()
+            shoot("area")
+            mouseClick(item("areaRow"), 60, 18)
+            compare(Recorder.last(), ["forgetPart"])
+            // The desktop asks which window, every time.
+            Recorder.setup = setup({ what: "window" })
+            compare(item("screenRow").title + ": " + item("screenRow").meta, "Window: Asked when you start")
+            mouseClick(item("screenRow"), 60, 18)
+            compare(Recorder.last(), ["forgetPart"])
+            Recorder.setup = setup({ can: ["screen"] })
+            verify(!item("what").visible)
+        }
+
+        function test_a_microphone_is_chosen_and_heard() {
+            const all = { microphones: microphones, microphoneName: "USB microphone", defaultMicrophone: "Built-in Audio" }
+            Recorder.asks = []
+            Recorder.setup = setup(all)
+            win = createTemporaryObject(windowComponent, root)
+            verify(Recorder.asks.some((a) => a[0] === "showLevel" && a[1] === true))
+            settle()
+            Recorder.loud = 0.62
+            tryCompare(item("levelBars"), "level", 0.62)
+            compare(item("microphoneName").text, "USB microphone")
+            checkTexts()
+            shoot("microphone")
+            mouseClick(item("microphoneRow"), 60, 18)
+            const menu = item("menu")
+            compare(menu.shown.map((a) => a.label), ["Default", "Built-in Audio Analog Stereo", "USB microphone", "Webcam"])
+            compare(menu.current, 2)
+            tryCompare(menu, "opacity", 1)
+            checkTexts()
+            shoot("menu-microphone")
+            menu.run(1)
+            compare(Recorder.last(), ["chooseMicrophone", "lid"])
+            mouseClick(item("microphoneRow"), 60, 18)
+            menu.run(0)
+            compare(Recorder.last(), ["chooseMicrophone", ""])
+
+            // It's open only while the bars are there.
+            const heard = () => Recorder.asks.filter((a) => a[0] === "showLevel").pop()[1]
+            Recorder.phase = "arming"
+            compare(heard(), false)
+            Recorder.phase = "idle"
+            compare(heard(), true)
+            Recorder.setup = setup(Object.assign({}, all, { microphoneOff: true }))
+            compare(heard(), false)
+            verify(item("silentNote").visible)
+            checkTexts()
+            shoot("microphone-off")
+            Recorder.setup = setup(Object.assign({}, all, { microphone: false }))
+            verify(!item("microphoneName").visible && !item("silentNote").visible)
+            mouseClick(item("microphoneRow"), 60, 18)
+            compare(Recorder.last(), ["setMicrophone", true])
+            Recorder.setup = setup(all)
+            compare(heard(), true)
+            win.destroy()
+            tryVerify(() => !heard())
+        }
+
+        function test_what_may_stutter_is_said() {
+            open({ automatic: { width: 2580, height: 1080, fps: 30 },
+                   sizes: [{ side: 1440, width: 3440, height: 1440, slow: true }, { side: 1080, width: 2580, height: 1080, slow: false }] })
+            compare(win.sizeActions.map((a) => a.detail.includes("stutter")), [false, true, false])
+            compare(win.rateActions.map((a) => (a.detail || "").includes("stutter")), [false, true, false])
+        }
+
+        function test_the_format_is_a_choice_only_with_a_graphics_card_for_it() {
+            open()
+            verify(!item("formatRow").visible)
+            Recorder.setup = setup({ hasHevc: true, format: "hevc" })
+            settle()
+            compare(item("formatRow").meta, "H.265")
+            mouseClick(item("formatRow"), 60, 18)
+            compare(item("menu").current, 2)
+            tryCompare(item("menu"), "opacity", 1)
+            checkTexts()
+            shoot("menu-format")
+            item("menu").run(1)
+            compare(Recorder.last(), ["setFormat", "h264"])
         }
 
         function test_menus_offer_what_there_is_data() {
@@ -203,6 +309,13 @@ Item {
             compare(item("time").text, "1:02:05")
             checkTexts()
             shoot("paused")
+            verify(!item("trouble").visible)
+            Recorder.trouble = "This PC can't keep up. It records 30 frames a second now."
+            settle()
+            checkTexts()
+            shoot("trouble")
+            Recorder.trouble = ""
+            settle()
             mouseClick(item("resume"))
             compare(Recorder.last(), ["resume"])
             mouseClick(item("stop"))
@@ -249,7 +362,8 @@ Item {
             tryCompare(win, "active", true)
             keyClick(Qt.Key_Escape)
             compare(closedSpy.count, 1)
-            compare(Recorder.last(), ["seen"])
+            verify(Recorder.asks.some((a) => a[0] === "seen"))
+            compare(Recorder.last(), ["showLevel", false])
         }
 
         function test_the_keyboard_reaches_everything() {
@@ -259,13 +373,13 @@ Item {
             keyClick(Qt.Key_Return)
             compare(Recorder.last(), ["start"])
             const reached = new Set()
-            for (let i = 0; i < 14; i++) {
+            for (let i = 0; i < 18; i++) {
                 keyClick(Qt.Key_Tab)
                 if (win.activeFocusItem)
                     reached.add(String(win.activeFocusItem))
             }
-            // Close, Screen, three switches, four menus and Start.
-            compare(reached.size, 10)
+            // Close, the three kinds, Screen, three switches, four menus and Start.
+            compare(reached.size, 13)
         }
 
         function test_the_countdown_can_be_called_off() {

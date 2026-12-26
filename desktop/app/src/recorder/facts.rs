@@ -9,27 +9,31 @@ use std::sync::{
 };
 
 use super::{
-    Options, State, changed, data_dir, desk, lock, options,
-    quality::{Level, Shape, chosen, sizes},
-    sound, source,
+    Options, Phase, State, changed, data_dir, desk,
+    devices::Microphones,
+    lock, options,
+    quality::{self, Level, Shape, chosen, sizes},
+    sound,
+    source::{self, What},
     take::SOUND_BITRATE,
 };
-use crate::pc_mirror;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Facts {
-    /// Whether this desktop lets the screen be recorded.
-    pub(crate) available: bool,
-    /// Whether sound can be recorded at all, and whether there's a microphone.
+    /// What this desktop lets be recorded.
+    pub(crate) can: Vec<What>,
+    /// Whether sound can be recorded at all.
     pub(crate) sound: bool,
-    pub(crate) microphone: bool,
-    /// The desktop asks which screen, or did and the answer is kept.
+    pub(crate) microphones: Microphones,
+    /// There's a question which screen, or there was and the answer is kept.
     pub(crate) asks: bool,
     pub(crate) remembered: bool,
     /// The screen's own size first.
     pub(crate) sizes: Vec<(u32, u32)>,
     /// What "Automatic" stands for, once that was measured.
     pub(crate) automatic: Option<Shape>,
+    /// This PC can make HEVC as well.
+    pub(crate) hevc: bool,
     /// The most a minute takes at each [`Level`], in bytes.
     pub(crate) minute: [u64; 3],
     pub(crate) room_secs: Option<u64>,
@@ -43,7 +47,7 @@ static SCREEN: Mutex<(u32, u32)> = Mutex::new((0, 0));
 fn expected(options: &Options, width: u32, height: u32) -> Shape {
     let measured = options.measured_for(width, height).map(|m| m.shape);
     let own = sizes(width, height)[0];
-    let most = Shape { width: own.0, height: own.1, fps: 60 };
+    let most = Shape::new(own.0, own.1, 60);
     chosen(width, height, options.side, options.fps, Some(measured.unwrap_or(most)))
 }
 
@@ -56,11 +60,12 @@ fn a_second(options: &Options, shape: Shape, level: Level) -> u64 {
 fn find((width, height): (u32, u32)) -> Facts {
     let options = options();
     let mut facts = Facts {
-        available: source::available(),
+        can: source::can_record(),
         sound: sound::available(),
-        microphone: sound::has_microphone(),
-        asks: pc_mirror::uses_screencast(),
-        remembered: desk::screen_remembered(data_dir()),
+        microphones: Microphones::find(),
+        hevc: quality::has_hevc(),
+        asks: source::asks_for_screen(),
+        remembered: desk::screen_remembered(data_dir(), options.monitor),
         ..Facts::default()
     };
     if width > 1 && height > 1 {
@@ -79,6 +84,28 @@ fn find((width, height): (u32, u32)) -> Facts {
 pub(crate) fn look_at(width: u32, height: u32) {
     *lock(&SCREEN) = (width, height);
     look();
+    measure(width, height);
+}
+
+/// Tries the encoders, once each time the window is opened, so that
+/// "Automatic" says what it is and the recording starts at once.
+fn measure(width: u32, height: u32) {
+    static DONE: Mutex<Option<(i32, u32, u32)>> = Mutex::new(None);
+    let state = super::state();
+    let this = Some((state.asked, width, height));
+    if width < 2 || height < 2 || state.phase != Phase::Idle || *lock(&DONE) == this {
+        return;
+    }
+    *lock(&DONE) = this;
+    let measure = move || {
+        if quality::try_hevc() && !super::state().facts.hevc {
+            look();
+        }
+        desk::measured(width, height, true);
+    };
+    if let Err(error) = std::thread::Builder::new().name("recorder-measure".into()).spawn(measure) {
+        tracing::warn!(%error, "can't measure what this PC keeps up with");
+    }
 }
 
 /// Finds everything again, and keeps the choices as they are now.
@@ -108,14 +135,14 @@ pub(super) fn look() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::recorder::options::Measured;
+    use crate::recorder::{options::Measured, quality::Format};
 
     #[test]
     fn the_room_is_counted_at_the_most_a_recording_can_take() {
         let mut options = Options::default();
-        assert_eq!(expected(&options, 3440, 1440), Shape { width: 3440, height: 1440, fps: 60 });
-        let shape = Shape { width: 1720, height: 720, fps: 30 };
-        options.remember(Measured::new(3440, 1440, "test".into(), shape));
+        assert_eq!(expected(&options, 3440, 1440), Shape::new(3440, 1440, 60));
+        let shape = Shape::new(1720, 720, 30);
+        options.remember(Measured::new(3440, 1440, Format::Automatic, "test".into(), shape));
         assert_eq!(expected(&options, 3440, 1440), shape);
         options.fps = Some(60);
         assert_eq!(expected(&options, 3440, 1440), Shape { fps: 60, ..shape });

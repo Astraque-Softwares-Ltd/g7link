@@ -31,6 +31,8 @@ pub mod lock_state;
 pub mod media_sessions;
 pub mod mp4;
 pub mod net;
+pub(crate) mod picture;
+pub(crate) mod pipewire;
 pub mod rich_text;
 pub mod share_target;
 pub mod shell;
@@ -54,6 +56,8 @@ pub mod vmic;
 pub mod wifi;
 pub mod window_capture;
 pub mod wol;
+mod x11_layout;
+pub(crate) mod x11_screen;
 
 use std::{
     fs,

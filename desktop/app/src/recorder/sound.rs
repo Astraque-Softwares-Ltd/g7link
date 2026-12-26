@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The sounds a recording takes, what the PC plays and a microphone, and the
 //! track they make. Read with `parec` or `pw-record`, whichever this PC has,
-//! from the devices the desktop has as its defaults, also when those change.
+//! from the chosen microphone or the desktop's default devices, also when
+//! those change.
 
 use std::{
     io::Read,
@@ -18,6 +19,7 @@ use std::{
 use crate::{pc_mirror::monotonic_us, sys::mp4::LiveAac};
 
 use super::{
+    devices::{Device, Kind},
     mix::{BLOCK, Edges, Pcm, RATE, Voice, mix},
     take::SOUND_BITRATE,
     timeline::{BLOCK_US, Block, Timeline},
@@ -27,7 +29,6 @@ use super::{
 const LOOK_EVERY: Duration = Duration::from_secs(1);
 /// Every so many looks, whether the default device is still the same.
 const DEVICE_EVERY: u32 = 3;
-const ASK_WAIT: Duration = Duration::from_secs(1);
 /// What's read at a time: 10 ms of 16-bit stereo.
 const PIECE: usize = BLOCK * 4;
 
@@ -35,52 +36,6 @@ pub(crate) type SharedVoice = Arc<Mutex<Voice>>;
 
 pub(crate) fn lock<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
     shared.lock().unwrap_or_else(|e| e.into_inner())
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Kind {
-    /// What the PC plays.
-    Pc,
-    Microphone,
-}
-
-/// Where a sound comes from.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Device {
-    Named(String),
-    /// The sound server's default, as nothing here can say its name.
-    Default,
-    /// This PC has none now.
-    Missing,
-}
-
-impl Device {
-    /// From what `pactl get-default-sink` or `get-default-source` answered.
-    fn from_answer(kind: Kind, answer: Option<&str>) -> Device {
-        match answer.map(str::trim).filter(|name| !name.is_empty() && !name.starts_with('-')) {
-            None => Device::Default,
-            // Without a microphone the default source is what the PC plays,
-            // which would be recorded twice.
-            Some(name) if kind == Kind::Microphone && name.ends_with(".monitor") => Device::Missing,
-            Some(name) => Device::Named(name.to_owned()),
-        }
-    }
-
-    fn ask(kind: Kind) -> Device {
-        let question = match kind {
-            Kind::Pc => "get-default-sink",
-            Kind::Microphone => "get-default-source",
-        };
-        let answer = crate::sys::run_cmd_timeout("pactl", &[question], ASK_WAIT)
-            .filter(|output| output.status.success())
-            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned());
-        Device::from_answer(kind, answer.as_deref())
-    }
-}
-
-/// Whether there's a microphone to record. "Yes" when it can't be told.
-pub(crate) fn has_microphone() -> bool {
-    Device::ask(Kind::Microphone) != Device::Missing
 }
 
 const TOOLS: [&str; 2] = ["parec", "pw-record"];
@@ -146,6 +101,10 @@ impl Drop for Reading {
 struct Tap {
     kind: Kind,
     voice: SharedVoice,
+    /// The microphone the user chose.
+    wanted: Option<String>,
+    /// Bluetooth microphones aren't opened.
+    spares_headsets: bool,
     device: Device,
     tool: usize,
     reading: Option<Reading>,
@@ -154,10 +113,14 @@ struct Tap {
 impl Tap {
     fn look_after(&mut self, ask_device: bool) {
         if ask_device {
-            let device = Device::ask(self.kind);
+            let mut device = Device::ask(self.kind, self.wanted.as_deref());
+            if self.spares_headsets && device.is_bluetooth() {
+                device = Device::Missing;
+            }
             if device != self.device {
-                tracing::info!(kind = ?self.kind, "the recording follows another sound device");
-                self.reading = None;
+                if self.reading.take().is_some() {
+                    tracing::info!(kind = ?self.kind, "the recording follows another sound device");
+                }
                 self.device = device;
             }
         }
@@ -214,6 +177,18 @@ impl Tap {
     }
 }
 
+/// Which sounds are read.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Wanted {
+    pub(crate) pc: bool,
+    pub(crate) microphone: bool,
+    /// The chosen microphone; `None` is the desktop's default one.
+    pub(crate) device: Option<String>,
+    /// Only to see how loud the microphone is: a Bluetooth headset is left
+    /// alone, as opening it spoils what it plays.
+    pub(crate) only_level: bool,
+}
+
 /// The sounds being read, from when it's opened until it's dropped.
 pub(crate) struct Ears {
     pc: Option<SharedVoice>,
@@ -224,17 +199,22 @@ pub(crate) struct Ears {
 
 impl Ears {
     /// `None` when neither is wanted, or no thread could be started.
-    pub(crate) fn open(pc: bool, microphone: bool) -> Option<Ears> {
+    pub(crate) fn open(wanted: Wanted) -> Option<Ears> {
         let voice = |wanted: bool| wanted.then(|| Arc::new(Mutex::new(Voice::new())));
-        let (pc, microphone) = (voice(pc), voice(microphone));
-        let wanted = [(Kind::Pc, &pc), (Kind::Microphone, &microphone)];
-        let mut taps: Vec<Tap> = wanted
-            .into_iter()
-            .filter_map(|(kind, voice)| {
-                let voice = Arc::clone(voice.as_ref()?);
-                Some(Tap { kind, voice, device: Device::Default, tool: 0, reading: None })
+        let (pc, microphone) = (voice(wanted.pc), voice(wanted.microphone));
+        let tap = |kind, voice: &Option<SharedVoice>, device: Option<String>| {
+            Some(Tap {
+                kind,
+                voice: Arc::clone(voice.as_ref()?),
+                wanted: device,
+                spares_headsets: wanted.only_level,
+                device: Device::Default,
+                tool: 0,
+                reading: None,
             })
-            .collect();
+        };
+        let taps = [tap(Kind::Pc, &pc, None), tap(Kind::Microphone, &microphone, wanted.device.clone())];
+        let mut taps: Vec<Tap> = taps.into_iter().flatten().collect();
         if taps.is_empty() {
             return None;
         }
@@ -243,6 +223,17 @@ impl Ears {
         let keep = move || keep_reading(&mut taps, &stopped);
         let keeper = std::thread::Builder::new().name("recorder-sound".into()).spawn(keep).ok()?;
         Some(Ears { pc, microphone, stop: Some(stop), keeper: Some(keeper) })
+    }
+
+    /// How loud the microphone was since this was asked last, from 0 to 1.
+    pub(crate) fn level(&self) -> f32 {
+        self.microphone.as_ref().map_or(0.0, |voice| shown_level(lock(voice).loudest()))
+    }
+
+    /// The microphone sends sound without anything in it: it's switched off
+    /// somewhere. Not known before it sent a few seconds' worth.
+    pub(crate) fn hears_nothing(&self) -> bool {
+        self.microphone.as_ref().is_some_and(|voice| lock(voice).is_dead())
     }
 
     pub(crate) fn voices(&self) -> Vec<SharedVoice> {
@@ -263,6 +254,11 @@ impl Drop for Ears {
             let _ = keeper.join();
         }
     }
+}
+
+/// Where a loudness is on a meter, from 0 to 1: 60 dB below full is nothing.
+fn shown_level(loudness: f32) -> f32 {
+    (loudness.max(1e-6).log10() * 20.0 / 60.0 + 1.0).clamp(0.0, 1.0)
 }
 
 fn keep_reading(taps: &mut [Tap], stopped: &Receiver<()>) {
@@ -339,16 +335,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_pc_without_a_microphone_isnt_recorded_twice() {
-        let mic = |answer| Device::from_answer(Kind::Microphone, answer);
-        assert_eq!(mic(Some("alsa_input.usb-Yeti\n")), Device::Named("alsa_input.usb-Yeti".into()));
-        assert_eq!(mic(Some("alsa_output.pci.monitor\n")), Device::Missing);
-        assert_eq!(mic(Some("\n")), Device::Default);
-        assert_eq!(mic(None), Device::Default, "no pactl here");
-        assert_eq!(mic(Some("--help")), Device::Default, "never an option");
-    }
-
-    #[test]
     fn each_program_reads_the_same_sound() {
         let (sink, source) = (Device::Named("speakers".into()), Device::Named("yeti".into()));
         let args = |tool, kind, device: &Device| arguments(tool, kind, device).join(" ");
@@ -362,6 +348,14 @@ mod tests {
         assert!(pw.contains("stream.capture.sink=true") && pw.ends_with("--target speakers -"), "{pw}");
         let pw = args("pw-record", Kind::Microphone, &Device::Default);
         assert!(!pw.contains("capture.sink") && !pw.contains("--target") && pw.ends_with(" -"), "{pw}");
+    }
+
+    #[test]
+    fn a_meter_shows_speech_in_its_middle() {
+        assert_eq!(shown_level(0.0), 0.0);
+        assert_eq!(shown_level(1.0), 1.0);
+        assert!((0.5..0.7).contains(&shown_level(0.05)));
+        assert!(shown_level(0.001) < 0.01);
     }
 
     #[test]

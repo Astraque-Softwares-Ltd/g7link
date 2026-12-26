@@ -18,13 +18,17 @@ struct Simulation {
     timeline: Mutex<Timeline>,
     shown: Vec<(u64, bool)>,
     now: u64,
+    /// How long reading and encoding a picture take.
+    costs: (u64, u64),
+    rates: Vec<u32>,
 }
 
 impl Simulation {
     fn new(fps: u32, behind: bool) -> Self {
         let encoder = Box::new(FakeEncoder { behind, ..FakeEncoder::default() });
         let pictures = Pictures::new(encoder, fps, Some(vec![7; 6]));
-        Self { pictures, timeline: Mutex::default(), shown: Vec::new(), now: START }
+        let timeline = Mutex::default();
+        Self { pictures, timeline, shown: Vec::new(), now: START, costs: (0, 0), rates: Vec::new() }
     }
 
     /// `every` is how often the screen changes, in microseconds.
@@ -34,8 +38,10 @@ impl Simulation {
             if let Some(every) = every
                 && self.now / every != (self.now - 5_000) / every
             {
-                self.pictures.take(Frame { nv12: vec![1; 6], at_us: self.now - 2_000 });
+                let took_us = self.costs.0;
+                self.pictures.take(Frame { nv12: vec![1; 6], at_us: self.now - 2_000, took_us });
             }
+            let before = self.pictures.encoded;
             let shown = &mut self.shown;
             self.pictures
                 .step(self.now, &self.timeline, &mut |piece| {
@@ -44,6 +50,9 @@ impl Simulation {
                     }
                 })
                 .expect("nothing fails here");
+            if self.pictures.encoded != before {
+                self.rates.extend(self.pictures.worked(self.costs.1, self.now));
+            }
             self.now += 5_000;
         }
     }
@@ -64,6 +73,23 @@ fn a_busy_screen_is_recorded_at_the_rate_chosen() {
         assert!(simulation.forward());
         assert!(count.abs_diff(expected) <= expected / 10, "{count} of {expected} at {fps}, {every}");
     }
+}
+
+#[test]
+fn reading_the_screen_counts_only_while_recording() {
+    let mut simulation = Simulation::new(60, false);
+    simulation.costs = (10_000, 5_000);
+    simulation.run(5_000_000, Some(16_667));
+    lock(&simulation.timeline).start(simulation.now);
+    simulation.run(6_000_000, Some(16_667));
+    lock(&simulation.timeline).pause(simulation.now);
+    simulation.run(5_000_000, Some(16_667));
+    lock(&simulation.timeline).resume(simulation.now);
+    simulation.run(6_000_000, Some(16_667));
+    assert!(simulation.rates.is_empty(), "it keeps up: {:?}", simulation.rates);
+    simulation.costs = (25_000, 5_000);
+    simulation.run(6_000_000, Some(16_667));
+    assert_eq!(simulation.rates.first(), Some(&30));
 }
 
 #[test]
@@ -132,7 +158,7 @@ fn the_last_change_before_the_end_is_kept() {
     // Too soon after another to be encoded at once, and then it's over.
     let at_us = simulation.now - 1_000;
     simulation.pictures.due_us = 9_000_000;
-    simulation.pictures.take(Frame { nv12: vec![9; 6], at_us });
+    simulation.pictures.take(Frame { nv12: vec![9; 6], at_us, took_us: 0 });
     lock(&simulation.timeline).stop(simulation.now);
     simulation.now += 50_000;
     simulation.run(20_000, None);
@@ -154,7 +180,7 @@ fn an_encoder_that_runs_behind_keeps_each_pictures_time() {
 fn parts(folder: &Path, screen: &FakeScreen, encoder: FakeEncoder, on_fault: OnFault) -> Parts {
     Parts {
         path: folder.join("a.mp4"),
-        shape: Shape { width: WIDTH, height: HEIGHT, fps: 60 },
+        shape: Shape::new(WIDTH, HEIGHT, 60),
         encoder: Box::new(move || Ok(Box::new(encoder))),
         slot: screen.slot(),
         latest: Some(vec![0; 6]),

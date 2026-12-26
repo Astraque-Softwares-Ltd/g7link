@@ -6,20 +6,24 @@ use std::{
     fs, io,
     os::unix::fs::DirBuilderExt,
     path::{Path, PathBuf},
+    sync::Mutex,
+    time::Duration,
 };
 
 use g7link_core::PcCaptureError;
 
-use crate::sys::{self, mp4::local_timestamp_filename};
+use crate::sys::{self, mp4::local_timestamp_filename, picture::Area};
 
 use super::{
-    control::{Desk, Opened, View},
+    choose::Picker,
+    control::{Desk, Opened, Outcome, View},
+    lock,
     locked::Lock,
     options::{self, Measured, Options},
-    quality::{Encoders, Shape, chosen, pick},
+    quality::{Encoders, Shape, chosen, pick, settle},
     session::Phase,
-    sound::{self, Ears},
-    source::Screen,
+    sound::{self, Ears, Wanted},
+    source::{self, Ask, Chosen, Screen, What},
     take::{SOUND_BITRATE, screen_encoder},
 };
 
@@ -39,12 +43,13 @@ pub(crate) fn free(videos: &Path) -> Option<u64> {
 }
 
 /// Whether a screen was chosen before, and is used again without asking.
-pub(crate) fn screen_remembered(data: &Path) -> bool {
-    data.join(TOKEN).exists()
+pub(crate) fn screen_remembered(data: &Path, monitor: Option<Area>) -> bool {
+    data.join(TOKEN).exists() || monitor.is_some_and(source::has_monitor)
 }
 
 /// The next recording asks which screen.
 pub(crate) fn forget_screen(data: &Path) {
+    super::change_options(|o| o.monitor = None);
     if let Err(error) = fs::remove_file(data.join(TOKEN))
         && error.kind() != io::ErrorKind::NotFound
     {
@@ -52,34 +57,81 @@ pub(crate) fn forget_screen(data: &Path) {
     }
 }
 
+/// What this PC keeps up with on a screen of this size, measured and kept.
+/// Measured `again` it's the best of a few times: it may have been busy.
+pub(super) fn measured(width: u32, height: u32, again: bool) -> Option<Shape> {
+    static MEASURING: Mutex<()> = Mutex::new(());
+    let _one = lock(&MEASURING);
+    let options = super::options();
+    let known = options.measured_for(width, height).filter(|m| !again || m.stands());
+    if let Some(known) = known {
+        return Some(known.shape);
+    }
+    let mut encoders = Encoders::default();
+    let shape = pick(width, height, options.format, &mut encoders);
+    if let (Some(shape), Some(encoder)) = (shape, encoders.name()) {
+        let measured = Measured::new(width, height, options.format, encoder, shape);
+        super::change_options(|o| o.remember(measured));
+    }
+    super::options().measured_for(width, height).map(|m| m.shape)
+}
+
+/// The same for a window or a part of a screen, which has another size each
+/// time: nothing is kept.
+fn measured_once(width: u32, height: u32) -> Option<Shape> {
+    let options = super::options();
+    let best = Shape::best(width, height);
+    // A larger screen went well.
+    let known = options.measured.iter().filter(|m| m.format == options.format).any(|m| {
+        let whole = Shape::best(m.width, m.height).rank();
+        m.shape.rank() >= whole && whole >= best.rank()
+    });
+    if known { Some(best) } else { pick(width, height, options.format, &mut Encoders::default()) }
+}
+
+/// Shorter recordings say nothing about what this PC keeps up with.
+const TELLING: Duration = Duration::from_secs(10);
+
+/// What the user should know about a recording that went well.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct Notes {
+    /// Sound was wanted, and this PC can't record it.
+    pub(super) silent: bool,
+    /// Nothing came from the microphone.
+    pub(super) unheard: bool,
+    /// The fewest pictures a second, if it had to be slowed down.
+    pub(super) slowest: Option<u32>,
+}
+
 pub(super) struct Here {
     options: Options,
     data: PathBuf,
     videos: PathBuf,
     lock: Lock,
-    /// Sound was wanted, and this PC can't record it.
-    pub(super) silent: bool,
+    /// The size of the screen being recorded.
+    screen: (u32, u32),
+    /// It's still slowed down.
+    slowed: bool,
+    pub(super) notes: Notes,
 }
 
 impl Here {
     pub(super) fn new(options: Options, data: PathBuf, videos: PathBuf) -> Self {
-        Self { options, data, videos, lock: Lock::default(), silent: false }
+        let (lock, notes) = (Lock::default(), Notes::default());
+        Self { options, data, videos, lock, screen: (0, 0), slowed: false, notes }
     }
 
-    /// What this PC keeps up with at this size, measured and kept.
-    fn measured(&mut self, width: u32, height: u32) -> Option<Shape> {
-        let before = self.options.measured_for(width, height);
-        if let Some(measured) = before.filter(|m| m.stands()) {
-            return Some(measured.shape);
+    /// Remembers whether this PC kept up, for what "Automatic" is.
+    pub(super) fn learn(&self, outcome: &Outcome) {
+        let long = matches!(outcome, Outcome::Saved { file, .. } if file.duration >= TELLING);
+        if long
+            && self.options.what == What::Screen
+            && self.options.side.is_none()
+            && self.options.fps.is_none()
+        {
+            let (width, height) = self.screen;
+            super::change_options(|o| o.lived_through(width, height, self.slowed));
         }
-        let mut encoders = Encoders::default();
-        let shape = pick(width, height, &mut encoders);
-        if let (Some(shape), Some(encoder)) = (shape, encoders.name()) {
-            let measured = Measured::new(width, height, encoder, shape);
-            self.options.remember(measured.clone());
-            super::change_options(|o| o.remember(measured));
-        }
-        self.options.measured_for(width, height).map(|m| m.shape)
     }
 }
 
@@ -89,23 +141,50 @@ impl Desk for Here {
         if self.lock.is_locked() {
             return Err(PcCaptureError::Locked);
         }
-        let screen = Screen::open(self.options.pointer, self.data.join(TOKEN))?;
+        let can = source::can_record();
+        if can.is_empty() {
+            return Err(PcCaptureError::Unsupported);
+        }
+        self.options.what = self.options.what.among(&can);
+        let Options { what, pointer, part, monitor, .. } = self.options;
+        let remember = self.data.join(TOKEN);
+        let ask = Ask { what, pointer, remember, part, monitor, choose: &Picker };
+        let (screen, now) = Screen::open(&ask)?;
+        match now {
+            Some(Chosen::Part(part)) => super::change_options(|o| o.part = Some(part)),
+            Some(Chosen::Monitor(monitor)) => super::change_options(|o| o.monitor = Some(monitor)),
+            None => {}
+        }
         let (width, height) = screen.size();
-        let Options { side, fps, level, pc_sound, microphone, .. } = self.options;
+        self.screen = (width, height);
+        let Options { side, fps, level, format, pc_sound, microphone, .. } = self.options;
         let automatic = side.is_none() || fps.is_none();
-        let picked = if automatic { self.measured(width, height) } else { None };
-        let shape = chosen(width, height, side, fps, picked);
+        let picked = match what {
+            _ if !automatic => None,
+            What::Screen => measured(width, height, false),
+            What::Window | What::Area => measured_once(width, height),
+        };
+        let mut shape = chosen(width, height, side, fps, picked);
+        if side.is_some() || picked.is_none() {
+            shape = settle((width, height), shape, format, &mut Encoders::default());
+        }
         let video = shape.bitrate(level);
         let hears = sound::available();
-        self.silent = !hears && (pc_sound || microphone);
-        let ears = if hears { Ears::open(pc_sound, microphone) } else { None };
+        self.notes.silent = !hears && (pc_sound || microphone);
+        let device = self.options.microphone_device.clone();
+        let ears = if hears {
+            Ears::open(Wanted { pc: pc_sound, microphone, device, only_level: false })
+        } else {
+            None
+        };
         let bitrate = video + if ears.is_some() { SOUND_BITRATE } else { 0 };
         let source = screen.start(shape.width, shape.height, shape.fps).map_err(PcCaptureError::Failed)?;
         let encoder = move || {
             screen_encoder(shape, video, move |name| {
                 // Another graphics card or driver: what was measured no longer counts.
                 super::change_options(|o| {
-                    if o.measured_for(width, height).is_some_and(|m| m.encoder != name) {
+                    let known = o.measured_for(width, height);
+                    if known.is_some_and(|m| !Encoders::same(&m.encoder, name)) {
                         o.forget(width, height);
                     }
                 });
@@ -135,6 +214,13 @@ impl Desk for Here {
     }
 
     fn show(&mut self, view: &View) {
+        // Begun over, what was wrong with the one before doesn't count.
+        if view.recorded_secs == 0 {
+            self.notes = Notes { silent: self.notes.silent, ..Notes::default() };
+        }
+        self.slowed = view.slowed.is_some();
+        self.notes.unheard = view.unheard;
+        self.notes.slowest = view.slowed.into_iter().chain(self.notes.slowest).min();
         // What follows is shown together with how it ended.
         if view.phase != Phase::Idle {
             super::publish(view.clone());

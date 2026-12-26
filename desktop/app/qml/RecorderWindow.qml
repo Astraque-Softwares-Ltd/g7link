@@ -24,8 +24,12 @@ Window {
     readonly property bool arming: Recorder.phase === "arming"
     // Said once it was looked for: this desktop has no way to record it.
     readonly property bool impossible: setup.known === true && setup.available !== true
+    readonly property bool wholeScreen: setup.what === "screen"
     // This PC can't record sound.
     readonly property bool silent: setup.known === true && setup.hasSound === false
+    // There's a microphone, and it's to be recorded.
+    readonly property bool usesMicrophone: setup.microphone === true && setup.hasMicrophone === true && !silent
+    readonly property bool listening: visible && choosing && !arming && usesMicrophone && setup.microphoneOff !== true
     property bool discarding: false
 
     title: qsTr("Record Screen")
@@ -85,22 +89,35 @@ Window {
         const own = (setup.sizes || [])[0]
         const automatic = setup.automatic
         const list = [{
-            label: qsTr("Automatic"), detail: automatic ? sizeText(automatic) : qsTr("the most this PC keeps up with"),
+            label: qsTr("Automatic"),
+            detail: automatic && wholeScreen ? sizeText(automatic) : qsTr("the most this PC keeps up with"),
             checked: !setup.side, run: () => Recorder.setSide(0)
         }]
         for (const size of setup.sizes || []) {
             const first = size === own
             list.push({
-                label: first ? qsTr("As the screen") : qsTr("%1p").arg(size.side), detail: sizeText(size),
+                label: !first ? qsTr("%1p").arg(size.side) : wholeScreen ? qsTr("As the screen") : qsTr("Full size"),
+                // A window or a part of the screen has its own size.
+                detail: !wholeScreen ? "" : size.slow ? qsTr("%1 · may stutter").arg(sizeText(size)) : sizeText(size),
                 checked: chosenSize === size && setup.side > 0, run: () => Recorder.setSide(size.side)
             })
         }
         return list
     }
+    readonly property string sizeMeta: {
+        const found = (size) => wholeScreen ? sizeText(size) : (sizeActions.find((a) => a.checked) || {}).label || ""
+        return setup.side > 0 && chosenSize ? found(chosenSize)
+            : setup.automatic && wholeScreen ? qsTr("Automatic · %1").arg(sizeText(setup.automatic)) : qsTr("Automatic")
+    }
+    readonly property var whatOptions: [
+        { value: "screen", label: qsTr("Screen") }, { value: "window", label: qsTr("Window") },
+        { value: "area", label: qsTr("Area") }
+    ].filter((what) => (setup.can || []).includes(what.value))
     readonly property var rateActions: [
-        { label: qsTr("Automatic"), detail: setup.automatic ? qsTr("%1 a second").arg(setup.automatic.fps) : "",
+        { label: qsTr("Automatic"), detail: setup.automatic && wholeScreen ? qsTr("%1 a second").arg(setup.automatic.fps) : "",
           checked: !setup.fps, run: () => Recorder.setRate(0) },
-        { label: qsTr("60 frames a second"), checked: setup.fps === 60, run: () => Recorder.setRate(60) },
+        { label: qsTr("60 frames a second"), detail: setup.automatic && setup.automatic.fps < 60 ? qsTr("may stutter") : "",
+          checked: setup.fps === 60, run: () => Recorder.setRate(60) },
         { label: qsTr("30 frames a second"), checked: setup.fps === 30, run: () => Recorder.setRate(30) }
     ]
     readonly property var levelNames: ({ low: qsTr("Smaller"), standard: qsTr("Balanced"), high: qsTr("Best") })
@@ -111,12 +128,39 @@ Window {
             checked: setup.level === level, run: () => Recorder.setLevel(level)
         }
     })
+    readonly property var formatNames: ({ automatic: qsTr("Automatic"), h264: "H.264", hevc: "H.265" })
+    readonly property var formatActions: [
+        { label: formatNames.automatic, checked: setup.format === "automatic", run: () => Recorder.setFormat("automatic") },
+        { label: formatNames.h264, detail: qsTr("plays everywhere"),
+          checked: setup.format === "h264", run: () => Recorder.setFormat("h264") },
+        { label: formatNames.hevc, detail: qsTr("smaller, for newer players"),
+          checked: setup.format === "hevc", run: () => Recorder.setFormat("hevc") }
+    ]
+    readonly property var microphoneActions: {
+        const all = setup.microphones || []
+        const list = all.map((m) => ({
+            label: m.name, detail: m.muted ? qsTr("switched off") : "", checked: m.chosen,
+            run: () => Recorder.chooseMicrophone(m.id)
+        }))
+        list.unshift({
+            label: qsTr("Default"), detail: setup.defaultMicrophone || "",
+            checked: !all.some((m) => m.chosen), run: () => Recorder.chooseMicrophone("")
+        })
+        return list
+    }
     function countdownText(seconds) {
         return seconds > 0 ? qsTr("%1 seconds").arg(seconds) : qsTr("None")
     }
 
-    Component.onCompleted: look()
+    Component.onCompleted: {
+        look()
+        Recorder.showLevel(listening)
+    }
+    Component.onDestruction: Recorder.showLevel(false)
+    onListeningChanged: Recorder.showLevel(listening)
     onScreenChanged: look()
+    // What's connected may have changed meanwhile.
+    onActiveChanged: if (active && choosing && !arming) look()
     onPausedChanged: discarding = false
     onClosing: {
         Recorder.seen()
@@ -200,28 +244,61 @@ Window {
                     enabled: !win.arming
                     width: parent.width
 
+                    Item {
+                        visible: win.whatOptions.length > 1
+                        width: parent.width
+                        height: 38
+                        Segmented {
+                            objectName: "what"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            options: win.whatOptions
+                            value: win.setup.what || ""
+                            onPicked: (what) => Recorder.setWhat(what)
+                        }
+                    }
                     ActionRow {
                         objectName: "screenRow"
                         // With one screen there's nothing else to choose, but the
                         // desktop may still ask: only a kept answer can be changed.
-                        visible: win.setup.asks === true
+                        // Which window is asked each time.
+                        readonly property bool window: win.setup.what === "window"
+                        visible: win.setup.asks === true || window
                         width: parent.width
                         iconPath: Icons.desktop
                         tint: Theme.tintBlue
-                        title: qsTr("Screen")
-                        meta: win.setup.remembered ? qsTr("Same as last time") : qsTr("Asked when you start")
-                        interactive: win.setup.remembered === true
+                        title: window ? qsTr("Window") : qsTr("Screen")
+                        meta: win.setup.remembered && !window ? qsTr("Same as last time") : qsTr("Asked when you start")
+                        interactive: win.setup.remembered === true && !window
                         onClicked: Recorder.forgetScreen()
                         Txt {
-                            visible: win.setup.remembered === true
+                            visible: win.setup.remembered === true && win.setup.what !== "window"
                             role: "bodySmall"
                             color: Theme.accent
                             text: qsTr("Change")
                         }
                     }
                     ActionRow {
+                        objectName: "areaRow"
+                        visible: win.setup.what === "area"
+                        width: parent.width
+                        iconPath: Icons.screenshot
+                        tint: Theme.tintTeal
+                        title: qsTr("Area")
+                        meta: win.setup.part ? qsTr("%1, same as last time").arg(win.sizeText(win.setup.part)) : qsTr("Asked when you start")
+                        interactive: !!win.setup.part
+                        onClicked: Recorder.forgetPart()
+                        Txt {
+                            visible: !!win.setup.part
+                            role: "bodySmall"
+                            color: Theme.accent
+                            text: qsTr("Change")
+                        }
+                    }
+                    ActionRow {
+                        id: microphoneRow
                         objectName: "microphoneRow"
                         readonly property bool missing: win.setup.known === true && win.setup.hasMicrophone !== true
+                        readonly property bool several: win.setup.microphone === true && (win.setup.microphones || []).length > 1
                         enabled: !win.silent
                         opacity: enabled ? 1 : 0.55
                         width: parent.width
@@ -229,8 +306,34 @@ Window {
                         tint: Theme.tintCoral
                         title: qsTr("Microphone")
                         meta: win.silent ? qsTr("Not available") : missing ? qsTr("None connected") : ""
-                        activeFocusOnTab: false
-                        onClicked: Recorder.setMicrophone(!win.setup.microphone)
+                        activeFocusOnTab: several
+                        onClicked: {
+                            if (several)
+                                win.openMenu(microphoneRow, win.microphoneActions)
+                            else
+                                Recorder.setMicrophone(!win.setup.microphone)
+                        }
+                        LevelBars {
+                            objectName: "levelBars"
+                            visible: win.listening
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Txt {
+                            objectName: "microphoneName"
+                            visible: win.usesMicrophone && text.length > 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, 104)
+                            role: "bodySmall"
+                            muted: true
+                            text: win.setup.microphoneName || ""
+                        }
+                        Icon {
+                            visible: microphoneRow.several && win.usesMicrophone
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 14; height: 14
+                            path: Icons.chevronDown
+                            color: Theme.surfaceContentVariant
+                        }
                         Toggle {
                             label: qsTr("Microphone")
                             checked: win.setup.microphone === true && !win.silent
@@ -281,8 +384,7 @@ Window {
                         iconPath: Icons.fullscreen
                         tint: Theme.tintPink
                         title: qsTr("Picture size")
-                        meta: win.setup.side > 0 && win.chosenSize ? win.sizeText(win.chosenSize)
-                            : win.setup.automatic ? qsTr("Automatic · %1").arg(win.sizeText(win.setup.automatic)) : qsTr("Automatic")
+                        meta: win.sizeMeta
                         onClicked: win.openMenu(sizeRow, win.sizeActions)
                     }
                     MenuRow {
@@ -292,7 +394,7 @@ Window {
                         tint: Theme.tintLavender
                         title: qsTr("Smoothness")
                         meta: win.setup.fps > 0 ? qsTr("%1 frames a second").arg(win.setup.fps)
-                            : win.setup.automatic ? qsTr("Automatic · %1 a second").arg(win.setup.automatic.fps) : qsTr("Automatic")
+                            : win.setup.automatic && win.wholeScreen ? qsTr("Automatic · %1 a second").arg(win.setup.automatic.fps) : qsTr("Automatic")
                         onClicked: win.openMenu(rateRow, win.rateActions)
                     }
                     MenuRow {
@@ -303,6 +405,17 @@ Window {
                         title: qsTr("File")
                         meta: win.levelNames[win.setup.level] || ""
                         onClicked: win.openMenu(levelRow, win.levelActions)
+                    }
+                    MenuRow {
+                        id: formatRow
+                        objectName: "formatRow"
+                        // Without a graphics card for the other one there's no choice.
+                        visible: win.setup.hasHevc === true
+                        iconPath: Icons.toggles
+                        tint: Theme.tintGreen
+                        title: qsTr("Format")
+                        meta: win.formatNames[win.setup.format] || ""
+                        onClicked: win.openMenu(formatRow, win.formatActions)
                     }
                     MenuRow {
                         id: countdownRow
@@ -332,18 +445,21 @@ Window {
                             elide: Text.ElideNone
                             color: Theme.tintRed
                             text: win.impossible
-                                ? qsTr("This desktop doesn't let apps record the screen. On Wayland it needs PipeWire, GStreamer's PipeWire plugin and a desktop portal.")
+                                ? qsTr("This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal.")
                                 : (win.arming ? "" : win.ended.failed || "")
                         }
                         Txt {
                             objectName: "silentNote"
-                            visible: win.silent && !win.impossible
+                            visible: text.length > 0 && !win.impossible
                             width: parent.width
                             role: "bodySmall"
                             muted: true
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            text: qsTr("Recordings have no sound here: that needs FFmpeg's libavcodec, and parec or pw-record.")
+                            text: win.silent
+                                ? qsTr("Recordings have no sound here: that needs FFmpeg's libavcodec, and parec or pw-record.")
+                                : win.usesMicrophone && win.setup.microphoneOff === true
+                                ? qsTr("The microphone is off in this PC's sound settings.") : ""
                         }
                         Button {
                             id: startButton
@@ -397,6 +513,18 @@ Window {
                             muted: true
                             text: win.saving ? qsTr("Saving…")
                                 : Recorder.locked ? qsTr("Paused when this PC was locked") : qsTr("Paused")
+                        }
+                        Txt {
+                            objectName: "trouble"
+                            visible: text.length > 0 && !win.saving
+                            width: parent.width
+                            topPadding: 4
+                            horizontalAlignment: Text.AlignHCenter
+                            role: "bodySmall"
+                            wrapMode: Text.WordWrap
+                            elide: Text.ElideNone
+                            color: Theme.tintAmber
+                            text: Recorder.trouble
                         }
                     }
                     Row {
@@ -540,6 +668,33 @@ Window {
         objectName: "menu"
         panelWidth: 332
         topInset: titleBar.height
+    }
+
+    // How loud the microphone is.
+    component LevelBars: Row {
+        id: bars
+        property real level: 0
+        readonly property int count: 6
+        spacing: 2
+        rightPadding: 4
+        Accessible.ignored: true
+        Timer {
+            interval: 80
+            repeat: true
+            running: bars.visible
+            // It rises at once and falls gently.
+            onTriggered: bars.level = Math.max(Recorder.loudness(), bars.level - 0.12)
+            onRunningChanged: if (!running) bars.level = 0
+        }
+        Repeater {
+            model: bars.count
+            Rectangle {
+                required property int index
+                width: 3; height: 10
+                radius: 1.5
+                color: bars.level * bars.count > index + 0.5 ? Theme.tintGreen : Theme.line
+            }
+        }
     }
 
     component MenuRow: ActionRow {

@@ -18,15 +18,20 @@ use std::{
 
 use crate::{core_host, state::Changes};
 
+mod canvas;
+mod choose;
 mod control;
 mod desk;
+mod devices;
 mod facts;
 #[cfg(test)]
 mod fakes;
+mod listen;
 mod locked;
 mod mix;
 mod notify;
 mod options;
+mod pace;
 mod quality;
 mod session;
 mod sound;
@@ -34,12 +39,14 @@ mod source;
 mod take;
 mod timeline;
 
+pub(crate) use choose::{Answer, LEAST, Offer, Question, Spot};
 use control::{Command, Outcome, Pace, View};
 pub(crate) use facts::{Facts, look_at};
 pub use notify::{TOAST_GROUP, on_toast};
 pub(crate) use options::{COUNTDOWNS, Options};
-pub(crate) use quality::Level;
+pub(crate) use quality::{Format, Level};
 pub(crate) use session::Phase;
+pub(crate) use source::What;
 
 /// How long quitting waits for a recording to be saved.
 const QUIT_SAVE_WAIT: Duration = Duration::from_secs(10);
@@ -66,10 +73,14 @@ pub(crate) struct State {
     pub(crate) recorded_secs: u64,
     pub(crate) muted: bool,
     pub(crate) room_secs: Option<u64>,
+    pub(crate) slowed: Option<u32>,
+    pub(crate) unheard: bool,
     pub(crate) ended: Ended,
     /// Counts the times the recorder's window was asked for.
     pub(crate) asked: i32,
     pub(crate) facts: Facts,
+    /// What the user is asked, on a picture of the screen.
+    pub(crate) question: Question,
 }
 
 struct Running {
@@ -135,6 +146,25 @@ fn save_options() {
     }
 }
 
+/// The microphone to record; `None` is the desktop's default one.
+pub(crate) fn choose_microphone(device: Option<String>) {
+    change_options(|options| {
+        options.microphone = true;
+        options.microphone_device.clone_from(&device);
+    });
+    listen::change(device);
+}
+
+/// Listens to the microphone while the window shows how loud it is.
+pub(crate) fn show_level(on: bool) {
+    if on && lock(&RUNNING).is_none() { listen::start(options().microphone_device) } else { listen::stop() }
+}
+
+/// How loud the microphone is now, from 0 to 1.
+pub(crate) fn level() -> f32 {
+    listen::level()
+}
+
 /// The next recording asks which screen.
 pub(crate) fn forget_screen() {
     desk::forget_screen(data_dir());
@@ -143,17 +173,35 @@ pub(crate) fn forget_screen() {
 
 /// Shows what the recording does now.
 fn publish(view: View) {
-    let before = state();
-    let said = |phase, room: Option<u64>| (std::mem::discriminant(&phase), phase, room.is_some());
-    let View { phase, recorded_secs, muted, room_secs } = view;
+    let mut said = {
+        let View { phase, room_secs, slowed, unheard, .. } = view;
+        let before = state();
+        let before = (before.phase, before.room_secs, before.slowed, before.unheard);
+        [before, (phase, room_secs, slowed, unheard)]
+    };
+    let View { phase, recorded_secs, muted, room_secs, slowed, unheard } = view.clone();
     change_state(|state| {
-        *state = State { phase, recorded_secs, muted, room_secs, ended: Ended::Nothing, ..state.clone() };
+        let ended = Ended::Nothing;
+        let before = std::mem::take(state);
+        let question = if phase == Phase::Arming { before.question } else { Question::None };
+        *state = State { phase, recorded_secs, muted, room_secs, slowed, unheard, ended, question, ..before };
     });
     // The notification changes with what it says, not with every second.
-    let quiet = |phase| if let Phase::Countdown(_) = phase { Phase::Recording } else { phase };
-    if said(quiet(before.phase), before.room_secs) != said(quiet(phase), room_secs) {
-        notify::recording(phase, room_secs);
+    for (phase, room, ..) in &mut said {
+        if let Phase::Countdown(_) = phase {
+            *phase = Phase::Recording;
+        }
+        *room = room.map(|_| 0);
     }
+    if said[0] != said[1] {
+        notify::recording(&view);
+    }
+}
+
+/// What the user should know about the recording that runs now.
+pub(crate) fn trouble() -> Option<String> {
+    let State { room_secs, slowed, unheard, .. } = state();
+    notify::trouble_text(room_secs, slowed, unheard)
 }
 
 /// Finishes what a crash left behind. Once, when the app starts.
@@ -176,6 +224,8 @@ pub(crate) fn start() {
     if running.is_some() {
         return;
     }
+    listen::stop();
+    choose::begin();
     let (commands, received) = channel();
     let sender = commands.clone();
     let record = move || {
@@ -185,7 +235,8 @@ pub(crate) fn start() {
         let mut here = desk::Here::new(options, data_dir().to_path_buf(), desk::videos());
         let outcome = control::run(&mut here, pace, sender, &received);
         drop(files);
-        finish(outcome, here.silent);
+        here.learn(&outcome);
+        finish(outcome, here.notes);
     };
     match std::thread::Builder::new().name("recorder".into()).spawn(record) {
         Ok(thread) => *running = Some(Running { commands, thread: Some(thread) }),
@@ -193,8 +244,7 @@ pub(crate) fn start() {
     }
 }
 
-/// `silent` when sound was wanted and couldn't be had.
-fn finish(outcome: Outcome, silent: bool) {
+fn finish(outcome: Outcome, notes: desk::Notes) {
     let ended = match outcome {
         Outcome::Saved { file, why } => {
             tracing::info!(
@@ -203,7 +253,7 @@ fn finish(outcome: Outcome, silent: bool) {
                 ?why,
                 "saved a screen recording"
             );
-            let why = notify::why_text(&why).or_else(|| silent.then(notify::silent_text));
+            let why = notify::why_text(&why).or_else(|| notify::notes_text(notes));
             notify::saved(&file, why.clone());
             Ended::Saved { path: file.path, duration: file.duration, bytes: file.bytes, why }
         }
@@ -213,13 +263,13 @@ fn finish(outcome: Outcome, silent: bool) {
             notify::refusal_text(&error).map_or(Ended::Nothing, Ended::Failed)
         }
         Outcome::NoRoom => Ended::Failed(notify::no_room_text()),
-        Outcome::Broken(_) => {
+        Outcome::Broken => {
             // Nothing of ours need be on the screen by now.
             notify::unfinished();
             Ended::Failed(notify::unfinished_text())
         }
     };
-    notify::recording(Phase::Idle, None);
+    notify::recording(&View::default());
     lock(&RUNNING).take();
     change_state(|state| {
         *state =
@@ -247,7 +297,22 @@ pub(crate) fn stop() {
 }
 
 pub(crate) fn cancel() {
+    choose::answer(None);
     send(Command::Cancel);
+}
+
+/// What the user chose on the picture.
+pub(crate) fn choose(answer: Answer) {
+    choose::answer(Some(answer));
+}
+
+/// The next recording of an area asks which, beginning with the last one.
+pub(crate) fn forget_part() {
+    change_options(|options| {
+        if let Some(part) = &mut options.part {
+            part.again = true;
+        }
+    });
 }
 
 pub(crate) fn restart() {
@@ -316,19 +381,33 @@ mod tests {
     fn nothing_here_talks_to_a_network() {
         let sources = [
             include_str!("recorder.rs"),
+            include_str!("recorder/canvas.rs"),
+            include_str!("recorder/choose.rs"),
             include_str!("recorder/control.rs"),
             include_str!("recorder/desk.rs"),
+            include_str!("recorder/devices.rs"),
             include_str!("recorder/facts.rs"),
+            include_str!("recorder/listen.rs"),
             include_str!("recorder/mix.rs"),
             include_str!("recorder/notify.rs"),
             include_str!("recorder/options.rs"),
+            include_str!("recorder/pace.rs"),
             include_str!("recorder/quality.rs"),
             include_str!("recorder/session.rs"),
             include_str!("recorder/sound.rs"),
             include_str!("recorder/source.rs"),
+            include_str!("recorder/source/live.rs"),
+            include_str!("recorder/source/piped.rs"),
+            include_str!("recorder/source/x11.rs"),
             include_str!("recorder/take.rs"),
             include_str!("recorder/timeline.rs"),
             include_str!("linux/fmp4.rs"),
+            include_str!("linux/picture.rs"),
+            include_str!("linux/pipewire.rs"),
+            include_str!("linux/pipewire/api.rs"),
+            include_str!("linux/pipewire/pod.rs"),
+            include_str!("linux/x11_screen.rs"),
+            include_str!("linux/x11_screen/api.rs"),
         ];
         for source in sources {
             let code = source.split("#[cfg(test)]\nmod tests").next().unwrap_or_default();

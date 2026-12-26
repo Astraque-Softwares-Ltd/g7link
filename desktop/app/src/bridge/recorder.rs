@@ -9,9 +9,18 @@ use cxx_qt_lib::QString;
 use serde_json::json;
 
 use crate::{
-    recorder::{self, COUNTDOWNS, Ended, Facts, Level, Options, Phase},
+    recorder::{
+        self, Answer, COUNTDOWNS, Ended, Facts, Format, LEAST, Level, Offer, Options, Phase, Question, Spot,
+        What,
+    },
     state::Changes,
+    sys::picture::Area,
 };
+
+use super::native::ffi;
+
+/// The view of the picture a question is about.
+const STILL: &str = "recorder-still";
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -26,14 +35,19 @@ pub mod qobject {
         #[qml_singleton]
         // Goes up each time the window is asked for.
         #[qproperty(i32, asked)]
-        // "idle", "arming", "countdown", "recording", "paused" or "saving".
+        // "idle", "arming", "choosing", "countdown", "recording", "paused" or
+        // "saving". While choosing, the recorder's windows stay away, but for
+        // the one that asks `question`.
         #[qproperty(QString, phase)]
         #[qproperty(i32, count)]
         #[qproperty(bool, locked)]
         #[qproperty(i32, seconds)]
         #[qproperty(bool, muted)]
+        // What's wrong with the recording that runs, in words.
+        #[qproperty(QString, trouble)]
         #[qproperty(QString, setup)]
         #[qproperty(QString, ended)]
+        #[qproperty(QString, question)]
         type Recorder = super::RecorderRust;
     }
 
@@ -58,9 +72,37 @@ pub mod qobject {
         fn restart(self: &Recorder);
         #[qinvokable]
         fn mute(self: &Recorder, on: bool);
+        // "screen", "window" or "area".
+        #[qinvokable]
+        #[cxx_name = "setWhat"]
+        fn set_what(self: &Recorder, what: &QString);
+        // The picture `question` is about goes to the "recorder-still" view.
+        #[qinvokable]
+        #[cxx_name = "showPicture"]
+        fn show_picture(self: &Recorder);
+        // The answer: a part of the picture, or one of `question.spots`.
+        #[qinvokable]
+        #[cxx_name = "choosePart"]
+        fn choose_part(self: &Recorder, x: i32, y: i32, width: i32, height: i32);
+        #[qinvokable]
+        #[cxx_name = "chooseSpot"]
+        fn choose_spot(self: &Recorder, index: i32);
+        #[qinvokable]
+        #[cxx_name = "forgetPart"]
+        fn forget_part(self: &Recorder);
         #[qinvokable]
         #[cxx_name = "setMicrophone"]
         fn set_microphone(self: &Recorder, on: bool);
+        // The id of one of `setup.microphones`; empty is the desktop's default.
+        #[qinvokable]
+        #[cxx_name = "chooseMicrophone"]
+        fn choose_microphone(self: &Recorder, id: &QString);
+        // Listens to the microphone, for `loudness` (0 to 1).
+        #[qinvokable]
+        #[cxx_name = "showLevel"]
+        fn show_level(self: &Recorder, on: bool);
+        #[qinvokable]
+        fn loudness(self: &Recorder) -> f32;
         #[qinvokable]
         #[cxx_name = "setPcSound"]
         fn set_pc_sound(self: &Recorder, on: bool);
@@ -80,6 +122,9 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "setLevel"]
         fn set_level(self: &Recorder, level: &QString);
+        #[qinvokable]
+        #[cxx_name = "setFormat"]
+        fn set_format(self: &Recorder, format: &QString);
         #[qinvokable]
         #[cxx_name = "forgetScreen"]
         fn forget_screen(self: &Recorder);
@@ -102,8 +147,10 @@ pub struct RecorderRust {
     locked: bool,
     seconds: i32,
     muted: bool,
+    trouble: QString,
     setup: QString,
     ended: QString,
+    question: QString,
 }
 
 impl cxx_qt::Initialize for qobject::Recorder {
@@ -115,10 +162,36 @@ impl cxx_qt::Initialize for qobject::Recorder {
 
 /// The choices, and what there is to choose from.
 fn setup(options: &Options, facts: &Facts) -> String {
-    let sizes: Vec<_> =
-        facts.sizes.iter().map(|(w, h)| json!({ "side": w.min(h), "width": w, "height": h })).collect();
+    // More than this PC was found to keep up with.
+    let slow_size = |w: u32, h: u32| {
+        facts
+            .automatic
+            .is_some_and(|a| u64::from(w) * u64::from(h) > u64::from(a.width) * u64::from(a.height))
+    };
+    let sizes: Vec<_> = facts
+        .sizes
+        .iter()
+        .map(|(w, h)| json!({ "side": w.min(h), "width": w, "height": h, "slow": slow_size(*w, *h) }))
+        .collect();
+    let chosen = options.microphone_device.as_deref();
+    let microphones: Vec<_> = facts
+        .microphones
+        .list
+        .iter()
+        .map(|m| json!({ "id": m.id, "name": m.name, "muted": m.muted, "chosen": Some(m.id.as_str()) == chosen }))
+        .collect();
+    let current = facts.microphones.current(chosen);
+    let can: Vec<_> = facts.can.iter().map(|what| what.name()).collect();
+    let part = options.part.filter(|part| !part.again).map(|part| part.area);
     json!({
+        "what": options.what.among(&facts.can).name(),
+        "can": can,
+        "part": part.map(|area| json!({ "width": area.width, "height": area.height })),
         "microphone": options.microphone,
+        "microphones": microphones,
+        "microphoneName": current.map(|m| &m.name),
+        "microphoneOff": current.is_some_and(|m| m.muted),
+        "defaultMicrophone": facts.microphones.current(None).map(|m| &m.name),
         "pcSound": options.pc_sound,
         "pointer": options.pointer,
         "countdown": options.countdown,
@@ -126,11 +199,13 @@ fn setup(options: &Options, facts: &Facts) -> String {
         "side": options.side.unwrap_or(0),
         "fps": options.fps.unwrap_or(0),
         "level": options.level.name(),
+        "format": options.format.name(),
         // Nothing is said to be missing before it was looked for.
         "known": !facts.sizes.is_empty(),
-        "available": facts.available,
+        "available": !facts.can.is_empty(),
         "hasSound": facts.sound,
-        "hasMicrophone": facts.microphone,
+        "hasMicrophone": facts.microphones.any,
+        "hasHevc": facts.hevc,
         "asks": facts.asks,
         "remembered": facts.remembered,
         "sizes": sizes,
@@ -139,6 +214,34 @@ fn setup(options: &Options, facts: &Facts) -> String {
         "roomSecs": facts.room_secs,
     })
     .to_string()
+}
+
+/// What the user is asked on the picture.
+fn question(question: &Question, what: What) -> String {
+    let Question::Asked { number, still, offer } = question else { return String::new() };
+    let place = |area: Area| json!({ "x": area.x, "y": area.y, "width": area.width, "height": area.height });
+    let mut asked = json!({
+        "number": number,
+        "kind": what.name(),
+        "width": still.width,
+        "height": still.height,
+        "least": LEAST,
+    });
+    match offer {
+        Offer::Part(before) => {
+            asked["kind"] = "part".into();
+            asked["part"] = before.map(place).into();
+        }
+        Offer::OneOf(spots) => {
+            let named = |spot: &Spot| {
+                let mut named = place(spot.area);
+                named["name"] = spot.name.as_str().into();
+                named
+            };
+            asked["spots"] = spots.iter().map(named).collect();
+        }
+    }
+    asked.to_string()
 }
 
 fn ended(ended: &Ended) -> String {
@@ -161,18 +264,26 @@ impl qobject::Recorder {
         let state = recorder::state();
         let (phase, count, locked) = match state.phase {
             Phase::Idle => ("idle", 0, false),
-            Phase::Arming => ("arming", 0, false),
+            Phase::Arming if matches!(state.question, Question::None) => ("arming", 0, false),
+            Phase::Arming => ("choosing", 0, false),
             Phase::Countdown(left) => ("countdown", left, false),
             Phase::Recording => ("recording", 0, false),
             Phase::Paused { locked } => ("paused", 0, locked),
             Phase::Saving => ("saving", 0, false),
         };
-        self.as_mut().set_setup(QString::from(&setup(&recorder::options(), &state.facts)));
+        let options = recorder::options();
+        self.as_mut().set_setup(QString::from(&setup(&options, &state.facts)));
+        let question = question(&state.question, options.what.among(&state.facts.can));
+        if question.is_empty() && !self.question.is_empty() {
+            ffi::video_clear(STILL);
+        }
+        self.as_mut().set_question(QString::from(&question));
         self.as_mut().set_ended(QString::from(&ended(&state.ended)));
         self.as_mut().set_count(i32::from(count));
         self.as_mut().set_locked(locked);
         self.as_mut().set_seconds(whole(state.recorded_secs));
         self.as_mut().set_muted(state.muted);
+        self.as_mut().set_trouble(QString::from(&recorder::trouble().unwrap_or_default()));
         self.as_mut().set_phase(QString::from(phase));
         self.as_mut().set_asked(state.asked);
     }
@@ -211,8 +322,47 @@ impl qobject::Recorder {
         recorder::mute(on);
     }
 
+    pub fn set_what(&self, what: &QString) {
+        if let Some(what) = What::from_name(&String::from(what)) {
+            recorder::change_options(|o| o.what = what);
+        }
+    }
+
+    pub fn show_picture(&self) {
+        if let Question::Asked { still, .. } = recorder::state().question {
+            ffi::video_frame(STILL, still.width, still.height, &still.bgrx());
+        }
+    }
+
+    pub fn choose_part(&self, x: i32, y: i32, width: i32, height: i32) {
+        let [x, y, width, height] = [x, y, width, height].map(|n| u32::try_from(n).unwrap_or(0));
+        recorder::choose(Answer::Part(Area { x, y, width, height }));
+    }
+
+    pub fn choose_spot(&self, index: i32) {
+        if let Ok(index) = usize::try_from(index) {
+            recorder::choose(Answer::One(index));
+        }
+    }
+
+    pub fn forget_part(&self) {
+        recorder::forget_part();
+    }
+
     pub fn set_microphone(&self, on: bool) {
         recorder::change_options(|o| o.microphone = on);
+    }
+
+    pub fn choose_microphone(&self, id: &QString) {
+        recorder::choose_microphone(Some(String::from(id)).filter(|id| !id.is_empty()));
+    }
+
+    pub fn show_level(&self, on: bool) {
+        recorder::show_level(on);
+    }
+
+    pub fn loudness(&self) -> f32 {
+        recorder::level()
     }
 
     pub fn set_pc_sound(&self, on: bool) {
@@ -240,6 +390,12 @@ impl qobject::Recorder {
     pub fn set_level(&self, level: &QString) {
         if let Some(level) = Level::from_name(&String::from(level)) {
             recorder::change_options(|o| o.level = level);
+        }
+    }
+
+    pub fn set_format(&self, format: &QString) {
+        if let Some(format) = Format::from_name(&String::from(format)) {
+            recorder::change_options(|o| o.format = format);
         }
     }
 

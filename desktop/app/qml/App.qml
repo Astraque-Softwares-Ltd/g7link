@@ -114,9 +114,14 @@ QtObject {
     // while anything is recorded, so it's never in the video.
     property bool recorderWanted: false
     readonly property Loader recorderLoader: Loader {
-        active: app.recorderWanted && Recorder.phase !== "countdown" && Recorder.phase !== "recording"
+        active: app.recorderWanted && !["choosing", "countdown", "recording"].includes(Recorder.phase)
         source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderWindow.qml" : ""
         onLoaded: item.closed.connect(() => { app.recorderWanted = false })
+    }
+    // What to record, on a picture of the screen.
+    readonly property Loader recorderPicker: Loader {
+        active: Recorder.question.length > 0
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderPicker.qml" : ""
     }
     readonly property Loader recorderCountdown: Loader {
         active: Recorder.phase === "countdown"
@@ -126,8 +131,9 @@ QtObject {
         target: Recorder
         function onAskedChanged() {
             app.recorderWanted = true
-            if (app.recorderLoader.item)
-                app.recorderLoader.item.bringToFront()
+            const open = app.recorderPicker.item || app.recorderLoader.item
+            if (open)
+                open.bringToFront()
         }
         function onPhaseChanged() {
             // What it was opened for is over once the recording runs.

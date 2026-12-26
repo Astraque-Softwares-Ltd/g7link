@@ -39,6 +39,9 @@ struct FakeDesk {
     no_encoder: bool,
     /// The encoder fails at this picture.
     breaks_at: Option<usize>,
+    /// What a picture takes to encode, and to read off the screen.
+    takes: Duration,
+    reading: Duration,
     files: u32,
 }
 
@@ -47,17 +50,17 @@ impl Desk for FakeDesk {
         if let Some(error) = self.refuses.take() {
             return Err(error);
         }
-        let screen = FakeScreen::new(Duration::from_millis(8));
+        let screen = FakeScreen::slow(self.reading.max(Duration::from_millis(8)), self.reading);
         *lock(&self.knobs.screen) = Some((screen.plug(), Arc::clone(&screen.allowed)));
-        let (no_encoder, breaks_at) = (self.no_encoder, self.breaks_at);
+        let (no_encoder, breaks_at, takes) = (self.no_encoder, self.breaks_at, self.takes);
         Ok(Opened {
             source: Box::new(screen),
-            shape: Shape { width: WIDTH, height: HEIGHT, fps: 60 },
+            shape: Shape::new(WIDTH, HEIGHT, 60),
             bitrate: 8_000_000,
             encoder: Box::new(move || {
                 Box::new(move || match no_encoder {
                     true => Err("none here".into()),
-                    false => Ok(Box::new(FakeEncoder { breaks_at, ..FakeEncoder::default() })),
+                    false => Ok(Box::new(FakeEncoder { breaks_at, takes, ..FakeEncoder::default() })),
                 })
             }),
             ears: None,
@@ -110,6 +113,8 @@ fn start(countdown: u8, change: impl FnOnce(&mut FakeDesk)) -> Running {
         refuses: None,
         no_encoder: false,
         breaks_at: None,
+        takes: Duration::ZERO,
+        reading: Duration::ZERO,
         files: 0,
     };
     change(&mut desk);
@@ -274,4 +279,37 @@ fn what_cant_begin_says_why_and_leaves_nothing() {
     let (outcome, files) = running.end();
     assert!(matches!(outcome, Outcome::Refused(PcCaptureError::Failed(_))), "{outcome:?}");
     assert_eq!(files, 0);
+}
+
+/// A computer that needs longer for a picture than there is time.
+#[test]
+fn a_computer_that_cant_keep_up_records_fewer_pictures_and_says_so() {
+    slows_down(|desk| desk.takes = Duration::from_millis(24));
+}
+
+#[test]
+fn a_screen_that_is_slow_to_read_slows_it_down_too() {
+    slows_down(|desk| desk.reading = Duration::from_millis(24));
+}
+
+fn slows_down(change: impl FnOnce(&mut FakeDesk)) {
+    let running = start(0, change);
+    let slowed = || lock(&running.knobs.views).last().and_then(|view| view.slowed);
+    running.wait_for(Phase::Recording);
+    assert_eq!(slowed(), None);
+    let began = Instant::now();
+    while slowed().is_none() {
+        assert!(began.elapsed() < Duration::from_secs(8), "it never slowed down");
+        after(20);
+    }
+    assert_eq!(slowed(), Some(30));
+    // Begun over, it doesn't have to find that out again.
+    running.send(Command::Restart);
+    after(200);
+    assert_eq!(slowed(), Some(30));
+    running.send(Command::Stop);
+    let (outcome, files) = running.end();
+    let Outcome::Saved { file, why } = outcome else { panic!("{outcome:?}") };
+    assert_eq!((why, files), (Why::Asked, 1));
+    assert!(file.duration >= Duration::from_millis(100));
 }

@@ -5,65 +5,10 @@
 
 use std::process::Command;
 
-use super::browser::{Rect, XWin, frame_of};
-
-#[repr(C)]
-struct XWindowAttributes {
-    x: std::ffi::c_int,
-    y: std::ffi::c_int,
-    width: std::ffi::c_int,
-    height: std::ffi::c_int,
-    border_width: std::ffi::c_int,
-    depth: std::ffi::c_int,
-    visual: *mut std::ffi::c_void,
-    root: std::ffi::c_ulong,
-    class: std::ffi::c_int,
-    bit_gravity: std::ffi::c_int,
-    win_gravity: std::ffi::c_int,
-    backing_store: std::ffi::c_int,
-    backing_planes: std::ffi::c_ulong,
-    backing_pixel: std::ffi::c_ulong,
-    save_under: std::ffi::c_int,
-    colormap: std::ffi::c_ulong,
-    map_installed: std::ffi::c_int,
-    map_state: std::ffi::c_int,
-    all_event_masks: std::ffi::c_long,
-    your_event_mask: std::ffi::c_long,
-    do_not_propagate_mask: std::ffi::c_long,
-    override_redirect: std::ffi::c_int,
-    screen: *mut std::ffi::c_void,
-}
-
-#[repr(C)]
-struct XImageFuncs {
-    create_image: *mut std::ffi::c_void,
-    destroy_image: Option<unsafe extern "C" fn(*mut XImage) -> std::ffi::c_int>,
-    get_pixel: *mut std::ffi::c_void,
-    put_pixel: *mut std::ffi::c_void,
-    sub_image: *mut std::ffi::c_void,
-    add_pixel: *mut std::ffi::c_void,
-}
-
-#[repr(C)]
-struct XImage {
-    width: std::ffi::c_int,
-    height: std::ffi::c_int,
-    xoffset: std::ffi::c_int,
-    format: std::ffi::c_int,
-    data: *mut u8,
-    byte_order: std::ffi::c_int,
-    bitmap_unit: std::ffi::c_int,
-    bitmap_bit_order: std::ffi::c_int,
-    bitmap_pad: std::ffi::c_int,
-    depth: std::ffi::c_int,
-    bytes_per_line: std::ffi::c_int,
-    bits_per_pixel: std::ffi::c_int,
-    red_mask: std::ffi::c_ulong,
-    green_mask: std::ffi::c_ulong,
-    blue_mask: std::ffi::c_ulong,
-    obdata: *mut std::ffi::c_void,
-    f: XImageFuncs,
-}
+use super::{
+    browser::{Rect, XWin, frame_of},
+    x11_layout::{XImage, XWindowAttributes},
+};
 
 type XErrorHandler =
     Option<unsafe extern "C" fn(*mut std::ffi::c_void, *mut std::ffi::c_void) -> std::ffi::c_int>;
@@ -232,6 +177,7 @@ fn capture_x11_window_in_process(xid: usize, out: &mut Vec<u8>) -> Option<(u32, 
         // It's process-wide, and a window can vanish at any frame: set it once.
         static ERROR_HANDLER: std::sync::Once = std::sync::Once::new();
         ERROR_HANDLER.call_once(|| {
+            let _changing = super::x11_layout::ERROR_HANDLER.lock().unwrap_or_else(|e| e.into_inner());
             let _ = (api.set_error_handler)(Some(ignore_x11_error));
         });
         let mut attrs: XWindowAttributes = std::mem::zeroed();

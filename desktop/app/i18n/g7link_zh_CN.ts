@@ -8082,11 +8082,6 @@ What it needs
         <translation>请先解锁此电脑再录制屏幕。</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="594"/>
-        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
-        <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire、GStreamer 的 PipeWire 插件和桌面门户。</translation>
-    </message>
-    <message>
         <location filename="rust_strings.h" line="592"/>
         <source>The screen couldn&apos;t be recorded. Try again, or choose another screen.</source>
         <translation>无法录制屏幕。请重试，或选择其他屏幕。</translation>
@@ -8131,6 +8126,31 @@ What it needs
         <source>It has no sound: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
         <translation>录制没有声音：需要 FFmpeg 的 libavcodec，以及 parec 或 pw-record。</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>Nothing comes from the microphone. Is it switched off somewhere?</source>
+        <translation>麦克风没有声音。是不是在哪里被关掉了？</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>This PC can&apos;t keep up. It records %1 frames a second now.</source>
+        <translation>此电脑跟不上，现在每秒录制 %1 帧。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Nothing came from the microphone. Is it switched off somewhere?</source>
+        <translation>麦克风没有录到声音。是不是在哪里被关掉了？</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="598"/>
+        <source>This PC couldn&apos;t keep up, so parts of it have only %1 frames a second.</source>
+        <translation>此电脑没跟上，所以部分片段每秒只有 %1 帧。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
+        <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire 和桌面门户。</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8148,6 +8168,49 @@ What it needs
         <location filename="../qml/RecorderCountdown.qml" line="55"/>
         <source>Click to cancel</source>
         <translation>点击取消</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderPicker</name>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="33"/>
+        <source>Choose what to record</source>
+        <translation>选择要录制的内容</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="261"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="293"/>
+        <source>Drag over the part you want to record</source>
+        <translation>拖动选择要录制的部分</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="295"/>
+        <source>Click the window you want to record</source>
+        <translation>点击要录制的窗口</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="296"/>
+        <source>Click the screen you want to record</source>
+        <translation>点击要录制的屏幕</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="303"/>
+        <source>Any shape</source>
+        <translation>任意比例</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="313"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPicker.qml" line="322"/>
+        <source>Start recording</source>
+        <translation>开始录制</translation>
     </message>
 </context>
 <context>
@@ -8333,11 +8396,6 @@ What it needs
         <translation>倒计时</translation>
     </message>
     <message>
-        <location filename="../qml/RecorderWindow.qml" line="328"/>
-        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire, GStreamer&apos;s PipeWire plugin and a desktop portal.</source>
-        <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire、GStreamer 的 PipeWire 插件和桌面门户。</translation>
-    </message>
-    <message>
         <location filename="../qml/RecorderWindow.qml" line="339"/>
         <source>Getting ready…</source>
         <translation>正在准备…</translation>
@@ -8426,6 +8484,71 @@ What it needs
         <location filename="../qml/RecorderWindow.qml" line="346"/>
         <source>Recordings have no sound here: that needs FFmpeg&apos;s libavcodec, and parec or pw-record.</source>
         <translation>此处的录制没有声音：需要 FFmpeg 的 libavcodec，以及 parec 或 pw-record。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="98"/>
+        <source>%1 · may stutter</source>
+        <translation>%1 · 可能卡顿</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="107"/>
+        <source>may stutter</source>
+        <translation>可能卡顿</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="122"/>
+        <source>plays everywhere</source>
+        <translation>到处都能播放</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="124"/>
+        <source>smaller, for newer players</source>
+        <translation>更小，适合较新的播放器</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="130"/>
+        <source>switched off</source>
+        <translation>已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="134"/>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="374"/>
+        <source>Format</source>
+        <translation>格式</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="420"/>
+        <source>The microphone is off in this PC&apos;s sound settings.</source>
+        <translation>麦克风在此电脑的声音设置中已关闭。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="99"/>
+        <source>Full size</source>
+        <translation>原始大小</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="113"/>
+        <source>Window</source>
+        <translation>窗口</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="114"/>
+        <source>Area</source>
+        <translation>区域</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="448"/>
+        <source>This desktop doesn&apos;t let apps record the screen. On Wayland it needs PipeWire and a desktop portal.</source>
+        <translation>此桌面不允许应用录制屏幕。在 Wayland 上需要 PipeWire 和桌面门户。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="287"/>
+        <source>%1, same as last time</source>
+        <translation>%1，与上次相同</translation>
     </message>
 </context>
 <context>

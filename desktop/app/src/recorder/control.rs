@@ -66,7 +66,7 @@ pub(crate) enum Outcome {
     NoRoom,
     /// The file couldn't be finished. What is there is recovered at the next
     /// start.
-    Broken(String),
+    Broken,
 }
 
 /// What the user sees of a recording.
@@ -77,6 +77,11 @@ pub(crate) struct View {
     pub(crate) muted: bool,
     /// For how long there's room, once that's little.
     pub(crate) room_secs: Option<u64>,
+    /// The pictures a second now, when they're fewer than wanted because the
+    /// computer can't keep up.
+    pub(crate) slowed: Option<u32>,
+    /// Nothing comes from the microphone.
+    pub(crate) unheard: bool,
 }
 
 /// A screen being captured, and all that's needed to record it.
@@ -269,6 +274,10 @@ impl Session<'_> {
         let Some(take) = &self.take else { return };
         let recorded = take.recorded().as_secs();
         self.view.recorded_secs = recorded;
+        if let Some(opened) = &self.opened {
+            self.view.slowed = opened.source.slot().fps().filter(|fps| *fps < opened.shape.fps);
+            self.view.unheard = opened.ears.as_ref().is_some_and(Ears::hears_nothing);
+        }
         let planned = self.opened.as_ref().map_or(1, |opened| u64::from(opened.bitrate / 8)).max(1);
         // What it really takes is known after a while, and is often far less.
         let a_second = if recorded < 20 { planned } else { (take.bytes() / recorded).max(1) };
@@ -397,7 +406,7 @@ impl Session<'_> {
             }
             Err(error) => {
                 tracing::warn!(%error, "can't finish the recording");
-                self.outcome = Outcome::Broken(error.to_string());
+                self.outcome = Outcome::Broken;
                 return;
             }
         };

@@ -14,7 +14,11 @@ use crate::{
     },
 };
 
-use super::{control::Why, session::Phase};
+use super::{
+    control::{View, Why},
+    desk::Notes,
+    session::Phase,
+};
 
 /// The group of the notification shown while recording.
 pub const TOAST_GROUP: &str = "recorder";
@@ -49,24 +53,33 @@ fn minutes(secs: u64) -> String {
     }
 }
 
-/// Shows what the recording is doing. `room_secs` is given when there's
-/// little left.
-pub(super) fn recording(phase: Phase, room_secs: Option<u64>) {
+/// What is wrong with a recording that runs, the most pressing first.
+pub(super) fn trouble_text(room_secs: Option<u64>, slowed: Option<u32>, unheard: bool) -> Option<String> {
+    if let Some(secs) = room_secs {
+        return Some(tr!("Recorder", "The disk has room for %1 more.", minutes(secs)));
+    }
+    if unheard {
+        return Some(tr!("Recorder", "Nothing comes from the microphone. Is it switched off somewhere?"));
+    }
+    slowed.map(|fps| tr!("Recorder", "This PC can't keep up. It records %1 frames a second now.", fps))
+}
+
+/// Shows what the recording is doing.
+pub(super) fn recording(view: &View) {
     let stop = (STOP.to_owned(), tr!("Recorder", "Stop"));
-    let room = room_secs.map(|secs| tr!("Recorder", "The disk has room for %1 more.", minutes(secs)));
-    match phase {
+    let trouble = trouble_text(view.room_secs, view.slowed, view.unheard);
+    match view.phase {
         Phase::Countdown(_) | Phase::Recording => {
             let pause = (PAUSE.to_owned(), tr!("Recorder", "Pause"));
-            let body = room.unwrap_or_else(|| tr!("Recorder", "Click to pause and open the recorder."));
+            let body = trouble.unwrap_or_else(|| tr!("Recorder", "Click to pause and open the recorder."));
             show(tr!("Recorder", "Recording the screen"), body, vec![pause, stop]);
         }
         Phase::Paused { locked } => {
             let resume = (RESUME.to_owned(), tr!("Recorder", "Resume"));
-            let body = match (locked, room) {
-                (_, Some(room)) => room,
-                (true, None) => tr!("Recorder", "It paused when this PC was locked."),
-                (false, None) => tr!("Recorder", "Click to open the recorder."),
-            };
+            let body = trouble.unwrap_or_else(|| match locked {
+                true => tr!("Recorder", "It paused when this PC was locked."),
+                false => tr!("Recorder", "Click to open the recorder."),
+            });
             show(tr!("Recorder", "Recording paused"), body, vec![resume, stop]);
         }
         Phase::Idle | Phase::Arming | Phase::Saving => toast::remove(TOAST_GROUP, KEY),
@@ -90,7 +103,7 @@ pub(super) fn refusal_text(error: &PcCaptureError) -> Option<String> {
         PcCaptureError::Locked => Some(tr!("Recorder", "Unlock this PC to record its screen.")),
         PcCaptureError::Unsupported => Some(tr!(
             "Recorder",
-            "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire, GStreamer's PipeWire plugin and a desktop portal."
+            "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal."
         )),
         _ => Some(tr!("Recorder", "The screen couldn't be recorded. Try again, or choose another screen.")),
     }
@@ -121,8 +134,19 @@ fn saved_toast(path: &Path, body: String) {
     });
 }
 
-pub(super) fn silent_text() -> String {
-    tr!("Recorder", "It has no sound: that needs FFmpeg's libavcodec, and parec or pw-record.")
+/// What to know about a recording that's saved.
+pub(super) fn notes_text(notes: Notes) -> Option<String> {
+    if notes.silent {
+        return Some(tr!(
+            "Recorder",
+            "It has no sound: that needs FFmpeg's libavcodec, and parec or pw-record."
+        ));
+    }
+    if notes.unheard {
+        return Some(tr!("Recorder", "Nothing came from the microphone. Is it switched off somewhere?"));
+    }
+    let slowest = notes.slowest?;
+    Some(tr!("Recorder", "This PC couldn't keep up, so parts of it have only %1 frames a second.", slowest))
 }
 
 /// `note` is what the user should know about it.

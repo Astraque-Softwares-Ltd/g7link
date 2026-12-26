@@ -31,6 +31,8 @@ pub(super) struct FakeEncoder {
     pub(super) behind: bool,
     /// It fails at this picture.
     pub(super) breaks_at: Option<usize>,
+    /// What a picture takes.
+    pub(super) takes: Duration,
     pub(super) pictures: usize,
     pub(super) keyframe: bool,
     pub(super) held: Option<(bool, Vec<u8>)>,
@@ -41,6 +43,7 @@ impl Encode for FakeEncoder {
         if self.breaks_at == Some(self.pictures) {
             return Err("the encoder broke".into());
         }
+        std::thread::sleep(self.takes);
         let keyframe = std::mem::take(&mut self.keyframe) || self.pictures == 0;
         self.pictures += 1;
         let mut packet = if keyframe { SETS.to_vec() } else { Vec::new() };
@@ -70,6 +73,11 @@ pub(super) struct FakeScreen {
 
 impl FakeScreen {
     pub(super) fn new(every: Duration) -> Self {
+        Self::slow(every, Duration::ZERO)
+    }
+
+    /// Reading a picture takes `reading` of that time.
+    pub(super) fn slow(every: Duration, reading: Duration) -> Self {
         let slot = Arc::new(Slot::default());
         let stop = Arc::new(AtomicBool::new(false));
         let paint = {
@@ -80,7 +88,8 @@ impl FakeScreen {
                 while !stop.load(Ordering::Relaxed) {
                     nv12.clear();
                     nv12.resize(nv12_len(WIDTH, HEIGHT), shade & 0x7F);
-                    nv12 = slot.put(Frame { nv12, at_us: monotonic_us() });
+                    nv12 =
+                        slot.put(Frame { nv12, at_us: monotonic_us(), took_us: reading.as_micros() as u64 });
                     shade = shade.wrapping_add(1);
                     std::thread::sleep(every);
                 }

@@ -37,7 +37,6 @@ pub use sound::set_mute_while_watched;
 pub(crate) use still::{FeedFrame, RECORD_MAX_EDGE, ScreenFeed, grab_still};
 use stream::run_capture_loop;
 use x11::x11_api;
-pub(crate) use x11::{capture_x11, primary_screen_dimensions, x11_available};
 
 struct ActiveSession {
     peer: DeviceId,

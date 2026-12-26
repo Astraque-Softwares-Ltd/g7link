@@ -11,8 +11,11 @@ QtObject {
     property bool locked: false
     property int seconds: 0
     property bool muted: false
+    property string trouble: ""
+    property real loud: 0
     property string setup: "{}"
     property string ended: ""
+    property string question: ""
     property var asks: []
 
     function note(name, args) { asks.push([name].concat(args)) }
@@ -26,13 +29,22 @@ QtObject {
     function cancel() { note("cancel", []) }
     function restart() { note("restart", []) }
     function mute(on) { note("mute", [on]) }
+    function setWhat(what) { note("setWhat", [what]) }
+    function showPicture() { note("showPicture", []) }
+    function choosePart(x, y, width, height) { note("choosePart", [x, y, width, height]) }
+    function chooseSpot(index) { note("chooseSpot", [index]) }
+    function forgetPart() { note("forgetPart", []) }
     function setMicrophone(on) { note("setMicrophone", [on]) }
+    function chooseMicrophone(id) { note("chooseMicrophone", [id]) }
+    function showLevel(on) { note("showLevel", [on]) }
+    function loudness() { return loud }
     function setPcSound(on) { note("setPcSound", [on]) }
     function setPointer(on) { note("setPointer", [on]) }
     function setCountdown(seconds) { note("setCountdown", [seconds]) }
     function setSide(side) { note("setSide", [side]) }
     function setRate(fps) { note("setRate", [fps]) }
     function setLevel(level) { note("setLevel", [level]) }
+    function setFormat(format) { note("setFormat", [format]) }
     function forgetScreen() { note("forgetScreen", []) }
     function playSaved() { note("playSaved", []) }
     function showSaved() { note("showSaved", []) }

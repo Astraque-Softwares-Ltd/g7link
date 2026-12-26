@@ -3,16 +3,16 @@
 //! front.
 
 use std::sync::{
-    Mutex, OnceLock,
+    OnceLock,
     atomic::{AtomicBool, Ordering},
 };
 
+use super::super::x11_layout;
 use super::windows::{is_g7link_title, is_numeric_window_id, window_id_map};
 
 pub(super) type XErrorHandler =
     Option<unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> libc::c_int>;
 
-static X11_ERROR_LOCK: Mutex<()> = Mutex::new(());
 static X11_HAD_ERROR: AtomicBool = AtomicBool::new(false);
 
 unsafe extern "C" fn x11_ignore_bad_access(_dpy: *mut libc::c_void, _err: *mut libc::c_void) -> libc::c_int {
@@ -141,7 +141,7 @@ pub(super) unsafe fn with_x11_error_guard<R>(
     dpy: *mut libc::c_void,
     op: impl FnOnce() -> R,
 ) -> (R, bool) {
-    let _guard = X11_ERROR_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = x11_layout::ERROR_HANDLER.lock().unwrap_or_else(|e| e.into_inner());
     X11_HAD_ERROR.store(false, Ordering::Release);
     let prev = unsafe { x_set_error_handler(Some(x11_ignore_bad_access)) };
     let out = op();

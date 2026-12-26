@@ -27,6 +27,8 @@ const WINDOW_US: u64 = 50_000;
 const FOLLOW: f64 = 0.002;
 /// The most kept of a source nobody reads.
 const MOST_KEPT: usize = RATE as usize * 2;
+/// A microphone that sent this much without anything in it is dead.
+const DEAD: u64 = RATE as u64 * 4;
 /// A mute, a pause and a hole fade this long instead of clicking.
 const FADE: usize = BLOCK / 2;
 
@@ -142,13 +144,25 @@ pub(crate) struct Voice {
     count: u64,
     reader: Reader,
     muted: bool,
-    /// How loud it is now, on its way to 0 or 1.
+    /// How loud it is made now, on its way to 0 or 1.
     gain: f32,
+    /// The loudest piece since somebody looked.
+    loudest: f32,
+    /// It has sent something other than plain silence.
+    alive: bool,
 }
 
 impl Voice {
     pub(crate) fn new() -> Self {
-        Self { kept: VecDeque::new(), count: 0, reader: Reader::default(), muted: false, gain: 0.0 }
+        Self {
+            kept: VecDeque::new(),
+            count: 0,
+            reader: Reader::default(),
+            muted: false,
+            gain: 0.0,
+            loudest: 0.0,
+            alive: false,
+        }
     }
 
     /// Sound that came at `at_us`: 16-bit stereo, little-endian. Half a
@@ -162,7 +176,10 @@ impl Voice {
             let right = i16::from_le_bytes([s[2], s[3]]);
             [f32::from(left) / 32_768.0, f32::from(right) / 32_768.0]
         });
-        self.kept.extend(samples);
+        let mut power = 0.0;
+        self.kept.extend(samples.inspect(|[left, right]| power += left * left + right * right));
+        self.alive |= power > 0.0;
+        self.loudest = self.loudest.max((power / (2 * (pcm.len() / 4).max(1)) as f32).sqrt());
         if let Some(first) = again {
             let old = self.kept.len().saturating_sub((self.count - first) as usize);
             self.kept.drain(..old);
@@ -170,6 +187,17 @@ impl Voice {
         if self.kept.len() > MOST_KEPT {
             self.kept.drain(..self.kept.len() - MOST_KEPT);
         }
+    }
+
+    /// How loud the loudest piece since the last look was: 1 is full scale.
+    pub(crate) fn loudest(&mut self) -> f32 {
+        std::mem::take(&mut self.loudest)
+    }
+
+    /// Whether it has sent a few seconds of plain silence, and nothing else.
+    /// Every real microphone hears at least its own noise.
+    pub(crate) fn is_dead(&self) -> bool {
+        !self.alive && self.count >= DEAD
     }
 
     pub(crate) fn set_muted(&mut self, muted: bool) {
@@ -267,6 +295,21 @@ mod tests {
         for ten in 1..=ms / 10 {
             voice.push(&pcm(BLOCK, level), START + (from_ms + ten * 10) * 1000);
         }
+    }
+
+    #[test]
+    fn loudness_is_told_once_and_a_dead_microphone_is_noticed() {
+        let mut heard = voice(100, 16_384);
+        assert!((heard.loudest() - 0.5).abs() < 0.001);
+        assert_eq!(heard.loudest(), 0.0, "nothing new came");
+        assert!(!heard.is_dead());
+        let mut dead = voice(3_000, 0);
+        assert!(!dead.is_dead(), "too early to tell");
+        speak(&mut dead, 3_000, 2_000, 0);
+        assert!(dead.is_dead());
+        speak(&mut dead, 5_000, 10, 1);
+        assert!(!dead.is_dead());
+        dead.push(&[1, 2, 3], START);
     }
 
     /// The block `n` after [`START`].

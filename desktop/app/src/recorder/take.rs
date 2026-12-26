@@ -27,7 +27,8 @@ use crate::{
 
 use super::{
     mix::RATE,
-    quality::Shape,
+    pace::Effort,
+    quality::{Codec, Shape, open_encoder},
     sound::{SharedVoice, Track, lock},
     source::{Frame, Slot, Taken},
     timeline::Timeline,
@@ -97,7 +98,7 @@ pub(crate) fn screen_encoder(
     named: impl FnOnce(&str) + Send + 'static,
 ) -> MakeEncoder {
     Box::new(move || {
-        let encoder = ScreenEncoder::new_for_codec("h264", shape.width, shape.height, shape.fps, bitrate)?;
+        let encoder = open_encoder(shape, bitrate)?;
         // The file has room for one set only.
         if !encoder.keep_parameter_sets() {
             return Err("the encoder changes its parameter sets".into());
@@ -118,7 +119,9 @@ enum Piece {
 /// Decides which pictures are encoded, and when each is shown.
 struct Pictures {
     encoder: Box<dyn Encode>,
-    interval_us: u64,
+    effort: Effort,
+    /// Spent on reading the screen since the last picture was encoded.
+    reading_us: u64,
     /// The newest picture, and when it came.
     latest: Option<Frame>,
     /// It isn't encoded yet.
@@ -130,27 +133,39 @@ struct Pictures {
     /// The times of pictures whose packets are still to come.
     times: VecDeque<u64>,
     keyed: bool,
+    encoded: u64,
 }
 
 impl Pictures {
     fn new(encoder: Box<dyn Encode>, fps: u32, latest: Option<Vec<u8>>) -> Self {
         Self {
             encoder,
-            interval_us: 1_000_000 / u64::from(fps.max(1)),
-            latest: latest.map(|nv12| Frame { nv12, at_us: 0 }),
+            effort: Effort::new(fps),
+            reading_us: 0,
+            latest: latest.map(|nv12| Frame { nv12, at_us: 0, took_us: 0 }),
             fresh: false,
             recording: false,
             due_us: 0,
             last_us: None,
             times: VecDeque::new(),
             keyed: false,
+            encoded: 0,
         }
     }
 
     /// Takes a new picture and gives back the buffer of the one before.
     fn take(&mut self, frame: Frame) -> Option<Vec<u8>> {
         self.fresh = true;
+        // The screen is read before the recording starts and in a pause too.
+        self.reading_us = if self.recording { self.reading_us + frame.took_us } else { 0 };
         self.latest.replace(frame).map(|before| before.nv12)
+    }
+
+    /// The last picture took `encoding_us` to encode. Pictures are read and
+    /// encoded side by side: the slower of the two counts.
+    fn worked(&mut self, encoding_us: u64, now_us: u64) -> Option<u32> {
+        let took_us = encoding_us.max(std::mem::take(&mut self.reading_us));
+        self.effort.worked(took_us, now_us)
     }
 
     /// Encodes what is due at `now_us`.
@@ -168,6 +183,7 @@ impl Pictures {
             (timeline.time_of(now_us), came, began, hidden, timeline.is_over())
         };
         let Some(now) = now else {
+            self.effort.rest();
             let last = std::mem::take(&mut self.recording) && over && self.fresh;
             // The last picture before the end still belongs to it.
             return match came {
@@ -178,18 +194,18 @@ impl Pictures {
         if hidden && !self.recording {
             return Ok(());
         }
+        let interval_us = self.effort.interval_us();
         if !std::mem::replace(&mut self.recording, true) {
             // What's on the screen when a stretch of recording begins: a
             // desktop that stands still sends no picture by itself. It also
             // stands for the time before it.
             self.encoder.request_keyframe();
-            self.due_us = now + self.interval_us;
+            self.due_us = now + interval_us;
             return self.encode(began.unwrap_or(now), out);
         }
         // A little early is on time: pictures don't come in even steps.
-        if self.fresh && now + self.interval_us / 4 >= self.due_us {
-            self.due_us =
-                if now > self.due_us + self.interval_us { now } else { self.due_us } + self.interval_us;
+        if self.fresh && now + interval_us / 4 >= self.due_us {
+            self.due_us = if now > self.due_us + interval_us { now } else { self.due_us } + interval_us;
             return self.encode(came.unwrap_or(now), out);
         }
         if !self.fresh && self.last_us.is_none_or(|last| now >= last + STILL_US) {
@@ -201,6 +217,7 @@ impl Pictures {
     fn encode(&mut self, time_us: u64, out: &mut impl FnMut(Piece)) -> Result<(), String> {
         let Some(frame) = &self.latest else { return Ok(()) };
         self.fresh = false;
+        self.encoded += 1;
         // At least a tick of the file's clock after the one before.
         let time_us = self.last_us.map_or(time_us, |last| time_us.max(last + 12));
         self.last_us = Some(time_us);
@@ -302,7 +319,11 @@ impl Take {
         let aac = (!voices.is_empty())
             .then(|| LiveAac::new(RATE, SOUND_BITRATE))
             .and_then(|aac| aac.inspect_err(|error| tracing::warn!(%error, "recording without sound")).ok());
-        let video = VideoTrack { codec: VideoCodec::H264, width: shape.width, height: shape.height };
+        let codec = match shape.codec {
+            Codec::H264 => VideoCodec::H264,
+            Codec::Hevc => VideoCodec::H265,
+        };
+        let video = VideoTrack { codec, width: shape.width, height: shape.height };
         let audio = AudioTrack { sample_rate: RATE, channels: 2, priming: LiveAac::PRIMING };
         let file = HybridWriter::create(&path, video, aac.is_some().then_some(audio)).map_err(fault_of)?;
         let reserve = Reserve::beside(&path);
@@ -355,7 +376,8 @@ impl Take {
             move || match encoder() {
                 Ok(encoder) => {
                     let _ = ready.send(Ok(()));
-                    let pictures = Pictures::new(encoder, fps, latest);
+                    let mut pictures = Pictures::new(encoder, fps, latest);
+                    pictures.effort.go_on_at(slot.fps());
                     encode_pictures(pictures, &slot, &timeline, &pieces, &on_fault)
                 }
                 Err(error) => {
@@ -469,9 +491,17 @@ fn encode_pictures(
             }
         }
         let over = lock(timeline).is_over();
-        let encoded = pictures.step(monotonic_us(), timeline, &mut |piece| {
+        let (began, before) = (monotonic_us(), pictures.encoded);
+        let encoded = pictures.step(began, timeline, &mut |piece| {
             let _ = pieces.send(piece);
         });
+        if pictures.encoded != before {
+            let now = monotonic_us();
+            if let Some(fps) = pictures.worked(now - began, now) {
+                tracing::info!(fps, "the recording has another number of pictures a second now");
+                slot.set_fps(fps);
+            }
+        }
         if let Err(error) = encoded {
             tracing::warn!(%error, "the recording's encoder failed");
             on_fault(Fault::Failed(error));
