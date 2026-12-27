@@ -324,6 +324,19 @@ Item {
             compare(Recorder.last(), ["stop"])
             mouseClick(item("muteRow"), 60, 18)
             compare(Recorder.last(), ["mute", true])
+            // Only what's on the screen can be drawn on.
+            verify(!item("draw").visible)
+            Recorder.canDraw = true
+            settle()
+            mouseClick(item("draw"), 60, 18)
+            compare(Recorder.last(), ["draw", true])
+            checkTexts()
+            shoot("paused-draw")
+            Recorder.canDraw = false
+            settle()
+            mouseClick(item("notesWhilePaused"), 60, 18)
+            verify(Recorder.notesOpen)
+            Recorder.notesOpen = false
             mouseClick(item("restart"), 60, 18)
             compare(Recorder.last(), ["restart"])
             // Deleting takes a second click.
@@ -362,11 +375,101 @@ Item {
             tryCompare(closedSpy, "count", 1)
         }
 
+        function test_enter_does_the_main_thing() {
+            open()
+            win.requestActivate()
+            tryCompare(win, "active", true)
+            const enter = () => {
+                settle()
+                Recorder.asks = []
+                keyClick(Qt.Key_Return)
+                return Recorder.asks.map((a) => a[0])
+            }
+            compare(enter(), ["start"])
+            Recorder.phase = "paused"
+            compare(enter(), ["resume"])
+            Recorder.ended = JSON.stringify({ name: "Screen recording.mp4", seconds: 13, bytes: 1000000 })
+            Recorder.phase = "idle"
+            compare(enter(), ["playSaved"])
+            Recorder.ended = ""
+            tryVerify(() => win.active && item("start").visible)
+            compare(enter(), ["start"])
+        }
+
+        function test_start_is_in_reach_however_long_the_list_is() {
+            open({ what: "window" })
+            const placed = win.height
+            const most = Math.floor((win.most + placed) / 2)
+            const inReach = () => {
+                settle()
+                const start = item("start")
+                return start.mapToItem(null, 0, start.height).y <= win.height
+            }
+            verify(inReach())
+            verify(!item("list").interactive)
+            Recorder.setup = setup({ cameras: [{ id: "a", name: "Test Camera", chosen: true }], camera: true })
+            verify(inReach())
+            verify(win.height > placed)
+            verify(win.height <= most, win.height + " of " + most)
+            // On a small screen it's as tall as there's room for.
+            win.placed = 320
+            verify(inReach())
+            compare(win.height, Math.floor((win.most + 320) / 2))
+            verify(item("list").interactive)
+            mouseClick(item("start"))
+            compare(Recorder.last(), ["start"])
+            shoot("small")
+            // The panel's edge goes all the way round.
+            const picture = grabImage(win.contentItem)
+            verify(Qt.colorEqual(picture.pixel(win.width / 2, win.height - 1), picture.pixel(win.width / 2, 0)))
+            verify(!Qt.colorEqual(picture.pixel(win.width / 2, win.height - 2), picture.pixel(win.width / 2, 0)))
+        }
+
+        function test_it_is_placed_again_when_it_gets_taller() {
+            Recorder.ended = JSON.stringify({ name: "Screen recording.mp4", seconds: 13, bytes: 1000000 })
+            open()
+            verify(!item("start").visible)
+            const before = win.height
+            const comings = []
+            const count = () => comings.push(win.visible)
+            win.visibleChanged.connect(count)
+            // It saved and is over: that's one thing, and it stays.
+            Recorder.phase = "saving"
+            settle()
+            Recorder.ended = ""
+            Recorder.phase = "idle"
+            Recorder.ended = JSON.stringify({ name: "Screen recording.mp4", seconds: 13, bytes: 1000000 })
+            settle()
+            compare(comings, [])
+            Recorder.ended = ""
+            tryCompare(win, "visible", true)
+            tryVerify(() => comings.length === 2)
+            compare(comings, [false, true])
+            verify(item("start").visible)
+            verify(win.height > before)
+            win.visibleChanged.disconnect(count)
+        }
+
         function test_the_recordings_are_a_click_away() {
             open()
             Takes.asks = []
             mouseClick(item("recordings"))
             compare(Takes.last(), ["ask"])
+        }
+
+        function test_clicks_can_be_shown_where_the_desktop_lets_them() {
+            open()
+            verify(!item("clicksRow").visible, "this desktop has no way to")
+            open({ canClick: ["screen", "area"], clicks: false })
+            verify(item("clicksRow").visible)
+            checkTexts()
+            shoot("clicks")
+            mouseClick(item("clicksRow"), 60, 18)
+            compare(Recorder.last(), ["setClicks", true])
+            Recorder.setup = setup({ canClick: ["screen", "area"], what: "window" })
+            verify(!item("clicksRow").visible)
+            Recorder.setup = setup({ canClick: ["screen", "area"], pointer: false })
+            verify(!item("clicksRow").visible, "there's no pointer that clicks")
         }
 
         function test_notifications_can_be_hidden_where_they_would_be_seen() {
@@ -409,8 +512,8 @@ Item {
                 if (win.activeFocusItem)
                     reached.add(String(win.activeFocusItem))
             }
-            // Recordings, Close, the three kinds, Screen, three switches, five menus and Start.
-            compare(reached.size, 15)
+            // Recordings, Close, the three kinds, Screen, four switches, five menus and Start.
+            compare(reached.size, 16)
         }
 
         function test_the_countdown_can_be_called_off() {

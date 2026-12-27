@@ -15,8 +15,10 @@ use super::super::{
     fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH, plain_picture},
     quality::Shape,
     sound::lock,
+    source::nv12_len,
 };
 use super::*;
+use crate::sys::picture::Area;
 
 const PLENTY: u64 = 100 << 30;
 
@@ -39,6 +41,8 @@ struct FakeDesk {
     folder: PathBuf,
     refuses: Option<PcCaptureError>,
     camera: Option<Over>,
+    ground: Option<Ground>,
+    pen: Option<Pen>,
     no_encoder: bool,
     /// The encoder fails at this picture.
     breaks_at: Option<usize>,
@@ -70,6 +74,8 @@ impl Desk for FakeDesk {
             camera: self.camera.take(),
             filmed: false,
             apart: false,
+            ground: self.ground,
+            pen: self.pen,
         })
     }
 
@@ -105,6 +111,11 @@ struct Running {
 }
 
 fn start(countdown: u8, change: impl FnOnce(&mut FakeDesk)) -> Running {
+    start_waiting(countdown, Duration::from_millis(40), change)
+}
+
+/// Waits `longest` for the recorder's own windows.
+fn start_waiting(countdown: u8, longest: Duration, change: impl FnOnce(&mut FakeDesk)) -> Running {
     let folder = tempfile::tempdir().expect("a folder");
     let knobs = Knobs {
         locked: Arc::default(),
@@ -118,6 +129,8 @@ fn start(countdown: u8, change: impl FnOnce(&mut FakeDesk)) -> Running {
         folder: folder.path().to_path_buf(),
         refuses: None,
         camera: None,
+        ground: None,
+        pen: None,
         no_encoder: false,
         breaks_at: None,
         takes: Duration::ZERO,
@@ -127,7 +140,8 @@ fn start(countdown: u8, change: impl FnOnce(&mut FakeDesk)) -> Running {
     change(&mut desk);
     let (commands, received) = channel();
     let sender = commands.clone();
-    let pace = Pace { countdown, second: Duration::from_millis(40), settle: Duration::from_millis(10) };
+    let ms = Duration::from_millis;
+    let pace = Pace { countdown, second: ms(40), settle: ms(10), longest };
     let session = std::thread::spawn(move || run(&mut desk, pace, sender, &received));
     Running { knobs, commands, session, folder }
 }
@@ -232,6 +246,66 @@ fn the_camera_may_go_and_come_back_while_it_records() {
     assert!(matches!(outcome, Outcome::Saved { why: Why::Asked, .. }), "{outcome:?}");
     assert_eq!(files, 1);
     assert!(On::is_off(&eye), "nobody needs it any more");
+}
+
+#[test]
+fn drawing_goes_with_the_recording() {
+    let ground = Some(Ground { area: Area::whole(1920, 1080), pixels: false });
+    let running = start(0, |desk| (desk.ground, desk.pen) = (ground, Some(Pen::Paper)));
+    running.wait_for(Phase::Recording);
+    running.send(Command::Draw(None));
+    running.wait_until(|view| view.drawing.is_some());
+    let view = lock(&running.knobs.views).last().cloned().expect("shown");
+    assert_eq!(view.ground, ground);
+    let Some(Drawing::Paper(Some(behind))) = view.drawing else { panic!("{:?}", view.drawing) };
+    assert_eq!((behind.width, behind.nv12.len()), (WIDTH, nv12_len(WIDTH, HEIGHT)));
+    // What's drawn on is gone before anything of the recorder is shown.
+    running.send(Command::Pause);
+    running.wait_until(|view| matches!(view.phase, Phase::Paused { .. }) && view.drawing.is_none());
+    // Drawing goes on with the recording.
+    running.send(Command::Draw(Some(true)));
+    running.wait_until(|view| view.phase == Phase::Recording && view.drawing.is_some());
+    running.send(Command::Draw(None));
+    running.wait_until(|view| view.phase == Phase::Recording && view.drawing.is_none());
+    running.send(Command::Stop);
+    assert!(matches!(running.end().0, Outcome::Saved { .. }));
+
+    // A window's video wouldn't show it.
+    let running = start(0, |_| {});
+    running.wait_for(Phase::Recording);
+    running.send(Command::Draw(Some(true)));
+    running.send(Command::Mute(true));
+    running.wait_until(|view| view.muted);
+    assert!(lock(&running.knobs.views).iter().all(|view| view.drawing.is_none()));
+    running.send(Command::Cancel);
+    running.end();
+}
+
+#[test]
+fn a_still_to_draw_on_waits_for_the_recorders_own_windows() {
+    let running = start_waiting(0, Duration::from_secs(60), |desk| desk.pen = Some(Pen::Paper));
+    running.wait_for(Phase::Recording);
+    let drawing = |running: &Running| lock(&running.knobs.views).last().is_some_and(|v| v.drawing.is_some());
+    let draw_from_a_pause = || {
+        running.send(Command::Pause);
+        running.wait_until(|view| matches!(view.phase, Phase::Paused { .. }));
+        running.send(Command::Draw(None));
+        running.wait_for(Phase::Recording);
+        after(60);
+        assert!(!drawing(&running), "they're still there");
+    };
+    draw_from_a_pause();
+    running.send(Command::Clear);
+    running.wait_until(|view| view.drawing.is_some());
+
+    // Asked for again before it came: no longer wanted.
+    draw_from_a_pause();
+    running.send(Command::Draw(None));
+    running.send(Command::Clear);
+    after(60);
+    assert!(!drawing(&running));
+    running.send(Command::Cancel);
+    running.end();
 }
 
 #[test]

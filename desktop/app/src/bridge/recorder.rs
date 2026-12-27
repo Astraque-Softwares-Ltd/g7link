@@ -10,8 +10,8 @@ use serde_json::json;
 
 use crate::{
     recorder::{
-        self, Answer, Bubble, COUNTDOWNS, Ended, Facts, Form, Format, LEAST, Level, Offer, Options, Phase,
-        Question, Shown, Size, Spot, What,
+        self, Answer, Bubble, COUNTDOWNS, Drawing, Ended, Facts, Form, Format, Ground, LEAST, Level, Offer,
+        Options, Phase, Question, Shown, Size, Spot, What,
     },
     state::Changes,
     sys::picture::{Area, Still},
@@ -23,6 +23,8 @@ use super::native::ffi;
 const STILL: &str = "recorder-still";
 /// The view of the camera.
 const CAMERA: &str = "recorder-camera";
+/// The view of what's behind a drawing.
+const BEHIND: &str = "recorder-pen";
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -52,6 +54,18 @@ pub mod qobject {
         #[qproperty(bool, hears)]
         // The recorder's own windows can't get into the video.
         #[qproperty(bool, apart)]
+        // The part of the desktop that's recorded, and whether that's in the
+        // screen's own `pixels`; empty where that isn't known. RecorderGround
+        // reads it.
+        #[qproperty(QString, ground)]
+        // The screen can be drawn on while it's recorded.
+        #[qproperty(bool, can_draw, cxx_name = "canDraw")]
+        // Set while the user draws: the `color` (0 to 4), and whether it's a
+        // `still` that's drawn on, which goes to the "recorder-pen" view.
+        #[qproperty(QString, pen)]
+        // The speaker's notes are open. They stay away while they'd be in the
+        // video.
+        #[qproperty(bool, notes_open, cxx_name = "notesOpen")]
         // What's wrong with the recording that runs, in words.
         #[qproperty(QString, trouble)]
         #[qproperty(QString, setup)]
@@ -148,6 +162,29 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "nextCamera"]
         fn next_camera(self: &Recorder);
+        // A paused recording goes on first.
+        #[qinvokable]
+        fn draw(self: &Recorder, on: bool);
+        // The recorder's windows are closed, now that it records: pictures of
+        // the screen come from here on.
+        #[qinvokable]
+        fn clear(self: &Recorder);
+        #[qinvokable]
+        #[cxx_name = "choosePen"]
+        fn choose_pen(self: &Recorder, color: i32);
+        #[qinvokable]
+        #[cxx_name = "showBehind"]
+        fn show_behind(self: &Recorder);
+        #[qinvokable]
+        fn notes(self: &Recorder) -> QString;
+        // False if they can't be saved.
+        #[qinvokable]
+        #[cxx_name = "keepNotes"]
+        fn keep_notes(self: &Recorder, text: &QString) -> bool;
+        // How large they're shown, and how fast they roll by, 0 for not.
+        #[qinvokable]
+        #[cxx_name = "setNotesLook"]
+        fn set_notes_look(self: &Recorder, size: i32, speed: i32);
         #[qinvokable]
         #[cxx_name = "setPcSound"]
         fn set_pc_sound(self: &Recorder, on: bool);
@@ -157,6 +194,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "setLessNoise"]
         fn set_less_noise(self: &Recorder, on: bool);
+        // Shows where the mouse is clicked.
+        #[qinvokable]
+        #[cxx_name = "setClicks"]
+        fn set_clicks(self: &Recorder, on: bool);
         // Hides notifications while they'd be in the video.
         #[qinvokable]
         #[cxx_name = "setQuiet"]
@@ -206,6 +247,10 @@ pub struct RecorderRust {
     camera: QString,
     hears: bool,
     apart: bool,
+    ground: QString,
+    can_draw: bool,
+    pen: QString,
+    notes_open: bool,
     trouble: QString,
     setup: QString,
     ended: QString,
@@ -300,6 +345,10 @@ fn setup(options: &Options, facts: &Facts, size: (u32, u32), trouble: Option<Str
         "pcSound": options.pc_sound,
         "pointer": options.pointer,
         "lessNoise": options.less_noise,
+        "notesSize": options.notes_size,
+        "notesSpeed": options.notes_speed,
+        "clicks": options.clicks,
+        "canClick": facts.clicks.iter().map(|what| what.name()).collect::<Vec<_>>(),
         "quiet": options.quiet,
         "canQuiet": facts.quiet,
         "countdown": options.countdown,
@@ -322,6 +371,17 @@ fn setup(options: &Options, facts: &Facts, size: (u32, u32), trouble: Option<Str
         "roomSecs": facts.room_secs,
     })
     .to_string()
+}
+
+fn ground(ground: Option<Ground>) -> String {
+    let Some(Ground { area: Area { x, y, width, height }, pixels }) = ground else { return String::new() };
+    json!({ "x": x, "y": y, "width": width, "height": height, "pixels": pixels }).to_string()
+}
+
+/// What the user draws on.
+fn pen(drawing: Option<&Drawing>, color: u8) -> String {
+    let Some(drawing) = drawing else { return String::new() };
+    json!({ "color": color, "still": matches!(drawing, Drawing::Paper(_)) }).to_string()
 }
 
 /// What the user is asked on the picture.
@@ -400,6 +460,12 @@ impl qobject::Recorder {
         self.as_mut().set_camera(QString::from(view.camera.map_or("", Shown::name)));
         self.as_mut().set_hears(view.hears);
         self.as_mut().set_apart(view.apart);
+        self.as_mut().set_ground(QString::from(&ground(view.ground)));
+        self.as_mut().set_can_draw(view.can_draw);
+        if view.drawing.is_none() && !self.pen.is_empty() {
+            ffi::video_clear(BEHIND);
+        }
+        self.as_mut().set_pen(QString::from(&pen(view.drawing.as_ref(), options.pen)));
         self.as_mut().set_trouble(QString::from(&recorder::trouble().unwrap_or_default()));
         self.as_mut().set_phase(QString::from(phase));
         self.as_mut().set_asked(state.asked);
@@ -453,6 +519,43 @@ impl qobject::Recorder {
         if let Question::Asked { still, .. } = recorder::state().question {
             ffi::video_frame(STILL, still.width, still.height, &still.bgrx());
         }
+    }
+
+    pub fn draw(&self, on: bool) {
+        recorder::draw(on);
+    }
+
+    pub fn clear(&self) {
+        recorder::clear();
+    }
+
+    pub fn choose_pen(&self, color: i32) {
+        if let Some(color) = u8::try_from(color).ok().filter(|color| *color < recorder::COLORS) {
+            recorder::change_options(|o| o.pen = color);
+        }
+    }
+
+    pub fn show_behind(&self) {
+        if let Some(Drawing::Paper(Some(behind))) = recorder::state().view.drawing {
+            let (width, height) = (behind.width, behind.height);
+            ffi::video_frame_nv12(BEHIND, width, height, width, height, &behind.nv12, false, false);
+        }
+    }
+
+    pub fn notes(&self) -> QString {
+        QString::from(&recorder::notes::text())
+    }
+
+    pub fn keep_notes(&self, text: &QString) -> bool {
+        recorder::notes::keep(&String::from(text))
+    }
+
+    pub fn set_notes_look(&self, size: i32, speed: i32) {
+        let small = |n: i32| u8::try_from(n.clamp(0, 255)).unwrap_or(0);
+        recorder::change_options(|o| {
+            o.notes_size = small(size);
+            o.notes_speed = small(speed);
+        });
     }
 
     pub fn choose_part(&self, x: i32, y: i32, width: i32, height: i32) {
@@ -544,6 +647,10 @@ impl qobject::Recorder {
 
     pub fn set_less_noise(&self, on: bool) {
         recorder::change_options(|o| o.less_noise = on);
+    }
+
+    pub fn set_clicks(&self, on: bool) {
+        recorder::change_options(|o| o.clicks = on);
     }
 
     pub fn set_quiet(&self, on: bool) {

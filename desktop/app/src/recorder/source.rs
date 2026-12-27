@@ -7,6 +7,7 @@ use std::{
     sync::{
         Arc, Condvar, Mutex, MutexGuard,
         atomic::{AtomicBool, AtomicU32, Ordering},
+        mpsc::{Sender, channel},
     },
     thread::JoinHandle,
     time::Duration,
@@ -23,13 +24,15 @@ use crate::{
         camera::Trouble,
         picture::{Area, Still},
         pipewire::{self, PictureStream},
-        x11_screen::{self, X11Screen},
+        shell_clicks,
+        x11_screen::{self, Pointer, X11Screen},
     },
 };
 
 use super::{
     camera::{self, On},
     choose::{self, Answer, Choose, Offer},
+    pen::{self, Ground, Pen},
 };
 
 mod filmed;
@@ -67,6 +70,8 @@ struct Waiting {
 pub(crate) struct Slot {
     waiting: Mutex<Waiting>,
     arrived: Condvar,
+    /// Who wants a copy of the picture that's recorded now.
+    wanted: Mutex<Option<Sender<Vec<u8>>>>,
     /// The pictures a second that are used now; 0 is all of them.
     fps: AtomicU32,
 }
@@ -105,6 +110,21 @@ impl Slot {
     pub(crate) fn nudge(&self) {
         self.lock().nudged = true;
         self.arrived.notify_all();
+    }
+
+    /// The picture that's recorded now, if it comes in time.
+    pub(crate) fn copy(&self, wait: Duration) -> Option<Vec<u8>> {
+        let (give, given) = channel();
+        *self.wanted.lock().unwrap_or_else(|e| e.into_inner()) = Some(give);
+        self.nudge();
+        given.recv_timeout(wait).ok()
+    }
+
+    /// Gives a copy of this picture to whoever wants one.
+    pub(crate) fn lend(&self, nv12: &[u8]) {
+        if let Some(wanted) = self.wanted.lock().unwrap_or_else(|e| e.into_inner()).take() {
+            let _ = wanted.send(nv12.to_vec());
+        }
     }
 
     /// Waits up to `wait` for a picture, or a nudge.
@@ -232,6 +252,8 @@ pub(crate) struct Part {
 pub(crate) struct Ask<'a> {
     pub(crate) what: What,
     pub(crate) pointer: bool,
+    /// Shows where it's clicked, where the picture is this app's to draw on.
+    pub(crate) clicks: bool,
     /// Where the desktop's answer is kept for the next time.
     pub(crate) remember: PathBuf,
     /// What was chosen the last time.
@@ -263,7 +285,7 @@ pub(crate) enum Screen {
 
 /// On Wayland the X11 screen is there as well, but without the windows that
 /// are Wayland's own.
-fn is_wayland() -> bool {
+pub(super) fn is_wayland() -> bool {
     std::env::var_os("WAYLAND_DISPLAY").is_some()
         || std::env::var_os("XDG_SESSION_TYPE").is_some_and(|kind| kind == "wayland")
 }
@@ -275,6 +297,17 @@ pub(crate) fn can_record() -> Vec<What> {
         can.push(What::Camera);
     }
     can
+}
+
+/// In which recordings a click can be shown.
+pub(crate) fn can_show_clicks() -> Vec<What> {
+    let kinds = [What::Screen, What::Area, What::Window];
+    match is_wayland() {
+        false if x11_screen::available() => kinds.to_vec(),
+        // The rings are on the screen there, not in a window.
+        true if shell_clicks::possible() => kinds[..2].to_vec(),
+        _ => Vec::new(),
+    }
 }
 
 fn can_capture() -> Vec<What> {
@@ -360,14 +393,19 @@ impl Screen {
 
     fn open_x11(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
         let (target, chosen) = x11::choose(ask)?;
-        let screen = X11Screen::open(target, ask.pointer).map_err(PcCaptureError::Failed)?;
+        let pointer = match (ask.pointer, ask.clicks) {
+            (false, _) => Pointer::Hidden,
+            (true, false) => Pointer::Shown,
+            (true, true) => Pointer::Clicking,
+        };
+        let screen = X11Screen::open(target, pointer).map_err(PcCaptureError::Failed)?;
         let size = screen.size().ok_or_else(|| PcCaptureError::Failed("the window is gone".into()))?;
         Ok((Screen::X11(screen, size), chosen))
     }
 
     fn ask_portal(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
         let mut session = portal::ask(&portal_ask(ask), None)?;
-        let (stream, first) = match live::open(&session) {
+        let (stream, first) = match live::open(&session, ask.what == What::Window) {
             Ok(opened) => opened,
             Err(error) if ask.what == What::Screen && pc_mirror::uses_screencast() => {
                 tracing::warn!(%error, "can't read the screen in this process; GStreamer has to");
@@ -424,6 +462,24 @@ impl Screen {
         }
     }
 
+    /// Where on the desktop it is, if that's known and it stays there.
+    pub(crate) fn ground(&self) -> Option<Ground> {
+        let (area, pixels) = match self {
+            Screen::Live { session, first, part, .. } => {
+                (pen::part_of(session.place?, (first.width, first.height), *part), false)
+            }
+            Screen::Piped(session) => (session.place?, false),
+            Screen::X11(screen, _) => (screen.ground()?, true),
+            Screen::Camera(..) => return None,
+        };
+        Some(Ground { area, pixels })
+    }
+
+    /// How to draw on it, unless that couldn't be seen.
+    pub(crate) fn pen(&self, what: What) -> Option<Pen> {
+        (!self.is_apart(what)).then(|| Pen::here(is_wayland()))
+    }
+
     /// Starts capturing at `width` x `height`, at most `fps` a second.
     pub(crate) fn start(self, width: u32, height: u32, fps: u32) -> Result<Box<dyn Source>, String> {
         Ok(match self {
@@ -463,7 +519,7 @@ mod tests {
     }
 
     fn ask(what: What, pointer: bool, part: Option<Part>, choose: &Chooser) -> Ask<'_> {
-        Ask { what, pointer, remember: "a".into(), part, monitor: None, choose }
+        Ask { what, pointer, clicks: false, remember: "a".into(), part, monitor: None, choose }
     }
 
     #[test]

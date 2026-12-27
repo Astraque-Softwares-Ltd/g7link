@@ -20,6 +20,7 @@ use crate::{
 
 use super::{
     camera::Wish,
+    pen::COLORS,
     quality::{Format, Level, Shape},
     source::{Part, What},
     stage::Bubble,
@@ -85,6 +86,8 @@ pub(crate) struct Options {
     pub(crate) less_noise: bool,
     pub(crate) pc_sound: bool,
     pub(crate) pointer: bool,
+    /// Shows where it's clicked.
+    pub(crate) clicks: bool,
     /// Notifications are hidden while they'd be in the video.
     pub(crate) quiet: bool,
     /// The camera over what's recorded.
@@ -94,6 +97,11 @@ pub(crate) struct Options {
     /// It's shown as in a mirror.
     pub(crate) mirrored: bool,
     pub(crate) bubble: Bubble,
+    /// Which colour is drawn with.
+    pub(crate) pen: u8,
+    /// How large the speaker's notes are, and how fast they roll by.
+    pub(crate) notes_size: u8,
+    pub(crate) notes_speed: u8,
     pub(crate) countdown: u8,
     /// The shorter side to record at; `None` picks what this PC keeps up with.
     pub(crate) side: Option<u32>,
@@ -114,11 +122,15 @@ impl Default for Options {
             less_noise: true,
             pc_sound: true,
             pointer: true,
+            clicks: false,
             quiet: true,
             camera: false,
             camera_device: None,
             mirrored: false,
             bubble: Bubble::default(),
+            pen: 0,
+            notes_size: 20,
+            notes_speed: 0,
             countdown: 3,
             side: None,
             fps: None,
@@ -135,6 +147,7 @@ impl Options {
         if !COUNTDOWNS.contains(&options.countdown) {
             options.countdown = Options::default().countdown;
         }
+        options.pen = options.pen.min(COLORS - 1);
         options
     }
 

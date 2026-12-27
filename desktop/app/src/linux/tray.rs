@@ -52,6 +52,8 @@ pub enum TrayEvent {
     MuteRecording,
     /// The next way to show the camera in it.
     NextCamera,
+    /// Draw on the screen that's recorded, or no longer.
+    Draw,
     /// One of [`Recording::camera`]'s ways to show the camera in it.
     ShowCamera(usize),
     TakePhoto,
@@ -95,6 +97,8 @@ pub struct Recording {
     pub pause: String,
     /// With a microphone in it.
     pub mute: Option<String>,
+    /// Where the screen can be drawn on.
+    pub draw: Option<String>,
     pub camera: Option<CameraMenu>,
 }
 
@@ -109,7 +113,8 @@ pub struct CameraMenu {
 impl Recording {
     /// The labels in the order the menu takes them.
     fn labels(&self) -> Vec<String> {
-        let mut labels = vec![self.stop.clone(), self.pause.clone(), self.mute.clone().unwrap_or_default()];
+        let one = |label: &Option<String>| label.clone().unwrap_or_default();
+        let mut labels = vec![self.stop.clone(), self.pause.clone(), one(&self.mute), one(&self.draw)];
         if let Some(camera) = &self.camera {
             labels.push(camera.title.clone());
             labels.extend(camera.ways.iter().cloned());
@@ -189,6 +194,7 @@ pub(crate) fn parse_tray_helper_action(line: &str) -> Option<TrayEvent> {
         "RECORDING_STOP" => Some(TrayEvent::StopRecording),
         "RECORDING_PAUSE" => Some(TrayEvent::PauseRecording),
         "RECORDING_MUTE" => Some(TrayEvent::MuteRecording),
+        "RECORDING_DRAW" => Some(TrayEvent::Draw),
         "CAMERA_BUBBLE" => Some(TrayEvent::ShowCamera(0)),
         "CAMERA_WHOLE" => Some(TrayEvent::ShowCamera(1)),
         "CAMERA_HIDDEN" => Some(TrayEvent::ShowCamera(2)),

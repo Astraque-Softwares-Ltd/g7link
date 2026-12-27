@@ -38,6 +38,8 @@ pub struct Hotkeys {
     pub record_mute: String,
     /// Shows its camera in the next way.
     pub record_camera: String,
+    /// Draws on the screen, or no longer.
+    pub record_draw: String,
 }
 
 pub(super) static HOTKEY_SPECS: Mutex<Hotkeys> = Mutex::new(Hotkeys {
@@ -49,6 +51,7 @@ pub(super) static HOTKEY_SPECS: Mutex<Hotkeys> = Mutex::new(Hotkeys {
     record_pause: String::new(),
     record_mute: String::new(),
     record_camera: String::new(),
+    record_draw: String::new(),
 });
 pub(super) static HOTKEY_GENERATION: AtomicU64 = AtomicU64::new(1);
 
@@ -321,6 +324,7 @@ pub(super) fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
                     (specs.record_pause.as_str(), TrayEvent::PauseRecording),
                     (specs.record_mute.as_str(), TrayEvent::MuteRecording),
                     (specs.record_camera.as_str(), TrayEvent::NextCamera),
+                    (specs.record_draw.as_str(), TrayEvent::Draw),
                 ];
 
                 let _ = with_x11_error_guard(x_set_error_handler, x_sync, dpy, || {

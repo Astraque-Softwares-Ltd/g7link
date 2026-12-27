@@ -27,7 +27,14 @@ Window {
     minimumWidth: 560
     minimumHeight: 420
     visible: true
+    // Without this it waits for a window around its Loader, and never shows.
+    transientParent: null
 
+    // Another one, not how the last one went.
+    function record() {
+        Recorder.seen()
+        Recorder.open()
+    }
     function toggleMaximized() {
         win.visibility = win.maximized ? Window.Windowed : Window.Maximized
     }
@@ -169,7 +176,7 @@ Window {
                 variant: "tonal"
                 iconPath: Icons.record
                 text: qsTr("Record")
-                onClicked: Recorder.open()
+                onClicked: win.record()
             }
             CaptionButtons {
                 id: captions
@@ -188,10 +195,12 @@ Window {
             anchors.bottomMargin: 1
             width: parent.width
             entries: win.entries
+            menuOpen: menu.opened
             onOpened: (path) => win.open(path)
             onMenuAsked: (entry, at) => win.openMenu(entry, at)
             onRenameAsked: (entry) => win.rename(entry)
             onDiscarded: (paths) => win.discard(paths)
+            onRecordAsked: win.record()
         }
         RecordingsCutter {
             id: cutter

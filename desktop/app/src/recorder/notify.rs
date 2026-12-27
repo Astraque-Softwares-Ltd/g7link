@@ -134,7 +134,12 @@ fn menu_for(view: &View) -> Option<Recording> {
         now: Shown::ALL.iter().position(|shown| *shown == now).unwrap_or(0),
     });
     let stop = tr!("Recorder", "Stop and save");
-    Some(Recording { tip, stop, pause, mute: view.hears.then_some(mute), camera })
+    let draw = match view.drawing {
+        Some(_) => tr!("Recorder", "Stop drawing"),
+        None => tr!("Recorder", "Draw on the screen"),
+    };
+    let (mute, draw) = (view.hears.then_some(mute), view.can_draw.then_some(draw));
+    Some(Recording { tip, stop, pause, mute, draw, camera })
 }
 
 pub(super) fn menu(view: &View) {

@@ -106,8 +106,8 @@ void showRecording()
 
     QMenu *menu = st.menu;
     QAction *before = menu->actions().value(0);
-    static constexpr const char *ACTIONS[] = {"RECORDING_STOP", "RECORDING_PAUSE", "RECORDING_MUTE"};
-    for (qsizetype i = 0; i < 3; ++i) {
+    static constexpr const char *ACTIONS[] = {"RECORDING_STOP", "RECORDING_PAUSE", "RECORDING_MUTE", "RECORDING_DRAW"};
+    for (qsizetype i = 0; i < 4; ++i) {
         const QString label = st.recordingLabels.value(i);
         if (label.isEmpty())
             continue;
@@ -117,12 +117,12 @@ void showRecording()
         menu->insertAction(before, action);
         st.recording.append(action);
     }
-    if (const QString label = st.recordingLabels.value(3); !label.isEmpty()) {
+    if (const QString label = st.recordingLabels.value(4); !label.isEmpty()) {
         auto *camera = new QMenu(label, menu);
         auto *group = new QActionGroup(camera);
         static constexpr const char *SHOWN[] = {"CAMERA_BUBBLE", "CAMERA_WHOLE", "CAMERA_HIDDEN"};
         for (int i = 0; i < 3; ++i) {
-            QAction *action = camera->addAction(st.recordingLabels.value(4 + i));
+            QAction *action = camera->addAction(st.recordingLabels.value(5 + i));
             action->setCheckable(true);
             action->setChecked(i == st.recordingShown);
             group->addAction(action);

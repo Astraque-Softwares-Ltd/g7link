@@ -4,13 +4,15 @@
 //! really looks, and a window also where others are in front of it.
 
 use std::{
-    ffi::{CStr, c_int, c_ulong, c_void},
+    ffi::{CStr, CString, c_int, c_ulong, c_void},
     ptr,
 };
 
 mod api;
+mod clicks;
 
 use api::{Composite, Display, Fixes, Randr, Shm, ShmInfo, Xid, Xlib};
+use clicks::{Canvas, Clicks};
 
 use super::{
     picture::{Area, Order, Picture},
@@ -58,6 +60,15 @@ pub(crate) enum Target {
     Part(Area),
     /// The window with this number.
     Window(u64),
+}
+
+/// How the pointer is shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Pointer {
+    Hidden,
+    Shown,
+    /// With a ring where it clicks.
+    Clicking,
 }
 
 /// A connection to the server.
@@ -289,6 +300,18 @@ pub(crate) fn available() -> bool {
     Connection::open().is_some_and(|c| c.attributes(c.root).is_some())
 }
 
+/// Whether windows can be seen through here: another program puts them
+/// together then.
+pub(crate) fn is_composited() -> bool {
+    let Some(Connection { xlib, display, .. }) = &Connection::open() else { return false };
+    // SAFETY: the display is open, and the name lives through the call.
+    unsafe {
+        let name = format!("_NET_WM_CM_S{}", (xlib.default_screen)(*display));
+        let Ok(name) = CString::new(name) else { return false };
+        (xlib.selection_owner)(*display, (xlib.atom)(*display, name.as_ptr(), 0)) != 0
+    }
+}
+
 /// The windows on the screen, the one in front first.
 pub(crate) fn windows() -> Vec<Window> {
     Connection::open().map(|c| c.windows()).unwrap_or_default()
@@ -327,6 +350,7 @@ pub(crate) struct X11Screen {
     /// The part of the screen to read, if it isn't all of it.
     part: Option<Area>,
     pointer: Option<&'static Fixes>,
+    clicks: Option<Clicks>,
     covered: Option<Covered>,
     shm: Option<&'static Shm>,
     /// Shared memory gave a picture before.
@@ -346,7 +370,7 @@ pub(crate) struct X11Screen {
 unsafe impl Send for X11Screen {}
 
 impl X11Screen {
-    pub(crate) fn open(target: Target, pointer: bool) -> Result<Self, String> {
+    pub(crate) fn open(target: Target, shown: Pointer) -> Result<Self, String> {
         let connection = Connection::open().ok_or("there's no X11 screen")?;
         let (window, part) = match target {
             Target::Everything => (None, None),
@@ -357,8 +381,9 @@ impl X11Screen {
         let (mut first, mut second) = (0, 0);
         // SAFETY: these only ask what the server can do.
         let (pointer, shm, composite) = unsafe {
-            let fixes =
-                Fixes::get().filter(|f| pointer && (f.here)(display, &raw mut first, &raw mut second) != 0);
+            let fixes = Fixes::get().filter(|f| {
+                shown != Pointer::Hidden && (f.here)(display, &raw mut first, &raw mut second) != 0
+            });
             if let Some(fixes) = fixes {
                 // It answers nothing before it knows which version is meant.
                 (first, second) = (4, 0);
@@ -384,6 +409,7 @@ impl X11Screen {
             window,
             part,
             pointer,
+            clicks: (shown == Pointer::Clicking).then(Clicks::default),
             covered,
             shm,
             shm_works: false,
@@ -398,6 +424,12 @@ impl X11Screen {
     pub(crate) fn size(&self) -> Option<(u32, u32)> {
         let shown = self.place()?.shown;
         Some((shown.width, shown.height))
+    }
+
+    /// Where it is on the desktop, unless it's a window.
+    pub(crate) fn ground(&self) -> Option<Area> {
+        let Place { origin: (x, y), shown, .. } = self.window.is_none().then(|| self.place())??;
+        Some(Area { x: x.try_into().ok()?, y: y.try_into().ok()?, ..shown })
     }
 
     /// What to read now.
@@ -445,7 +477,7 @@ impl X11Screen {
         if deep {
             eight_bits(bytes);
         }
-        self.draw_pointer(bytes, stride, order, origin, at.width as usize);
+        self.draw_pointer(Canvas { bytes, stride, order, across: at.width as usize }, origin, at_us);
         let before = self.before(stride, (at.width, at.height));
         if before.is_some_and(|before| before == &*bytes) {
             self.unchanged += 1;
@@ -532,15 +564,21 @@ impl X11Screen {
         Some(image)
     }
 
-    fn draw_pointer(
-        &self,
-        bytes: &mut [u8],
-        stride: usize,
-        order: Order,
-        origin: (c_int, c_int),
-        across: usize,
-    ) {
+    /// Whether a button of the mouse is down.
+    fn is_clicking(&self) -> bool {
+        let Connection { xlib, display, root } = self.connection;
+        let ((mut on, mut under), mut at, mut keys) = ((0, 0), [0; 4], 0);
+        let [x, y, own_x, own_y] = &mut at;
+        // SAFETY: Xlib fills these in.
+        unsafe {
+            (xlib.pointer)(display, root, &raw mut on, &raw mut under, x, y, own_x, own_y, &raw mut keys)
+        };
+        keys & api::BUTTONS != 0
+    }
+
+    fn draw_pointer(&mut self, canvas: Canvas<'_>, origin: (c_int, c_int), at_us: u64) {
         let Some(fixes) = self.pointer else { return };
+        let down = self.clicks.is_some() && self.is_clicking();
         // SAFETY: Xlib gives an image with all its pixels, or null.
         unsafe {
             let cursor = (fixes.cursor)(self.connection.display);
@@ -553,6 +591,13 @@ impl X11Screen {
                 let pixels = std::slice::from_raw_parts(cursor.pixels, size.0 * size.1);
                 let x = i32::from(cursor.x) - i32::from(cursor.hot_x) - origin.0;
                 let y = i32::from(cursor.y) - i32::from(cursor.hot_y) - origin.1;
+                let Canvas { bytes, stride, order, across } = canvas;
+                if let Some(clicks) = &mut self.clicks {
+                    clicks.seen((i32::from(cursor.x), i32::from(cursor.y)), down, at_us);
+                    // The desktop's own idea of what can be seen well.
+                    let radius = size.0.max(size.1).clamp(24, 128) as f32 * 0.75;
+                    clicks.draw(Canvas { bytes: &mut *bytes, stride, order, across }, origin, radius, at_us);
+                }
                 blend(bytes, stride, order, pixels, size, (x, y), across);
             }
             (self.connection.xlib.free)(cursor.cast());

@@ -183,6 +183,7 @@ pub(super) fn on_tray_event(qt: &CxxQtThread<qobject::AppController>, event: tra
         tray::TrayEvent::StopRecording => crate::recorder::stop(),
         tray::TrayEvent::MuteRecording => crate::recorder::toggle_mute(),
         tray::TrayEvent::NextCamera => crate::recorder::next_camera(),
+        tray::TrayEvent::Draw => crate::recorder::toggle_drawing(),
         tray::TrayEvent::ShowCamera(way) => crate::recorder::show_camera_as(way),
         tray::TrayEvent::TakePhoto => crate::continuity_camera::start("photo"),
         tray::TrayEvent::ScanDocument => crate::continuity_camera::start("scan"),

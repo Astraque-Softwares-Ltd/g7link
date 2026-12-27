@@ -578,6 +578,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "Camera recording saved in Videos"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Click to open the recorder."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Click to pause and open the recorder."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Draw on the screen"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "G7 Link closed while recording. The recording is recovered."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Hidden"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "In a corner"), // desktop/app/src/recorder/notify.rs
@@ -607,6 +608,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "Show in folder"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Stop"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Stop and save"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Stop drawing"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Switch the microphone off"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Switch the microphone on"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The camera doesn't work. Plug it in again, or choose another one."), // desktop/app/src/recorder/notify.rs

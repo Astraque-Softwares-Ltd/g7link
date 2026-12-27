@@ -369,6 +369,13 @@ Column {
                 combo: Preferences.recorderCameraHotkey
                 onChosen: (combo) => Preferences.recorderCameraHotkey = combo
             }
+            ShortcutRow {
+                objectName: "recorderDrawShortcut"
+                iconPath: Icons.edit
+                title: qsTr("Draw on the screen while recording")
+                combo: Preferences.recorderDrawHotkey
+                onChosen: (combo) => Preferences.recorderDrawHotkey = combo
+            }
         }
     }
 

@@ -331,6 +331,7 @@ impl qobject::Takes {
     }
 
     pub fn discard(&self, list: &QString) -> bool {
+        editor::hush();
         library::discard(&paths(list))
     }
 

@@ -95,7 +95,7 @@ Item {
             verify(item("none").visible)
             shoot("recordings-none")
             mouseClick(item("first"))
-            compare(Recorder.last()[0], "open")
+            compare(Recorder.asks.map((a) => a[0]), ["seen", "open"])
         }
 
         function test_a_click_opens_one() {

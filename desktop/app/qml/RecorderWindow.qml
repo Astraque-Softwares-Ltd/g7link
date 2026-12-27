@@ -39,19 +39,46 @@ Window {
     readonly property bool usesMicrophone: setup.microphone === true && setup.hasMicrophone === true && !silent
     readonly property bool listening: visible && choosing && !arming && usesMicrophone && setup.microphoneOff !== true
     property bool discarding: false
+    // It comes once it's known what goes in it, so that it doesn't grow in
+    // front of the user, but soon in any case.
+    property bool shown: setup.known === true
+    // The desktop places a window when it comes. One that gets much taller
+    // where it is can reach past the edge of the screen, so it comes anew.
+    property bool away: false
+    onChoosingChanged: Qt.callLater(comeAnew)
 
     title: qsTr("Record Screen")
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
     width: 372
-    readonly property int tall: Math.min(titleBar.height + body.implicitHeight + 1, Math.max(320, Screen.desktopAvailableHeight - 24))
+    readonly property int most: Screen.desktopAvailableHeight - 24
+    // How tall it was when the desktop placed it, in the middle as a rule: it
+    // grows downwards, and not past the edge.
+    property int placed: 0
+    readonly property int tall: Math.min(titleBar.height + body.implicitHeight + (ending.visible ? ending.implicitHeight : 0) + 1,
+                                         Math.max(320, placed, placed > 0 ? Math.floor((most + placed) / 2) : most))
     height: tall
     minimumWidth: 372
     maximumWidth: 372
     minimumHeight: tall
     maximumHeight: tall
-    visible: true
+    visible: shown && !away
+    // Without this it waits for a window around its Loader, and never shows.
+    transientParent: null
 
+    // What Enter does.
+    readonly property Item main: choosing ? startButton : paused ? resumeButton : saved ? playButton : null
+    onMainChanged: Qt.callLater(() => { if (main) main.focus = true })
+
+    function comeAnew() {
+        if (!choosing || !visible)
+            return
+        away = true
+        Qt.callLater(() => {
+            away = false
+            bringToFront()
+        })
+    }
     function bringToFront() {
         raise()
         requestActivate()
@@ -183,6 +210,12 @@ Window {
     // What's connected may have changed meanwhile.
     onActiveChanged: if (active && choosing && !arming) look()
     onPausedChanged: discarding = false
+    onVisibleChanged: {
+        shown = true
+        placed = visible ? tall : 0
+    }
+    Timer { interval: 400; running: !win.shown; onTriggered: win.shown = true }
+    SizeKeeper { window: win; wide: 372; tall: win.tall }
     onClosing: {
         Recorder.seen()
         win.closed()
@@ -253,11 +286,87 @@ Window {
             }
         }
 
+        // To start is always in reach, however long the list is.
+        Column {
+            id: ending
+            z: 2
+            visible: win.choosing
+            enabled: !win.arming
+            x: 18
+            width: parent.width - 36
+            anchors.bottom: parent.bottom
+            topPadding: 12
+            bottomPadding: 14
+            spacing: 8
+            Txt {
+                objectName: "problem"
+                visible: text.length > 0
+                width: parent.width
+                role: "bodySmall"
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                color: Theme.tintRed
+                text: win.impossible
+                    ? qsTr("This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal.")
+                    : (win.arming ? "" : win.ended.failed || "")
+            }
+            Txt {
+                objectName: "silentNote"
+                visible: text.length > 0 && !win.impossible
+                width: parent.width
+                role: "bodySmall"
+                muted: true
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                text: win.silent
+                    ? qsTr("Recordings have no sound here: that needs FFmpeg's libavcodec, and parec or pw-record.")
+                    : win.usesMicrophone && win.setup.microphoneOff === true
+                    ? qsTr("The microphone is off in this PC's sound settings.") : ""
+            }
+            Button {
+                id: startButton
+                objectName: "start"
+                width: parent.width
+                focus: true
+                enabled: !win.impossible
+                busy: win.arming
+                iconPath: Icons.record
+                text: win.arming ? qsTr("Getting ready…") : qsTr("Start recording")
+                onClicked: Recorder.start()
+            }
+            Txt {
+                objectName: "room"
+                visible: !win.impossible
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                role: "bodySmall"
+                muted: true
+                text: win.setup.roomSecs === undefined || win.setup.roomSecs === null
+                    ? qsTr("Saved in Videos") : win.roomText(win.setup.roomSecs)
+            }
+        }
+        Rectangle {
+            visible: list.interactive && ending.visible
+            anchors.bottom: ending.top
+            width: parent.width
+            height: 1
+            color: Theme.line
+        }
+        // Icons at the list's end aren't cut off everywhere.
+        Rectangle {
+            visible: ending.visible
+            anchors.fill: ending
+            anchors.bottomMargin: 1
+            z: 1
+            color: panel.color
+        }
         Flickable {
+            id: list
+            objectName: "list"
             anchors.top: titleBar.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: parent.bottom
+            anchors.bottom: ending.visible ? ending.top : parent.bottom
             clip: true
             contentHeight: body.implicitHeight
             interactive: contentHeight > height
@@ -459,12 +568,27 @@ Window {
                         }
                     }
                     ActionRow {
+                        objectName: "clicksRow"
+                        visible: win.setup.pointer === true && (win.setup.canClick || []).includes(win.setup.what)
+                        width: parent.width
+                        iconPath: Icons.gesture
+                        tint: Theme.tintAmber
+                        title: qsTr("Show clicks")
+                        activeFocusOnTab: false
+                        onClicked: Recorder.setClicks(!win.setup.clicks)
+                        Toggle {
+                            label: qsTr("Show clicks")
+                            checked: win.setup.clicks === true
+                            onToggled: (on) => Recorder.setClicks(on)
+                        }
+                    }
+                    ActionRow {
                         objectName: "quietRow"
                         // A window or a camera has none of them in front.
                         visible: win.setup.canQuiet === true && (win.wholeScreen || win.setup.what === "area")
                         width: parent.width
                         iconPath: Icons.bellOff
-                        tint: Theme.tintAmber
+                        tint: Theme.tintPink
                         title: qsTr("Hide notifications")
                         meta: qsTr("While recording")
                         activeFocusOnTab: false
@@ -535,59 +659,9 @@ Window {
                             run: () => Recorder.setCountdown(seconds)
                         })))
                     }
-
-                    Column {
-                        x: 10
-                        width: parent.width - 20
-                        topPadding: 12
-                        bottomPadding: 14
-                        spacing: 8
-                        Txt {
-                            objectName: "problem"
-                            visible: text.length > 0
-                            width: parent.width
-                            role: "bodySmall"
-                            wrapMode: Text.WordWrap
-                            elide: Text.ElideNone
-                            color: Theme.tintRed
-                            text: win.impossible
-                                ? qsTr("This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal.")
-                                : (win.arming ? "" : win.ended.failed || "")
-                        }
-                        Txt {
-                            objectName: "silentNote"
-                            visible: text.length > 0 && !win.impossible
-                            width: parent.width
-                            role: "bodySmall"
-                            muted: true
-                            wrapMode: Text.WordWrap
-                            elide: Text.ElideNone
-                            text: win.silent
-                                ? qsTr("Recordings have no sound here: that needs FFmpeg's libavcodec, and parec or pw-record.")
-                                : win.usesMicrophone && win.setup.microphoneOff === true
-                                ? qsTr("The microphone is off in this PC's sound settings.") : ""
-                        }
-                        Button {
-                            id: startButton
-                            objectName: "start"
-                            width: parent.width
-                            focus: true
-                            enabled: !win.impossible
-                            busy: win.arming
-                            iconPath: Icons.record
-                            text: win.arming ? qsTr("Getting ready…") : qsTr("Start recording")
-                            onClicked: Recorder.start()
-                        }
-                        Txt {
-                            objectName: "room"
-                            visible: !win.impossible
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            role: "bodySmall"
-                            muted: true
-                            text: win.setup.roomSecs === undefined || win.setup.roomSecs === null
-                                ? qsTr("Saved in Videos") : win.roomText(win.setup.roomSecs)
-                        }
+                    NotesRow {
+                        objectName: "notesRow"
+                        width: parent.width
                     }
                 }
 
@@ -637,6 +711,7 @@ Window {
                         width: parent.width
                         spacing: 8
                         Button {
+                            id: resumeButton
                             objectName: "resume"
                             width: (parent.width - parent.spacing) / 2
                             enabled: win.paused
@@ -695,6 +770,20 @@ Window {
                                 checked: !Recorder.muted
                                 onToggled: (on) => Recorder.mute(!on)
                             }
+                        }
+                        ActionRow {
+                            objectName: "draw"
+                            visible: Recorder.canDraw
+                            width: parent.width
+                            iconPath: Icons.edit
+                            tint: Theme.tintLavender
+                            title: qsTr("Draw on the screen")
+                            meta: qsTr("Escape ends drawing")
+                            onClicked: Recorder.draw(true)
+                        }
+                        NotesRow {
+                            objectName: "notesWhilePaused"
+                            width: parent.width
                         }
                         ActionRow {
                             objectName: "restart"
@@ -763,6 +852,7 @@ Window {
                         width: parent.width
                         spacing: 8
                         Button {
+                            id: playButton
                             objectName: "play"
                             width: (parent.width - parent.spacing) / 2
                             focus: true
@@ -836,6 +926,18 @@ Window {
         }
     }
 
+    component NotesRow: ActionRow {
+        iconPath: Icons.text
+        tint: Theme.tintLavender
+        title: qsTr("Speaker notes")
+        activeFocusOnTab: false
+        onClicked: Recorder.notesOpen = !Recorder.notesOpen
+        Toggle {
+            label: qsTr("Speaker notes")
+            checked: Recorder.notesOpen
+            onToggled: Recorder.notesOpen = !Recorder.notesOpen
+        }
+    }
     component MenuRow: ActionRow {
         width: parent.width
         Icon {

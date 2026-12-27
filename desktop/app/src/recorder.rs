@@ -34,9 +34,11 @@ pub(crate) mod library;
 mod listen;
 mod locked;
 mod mix;
+pub(crate) mod notes;
 mod notify;
 mod options;
 mod pace;
+mod pen;
 mod playback;
 mod preview;
 mod quality;
@@ -54,6 +56,7 @@ use control::{Command, Outcome, Pace};
 pub(crate) use facts::{Facts, look_at};
 pub use notify::{TOAST_GROUP, on_toast};
 pub(crate) use options::{COUNTDOWNS, Options};
+pub(crate) use pen::{COLORS, Drawing, Ground};
 use preview::Show;
 pub(crate) use quality::{Format, Level};
 pub(crate) use session::Phase;
@@ -390,6 +393,20 @@ pub(crate) fn mute(muted: bool) {
     send(Command::Mute(muted));
 }
 
+/// Draws on the screen, or no longer. A paused recording goes on first.
+pub(crate) fn draw(on: bool) {
+    send(Command::Draw(Some(on)));
+}
+
+pub(crate) fn toggle_drawing() {
+    send(Command::Draw(None));
+}
+
+/// The recorder's own windows are closed, now that it records.
+pub fn clear() {
+    send(Command::Clear);
+}
+
 pub(crate) fn toggle_mute() {
     mute(!state().view.muted);
 }
@@ -401,7 +418,7 @@ pub(crate) fn is_running() -> bool {
 
 /// What `--task` can ask of the recorder, also from a key that's bound to it
 /// where the desktop has no shortcuts for apps.
-const TASKS: [(&str, fn()); 7] = [
+const TASKS: [(&str, fn()); 8] = [
     ("record-screen", open),
     ("screen-recordings", || editor::ask(None)),
     ("record-toggle", toggle),
@@ -409,6 +426,7 @@ const TASKS: [(&str, fn()); 7] = [
     ("record-stop", stop),
     ("record-mute", toggle_mute),
     ("record-camera", next_camera),
+    ("record-draw", toggle_drawing),
 ];
 
 pub fn is_task(action: &str) -> bool {

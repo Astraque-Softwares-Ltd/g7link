@@ -27,9 +27,9 @@ const LOOK_EVERY: Duration = Duration::from_millis(100);
 
 /// Connects to a session's stream and waits for its first picture, which says
 /// how large it is. A desktop that stands still sends no second one.
-pub(super) fn open(session: &Negotiated) -> Result<(PictureStream, Still), String> {
+pub(super) fn open(session: &Negotiated, window: bool) -> Result<(PictureStream, Still), String> {
     let remote = session.remote.try_clone().map_err(|e| e.to_string())?;
-    let mut stream = PictureStream::open(remote, session.node_id, MOST_FPS)?;
+    let mut stream = PictureStream::open(remote, session.node_id, MOST_FPS, window)?;
     let until = Instant::now() + FIRST;
     let mut first = None;
     loop {

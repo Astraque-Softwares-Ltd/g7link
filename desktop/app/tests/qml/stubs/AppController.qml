@@ -5,6 +5,9 @@ import QtQuick
 // Stands in for the Rust AppController in QML tests: still, light, no
 // G7 Linux theme.
 QtObject {
+    property bool laserActive: false
+    property real laserX: 0
+    property real laserY: 0
     property list<string> ringingDevices
     property string deviceName: "studio-laptop"
     property string distro: "ubuntu"

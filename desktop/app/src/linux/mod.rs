@@ -39,6 +39,7 @@ pub(crate) mod quiet;
 pub mod rich_text;
 pub mod share_target;
 pub mod shell;
+pub(crate) mod shell_clicks;
 pub mod shell_clipboard;
 pub mod shell_windows;
 pub mod shortcut;

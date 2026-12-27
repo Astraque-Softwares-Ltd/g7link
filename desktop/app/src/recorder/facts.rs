@@ -35,6 +35,8 @@ pub(crate) struct Facts {
     pub(crate) sizes: Vec<(u32, u32)>,
     /// What "Automatic" stands for, once that was measured.
     pub(crate) automatic: Option<Shape>,
+    /// What can show where the mouse is clicked.
+    pub(crate) clicks: Vec<What>,
     /// Notifications can be hidden meanwhile.
     pub(crate) quiet: bool,
     /// This PC can make HEVC as well.
@@ -77,6 +79,7 @@ fn find(screen: (u32, u32)) -> Facts {
         sound: sound::available(),
         microphones: Microphones::find(),
         cameras: camera::cameras(),
+        clicks: source::can_show_clicks(),
         quiet: crate::sys::quiet::possible(),
         hevc: quality::has_hevc(),
         asks: source::asks_for_screen(),

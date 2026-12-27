@@ -133,6 +133,14 @@ QtObject {
         active: Recorder.apart && (Recorder.phase === "recording" || (Recorder.phase === "paused" && !app.recorderWanted))
         source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderBar.qml" : ""
     }
+    readonly property Loader recorderPen: Loader {
+        active: Recorder.pen.length > 0
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderPen.qml" : ""
+    }
+    readonly property Loader recorderNotes: Loader {
+        active: Recorder.notesOpen
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderNotes.qml" : ""
+    }
     readonly property Connections recorder: Connections {
         target: Recorder
         function onAskedChanged() {
@@ -142,9 +150,12 @@ QtObject {
                 open.bringToFront()
         }
         function onPhaseChanged() {
-            // What it was opened for is over once the recording runs.
-            if (Recorder.phase === "recording")
+            // What it was opened for is over once the recording runs, which
+            // has no pictures until its windows are closed.
+            if (Recorder.phase === "recording") {
                 app.recorderWanted = false
+                Qt.callLater(() => Recorder.clear())
+            }
         }
     }
 

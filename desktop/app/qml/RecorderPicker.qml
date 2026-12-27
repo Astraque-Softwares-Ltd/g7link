@@ -34,6 +34,8 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "black"
     visibility: Window.FullScreen
+    // Without this it waits for a window around its Loader, and never shows.
+    transientParent: null
 
     function bringToFront() {
         raise()

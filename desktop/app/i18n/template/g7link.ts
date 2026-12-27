@@ -7970,6 +7970,16 @@ What it needs
         <source>Stop and save</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="611"/>
+        <source>Stop drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="581"/>
+        <source>Draw on the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RecorderBar</name>
@@ -8044,6 +8054,87 @@ What it needs
     <message>
         <location filename="../../qml/RecorderCountdown.qml" line="55"/>
         <source>Click to cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RecorderNotes</name>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="27"/>
+        <source>Speaker notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="132"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="185"/>
+        <source>Write what you want to say. Only you see it: it never gets into the video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="209"/>
+        <source>Your notes can&apos;t be saved. They&apos;re gone when you close this.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="211"/>
+        <source>They hide while this screen is recorded. Move them to another screen to read them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="212"/>
+        <source>They hide while the screen is recorded, or they&apos;d be in the video. Record a window or the camera to read them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="223"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="232"/>
+        <source>Text size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="240"/>
+        <source>Rolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="248"/>
+        <source>Rolling speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="249"/>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="256"/>
+        <source>Stop rolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderNotes.qml" line="256"/>
+        <source>Try the rolling speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RecorderPen</name>
+    <message>
+        <location filename="../../qml/RecorderPen.qml" line="25"/>
+        <source>Drawing on the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderPen.qml" line="104"/>
+        <source>Drag to draw. Escape ends drawing.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8523,6 +8614,26 @@ What it needs
     <message>
         <location filename="../../qml/RecorderWindow.qml" line="158"/>
         <source>a fan or hiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderWindow.qml" line="467"/>
+        <source>Show clicks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderWindow.qml" line="875"/>
+        <source>Speaker notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderWindow.qml" line="724"/>
+        <source>Draw on the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/RecorderWindow.qml" line="725"/>
+        <source>Escape ends drawing</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10937,6 +11048,11 @@ What it needs
     <message>
         <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="368"/>
         <source>Camera in a corner, alone or hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
+        <source>Draw on the screen while recording</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -26,6 +26,14 @@ change things that need a step from you, and its notes say so.
   screen is recorded, unless you want them in it.
 - **Less background noise in screen recordings.** A fan or hiss is taken out
   of the microphone, on the PC itself. It can be turned off.
+- **Draw on the screen while you record it.** What you draw is in the video
+  and fades away by itself. Start it from the tray, a shortcut or the paused
+  recorder, choose a colour with 1 to 5, and end it with Escape.
+- **Speaker notes for recordings.** Write down what you want to say and read
+  it while you record a window, the camera or another screen. The text can
+  roll by itself, and never gets into the video.
+- **Clicks can be shown in a recording,** as a ring around the pointer: on X11,
+  and on GNOME with the G7 Linux Companion extension 1.6 or newer.
 - **Watch, trim and join your screen recordings.** They're listed with a
   picture of each. Pull the ends in, cut parts out, or join several into one,
   without losing quality. The old recording goes to the trash, and what you

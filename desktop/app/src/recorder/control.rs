@@ -18,6 +18,7 @@ use crate::sys::{camera::Trouble, fmp4::Finished};
 
 use super::{
     camera::On,
+    pen::{Behind, Drawing, Ground, Pen},
     quality::Recipe,
     session::{Act, Event, Phase, step},
     sound::{Ears, lock},
@@ -28,11 +29,15 @@ use super::{
 
 /// How long the first picture of a screen may take.
 const FIRST_PICTURE: Duration = Duration::from_secs(10);
+/// How long the picture that's recorded now may take to get.
+const LATEST: Duration = Duration::from_secs(1);
 /// Less free than this ends a recording, and so does a minute's worth.
 const LEAST_FREE: u64 = 300 << 20;
 const LEAST_SECS: u64 = 60;
 /// Said once when there's room for less than this.
 const LOW_SECS: u64 = 10 * 60;
+/// How often it's looked whether the recorder's own windows are gone.
+const GLANCE: Duration = Duration::from_millis(30);
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Command {
@@ -45,6 +50,10 @@ pub(crate) enum Command {
     /// Where the camera is in the video.
     Show(Shown),
     Move(Bubble),
+    /// Draw on the screen, or no longer; `None` is the other one of the two.
+    Draw(Option<bool>),
+    /// The recorder's own windows are closed, now that it records.
+    Clear,
     /// Of the recording with this number.
     Fault(u32, Fault),
 }
@@ -122,6 +131,11 @@ pub(crate) struct View {
     pub(crate) apart: bool,
     /// There's a microphone in it.
     pub(crate) hears: bool,
+    /// Where on the desktop it is, if that's known.
+    pub(crate) ground: Option<Ground>,
+    /// The screen can be drawn on.
+    pub(crate) can_draw: bool,
+    pub(crate) drawing: Option<Drawing>,
 }
 
 /// The camera over what's recorded.
@@ -143,6 +157,10 @@ pub(crate) struct Opened {
     pub(crate) filmed: bool,
     /// Other windows don't get into the picture.
     pub(crate) apart: bool,
+    /// Where it is, if that's known and it stays there.
+    pub(crate) ground: Option<Ground>,
+    /// What to draw on it with, if that can be seen in the picture.
+    pub(crate) pen: Option<Pen>,
 }
 
 /// The computer a recording is made on, or a test's.
@@ -163,13 +181,20 @@ pub(crate) trait Desk {
 pub(crate) struct Pace {
     pub(crate) countdown: u8,
     pub(crate) second: Duration,
-    /// How long the recorder's own windows take to be gone from the screen.
+    /// How long the desktop takes to take a closed window off the screen.
     pub(crate) settle: Duration,
+    /// How long the recorder's own windows are waited for at most.
+    pub(crate) longest: Duration,
 }
 
 impl Pace {
     pub(crate) fn with(countdown: u8) -> Self {
-        Self { countdown, second: Duration::from_secs(1), settle: Duration::from_millis(400) }
+        Self {
+            countdown,
+            second: Duration::from_secs(1),
+            settle: Duration::from_millis(400),
+            longest: Duration::from_secs(2),
+        }
     }
 }
 
@@ -181,6 +206,8 @@ struct Session<'a> {
     opened: Option<Opened>,
     take: Option<Take>,
     path: Option<PathBuf>,
+    /// The screen is drawn on once the recorder's own windows are gone.
+    draws: bool,
     /// Counts the recordings, from 1.
     number: u32,
     /// What was on the screen last.
@@ -204,6 +231,7 @@ pub(crate) fn run(
         opened: None,
         take: None,
         path: None,
+        draws: false,
         number: 0,
         latest: None,
         why: Why::Asked,
@@ -230,9 +258,11 @@ impl Session<'_> {
         self.view.camera = opened.camera.as_ref().map(|camera| lock(&camera.scene).shown);
         self.view.filmed = opened.filmed;
         self.view.apart = opened.apart;
+        self.view.ground = opened.ground;
+        self.view.can_draw = opened.pen.is_some();
         self.view.hears = opened.ears.as_ref().is_some_and(Ears::has_microphone);
         if opened.apart {
-            self.pace.settle = Duration::ZERO;
+            self.pace.longest = Duration::ZERO;
         }
         self.opened = Some(opened);
         // The dialog may have been open for long.
@@ -262,6 +292,7 @@ impl Session<'_> {
         while self.view.phase != Phase::Idle {
             let counting = matches!(self.view.phase, Phase::Countdown(_));
             let next = if counting { next_second.min(next_look) } else { next_look };
+            let next = if self.draws { next.min(Instant::now() + GLANCE) } else { next };
             match commands.recv_timeout(next.saturating_duration_since(Instant::now())) {
                 Ok(command) => {
                     if command == Command::Restart {
@@ -277,6 +308,9 @@ impl Session<'_> {
             if counting && now >= next_second {
                 next_second += second;
                 self.event(Event::Second);
+            }
+            if self.draws && self.take.as_ref().is_some_and(|take| !take.is_hidden()) {
+                self.draw(true);
             }
             if now >= next_look {
                 next_look = now + second;
@@ -305,10 +339,46 @@ impl Session<'_> {
                 self.desk.show(&self.view);
             }
             Command::Move(bubble) => self.set_scene(|scene| scene.bubble = bubble),
+            Command::Draw(on) => {
+                self.draw(on.unwrap_or(self.view.drawing.is_none() && !self.draws));
+            }
+            Command::Clear => {
+                let settle = self.pace.settle;
+                self.with_take(|take| take.clear(settle));
+            }
             // One thrown away has no say any more.
             Command::Fault(number, fault) if number == self.number => self.fault(fault),
             Command::Fault(..) => {}
         }
+    }
+
+    fn draw(&mut self, on: bool) {
+        let Some(pen) = self.opened.as_ref().and_then(|opened| opened.pen) else { return };
+        if on && matches!(self.view.phase, Phase::Paused { .. }) {
+            self.event(Event::Resume);
+            if pen == Pen::Paper && self.view.phase == Phase::Recording {
+                // The recorder's window would be in the picture.
+                self.draws = true;
+                return;
+            }
+        }
+        self.draws = false;
+        let on = on && self.view.phase == Phase::Recording;
+        if on == self.view.drawing.is_some() {
+            return;
+        }
+        self.view.drawing = on.then(|| match pen {
+            Pen::Glass => Drawing::Glass,
+            Pen::Paper => Drawing::Paper(self.behind().map(Arc::new)),
+        });
+        self.desk.show(&self.view);
+    }
+
+    /// What's recorded now.
+    fn behind(&self) -> Option<Behind> {
+        let (width, height) = self.view.size;
+        let nv12 = self.opened.as_ref()?.source.slot().copy(LATEST)?;
+        Some(Behind { width, height, nv12 })
     }
 
     fn set_scene(&self, change: impl FnOnce(&mut Scene)) {
@@ -376,6 +446,9 @@ impl Session<'_> {
             _ => {}
         }
         self.view.phase = phase;
+        if phase != Phase::Recording {
+            (self.view.drawing, self.draws) = (None, false);
+        }
         self.desk.show(&self.view);
         for act in acts {
             match act {
@@ -384,8 +457,8 @@ impl Session<'_> {
                         return self.give_up(fault);
                     }
                 }
-                Act::Begin => self.with_take(|take| take.begin(self.pace.settle)),
-                Act::Resume => self.with_take(|take| take.resume(self.pace.settle)),
+                Act::Begin => self.with_take(|take| take.begin(self.pace.longest)),
+                Act::Resume => self.with_take(|take| take.resume(self.pace.longest)),
                 Act::Pause => {}
                 Act::Save => self.save(),
                 Act::Discard => self.discard(),

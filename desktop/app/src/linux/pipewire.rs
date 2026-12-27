@@ -39,6 +39,8 @@ const FORMATS: [(u32, Order); 8] = [
     (13, Order::Xrgb),
     (14, Order::Xbgr),
 ];
+/// Those of them whose fourth byte says how solid a pixel is.
+const WITH_ALPHA: [u32; 4] = [12, 11, 13, 14];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Next {
@@ -52,6 +54,8 @@ pub(crate) enum Next {
 #[derive(Debug, Clone, Copy)]
 struct Shape {
     order: Order,
+    /// Which byte of a pixel says how solid it is.
+    alpha: Option<usize>,
     width: u32,
     height: u32,
 }
@@ -149,6 +153,7 @@ pub(crate) struct PictureStream {
     /// Goes first: until then PipeWire may call with `shared`.
     made: Made,
     shared: Arc<Shared>,
+    window: bool,
 }
 
 // SAFETY: every call into the library is made with its loop locked or stopped,
@@ -164,7 +169,7 @@ pub(crate) fn available() -> bool {
 struct Pods(Vec<Vec<u64>>);
 
 impl Pods {
-    fn new<const N: usize>(pods: [Vec<u8>; N]) -> Self {
+    fn new(pods: impl IntoIterator<Item = Vec<u8>>) -> Self {
         let aligned = |pod: Vec<u8>| pod.as_chunks::<8>().0.iter().map(|b| u64::from_ne_bytes(*b)).collect();
         Self(pods.into_iter().map(aligned).collect())
     }
@@ -175,14 +180,15 @@ impl Pods {
 }
 
 /// What this can read: pictures in plain memory. One more offer without the
-/// limit, for desktops that don't know it.
-fn offers(most_fps: u32) -> Pods {
+/// limit, for desktops that don't know it. A window is best had with what
+/// says where it ends.
+fn offers(most_fps: u32, window: bool) -> Pods {
     let formats = FORMATS.map(|(id, _)| id);
-    let offer = |limited: bool| {
+    let offer = |formats: &[u32], limited: bool| {
         let mut keys = vec![
             (pod::MEDIA_TYPE, Value::Id(2)),
             (pod::MEDIA_SUBTYPE, Value::Id(1)),
-            (pod::VIDEO_FORMAT, Value::Ids(&formats)),
+            (pod::VIDEO_FORMAT, Value::Ids(formats)),
             (pod::VIDEO_SIZE, Value::Rectangles([(1920, 1080), (1, 1), (MAX_SIDE, MAX_SIDE)])),
             (pod::VIDEO_FRAMERATE, Value::Fractions([(most_fps, 1), (0, 1), (1000, 1)])),
         ];
@@ -192,7 +198,12 @@ fn offers(most_fps: u32) -> Pods {
         }
         pod::object(pod::FORMAT_OBJECT, pod::ENUM_FORMAT, &keys)
     };
-    Pods::new([offer(true), offer(false)])
+    let all = [offer(&formats, true), offer(&formats, false)];
+    if window {
+        Pods::new([offer(&WITH_ALPHA, true), offer(&WITH_ALPHA, false)].into_iter().chain(all))
+    } else {
+        Pods::new(all)
+    }
 }
 
 /// The buffers this wants, once the format is known.
@@ -216,7 +227,8 @@ fn shape(format: &[u8]) -> Option<Shape> {
     let (_, order) = FORMATS.into_iter().find(|(known, _)| *known == id)?;
     let (width, height) = pod::rectangle(format, pod::VIDEO_SIZE)?;
     let fits = |side: u32| (1..=MAX_SIDE).contains(&side);
-    (fits(width) && fits(height)).then_some(Shape { order, width, height })
+    let alpha = WITH_ALPHA.contains(&id).then(|| 6 - order.places().iter().sum::<usize>());
+    (fits(width) && fits(height)).then_some(Shape { order, alpha, width, height })
 }
 
 // ---- What PipeWire's thread calls ----
@@ -364,6 +376,39 @@ fn shown(crop: Option<api::MetaRegion>, width: u32, height: u32) -> Area {
     Area { x, y, width: crop.width, height: crop.height }.within(whole).unwrap_or(whole)
 }
 
+/// The part of `area` a window is in. Some desktops send it together with its
+/// shadow and what's left empty around it.
+fn solid(picture: &Picture<'_>, alpha: usize) -> Area {
+    let area = picture.shown;
+    if !picture.holds(area) {
+        return area;
+    }
+    let (width, height) = (area.width as usize, area.height as usize);
+    let is_solid = |x: usize, y: usize| {
+        let at = (area.y as usize + y) * picture.stride + (area.x as usize + x) * 4;
+        picture.bytes[at + alpha] >= 128
+    };
+    // How far in it begins, on three lines: one may cross the pointer, or
+    // nothing of the window.
+    let margin = |across: usize, along: usize, is_solid: &dyn Fn(usize, usize) -> bool| {
+        let lines = [1, 2, 3].map(|n| across * n / 4);
+        let mut found: Vec<usize> =
+            lines.iter().filter_map(|&line| (0..along / 2).find(|&at| is_solid(at, line))).collect();
+        found.sort_unstable();
+        found.get(found.len() / 2).copied().unwrap_or(0)
+    };
+    let left = margin(height, width, &|at, line| is_solid(at, line));
+    let right = margin(height, width, &|at, line| is_solid(width - 1 - at, line));
+    let top = margin(width, height, &|at, line| is_solid(line, at));
+    let bottom = margin(width, height, &|at, line| is_solid(line, height - 1 - at));
+    area.part(Area {
+        x: left as u32,
+        y: top as u32,
+        width: (width - left - right) as u32,
+        height: (height - top - bottom) as u32,
+    })
+}
+
 /// Where the picture's bytes begin, and how long a row is, if all of it is
 /// inside its `maxsize` bytes of memory.
 fn placed(chunk: api::SpaChunk, maxsize: u32, shape: Shape) -> Option<(usize, usize)> {
@@ -423,8 +468,9 @@ static EVENTS: api::StreamEvents = api::StreamEvents {
 
 impl PictureStream {
     /// Reads stream `node` through `remote`, a connection the desktop portal
-    /// opened, with at most `most_fps` pictures a second.
-    pub(crate) fn open(remote: OwnedFd, node: u32, most_fps: u32) -> Result<Self, String> {
+    /// opened, with at most `most_fps` pictures a second. Of a `window` there's
+    /// no more to see than the window.
+    pub(crate) fn open(remote: OwnedFd, node: u32, most_fps: u32, window: bool) -> Result<Self, String> {
         let api = api::api().ok_or("PipeWire's library isn't there")?;
         let failed = |what: &str| format!("PipeWire: {what}: {}", std::io::Error::last_os_error());
         // SAFETY: the order PipeWire wants: a loop, a context on it, the
@@ -463,10 +509,10 @@ impl PictureStream {
                 held: Mutex::default(),
                 changed: Condvar::new(),
             });
-            let this = Self { made, shared };
+            let this = Self { made, shared, window };
             let data = Arc::as_ptr(&this.shared).cast_mut().cast();
             (api.stream_add_listener)(this.made.stream, this.shared.hook.get(), &raw const EVENTS, data);
-            let offers = offers(most_fps);
+            let offers = offers(most_fps, window);
             let mut pointers = offers.pointers();
             let connected = (api.stream_connect)(
                 this.made.stream,
@@ -501,7 +547,9 @@ impl PictureStream {
             let _reading = Reading(shared);
             // SAFETY: `reading` has it, so it isn't taken away meanwhile.
             let picture = unsafe { buffer.picture(shape, came_us) };
-            picture.map(see).is_some()
+            let alpha = shape.alpha.filter(|_| self.window);
+            let shown = |p| alpha.map_or(p, |alpha| Picture { shown: solid(&p, alpha), ..p });
+            picture.map(shown).map(see).is_some()
         };
         // SAFETY: with the loop locked its thread isn't running, and a buffer
         // that went away meanwhile is no longer `done`.
@@ -529,14 +577,19 @@ mod tests {
         };
         let bgrx = format(8, (2560, 1440)).expect("the usual one");
         assert_eq!((bgrx.order, bgrx.width, bgrx.height), (Order::Bgrx, 2560, 1440));
-        assert_eq!(format(11, (8, 8)).map(|s| s.order), Some(Order::Rgbx));
+        assert_eq!(bgrx.alpha, None);
+        let solid = |id: u32| format(id, (8, 8)).map(|s| (s.order, s.alpha));
+        assert_eq!(solid(11), Some((Order::Rgbx, Some(3))));
+        assert_eq!(solid(12), Some((Order::Bgrx, Some(3))));
+        assert_eq!(solid(13), Some((Order::Xrgb, Some(0))));
+        assert_eq!(solid(14), Some((Order::Xbgr, Some(0))));
         assert!(format(23, (8, 8)).is_none(), "never offered");
         assert!(format(8, (0, 8)).is_none() && format(8, (8, 40_000)).is_none());
     }
 
     #[test]
     fn a_picture_must_lie_inside_its_memory() {
-        let shape = Shape { order: Order::Bgrx, width: 10, height: 4 };
+        let shape = Shape { order: Order::Bgrx, alpha: None, width: 10, height: 4 };
         let chunk = |offset, stride| api::SpaChunk { offset, size: 1, stride, flags: 0 };
         assert_eq!(placed(chunk(0, 48), 48 * 3 + 40, shape), Some((0, 48)), "the last row needs no padding");
         assert_eq!(placed(chunk(16, 48), 48 * 3 + 40, shape), None);
@@ -556,6 +609,35 @@ mod tests {
         assert_eq!(shown(crop(90, 6, 50, 400), 100, 80), area(90, 6, 10, 74), "never past the picture");
         assert_eq!(shown(crop(-3, i32::MIN, 50, 40), 100, 80), area(0, 0, 50, 40));
         assert_eq!(shown(crop(100, 0, 5, 5), 100, 80), area(0, 0, 100, 80));
+    }
+
+    #[test]
+    fn a_window_is_shown_without_its_shadow() {
+        const WIDTH: usize = 60;
+        const HEIGHT: usize = 40;
+        // A shadow of 6 pixels, 10 below, that gets darker towards the window.
+        let window = |x: usize, y: usize| (6..WIDTH - 6).contains(&x) && (6..HEIGHT - 10).contains(&y);
+        let mut bytes = vec![0u8; WIDTH * HEIGHT * 4];
+        for (n, pixel) in bytes.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            pixel[3] = if window(n % WIDTH, n / WIDTH) { 255 } else { (n % WIDTH * 10).min(90) as u8 };
+        }
+        let look = |bytes: &[u8], shown| {
+            let picture = Picture { bytes, stride: WIDTH * 4, order: Order::Bgrx, shown, at_us: 0 };
+            solid(&picture, 3)
+        };
+        let whole = Area::whole(WIDTH as u32, HEIGHT as u32);
+        let found = Area { x: 6, y: 6, width: 48, height: 24 };
+        assert_eq!(look(&bytes, whole), found);
+        assert_eq!(look(&bytes, found), found, "nothing around it");
+        assert_eq!(look(&bytes, Area { height: 400, ..whole }).height, 400, "more than there is");
+
+        // The pointer lies over the shadow beside it.
+        for y in HEIGHT / 2 - 3..HEIGHT / 2 + 3 {
+            bytes[(y * WIDTH + 2) * 4 + 3] = 255;
+        }
+        assert_eq!(look(&bytes, whole), found);
+        let clear = vec![40; WIDTH * HEIGHT * 4];
+        assert_eq!(look(&clear, whole), whole, "a window one sees through is all there is");
     }
 
     #[test]

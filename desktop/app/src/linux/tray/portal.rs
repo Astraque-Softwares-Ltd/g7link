@@ -29,6 +29,7 @@ pub(crate) fn parse_portal_shortcut_id(id: &str) -> Option<TrayEvent> {
         "pause-recording" => Some(TrayEvent::PauseRecording),
         "mute-recording" => Some(TrayEvent::MuteRecording),
         "recording-camera" => Some(TrayEvent::NextCamera),
+        "draw-recording" => Some(TrayEvent::Draw),
         _ => None,
     }
 }
@@ -95,6 +96,7 @@ fn bind_portal_global_shortcuts(
         ("pause-recording", "Pause or resume the recording", hotkeys.record_pause.as_str()),
         ("mute-recording", "Switch the recording's microphone off or on", hotkeys.record_mute.as_str()),
         ("recording-camera", "Show the recording's camera another way", hotkeys.record_camera.as_str()),
+        ("draw-recording", "Draw on the screen while recording", hotkeys.record_draw.as_str()),
     ];
 
     let mut shortcuts: Vec<(&str, HashMap<&str, Value<'_>>)> = Vec::new();

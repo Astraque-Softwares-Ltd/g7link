@@ -71,6 +71,7 @@ impl qobject::Preferences {
             recorder_pause_hotkey: String::from(&p.recorder_pause_hotkey),
             recorder_mute_hotkey: String::from(&p.recorder_mute_hotkey),
             recorder_camera_hotkey: String::from(&p.recorder_camera_hotkey),
+            recorder_draw_hotkey: String::from(&p.recorder_draw_hotkey),
             local_api_enabled: p.local_api_enabled,
             local_api_port: u16::try_from(p.local_api_port)
                 .ok()

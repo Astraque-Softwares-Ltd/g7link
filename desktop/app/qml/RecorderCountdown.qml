@@ -16,6 +16,8 @@ Window {
     x: Screen.virtualX + Math.round((Screen.width - width) / 2)
     y: Screen.virtualY + Math.round((Screen.height - height) / 2)
     visible: true
+    // Without this it waits for a window around its Loader, and never shows.
+    transientParent: null
 
     onClosing: (close) => {
         // Alt+F4, or the desktop's own close: never "record anyway".

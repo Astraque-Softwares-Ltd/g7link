@@ -8266,6 +8266,16 @@ What it needs
         <source>Stop and save</source>
         <translation>停止并保存</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="611"/>
+        <source>Stop drawing</source>
+        <translation>停止绘制</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="581"/>
+        <source>Draw on the screen</source>
+        <translation>在屏幕上绘制</translation>
+    </message>
 </context>
 <context>
     <name>RecorderBar</name>
@@ -8341,6 +8351,87 @@ What it needs
         <location filename="../qml/RecorderCountdown.qml" line="55"/>
         <source>Click to cancel</source>
         <translation>点击取消</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderNotes</name>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="27"/>
+        <source>Speaker notes</source>
+        <translation>演讲者备注</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="132"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="185"/>
+        <source>Write what you want to say. Only you see it: it never gets into the video.</source>
+        <translation>写下你想说的话。只有你能看到，绝不会出现在视频中。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="209"/>
+        <source>Your notes can&apos;t be saved. They&apos;re gone when you close this.</source>
+        <translation>无法保存你的备注。关闭此窗口后它们会丢失。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="211"/>
+        <source>They hide while this screen is recorded. Move them to another screen to read them.</source>
+        <translation>录制此屏幕时备注会隐藏。请移到另一个屏幕上阅读。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="212"/>
+        <source>They hide while the screen is recorded, or they&apos;d be in the video. Record a window or the camera to read them.</source>
+        <translation>录制屏幕时备注会隐藏，否则会出现在视频中。要阅读备注，请录制窗口或摄像头。</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="223"/>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="232"/>
+        <source>Text size</source>
+        <translation>文字大小</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="240"/>
+        <source>Rolling</source>
+        <translation>滚动</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="248"/>
+        <source>Rolling speed</source>
+        <translation>滚动速度</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="249"/>
+        <source>Off</source>
+        <translation>已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="256"/>
+        <source>Stop rolling</source>
+        <translation>停止滚动</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderNotes.qml" line="256"/>
+        <source>Try the rolling speed</source>
+        <translation>试一下滚动速度</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderPen</name>
+    <message>
+        <location filename="../qml/RecorderPen.qml" line="25"/>
+        <source>Drawing on the screen</source>
+        <translation>正在屏幕上绘制</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderPen.qml" line="104"/>
+        <source>Drag to draw. Escape ends drawing.</source>
+        <translation>拖动即可绘制。按 Escape 结束绘制。</translation>
     </message>
 </context>
 <context>
@@ -8820,6 +8911,26 @@ What it needs
         <location filename="../qml/RecorderWindow.qml" line="158"/>
         <source>a fan or hiss</source>
         <translation>风扇声或嘶声</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="467"/>
+        <source>Show clicks</source>
+        <translation>显示点击</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="875"/>
+        <source>Speaker notes</source>
+        <translation>演讲者备注</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="724"/>
+        <source>Draw on the screen</source>
+        <translation>在屏幕上绘制</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="725"/>
+        <source>Escape ends drawing</source>
+        <translation>按 Escape 结束绘制</translation>
     </message>
 </context>
 <context>
@@ -11246,6 +11357,11 @@ What it needs
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="368"/>
         <source>Camera in a corner, alone or hidden</source>
         <translation>摄像头在角落、单独显示或隐藏</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
+        <source>Draw on the screen while recording</source>
+        <translation>录制时在屏幕上绘制</translation>
     </message>
 </context>
 <context>

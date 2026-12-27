@@ -12,7 +12,9 @@ use std::{
 
 use g7link_core::PcCaptureError;
 
-use crate::sys::{self, camera::Trouble, mp4::local_timestamp_filename, picture::Area, quiet::Quiet};
+use crate::sys::{
+    self, camera::Trouble, mp4::local_timestamp_filename, picture::Area, quiet::Quiet, shell_clicks::Rings,
+};
 
 use super::{
     camera::{On, look},
@@ -127,8 +129,11 @@ pub(super) struct Here {
     camera: Option<Arc<On>>,
     /// Held while notifications would be in the video.
     quiet: Option<Quiet>,
-    /// Once each time it goes on, whether that worked or not.
-    asked_for_quiet: bool,
+    /// On GNOME, rings where the mouse is clicked.
+    rings: Option<Rings>,
+    /// These two are asked for once each time it goes on, whether that worked
+    /// or not.
+    on_before: bool,
     pub(super) notes: Notes,
 }
 
@@ -144,7 +149,8 @@ impl Here {
             slowed: false,
             camera,
             quiet: None,
-            asked_for_quiet: false,
+            rings: None,
+            on_before: false,
             notes,
         }
     }
@@ -155,12 +161,12 @@ impl Here {
 
     /// Asks for the screen, or for the camera if that's all there's to be.
     fn screen(&mut self, camera: Option<Arc<On>>) -> Result<Screen, Refusal> {
-        let Options { what, pointer, part, monitor, .. } = self.options;
+        let Options { what, pointer, clicks, part, monitor, .. } = self.options;
         if what == What::Camera {
             return Ok(Screen::film(camera.ok_or(Trouble::Gone)?)?);
         }
         let remember = self.data.join(TOKEN);
-        let ask = Ask { what, pointer, remember, part, monitor, choose: &Picker };
+        let ask = Ask { what, pointer, clicks, remember, part, monitor, choose: &Picker };
         let (screen, now) = Screen::open(&ask)?;
         match now {
             Some(Chosen::Part(part)) => super::change_options(|o| o.part = Some(part)),
@@ -245,7 +251,7 @@ impl Desk for Here {
             None
         };
         let bitrate = video + if ears.is_some() { SOUND_BITRATE } else { 0 };
-        let apart = screen.is_apart(what);
+        let (apart, ground, pen) = (screen.is_apart(what), screen.ground(), screen.pen(what));
         let source = screen.start(shape.width, shape.height, shape.fps).map_err(PcCaptureError::Failed)?;
         let recipe = Recipe { shape, bitrate: video };
         let encoder = move || {
@@ -268,6 +274,8 @@ impl Desk for Here {
             camera: over,
             filmed: what == What::Camera,
             apart,
+            ground,
+            pen,
         })
     }
 
@@ -304,12 +312,15 @@ impl Desk for Here {
         self.notes.unseen = view.unseen;
         self.notes.slowest = view.slowed.into_iter().chain(self.notes.slowest).min();
         let on = matches!(view.phase, Phase::Countdown(_) | Phase::Recording);
+        let Options { quiet, pointer, clicks, .. } = &self.options;
         if !on {
-            self.quiet = None;
-        } else if self.quiet.is_none() && !view.apart && self.options.quiet && !self.asked_for_quiet {
-            self.quiet = Quiet::begin("Recording the screen", &self.data);
+            (self.quiet, self.rings) = (None, None);
+        } else if !view.apart && !self.on_before {
+            self.quiet = quiet.then(|| Quiet::begin("Recording the screen", &self.data)).flatten();
+            // An X11 picture gets its own.
+            self.rings = (*pointer && *clicks && super::source::is_wayland()).then(Rings::show).flatten();
         }
-        self.asked_for_quiet = on;
+        self.on_before = on;
         // What follows is shown together with how it ended.
         if view.phase != Phase::Idle {
             super::publish(view.clone());

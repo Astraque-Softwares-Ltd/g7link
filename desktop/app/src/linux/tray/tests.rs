@@ -138,6 +138,7 @@ fn parse_tray_helper_action_maps_all_menu_items() {
     assert_eq!(parse_tray_helper_action("RECORDING_STOP"), Some(TrayEvent::StopRecording));
     assert_eq!(parse_tray_helper_action("RECORDING_PAUSE"), Some(TrayEvent::PauseRecording));
     assert_eq!(parse_tray_helper_action("RECORDING_MUTE"), Some(TrayEvent::MuteRecording));
+    assert_eq!(parse_tray_helper_action("RECORDING_DRAW"), Some(TrayEvent::Draw));
     assert_eq!(parse_tray_helper_action("CAMERA_WHOLE"), Some(TrayEvent::ShowCamera(1)));
     assert_eq!(parse_tray_helper_action("TAKE_PHOTO"), Some(TrayEvent::TakePhoto));
     assert_eq!(parse_tray_helper_action("SCAN_DOCUMENT"), Some(TrayEvent::ScanDocument));
@@ -201,6 +202,7 @@ fn portal_shortcut_mapping_and_triggers_work() {
     assert_eq!(parse_portal_shortcut_id("pause-recording"), Some(TrayEvent::PauseRecording));
     assert_eq!(parse_portal_shortcut_id("mute-recording"), Some(TrayEvent::MuteRecording));
     assert_eq!(parse_portal_shortcut_id("recording-camera"), Some(TrayEvent::NextCamera));
+    assert_eq!(parse_portal_shortcut_id("draw-recording"), Some(TrayEvent::Draw));
     assert_eq!(parse_portal_shortcut_id("unknown"), None);
 
     assert_eq!(hotkey_to_portal_trigger("Ctrl+Alt+C").as_deref(), Some("CTRL+ALT+c"));

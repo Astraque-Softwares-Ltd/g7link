@@ -188,11 +188,12 @@ impl Pictures {
         let came_us = self.latest.as_ref().filter(|_| self.fresh).map(|frame| frame.at_us);
         let came_us = came_us.max(self.stage.as_ref().and_then(|stage| stage.news(now_us)));
         let fresh = came_us.is_some();
-        let (now, came, began, hidden, over) = {
-            let timeline = lock(timeline);
+        let (newest_us, took_us) = self.latest.as_ref().map_or((0, 0), |f| (f.at_us, f.took_us));
+        let (now, came, began, shows, over) = {
+            let mut timeline = lock(timeline);
             let came = came_us.and_then(|at| timeline.time_of(at));
-            let (began, hidden) = (timeline.stretch_at(now_us), timeline.is_hidden(now_us));
-            (timeline.time_of(now_us), came, began, hidden, timeline.is_over())
+            let shows = timeline.shows(now_us, newest_us, took_us);
+            (timeline.time_of(now_us), came, timeline.stretch_at(now_us), shows, timeline.is_over())
         };
         let Some(now) = now else {
             self.effort.rest();
@@ -200,10 +201,13 @@ impl Pictures {
             // The last picture before the end still belongs to it.
             return match came {
                 Some(came) if last => self.encode(came, out),
+                // It was over before a picture could be in it.
+                _ if over && self.encoded == 0 => self.encode(0, out),
                 _ => Ok(()),
             };
         };
-        if hidden && !self.recording {
+        if !shows {
+            self.recording = false;
             return Ok(());
         }
         let interval_us = self.effort.interval_us();
@@ -417,24 +421,36 @@ impl Take {
     }
 
     /// The first moment of the recording is now. Its pictures come once the
-    /// recorder's own windows are gone from the screen, `settle` from now.
-    pub(crate) fn begin(&self, settle: Duration) {
-        self.go_on(settle, Timeline::start);
+    /// recorder's own windows are gone from the screen ([`Take::clear`]), and
+    /// `longest` from now in any case.
+    pub(crate) fn begin(&self, longest: Duration) {
+        self.go_on(longest, Timeline::start);
     }
 
-    fn go_on(&self, settle: Duration, how: fn(&mut Timeline, u64)) {
+    fn go_on(&self, longest: Duration, how: fn(&mut Timeline, u64)) {
         let (now_us, mut timeline) = (monotonic_us(), lock(&self.timeline));
         how(&mut timeline, now_us);
-        timeline.hide(now_us + settle.as_micros() as u64);
+        timeline.hide(now_us + longest.as_micros() as u64);
+    }
+
+    /// The recorder's own windows are closed. The desktop needs `settle` to
+    /// take them off the screen.
+    pub(crate) fn clear(&self, settle: Duration) {
+        lock(&self.timeline).clear(monotonic_us(), settle.as_micros() as u64);
+    }
+
+    /// Whether they may still be in the newest picture.
+    pub(crate) fn is_hidden(&self) -> bool {
+        lock(&self.timeline).is_hidden()
     }
 
     pub(crate) fn pause(&self) {
         lock(&self.timeline).pause(monotonic_us());
     }
 
-    /// Goes on now, with pictures `settle` from now.
-    pub(crate) fn resume(&self, settle: Duration) {
-        self.go_on(settle, Timeline::resume);
+    /// Goes on now, with pictures as in [`Take::begin`].
+    pub(crate) fn resume(&self, longest: Duration) {
+        self.go_on(longest, Timeline::resume);
     }
 
     /// How long the recording is so far.
@@ -509,6 +525,9 @@ fn encode_pictures(
                 }
                 std::thread::sleep(LOOK_EVERY);
             }
+        }
+        if let Some(latest) = &pictures.latest {
+            slot.lend(&latest.nv12);
         }
         let over = lock(timeline).is_over();
         let (began, before) = (monotonic_us(), pictures.encoded);

@@ -20,7 +20,7 @@ The G7 Link packages install these as recommended packages.
 3. On Wayland, your desktop asks which screen to share the first time. G7 Link remembers it if your desktop allows that; **Change** asks again. On X11, G7 Link asks only if you have more than one screen.
 4. For an area, drag over a picture of your screen, and press **Start recording** there. It's used again the next time; **Change** lets you draw another. For a window, your desktop asks which one, or on X11 you click it.
 5. A countdown runs. Click it or press `Esc` to cancel.
-6. While it records, the tray icon has a red dot, and its menu has **Pause**, **Stop**, the microphone and the camera. A quiet notification has **Pause** and **Stop** too. Opening the recorder, also with a click on the tray icon, pauses the recording first, so its window isn't in your video.
+6. While it records, the tray icon has a red dot, and its menu has **Pause**, **Stop**, the microphone, **Draw on the screen** and the camera. A quiet notification has **Pause** and **Stop** too. Opening the recorder, also with a click on the tray icon, pauses the recording first, so its window isn't in your video.
 7. When you stop, the video is in your Videos folder. **Trim** opens it for cutting.
 
 ## What the Options Do
@@ -31,16 +31,37 @@ The G7 Link packages install these as recommended packages.
 - **Camera**: Puts you over the screen, in a bubble you drag to its place on the small picture of your video. It can be a circle, a square, wide or tall, and small, medium or large; with the keyboard, the arrow keys move it. What you see there is what's in the video, also with **Mirror image**. While the recording is paused you can move the bubble, let the camera fill the whole video, or hide it. Choose **Camera** beside **Area** to record nothing but the camera. It's on only while you see it here or record with it.
 - **Microphone** and **PC sound**: What you hear in the video. Both are mixed into one track. Click the microphone's row to choose another one; if the chosen one is unplugged, your desktop's default one is used. **Reduce background noise**, in the same menu, takes a fan or hiss out of it. It's on unless you turn it off. The bars show how loud it is. They stay away for a Bluetooth headset, because opening its microphone makes everything it plays sound like a call.
 - **Pointer**: Whether the mouse pointer is in the video.
+- **Show clicks**: Puts a ring around the pointer in the video wherever you click. It's there on X11, and on GNOME with the G7 Linux Companion extension 1.6 or newer, for recordings of a screen or an area.
 - **Picture size**: **Automatic** picks the largest size your PC keeps up with, which G7 Link measures. You can also choose a size up to your screen's own; what your PC was too slow for says **may stutter**.
 - **Smoothness**: 30 or 60 frames a second, or **Automatic**.
 - **File**: **Smaller**, **Balanced** or **Best**. The window shows the most a minute can take.
 - **Format**: Only there if your graphics card can make H.265. **Automatic** is H.264, which plays everywhere, and H.265 for screens too large for it (wider than 4096 pixels).
 - **Hide notifications**: Turns on your desktop's do not disturb while you record a screen or an area, so that nobody's message ends up in the video, and turns it off again afterwards. It's only there where G7 Link knows how to do that, and it leaves a do not disturb alone that you turned on yourself.
 - **Countdown**: 3, 5 or 10 seconds, or **None**.
-- **Shortcuts**: Set your own in **Settings › Shortcuts & Rules**: for starting or stopping, pausing, the microphone, and how the camera is shown. They are off until you do.
-  - If your desktop has no shortcuts for apps, bind keys to these commands in its own settings: `g7link-desktop --task record-toggle`, `record-pause`, `record-stop`, `record-mute` and `record-camera`.
+- **Speaker notes**: A window for what you want to say, see [Notes to Read From](#notes-to-read-from).
+- **Shortcuts**: Set your own in **Settings › Shortcuts & Rules**: for starting or stopping, pausing, the microphone, how the camera is shown, and drawing. They are off until you do.
+  - If your desktop has no shortcuts for apps, bind keys to these commands in its own settings: `g7link-desktop --task record-toggle`, `record-pause`, `record-stop`, `record-mute`, `record-camera` and `record-draw`.
 
 When only a window or the camera is recorded, a small bar with the same controls stays on the screen, because it can't get into the video.
+
+## Drawing on the Screen
+
+While you record a screen or an area, **Draw on the screen** in the tray's menu, a shortcut, or the paused recorder lets you draw over everything with the mouse or a pen. What you draw is in the video and fades away after three seconds. Until you're done, clicks draw instead of reaching your apps.
+
+| Key | What it does |
+| :--- | :--- |
+| `1` to `5` | Red, yellow, green, blue or white |
+| Mouse wheel | Thicker or thinner |
+| Right click, `Delete` | Wipe everything away |
+| `Esc` | Stop drawing |
+
+On desktops that don't show what's behind a window, such as most window managers on Wayland, you draw on a still picture of the screen.
+
+## Notes to Read From
+
+**Speaker notes** opens a window for what you want to say. **Size** sets how large the text is. With **Rolling**, it moves on by itself while you record, from the top; scroll at any time to go back.
+
+The notes never get into the video. While you record a window or the camera, they stay on the screen for you to read. While you record a screen or an area, they hide, unless they're on another screen than the one you record.
 
 ## Watching, Trimming and Joining
 
@@ -80,11 +101,12 @@ Most of the video is copied as it is, so saving takes moments and loses no quali
 
 ## Data and Privacy
 
-- **Where data stays**: Recordings are ordinary files in your Videos folder that only your user can read. G7 Link keeps no copy, only a small picture of each and its length, to list them; they go when the recording does.
+- **Where data stays**: Recordings are ordinary files in your Videos folder that only your user can read. G7 Link keeps no copy, only a small picture of each and its length, to list them; they go when the recording does. Your speaker notes are kept in G7 Link's data folder, for your user only, until you empty them.
 - **Where data travels**: Nowhere.
 
 ## Limits
 
+- A click shorter than a picture of the video, as some touchpads make, can be missing from **Show clicks**. KDE has its own effect for this, **Mouse Click Animation** in its desktop effects.
 - Cameras that need libcamera, as in some newer laptops with an Intel IPU6, can't be used yet, nor can your phone's camera.
 - On X11, a window can be recorded while it's on another workspace only if your desktop keeps drawing it there.
 - Without `libpipewire`, a Wayland screen is read through GStreamer and its PipeWire plugin if those are installed; windows and areas can't be recorded then.

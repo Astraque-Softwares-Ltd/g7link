@@ -153,7 +153,10 @@ fn the_recorders_own_windows_are_not_in_the_picture() {
     let begin = |simulation: &Simulation, how: fn(&mut Timeline, u64)| {
         let mut timeline = lock(&simulation.timeline);
         how(&mut timeline, simulation.now);
-        timeline.hide(simulation.now + 400_000);
+        timeline.hide(simulation.now + 2_000_000);
+        timeline.clear(simulation.now, 400_000);
+        // They went the first time.
+        timeline.clear(simulation.now + 100_000, 400_000);
     };
     begin(&simulation, Timeline::start);
     simulation.run(395_000, Some(16_667));
@@ -171,6 +174,42 @@ fn the_recorders_own_windows_are_not_in_the_picture() {
     simulation.run(605_000, Some(16_667));
     assert_eq!(simulation.shown[before], (1_000_000, true));
     assert!(simulation.forward());
+}
+
+#[test]
+fn a_picture_from_before_the_windows_were_gone_is_not_the_first_one() {
+    let shows_at = |pictures: &[(u64, u64)], took_us: u64, closed: Option<u64>| {
+        let mut timeline = Timeline::default();
+        timeline.start(0);
+        timeline.hide(2_000_000);
+        // Every 5 ms: the newest of `pictures` that has been read by then.
+        (0..=400).map(|n| n * 5_000).find(|&now| {
+            if closed.is_some_and(|at| now >= at) {
+                timeline.clear(now, 400_000);
+            }
+            let newest = pictures.iter().rev().find(|(_, read)| *read <= now);
+            timeline.shows(now, newest.map_or(0, |(at, _)| *at), took_us)
+        })
+    };
+    // Reading takes half a second: the one from 300 ms is read at 800.
+    let slow = [(0, 100_000), (300_000, 800_000), (800_000, 1_300_000)];
+    assert_eq!(shows_at(&slow, 500_000, Some(50_000)), Some(1_300_000));
+    // Nothing moves once the windows are gone.
+    assert_eq!(shows_at(&[(0, 0), (150_000, 155_000)], 5_000, Some(50_000)), Some(460_000));
+    // They were on a screen that isn't recorded, or nobody says they're closed.
+    assert_eq!(shows_at(&[(0, 0)], 5_000, Some(50_000)), Some(2_000_000));
+    assert_eq!(shows_at(&[(0, 0), (900_000, 905_000)], 5_000, None), Some(2_000_000));
+}
+
+#[test]
+fn a_recording_that_ends_at_once_has_a_picture() {
+    let mut simulation = Simulation::new(30, false);
+    lock(&simulation.timeline).start(simulation.now);
+    lock(&simulation.timeline).hide(simulation.now + 2_000_000);
+    simulation.run(300_000, Some(16_667));
+    lock(&simulation.timeline).stop(simulation.now);
+    simulation.run(5_000, None);
+    assert_eq!(simulation.shown, [(0, true)]);
 }
 
 #[test]

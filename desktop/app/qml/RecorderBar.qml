@@ -27,6 +27,8 @@ Window {
     x: Screen.virtualX + Math.round((Screen.width - width) / 2)
     y: Screen.virtualY + Screen.desktopAvailableHeight - height - 24
     visible: true
+    // Without this it waits for a window around its Loader, and never shows.
+    transientParent: null
 
     function time(seconds) {
         const two = (n) => String(n).padStart(2, "0")
@@ -41,6 +43,8 @@ Window {
         close.accepted = false
         Recorder.open()
     }
+
+    SizeKeeper { window: win; wide: win.wide; tall: 48 }
 
     component Act: IconButton {
         readonly property bool told: hovered || Theme.focusVisible(this)

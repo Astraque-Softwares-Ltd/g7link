@@ -12,6 +12,8 @@ use crate::sys::x11_layout::{self, XImage, XWindowAttributes};
 pub(super) enum Display {}
 pub(super) type Xid = c_ulong;
 
+/// The left, middle and right button, among the keys that are down.
+pub(super) const BUTTONS: c_uint = 0b111 << 8;
 pub(super) const ALL_PLANES: c_ulong = !0;
 pub(super) const Z_PIXMAP: c_int = 2;
 pub(super) const IS_VIEWABLE: c_int = 2;
@@ -103,6 +105,9 @@ library! { Xlib from c"libX11.so.6":
     translate = c"XTranslateCoordinates": fn(
         *mut Display, Xid, Xid, c_int, c_int, *mut c_int, *mut c_int, *mut Xid
     ) -> c_int;
+    pointer = c"XQueryPointer": fn(
+        *mut Display, Xid, *mut Xid, *mut Xid, *mut c_int, *mut c_int, *mut c_int, *mut c_int, *mut c_uint
+    ) -> c_int;
     query_tree = c"XQueryTree": fn(*mut Display, Xid, *mut Xid, *mut Xid, *mut *mut Xid, *mut c_uint) -> c_int;
     atom = c"XInternAtom": fn(*mut Display, *const c_char, c_int) -> c_ulong;
     property = c"XGetWindowProperty": fn(
@@ -112,6 +117,8 @@ library! { Xlib from c"libX11.so.6":
     atom_name = c"XGetAtomName": fn(*mut Display, c_ulong) -> *mut c_char;
     free_pixmap = c"XFreePixmap": fn(*mut Display, Xid) -> c_int;
     free = c"XFree": fn(*mut c_void) -> c_int;
+    default_screen = c"XDefaultScreen": fn(*mut Display) -> c_int;
+    selection_owner = c"XGetSelectionOwner": fn(*mut Display, c_ulong) -> Xid;
     sync = c"XSync": fn(*mut Display, c_int) -> c_int;
     set_error_handler = c"XSetErrorHandler": fn(Option<OnError>) -> Option<OnError>;
 }

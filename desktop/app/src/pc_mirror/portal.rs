@@ -9,6 +9,8 @@ use std::time::{Duration, Instant};
 
 use g7link_core::{CapturePrompt, PcCaptureError};
 
+use crate::sys::picture::Area;
+
 /// A started ScreenCast session: the connection it lives on (it ends with
 /// it) and the PipeWire stream of the monitor the user chose.
 #[derive(Debug)]
@@ -19,6 +21,8 @@ pub(crate) struct Negotiated {
     pub(crate) node_id: u32,
     pub(crate) src_w: u32,
     pub(crate) src_h: u32,
+    /// Where a monitor is on the desktop.
+    pub(crate) place: Option<Area>,
 }
 
 pub(super) fn portal_failed(error: impl std::fmt::Display) -> PcCaptureError {
@@ -317,10 +321,15 @@ pub(crate) fn ask(ask: &PortalAsk, prompt: Option<CapturePrompt>) -> Result<Nego
         .map(|(w, h)| (w as u32, h as u32))
         .unwrap_or((1920, 1080));
 
+    let place = props.get("position").and_then(|v| <(i32, i32)>::try_from(v.clone()).ok());
+    let place = place.and_then(|(x, y)| {
+        Some(Area { x: x.try_into().ok()?, y: y.try_into().ok()?, width: src_w, height: src_h })
+    });
+
     // The stream is only readable through the PipeWire connection
     // the portal opens for this session.
     let remote = open_pipewire_remote(&conn, &session_path_str)?;
-    Ok(Negotiated { conn, session: session_path_str, remote, node_id, src_w, src_h })
+    Ok(Negotiated { conn, session: session_path_str, remote, node_id, src_w, src_h, place })
 }
 
 /// The fd number the portal's PipeWire connection gets in the capture process.

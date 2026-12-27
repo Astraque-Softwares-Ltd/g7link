@@ -14,7 +14,7 @@ use crate::{
     recorder::{canvas::Canvas, choose::Spot},
     sys::{
         picture::Still,
-        x11_screen::{self, Look, Monitor, Target, Window, X11Screen},
+        x11_screen::{self, Look, Monitor, Pointer, Target, Window, X11Screen},
     },
 };
 
@@ -26,7 +26,7 @@ const GONE: Duration = Duration::from_secs(1);
 /// All of the screen as it is now.
 fn still() -> Result<Still, PcCaptureError> {
     let failed = |error: &str| PcCaptureError::Failed(error.to_owned());
-    let mut screen = X11Screen::open(Target::Everything, false).map_err(PcCaptureError::Failed)?;
+    let mut screen = X11Screen::open(Target::Everything, Pointer::Hidden).map_err(PcCaptureError::Failed)?;
     let mut still = None;
     screen.look(monotonic_us(), |picture| still = Still::of(&picture));
     still.ok_or_else(|| failed("the screen can't be read"))
@@ -65,7 +65,7 @@ pub(super) fn choose(ask: &Ask<'_>) -> Result<(Target, Option<Chosen>), PcCaptur
             Ok((Target::Window(one_of(ask, x11_screen::windows, spot)?.id), None))
         }
         What::Area => {
-            let screen = X11Screen::open(Target::Everything, false).ok().and_then(|s| s.size());
+            let screen = X11Screen::open(Target::Everything, Pointer::Hidden).ok().and_then(|s| s.size());
             if let Some(part) = screen.and_then(|screen| part_as_before(ask, screen)) {
                 return Ok((Target::Part(part), None));
             }

@@ -14,17 +14,24 @@ QtObject {
     property string camera: ""
     property bool hears: false
     property bool apart: false
+    property bool canDraw: false
+    property string ground: ""
+    property bool notesOpen: false
+    property string written: ""
+    property bool keeps: true
     property string trouble: ""
     property real loud: 0
     property string setup: "{}"
     property string ended: ""
     property string question: ""
+    property string pen: ""
     property var asks: []
 
     function note(name, args) { asks.push([name].concat(args)) }
     function last() { return asks.length > 0 ? asks[asks.length - 1] : null }
 
     function open() { note("open", []) }
+    function clear() { note("clear", []) }
     function lookAt(width, height) { note("lookAt", [width, height]) }
     function start() { note("start", []) }
     function pause() { note("pause", []) }
@@ -54,6 +61,18 @@ QtObject {
     function setPcSound(on) { note("setPcSound", [on]) }
     function setPointer(on) { note("setPointer", [on]) }
     function setLessNoise(on) { note("setLessNoise", [on]) }
+    function draw(on) { note("draw", [on]) }
+    function choosePen(color) { note("choosePen", [color]) }
+    function notes() { return written }
+    function keepNotes(text) {
+        note("keepNotes", [text])
+        if (keeps)
+            written = text
+        return keeps
+    }
+    function setNotesLook(size, speed) { note("setNotesLook", [size, speed]) }
+    function showBehind() { note("showBehind", []) }
+    function setClicks(on) { note("setClicks", [on]) }
     function setQuiet(on) { note("setQuiet", [on]) }
     function setCountdown(seconds) { note("setCountdown", [seconds]) }
     function setSide(side) { note("setSide", [side]) }

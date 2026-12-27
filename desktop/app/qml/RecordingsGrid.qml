@@ -18,6 +18,9 @@ FocusScope {
     signal menuAsked(var entry, point at)
     signal renameAsked(var entry)
     signal discarded(var paths)
+    signal recordAsked
+    // The menu is there: what its button is called would lie over it.
+    property bool menuOpen: false
 
     function pick(path) {
         picked = picked.includes(path) ? picked.filter((other) => other !== path) : picked.concat([path])
@@ -233,6 +236,7 @@ FocusScope {
                 tonal: true
                 iconPath: Icons.more
                 label: qsTr("More")
+                tips: !grid.menuOpen
                 onClicked: grid.menuAsked(item.modelData, mapToItem(grid, 0, height))
             }
         }
@@ -260,7 +264,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             iconPath: Icons.record
             text: qsTr("Record Screen")
-            onClicked: Recorder.open()
+            onClicked: grid.recordAsked()
         }
     }
 

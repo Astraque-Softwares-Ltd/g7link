@@ -38,14 +38,22 @@ pub(crate) enum Block {
     Over,
 }
 
+/// The recorder's own windows may still be on the screen.
+#[derive(Debug, Clone, Copy)]
+struct Hidden {
+    /// When they were closed, and by when the desktop has taken them away.
+    closed: Option<(u64, u64)>,
+    /// Pictures come from here on whatever happens.
+    until_us: u64,
+}
+
 /// Times are microseconds of the monotonic clock.
 #[derive(Debug, Default)]
 pub(crate) struct Timeline {
     origin_us: Option<u64>,
     spans: Vec<Span>,
     over: bool,
-    /// Until then the recorder's own windows may still be on the screen.
-    hidden_until_us: u64,
+    hidden: Option<Hidden>,
 }
 
 impl Timeline {
@@ -54,13 +62,34 @@ impl Timeline {
         *self = Self { origin_us: Some(now_us), spans, ..Self::default() };
     }
 
-    /// Records sound, but no pictures until `until_us`.
+    /// Records sound, but no pictures until the recorder's own windows are
+    /// gone, or `until_us`.
     pub(crate) fn hide(&mut self, until_us: u64) {
-        self.hidden_until_us = until_us;
+        self.hidden = Some(Hidden { closed: None, until_us });
     }
 
-    pub(crate) fn is_hidden(&self, now_us: u64) -> bool {
-        now_us < self.hidden_until_us
+    /// The windows are closed, and off the screen `settle_us` later.
+    pub(crate) fn clear(&mut self, now_us: u64, settle_us: u64) {
+        if let Some(hidden) = &mut self.hidden {
+            hidden.closed.get_or_insert((now_us, now_us + settle_us));
+        }
+    }
+
+    pub(crate) fn is_hidden(&self) -> bool {
+        self.hidden.is_some()
+    }
+
+    /// Whether pictures are recorded by now. The newest one is from
+    /// `newest_us` and took `took_us` to read: on a slow computer it can be
+    /// from before the windows were gone.
+    pub(crate) fn shows(&mut self, now_us: u64, newest_us: u64, took_us: u64) -> bool {
+        let gone = |(closed, settled): (u64, u64)| {
+            // A desktop that stands still sends nothing after they went.
+            newest_us >= settled || (newest_us >= closed && now_us >= settled + 2 * took_us)
+        };
+        let ends = |hidden: &mut Hidden| now_us >= hidden.until_us || hidden.closed.is_some_and(gone);
+        self.hidden.take_if(ends);
+        self.hidden.is_none()
     }
 
     /// When block 0 began.

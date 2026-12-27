@@ -76,6 +76,7 @@ fn round_trips_and_defaults() {
     assert_eq!(def.shelf_hotkey, "Ctrl+Alt+S");
     assert!(def.recorder_hotkey.is_empty() && def.recorder_pause_hotkey.is_empty());
     assert!(def.recorder_mute_hotkey.is_empty() && def.recorder_camera_hotkey.is_empty());
+    assert!(def.recorder_draw_hotkey.is_empty());
     assert!(!def.local_api_enabled);
     assert_eq!(def.local_api_port, 53320);
     def.apply_runtime();
@@ -126,6 +127,7 @@ fn round_trips_and_defaults() {
         recorder_pause_hotkey: "Ctrl+Alt+Y".into(),
         recorder_mute_hotkey: "Ctrl+Alt+U".into(),
         recorder_camera_hotkey: "Ctrl+Alt+I".into(),
+        recorder_draw_hotkey: "Ctrl+Alt+D".into(),
         local_api_enabled: true,
         local_api_port: 54321,
         clipboard_auto_copy_received_files: false,

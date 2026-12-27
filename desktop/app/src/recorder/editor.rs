@@ -222,6 +222,11 @@ fn say(text: Option<String>) {
     changed();
 }
 
+/// What was said last may be about a recording that's gone.
+pub(crate) fn hush() {
+    say(None);
+}
+
 fn thread(name: &str, run: impl FnOnce() + Send + 'static) {
     if let Err(error) = std::thread::Builder::new().name(name.into()).spawn(run) {
         tracing::warn!(%error, "can't start a thread for the recordings");

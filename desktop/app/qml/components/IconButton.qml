@@ -143,7 +143,7 @@ FocusScope {
         onParentChanged: if (shown) reposition()
         z: 1000
         visible: opacity > 0 && button.effectiveTip.length > 0
-        opacity: shown && mouse.containsMouse && !mouse.pressed && button.visible && button.enabled ? 1 : 0
+        opacity: button.tips && shown && mouse.containsMouse && !mouse.pressed && button.visible && button.enabled ? 1 : 0
         Behavior on opacity { enabled: !Theme.reduceMotion; NumberAnimation { duration: Theme.fadeFast } }
         width: Math.min(tipText.implicitWidth + 18, 300)
         height: tipText.implicitHeight + 10
