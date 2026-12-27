@@ -11,6 +11,11 @@
 //! phone's hotspot; back in range of a known Wi-Fi network, it moves back and
 //! turns off the hotspot it turned on.
 
+mod turn_on;
+
+use turn_on::{Ended, News};
+pub use turn_on::{Tell, turn_on};
+
 use crate::i18n::tr;
 use std::{
     collections::HashMap,
@@ -19,11 +24,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use g7link_core::{DeviceId, FeatureState, LinkState, PhoneToggleValue};
+use g7link_core::{DeviceId, Error, FeatureState, LinkState, Node, PhoneToggleValue};
 
 use crate::{
     atomic_file,
-    bridge::app::show_message,
+    bridge::app::{describe, show_message},
     core_host,
     state::Changes,
     sys::{
@@ -39,7 +44,7 @@ const JOIN_WITHIN: Duration = Duration::from_secs(20);
 const LOOK_EVERY: Duration = Duration::from_secs(2);
 
 static NETWORKS: Mutex<Option<HashMap<DeviceId, String>>> = Mutex::new(None);
-/// Phones whose hotspot the PC is joining right now.
+/// Phones whose hotspot the PC is looking for or joining right now.
 static JOINING: Mutex<Vec<DeviceId>> = Mutex::new(Vec::new());
 
 fn file() -> PathBuf {
@@ -84,88 +89,20 @@ pub fn set_network(device: DeviceId, network: Option<String>) {
     core_host::host().hub.changed(Changes::DEVICES);
 }
 
-/// What the PC needs from Wi-Fi, so joining can be tested without changing networks.
-pub(crate) trait Wifi {
-    fn scan(&self);
-    fn reach(&self, profile: &str) -> Reach;
-    fn connect(&self, profile: &str) -> Result<(), String>;
-    fn wait(&self, d: Duration);
-}
-
-struct System;
-
-impl Wifi for System {
-    fn scan(&self) {
-        crate::sys::wifi::scan();
-    }
-    fn reach(&self, profile: &str) -> Reach {
-        crate::sys::wifi::reach(profile)
-    }
-    fn connect(&self, profile: &str) -> Result<(), String> {
-        crate::sys::wifi::connect(profile)
-    }
-    fn wait(&self, d: Duration) {
-        std::thread::sleep(d);
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum JoinOutcome {
-    Already,
-    Joined,
-    /// The hotspot never showed up in time.
-    NotFound,
-    Failed(String),
-}
-
-/// Waits for `profile` to come into range, joins it, and waits for the join to finish.
-pub(crate) fn join(
-    wifi: &impl Wifi,
-    profile: &str,
-    appear_within: Duration,
-    join_within: Duration,
-) -> JoinOutcome {
-    if wifi.reach(profile) == Reach::Connected {
-        return JoinOutcome::Already;
-    }
-    let started = Instant::now();
-    let mut waited = Duration::ZERO;
-    loop {
-        wifi.scan();
-        wifi.wait(LOOK_EVERY);
-        waited += LOOK_EVERY;
-        match wifi.reach(profile) {
-            Reach::Connected => return JoinOutcome::Joined,
-            Reach::InRange => break,
-            Reach::NotInRange if waited >= appear_within || started.elapsed() > appear_within * 2 => {
-                return JoinOutcome::NotFound;
-            }
-            Reach::NotInRange => {}
-        }
-    }
-    if let Err(e) = wifi.connect(profile) {
-        return JoinOutcome::Failed(e);
-    }
-    let mut joining = Duration::ZERO;
-    while joining < join_within {
-        wifi.wait(LOOK_EVERY);
-        joining += LOOK_EVERY;
-        if wifi.reach(profile) == Reach::Connected {
-            return JoinOutcome::Joined;
-        }
-    }
-    JoinOutcome::Failed("the join didn't finish".into())
-}
-
 /// The toast that offers a phone's hotspot.
 pub const TOAST_GROUP: &str = "hotspot";
+/// The offer, and in its place what becomes of it until the PC is on the hotspot.
 const OFFER_KEY: &str = "offer";
+const JOINED_KEY: &str = "joined";
 const ACTION_USE: &str = "use";
 
 /// How often the PC's connection is looked at.
 const WATCH_EVERY: Duration = Duration::from_secs(10);
 /// How long the internet has to be gone before a hotspot is offered: a blip isn't an outage.
 const OFFLINE_FOR: Duration = Duration::from_secs(20);
+/// How long into an outage phones that aren't connected can connect over Bluetooth. A phone looks
+/// for this PC a few times within it (docs/protocol/bluetooth.md §4.1).
+const PHONES_CONNECT_WITHIN: Duration = Duration::from_secs(150);
 /// How long an answer from the internet, there or gone, stands while NetworkManager says there's none.
 const ANSWER_STANDS: Duration = Duration::from_secs(30);
 /// Not offered again for this long after the offer is dismissed.
@@ -174,11 +111,13 @@ const QUIET_AFTER_DISMISS: Duration = Duration::from_secs(30 * 60);
 const LOOK_FOR_WIFI_EVERY: Duration = Duration::from_secs(60);
 /// How long the phone has to say its hotspot is on.
 const TURN_ON_WITHIN: Duration = Duration::from_secs(20);
-/// How long the user has to turn it on when the phone asked them to.
+/// How long the user has to turn it on when they were asked to.
 const ASKED_WITHIN: Duration = Duration::from_secs(90);
 /// How long a click on the offer keeps it away while nothing comes of it: over Bluetooth the phone
-/// takes up to 30 seconds to be reached and to answer, and then asks on its screen.
-const TRY_WITHIN: Duration = Duration::from_secs(30 + ASKED_WITHIN.as_secs());
+/// takes up to 30 seconds to be reached and to answer, then its hotspot may not come on, and then
+/// the user is asked to turn it on.
+const TRY_WITHIN: Duration =
+    Duration::from_secs(30 + TURN_ON_WITHIN.as_secs() + ASKED_WITHIN.as_secs() + JOIN_WITHIN.as_secs());
 /// After asking the phone to turn its hotspot off, before joining Wi-Fi.
 const SETTLE: Duration = Duration::from_secs(3);
 
@@ -190,6 +129,11 @@ struct Watch {
     offered: Option<DeviceId>,
     /// The offer that was taken up, until something comes of it.
     attempt: Option<Attempt>,
+    /// The phone whose attempt came to nothing in this outage. Its notification has "Try again":
+    /// another offer on top would only repeat it.
+    retry: Option<DeviceId>,
+    /// The offer's notification, or what became of it, may still show.
+    shown: bool,
     quiet_until: Option<Instant>,
     /// The network the PC was on when its internet went: not one to go back to by itself.
     left: Option<String>,
@@ -222,6 +166,8 @@ impl Watch {
             answer: None,
             offered: None,
             attempt: None,
+            retry: None,
+            shown: false,
             quiet_until: None,
             left: None,
             turned_on: None,
@@ -231,28 +177,32 @@ impl Watch {
         }
     }
 
-    /// The offer was clicked: the attempt to make, if the offer still stood.
+    /// The offer, or "Try again", was clicked: the attempt to make, if it still stood.
     fn clicked(&mut self, now: Instant) -> Option<Attempt> {
-        let attempt = Attempt { device: self.offered.take()?, clicked: now };
+        let device = self.offered.take().or(self.retry)?;
+        self.retry = None;
+        let attempt = Attempt { device, clicked: now };
         self.attempt = Some(attempt);
         Some(attempt)
     }
 
-    /// `attempt` ended in an error. One begun since goes on.
+    /// `attempt` came to nothing. One begun since goes on.
     fn failed(&mut self, attempt: Attempt) {
-        if self.attempt == Some(attempt) {
+        if self.attempt.is_none_or(|a| a == attempt) {
             self.attempt = None;
+            // The outage may have ended meanwhile, and with it the need to try again.
+            self.retry = self.offline_since.map(|_| attempt.device);
         }
     }
 
-    /// Whether there's room for an offer: none shows, none was dismissed lately, and no attempt is
-    /// under way. One ends here once its phone says its hotspot is on (`hotspot_on`), or after
-    /// [`TRY_WITHIN`].
+    /// Whether there's room for an offer: none shows, none was dismissed lately, no attempt is
+    /// under way and none waits to be tried again. An attempt ends here once its phone says its
+    /// hotspot is on (`hotspot_on`), or after [`TRY_WITHIN`].
     fn may_offer(&mut self, hotspot_on: bool, now: Instant) -> bool {
         let under_way = |a: &Attempt| !hotspot_on && now.saturating_duration_since(a.clicked) < TRY_WITHIN;
         self.attempt = self.attempt.filter(under_way);
         let quiet = self.quiet_until.is_some_and(|until| now < until);
-        self.offered.is_none() && self.attempt.is_none() && !quiet
+        self.offered.is_none() && self.attempt.is_none() && self.retry.is_none() && !quiet
     }
 
     /// What becomes of the offer now that the internet is gone (`offline`) or there. `left`: the
@@ -267,6 +217,7 @@ impl Watch {
         if !offline {
             self.offline_since = None;
             self.attempt = None;
+            self.retry = None;
             return OfferStep::Withdraw;
         }
         if self.offline_since.is_none() {
@@ -307,6 +258,11 @@ pub fn start() {
 /// Whether an outage that began at `since` has lasted long enough to offer a hotspot.
 fn outage_long_enough(since: Option<Instant>, now: Instant) -> bool {
     since.is_some_and(|since| now.saturating_duration_since(since) >= OFFLINE_FOR)
+}
+
+/// Whether phones may connect over Bluetooth in an outage that began at `since`, or begins now.
+fn phones_may_connect(since: Option<Instant>, now: Instant) -> bool {
+    since.is_none_or(|since| now.saturating_duration_since(since) < PHONES_CONNECT_WITHIN)
 }
 
 /// Whether the internet was gone when it was asked at `at`.
@@ -399,14 +355,17 @@ fn tick(now: Instant) {
     let (offered, may_offer, offline_since, last) =
         watch(|w| (w.offered.is_some(), w.may_offer(came_on, now), w.offline_since, w.answer));
     // Settled before the internet is asked, so that an offer is never made on an old answer.
-    let could_offer =
-        says_none(connectivity) && may_offer && on_hotspot.is_none() && phone_to_offer().is_some();
+    let could_offer = says_none(connectivity)
+        && may_offer
+        && on_hotspot.is_none()
+        && phone_to_offer().is_some()
+        && wifi::has_wifi();
     let stands = answer_stands(could_offer, offered, offline_since, now);
     let answer = internet_gone(connectivity, last, now, stands, wifi::internet_answers);
     let offline = answer.is_some_and(|a| a.gone);
     watch(|w| w.answer = answer);
-    if offline && watch(|w| w.offline_since.is_none()) {
-        // Phones with no network can connect over Bluetooth by the time the offer shows.
+    if offline && watch(|w| phones_may_connect(w.offline_since, now)) {
+        // Phones with no network can connect over Bluetooth by the time the offer is taken up.
         crate::ble_link::internet_lost();
     }
     let just_joined = on_hotspot.is_some() && watch(|w| w.joined.is_none());
@@ -429,7 +388,11 @@ fn tick(now: Instant) {
             }
         }
         OfferStep::Withdraw => {
-            if watch(|w| w.offered.take()).is_some() {
+            let shown = watch(|w| {
+                w.offered = None;
+                std::mem::take(&mut w.shown)
+            });
+            if shown {
                 toast::remove(TOAST_GROUP, OFFER_KEY);
             }
         }
@@ -449,25 +412,38 @@ enum OfferStep {
 }
 
 fn show_offer(device: DeviceId) {
-    let name = phone_name(device);
-    toast::show(Toast {
+    tracing::info!(peer = %device.short(), "no internet: offering a phone's hotspot");
+    let body = tr!("Hotspot", "Use %1's hotspot?", phone_name(device));
+    show_in_place(body, Some(tr!("Hotspot", "Use hotspot")), false);
+}
+
+/// Shows the offer, or in its place what became of it.
+fn show_in_place(body: String, action: Option<String>, silent: bool) {
+    watch(|w| w.shown = true);
+    let title = tr!("Hotspot", "No internet");
+    toast::show(notification(OFFER_KEY, title, body, action, silent));
+}
+
+fn notification(key: &str, title: String, body: String, action: Option<String>, silent: bool) -> Toast {
+    Toast {
         device: TOAST_GROUP.into(),
-        key: OFFER_KEY.into(),
-        title: tr!("Hotspot", "No internet"),
-        body: tr!("Hotspot", "Use %1's hotspot?", name),
+        key: key.into(),
+        title,
+        body,
         attribution: "G7 Link".into(),
         icon: None,
         image: None,
-        actions: vec![(ACTION_USE.into(), tr!("Hotspot", "Use hotspot"))],
+        actions: action.map(|label| (ACTION_USE.into(), label)).into_iter().collect(),
         reply: None,
-        silent: false,
+        silent,
         progress: None,
         call: false,
-    });
+    }
 }
 
 /// What the user did with the offer: a click or "Use hotspot" turns it on, and keeps the
-/// offer away while that's under way; dismissing it keeps it away for a while.
+/// offer away while that's under way; dismissing it keeps it away for a while. "Try again" on
+/// one that came to nothing is the same click.
 pub fn on_toast(dismissed: bool) {
     let now = Instant::now();
     if dismissed {
@@ -479,129 +455,19 @@ pub fn on_toast(dismissed: bool) {
         return;
     }
     let Some(attempt) = watch(|w| w.clicked(now)) else { return };
+    tracing::info!(peer = %attempt.device.short(), "the offer of a phone's hotspot was taken up");
     core_host::spawn(async move {
-        if let Err(e) = turn_on(attempt.device).await {
+        let gave_up = match turn_on(attempt.device, Tell::Notification).await {
+            Ok(ended) => ended == Ended::GaveUp,
+            Err(e) => {
+                Tell::Notification.say(News::GaveUp, e);
+                true
+            }
+        };
+        if gave_up {
             watch(|w| w.failed(attempt));
-            show_message(e);
         }
     });
-}
-
-/// Turns on `device`'s hotspot and joins it: the network set for it, or the one
-/// that shows up when it comes on. An error when the phone couldn't be asked;
-/// what follows is told as it happens.
-pub async fn turn_on(device: DeviceId) -> Result<(), String> {
-    let node = core_host::node().ok_or_else(|| tr!("Hotspot", "G7 Link isn't ready yet."))?;
-    let known = network_for(device);
-    let before = if known.is_none() {
-        tokio::task::spawn_blocking(|| wifi::in_range(false)).await.unwrap_or_default()
-    } else {
-        Vec::new()
-    };
-    let name = phone_name(device);
-    let asked = node.set_phone_toggle(device, "hotspot".into(), PhoneToggleValue::Bool(true)).await;
-    let mut within = TURN_ON_WITHIN;
-    if let Err(error) = asked {
-        // Over Bluetooth, a phone that can't turn it on itself asks on its screen.
-        if !node.ble_linked(device) {
-            return Err(crate::bridge::app::describe(&error));
-        }
-        show_message(tr!("Hotspot", "Turn on %1's hotspot: the phone is asking on its screen.", name));
-        within = ASKED_WITHIN;
-    }
-    watch(|w| w.turned_on = Some(device));
-
-    // A phone that says what its hotspot does is waited for; one that doesn't is trusted.
-    let started = Instant::now();
-    loop {
-        match node.phone_toggles(device).and_then(|t| t.hotspot) {
-            Some(true) | None => break,
-            Some(false) if started.elapsed() >= within => {
-                watch(|w| w.turned_on = None);
-                show_message(tr!(
-                    "Hotspot",
-                    "%1's hotspot didn't turn on. Turn it on from the phone, and this PC joins it.",
-                    name
-                ));
-                return Ok(());
-            }
-            Some(false) => tokio::time::sleep(Duration::from_secs(1)).await,
-        }
-    }
-    match known {
-        Some(_) => hotspot_turned_on(device),
-        None => {
-            let _ = tokio::task::spawn_blocking(move || learn(device, &before)).await;
-        }
-    }
-    Ok(())
-}
-
-/// Of the networks that weren't in range `before`, the one that's the phone's hotspot:
-/// the only new one, or the new one named after the phone.
-fn new_network(before: &[InRange], after: &[InRange], phone: &str) -> Option<String> {
-    let fresh: Vec<&str> = after
-        .iter()
-        .map(|n| n.profile.as_str())
-        .filter(|n| !before.iter().any(|b| b.profile == *n))
-        .collect();
-    if let [only] = fresh.as_slice() {
-        return Some((*only).to_owned());
-    }
-    let phone = phone.to_lowercase();
-    if phone.is_empty() {
-        return None;
-    }
-    let named: Vec<&str> = fresh.into_iter().filter(|n| n.to_lowercase().contains(&phone)).collect();
-    match named.as_slice() {
-        [only] => Some((*only).to_owned()),
-        _ => None,
-    }
-}
-
-/// Finds the network that shows up as `device`'s hotspot comes on, and joins it when
-/// this PC knows its password; otherwise asks the user to pick it once.
-fn learn(device: DeviceId, before: &[InRange]) {
-    let name = phone_name(device);
-    let started = Instant::now();
-    let found = loop {
-        let after = wifi::in_range(true);
-        if let Some(network) = new_network(before, &after, &name) {
-            break Some(network);
-        }
-        if started.elapsed() >= APPEAR_WITHIN {
-            break None;
-        }
-        std::thread::sleep(LOOK_EVERY);
-    };
-    let Some(network) = found else {
-        show_message(tr!("Hotspot", "%1's hotspot didn't show up. Pick it in the Wi-Fi menu.", name));
-        return;
-    };
-    if !wifi::saved_networks().contains(&network) {
-        watch(|w| w.learning = Some((device, network.clone())));
-        show_message(tr!(
-            "Hotspot",
-            "Pick %1 in the Wi-Fi menu once. This PC joins %2's hotspot by itself after that.",
-            network,
-            name
-        ));
-        return;
-    }
-    set_network(device, Some(network.clone()));
-    match join(&System, &network, APPEAR_WITHIN, JOIN_WITHIN) {
-        JoinOutcome::Already | JoinOutcome::Joined => {
-            show_message(tr!("Hotspot", "Connected to %1's hotspot.", name));
-        }
-        JoinOutcome::NotFound | JoinOutcome::Failed(_) => {
-            show_message(tr!(
-                "Hotspot",
-                "Couldn't join %1's hotspot. Pick %2 in the Wi-Fi menu.",
-                name,
-                network
-            ));
-        }
-    }
 }
 
 /// The known Wi-Fi network to go back to from a phone's hotspot: saved, in range,
@@ -674,45 +540,6 @@ fn data_size(bytes: u64) -> String {
     } else {
         format!("{} MB", bytes.div_ceil(MB))
     }
-}
-
-/// The phone just turned its hotspot on: join it, if a network is set for it.
-pub fn hotspot_turned_on(device: DeviceId) {
-    let Some(profile) = network_for(device) else { return };
-    {
-        let mut joining = JOINING.lock().unwrap_or_else(|e| e.into_inner());
-        if joining.contains(&device) {
-            return;
-        }
-        joining.push(device);
-    }
-    let name = core_host::host().hub.read(|s| s.name_of(&device)).unwrap_or_else(|| "your phone".into());
-    std::thread::Builder::new()
-        .name("hotspot-join".into())
-        .spawn(move || {
-            let outcome = join(&System, &profile, APPEAR_WITHIN, JOIN_WITHIN);
-            JOINING.lock().unwrap_or_else(|e| e.into_inner()).retain(|d| *d != device);
-            match outcome {
-                JoinOutcome::Already => {}
-                JoinOutcome::Joined => show_message(tr!("Hotspot", "Connected to %1's hotspot.", name)),
-                JoinOutcome::NotFound => show_message(tr!(
-                    "Hotspot",
-                    "%1's hotspot didn't show up. Check that it's on, then pick %2 in the Wi-Fi menu.",
-                    name,
-                    profile
-                )),
-                JoinOutcome::Failed(e) => {
-                    tracing::warn!(error = e, "couldn't join the phone's hotspot");
-                    show_message(tr!(
-                        "Hotspot",
-                        "Couldn't join %1's hotspot. Pick %2 in the Wi-Fi menu.",
-                        name,
-                        profile
-                    ));
-                }
-            }
-        })
-        .ok();
 }
 
 #[cfg(test)]

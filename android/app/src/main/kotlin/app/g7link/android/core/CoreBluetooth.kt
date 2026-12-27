@@ -41,7 +41,7 @@ private const val BLE_HOLD_TICK_MS = 1_000L
 /** A renewal that finds the window open and no link looks for it this long. */
 private const val BLE_HOLD_LINK_MS = 12_000L
 /** An attempt that found the PC is waited for this long past the look, at most: its own limit is 20 s. */
-private const val BLE_LINK_FINISH_MS = 21_000L
+internal const val BLE_LINK_FINISH_MS = 21_000L
 
 /**
  * The PC [pcId], whose beacon asked for it from [address], gets a Bluetooth
@@ -235,7 +235,7 @@ private class LinkTry(val failure: LinkFailure?)
  * a link is up, or why none came. An attempt that found the PC is waited for to its
  * end (it has its own limit); one that ends early gets a fresh scan, a few times.
  */
-private suspend fun Core.linkNow(node: G7LinkNode, pcId: String, scanMs: Long): LinkFailure? {
+internal suspend fun Core.linkNow(node: G7LinkNode, pcId: String, scanMs: Long): LinkFailure? {
     val tried = withTimeoutOrNull(scanMs + BLE_LINK_FINISH_MS) {
         val scanUntil = SystemClock.elapsedRealtime() + scanMs
         var attempts = 0
@@ -369,6 +369,8 @@ private fun Core.releaseBleHold(pcId: String) {
 internal fun Core.forgetBle(pcId: String) {
     bleSetups.remove(pcId)?.cancel()
     bleHolds.remove(pcId)?.cancel()
+    bleLossLooks.remove(pcId)?.cancel()
+    bleLossBackoffs.remove(pcId)
     bleHoldAsked.remove(pcId)
     bleBackoffs.remove(pcId)
     bleHeld.remove(pcId)

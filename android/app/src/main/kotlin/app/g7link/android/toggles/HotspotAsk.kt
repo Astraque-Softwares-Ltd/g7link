@@ -15,9 +15,9 @@ import app.g7link.android.R
 
 /**
  * A PC with no internet asked for this phone's hotspot and the phone can't turn
- * it on itself (Elevated isn't running): one notification asks the user, and a
- * tap opens the hotspot settings. The PC sees the hotspot come on from the
- * phone's toggles.
+ * it on itself (Elevated isn't running, or it didn't come on): one notification
+ * asks the user, and a tap opens the hotspot settings. The PC sees the hotspot
+ * come on from the phone's toggles.
  */
 object HotspotAsk {
     private const val CHANNEL = "hotspot_requests"

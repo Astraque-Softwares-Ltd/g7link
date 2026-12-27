@@ -82,5 +82,10 @@ Errors:
 - **Confirm turning Wi-Fi off.** Turning Wi-Fi off from the PC can sever the
   LAN connection between the PC and the phone; the PC UI confirms with the
   user before sending `toggles.set { id: "wifi", value: false }`.
+- **The hotspot.** `OK` to `hotspot` means the phone has begun turning it on,
+  not that it's on: `toggles.state` says that. When it can't, or the hotspot is
+  still off 13 s later, the phone asks its user with a notification. The PC
+  doesn't take a session that ends meanwhile for a failure: the phone's Wi-Fi
+  may go for its hotspot.
 - **Debouncing.** Continuous sliders (`volume`, `brightness`) are debounced
   by the sender so dragging a slider does not flood the `toggles` lane.

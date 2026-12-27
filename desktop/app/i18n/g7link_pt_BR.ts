@@ -5552,19 +5552,99 @@ O que precisa
 <context>
     <name>Hotspot</name>
     <message>
-        <location filename="rust_strings.h" line="340"/>
-        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>O hotspot de %1 não apareceu. Confira se está ativado e selecione %2 na lista de redes Wi-Fi do Windows.</translation>
+        <location filename="rust_strings.h" line="441"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in the Wi-Fi menu.</source>
+        <translation>O hotspot de %1 não apareceu. Confira se está ativado e selecione %2 no menu de Wi-Fi.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="341"/>
+        <location filename="rust_strings.h" line="442"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Pick it in the Wi-Fi menu.</source>
+        <translation>O hotspot de %1 não apareceu. Selecione-o no menu de Wi-Fi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="443"/>
+        <source>%1&apos;s hotspot didn&apos;t turn on. Turn it on from the phone, and this PC joins it.</source>
+        <translation>O hotspot de %1 não ativou. Ative-o no celular e este PC se conecta a ele.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="444"/>
+        <source>Asking %1 to turn on its hotspot…</source>
+        <translation>Pedindo a %1 que ative o hotspot…</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="445"/>
+        <source>Back on %1 · %2 used on the hotspot</source>
+        <translation>De volta a %1 · %2 usados no hotspot</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="446"/>
+        <source>Back on %1.</source>
+        <translation>De volta a %1.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="447"/>
+        <source>Back on %1. %2&apos;s hotspot is off · %3 used</source>
+        <translation>De volta a %1. O hotspot de %2 está desativado · %3 usados</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="448"/>
+        <source>Back on %1. %2&apos;s hotspot is off.</source>
+        <translation>De volta a %1. O hotspot de %2 está desativado.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="449"/>
+        <source>Can&apos;t reach %1. Turn on its hotspot, and this PC joins it.</source>
+        <translation>Não foi possível acessar %1. Ative o hotspot nele e este PC se conecta.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="450"/>
         <source>Connected to %1&apos;s hotspot.</source>
         <translation>Conectado ao hotspot de %1.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="342"/>
-        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>Não foi possível conectar ao hotspot de %1. Selecione %2 na lista de redes Wi-Fi do Windows.</translation>
+        <location filename="rust_strings.h" line="451"/>
+        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in the Wi-Fi menu.</source>
+        <translation>Não foi possível conectar ao hotspot de %1. Selecione %2 no menu de Wi-Fi.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="452"/>
+        <source>G7 Link isn&apos;t ready yet.</source>
+        <translation>O G7 Link ainda não está pronto.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="453"/>
+        <source>No internet</source>
+        <translation>Sem internet</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="454"/>
+        <source>Pick %1 in the Wi-Fi menu once. This PC joins %2&apos;s hotspot by itself after that.</source>
+        <translation>Selecione %1 no menu de Wi-Fi uma vez. Depois disso, este PC se conecta sozinho ao hotspot de %2.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="455"/>
+        <source>Try again</source>
+        <translation>Tentar de novo</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="456"/>
+        <source>Turn on %1&apos;s hotspot: the phone is asking on its screen.</source>
+        <translation>Ative o hotspot de %1: o celular está pedindo na tela.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="457"/>
+        <source>Use %1&apos;s hotspot?</source>
+        <translation>Usar o hotspot de %1?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="458"/>
+        <source>Use hotspot</source>
+        <translation>Usar hotspot</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="459"/>
+        <source>your phone</source>
+        <translation>seu celular</translation>
     </message>
 </context>
 <context>

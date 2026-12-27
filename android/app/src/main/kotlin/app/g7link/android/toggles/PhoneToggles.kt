@@ -20,6 +20,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.ContextCompat
+import app.g7link.android.core.stayAwake
 import app.g7link.android.elevated.Elevated
 import app.g7link.core.PhoneToggleValue
 import app.g7link.core.PhoneToggles as CorePhoneToggles
@@ -46,6 +47,15 @@ class PhoneToggles(
     @Volatile private var torchOn: Boolean = false
     /** The hotspot as its last broadcast said; null before one is seen. */
     @Volatile private var hotspotOn: Boolean? = null
+    private val hotspotCheck = HotspotCheck(
+        isOn = ::readHotspot,
+        ask = { HotspotAsk.show(this.context) },
+        lookLater = { look ->
+            // Awake for it: the PC may ask with the phone's screen off.
+            val awake = stayAwake(this.context, "hotspot", HotspotCheck.CHECK_AFTER_MS + 1_000L)
+            mainHandler.postDelayed({ awake.use { look() } }, HotspotCheck.CHECK_AFTER_MS)
+        },
+    )
     private var started = false
     private var lastSent: CorePhoneToggles? = null
 
@@ -204,10 +214,10 @@ class PhoneToggles(
                 }
                 "hotspot" -> {
                     val on = (value as? PhoneToggleValue.Bool)?.on ?: return false
-                    val done = Elevated.runCommand(if (on) "hotspot on" else "hotspot off")
-                    // Without Elevated, the user is asked; the PC sees it come on.
-                    if (on && !done) HotspotAsk.show(context)
-                    done
+                    val taken = Elevated.runCommand(if (on) "hotspot on" else "hotspot off")
+                    // Where it doesn't come on, the user is asked; the PC sees it when it does.
+                    hotspotCheck.requested(on, taken)
+                    taken
                 }
                 "pc_active" -> {
                     val on = (value as? PhoneToggleValue.Bool)?.on ?: return false

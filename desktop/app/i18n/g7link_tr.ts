@@ -5564,19 +5564,99 @@ Neler gerekir
 <context>
     <name>Hotspot</name>
     <message>
-        <location filename="rust_strings.h" line="340"/>
-        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>%1 hotspot&apos;u görünmedi. Açık olduğunu kontrol edin, ardından Windows&apos;un Wi-Fi listesinden %2 ağını seçin.</translation>
+        <location filename="rust_strings.h" line="441"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in the Wi-Fi menu.</source>
+        <translation>%1 hotspot&apos;u görünmedi. Açık olduğunu kontrol edin, ardından Wi-Fi menüsünden %2 ağını seçin.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="341"/>
+        <location filename="rust_strings.h" line="442"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Pick it in the Wi-Fi menu.</source>
+        <translation>%1 hotspot&apos;u görünmedi. Wi-Fi menüsünden seçin.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="443"/>
+        <source>%1&apos;s hotspot didn&apos;t turn on. Turn it on from the phone, and this PC joins it.</source>
+        <translation>%1 hotspot&apos;u açılmadı. Telefondan açın, bu bilgisayar ona bağlanır.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="444"/>
+        <source>Asking %1 to turn on its hotspot…</source>
+        <translation>%1 cihazından hotspot&apos;unu açması isteniyor…</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="445"/>
+        <source>Back on %1 · %2 used on the hotspot</source>
+        <translation>Yeniden %1 ağında · hotspot&apos;ta %2 kullanıldı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="446"/>
+        <source>Back on %1.</source>
+        <translation>Yeniden %1 ağında.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="447"/>
+        <source>Back on %1. %2&apos;s hotspot is off · %3 used</source>
+        <translation>Yeniden %1 ağında. %2 hotspot&apos;u kapalı · %3 kullanıldı</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="448"/>
+        <source>Back on %1. %2&apos;s hotspot is off.</source>
+        <translation>Yeniden %1 ağında. %2 hotspot&apos;u kapalı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="449"/>
+        <source>Can&apos;t reach %1. Turn on its hotspot, and this PC joins it.</source>
+        <translation>%1 cihazına ulaşılamıyor. Hotspot&apos;unu açın, bu bilgisayar ona bağlanır.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="450"/>
         <source>Connected to %1&apos;s hotspot.</source>
         <translation>%1 hotspot&apos;una bağlanıldı.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="342"/>
-        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>%1 hotspot&apos;una katılınamadı. Windows&apos;un Wi-Fi listesinden %2 ağını seçin.</translation>
+        <location filename="rust_strings.h" line="451"/>
+        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in the Wi-Fi menu.</source>
+        <translation>%1 hotspot&apos;una katılınamadı. Wi-Fi menüsünden %2 ağını seçin.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="452"/>
+        <source>G7 Link isn&apos;t ready yet.</source>
+        <translation>G7 Link henüz hazır değil.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="453"/>
+        <source>No internet</source>
+        <translation>İnternet yok</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="454"/>
+        <source>Pick %1 in the Wi-Fi menu once. This PC joins %2&apos;s hotspot by itself after that.</source>
+        <translation>Wi-Fi menüsünden %1 ağını bir kez seçin. Sonrasında bu bilgisayar %2 hotspot&apos;una kendiliğinden bağlanır.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="455"/>
+        <source>Try again</source>
+        <translation>Tekrar dene</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="456"/>
+        <source>Turn on %1&apos;s hotspot: the phone is asking on its screen.</source>
+        <translation>%1 hotspot&apos;unu açın: telefon bunu ekranında soruyor.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="457"/>
+        <source>Use %1&apos;s hotspot?</source>
+        <translation>%1 hotspot&apos;u kullanılsın mı?</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="458"/>
+        <source>Use hotspot</source>
+        <translation>Hotspot&apos;u kullan</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="459"/>
+        <source>your phone</source>
+        <translation>telefonunuz</translation>
     </message>
 </context>
 <context>

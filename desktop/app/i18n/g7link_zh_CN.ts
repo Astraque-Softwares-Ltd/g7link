@@ -5564,19 +5564,99 @@ What it needs
 <context>
     <name>Hotspot</name>
     <message>
-        <location filename="rust_strings.h" line="340"/>
-        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>没有找到 %1 的热点。请确认热点已开启，然后在 Windows 的 Wi-Fi 列表中选择 %2。</translation>
+        <location filename="rust_strings.h" line="441"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in the Wi-Fi menu.</source>
+        <translation>没有找到 %1 的热点。请确认热点已开启，然后在 Wi-Fi 菜单中选择 %2。</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="341"/>
+        <location filename="rust_strings.h" line="442"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Pick it in the Wi-Fi menu.</source>
+        <translation>没有找到 %1 的热点。请在 Wi-Fi 菜单中选择它。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="443"/>
+        <source>%1&apos;s hotspot didn&apos;t turn on. Turn it on from the phone, and this PC joins it.</source>
+        <translation>%1 的热点没有开启。请在手机上开启，此电脑随后会连接。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="444"/>
+        <source>Asking %1 to turn on its hotspot…</source>
+        <translation>正在请求 %1 开启热点…</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="445"/>
+        <source>Back on %1 · %2 used on the hotspot</source>
+        <translation>已重新连接到 %1 · 热点用了 %2</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="446"/>
+        <source>Back on %1.</source>
+        <translation>已重新连接到 %1。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="447"/>
+        <source>Back on %1. %2&apos;s hotspot is off · %3 used</source>
+        <translation>已重新连接到 %1。%2 的热点已关闭 · 用了 %3</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="448"/>
+        <source>Back on %1. %2&apos;s hotspot is off.</source>
+        <translation>已重新连接到 %1。%2 的热点已关闭。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="449"/>
+        <source>Can&apos;t reach %1. Turn on its hotspot, and this PC joins it.</source>
+        <translation>无法连接到 %1。请开启它的热点，此电脑随后会连接。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="450"/>
         <source>Connected to %1&apos;s hotspot.</source>
         <translation>已连接到 %1 的热点。</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="342"/>
-        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>无法连接到 %1 的热点。请在 Windows 的 Wi-Fi 列表中选择 %2。</translation>
+        <location filename="rust_strings.h" line="451"/>
+        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in the Wi-Fi menu.</source>
+        <translation>无法连接到 %1 的热点。请在 Wi-Fi 菜单中选择 %2。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="452"/>
+        <source>G7 Link isn&apos;t ready yet.</source>
+        <translation>G7 Link 尚未就绪。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="453"/>
+        <source>No internet</source>
+        <translation>没有网络连接</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="454"/>
+        <source>Pick %1 in the Wi-Fi menu once. This PC joins %2&apos;s hotspot by itself after that.</source>
+        <translation>请在 Wi-Fi 菜单中选择一次 %1。之后此电脑会自动连接 %2 的热点。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="455"/>
+        <source>Try again</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="456"/>
+        <source>Turn on %1&apos;s hotspot: the phone is asking on its screen.</source>
+        <translation>请开启 %1 的热点：手机屏幕上正在询问。</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="457"/>
+        <source>Use %1&apos;s hotspot?</source>
+        <translation>使用 %1 的热点？</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="458"/>
+        <source>Use hotspot</source>
+        <translation>使用热点</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="459"/>
+        <source>your phone</source>
+        <translation>你的手机</translation>
     </message>
 </context>
 <context>

@@ -17,6 +17,17 @@ change things that need a step from you, and its notes say so.
 - **The recorder's window stays still** when you change between Screen, Window,
   Area and Camera. It changed its height each time, and for a moment showed
   everything in the wrong place.
+- **"Use hotspot" says what happens.** With G7 Link's window closed, a click on
+  the offer showed nothing at all. Now a notification says that the phone is
+  being asked, then that this PC is connected, or what to do and "Try again".
+- **The phone notices when its hotspot didn't turn on,** and asks you on its
+  screen. Update G7 Link on the phone for this and the next one.
+- **The PC reaches the phone over Bluetooth when the network is gone,** for its
+  hotspot or to ring it. The phone waited for the PC in a way that saves power
+  and nearly always missed it. Now it looks for the PC itself.
+- **A PC without Wi-Fi isn't offered a hotspot** it couldn't join.
+- **This PC joins a hotspot you turn on yourself** after the offer couldn't
+  reach the phone or turn it on.
 - **No loading pointer left behind** on GNOME after the recorder is opened with
   its keys. It stayed for 15 seconds if no other G7 Link window was open.
 

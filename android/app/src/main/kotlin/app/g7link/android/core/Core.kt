@@ -562,7 +562,11 @@ class Core(context: Context, internal val scope: CoroutineScope) : EventListener
             // sends what plays when it's back.
             is Event.LinkChanged -> {
                 // The network may have changed while it was connected, when nobody asked.
-                if (newlyOffline) scope.launch(Dispatchers.IO) { sendLocalNet() }
+                if (newlyOffline) {
+                    scope.launch(Dispatchers.IO) { sendLocalNet() }
+                    linkAfterLoss(event.id)
+                }
+                if (newlyOnline) stopLinkingAfterLoss(event.id)
                 if (event.link is Link.Offline) {
                     scope.launch(Dispatchers.Default) {
                         pcMedia.update(event.id, "", emptyList())
@@ -693,6 +697,12 @@ class Core(context: Context, internal val scope: CoroutineScope) : EventListener
 
     /** PCs that said yes to Bluetooth since the core started: with no network, their window can still be found. */
     internal val bleAllowedBy: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** The looks for each PC over Bluetooth after its session ended ([linkAfterLoss]). */
+    internal val bleLossLooks = java.util.concurrent.ConcurrentHashMap<String, Job>()
+
+    /** How soon each PC is looked for again after another loss, when the looks came to nothing. */
+    internal val bleLossBackoffs = java.util.concurrent.ConcurrentHashMap<String, BleBackoff>()
 
     /** Tells the core whether each PC's touchpad shows, newest only. */
     internal val remoteActive = LatestValueSender<String, Boolean>(

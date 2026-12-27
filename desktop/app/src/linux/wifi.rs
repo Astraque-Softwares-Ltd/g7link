@@ -255,6 +255,18 @@ fn parse_wifi_device(stdout: &str) -> Option<String> {
     })
 }
 
+fn parse_has_wifi(stdout: &str) -> bool {
+    stdout.lines().any(|line| matches!(line.split_once(':'), Some(("wifi", state)) if state != "unmanaged"))
+}
+
+/// Whether the PC has a Wi-Fi card that NetworkManager can use.
+pub fn has_wifi() -> bool {
+    match Command::new("nmcli").args(["-t", "-f", "TYPE,STATE", "device"]).output() {
+        Ok(out) if out.status.success() => parse_has_wifi(&String::from_utf8_lossy(&out.stdout)),
+        _ => false,
+    }
+}
+
 /// Bytes the connected Wi-Fi interface has received and sent since it came up.
 pub fn wifi_bytes() -> Option<u64> {
     let out = Command::new("nmcli").args(["-t", "-f", "DEVICE,TYPE,STATE", "device"]).output().ok()?;
@@ -305,6 +317,18 @@ mod tests {
         assert_eq!(parse_wifi_device("wlp2s0:wifi:disconnected\n"), None);
         // A name that could leave the statistics folder is never used.
         assert_eq!(parse_wifi_device("../x:wifi:connected\n"), None);
+    }
+
+    #[test]
+    fn a_pc_has_wifi_only_with_a_card_it_can_use() {
+        assert!(parse_has_wifi("ethernet:connected\nwifi:disconnected\n"));
+        // Turned off, it can be turned on.
+        assert!(parse_has_wifi("wifi:unavailable\n"));
+        assert!(!parse_has_wifi(
+            "ethernet:connected\nwifi-p2p:disconnected\nloopback:connected (externally)\n"
+        ));
+        assert!(!parse_has_wifi("wifi:unmanaged\n"));
+        assert!(!parse_has_wifi(""));
     }
 
     #[test]

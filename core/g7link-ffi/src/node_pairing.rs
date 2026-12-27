@@ -141,6 +141,12 @@ impl G7LinkNode {
         Ok(Arc::new(BleEndpoint(self.node.ble_connect(parse_id(&id)?)?)))
     }
 
+    /// Whether this phone may use Bluetooth with the PC `id` (docs/protocol/bluetooth.md §1): turned
+    /// on here, and the PC can. The PC keeps a switch of its own, which isn't known here.
+    pub fn ble_usable(&self, id: String) -> bool {
+        parse_id(&id).is_ok_and(|id| self.node.ble_usable(id))
+    }
+
     /// The key of each paired PC's Bluetooth beacon (docs/protocol/bluetooth.md).
     pub fn ble_beacon_keys(&self) -> Vec<BleBeaconKey> {
         self.node

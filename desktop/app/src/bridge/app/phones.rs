@@ -239,7 +239,7 @@ impl qobject::AppController {
         core_host::spawn(async move {
             // Turning the hotspot on also joins it, learning its network the first time.
             let done = if hotspot_on {
-                crate::hotspot::turn_on(device).await
+                crate::hotspot::turn_on(device, crate::hotspot::Tell::Window).await.map(|_| ())
             } else {
                 node.set_phone_toggle(device, id, val).await.map_err(|e| describe(&e))
             };

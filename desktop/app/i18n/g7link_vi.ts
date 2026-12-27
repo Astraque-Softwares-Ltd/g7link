@@ -5545,19 +5545,99 @@ Nó cần gì
 <context>
     <name>Hotspot</name>
     <message>
-        <location filename="../rust_strings.h" line="340"/>
-        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>Hotspot của %1 không hiện ra. Hãy kiểm tra nó đã bật, rồi chọn %2 trong danh sách Wi-Fi của Windows.</translation>
+        <location filename="../rust_strings.h" line="441"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Check that it&apos;s on, then pick %2 in the Wi-Fi menu.</source>
+        <translation>Hotspot của %1 không hiện ra. Hãy kiểm tra nó đã bật, rồi chọn %2 trong menu Wi-Fi.</translation>
     </message>
     <message>
-        <location filename="../rust_strings.h" line="341"/>
+        <location filename="../rust_strings.h" line="442"/>
+        <source>%1&apos;s hotspot didn&apos;t show up. Pick it in the Wi-Fi menu.</source>
+        <translation>Hotspot của %1 không hiện ra. Hãy chọn nó trong menu Wi-Fi.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="443"/>
+        <source>%1&apos;s hotspot didn&apos;t turn on. Turn it on from the phone, and this PC joins it.</source>
+        <translation>Hotspot của %1 không bật được. Hãy bật trên điện thoại, PC này sẽ kết nối vào đó.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="444"/>
+        <source>Asking %1 to turn on its hotspot…</source>
+        <translation>Đang yêu cầu %1 bật hotspot…</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="445"/>
+        <source>Back on %1 · %2 used on the hotspot</source>
+        <translation>Đã quay lại %1 · đã dùng %2 qua hotspot</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="446"/>
+        <source>Back on %1.</source>
+        <translation>Đã quay lại %1.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="447"/>
+        <source>Back on %1. %2&apos;s hotspot is off · %3 used</source>
+        <translation>Đã quay lại %1. Hotspot của %2 đã tắt · đã dùng %3</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="448"/>
+        <source>Back on %1. %2&apos;s hotspot is off.</source>
+        <translation>Đã quay lại %1. Hotspot của %2 đã tắt.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="449"/>
+        <source>Can&apos;t reach %1. Turn on its hotspot, and this PC joins it.</source>
+        <translation>Không thể liên lạc với %1. Hãy bật hotspot của nó, PC này sẽ kết nối vào đó.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="450"/>
         <source>Connected to %1&apos;s hotspot.</source>
         <translation>Đã kết nối tới hotspot của %1.</translation>
     </message>
     <message>
-        <location filename="../rust_strings.h" line="342"/>
-        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in Windows&apos; Wi-Fi list.</source>
-        <translation>Không thể vào hotspot của %1. Hãy chọn %2 trong danh sách Wi-Fi của Windows.</translation>
+        <location filename="../rust_strings.h" line="451"/>
+        <source>Couldn&apos;t join %1&apos;s hotspot. Pick %2 in the Wi-Fi menu.</source>
+        <translation>Không thể vào hotspot của %1. Hãy chọn %2 trong menu Wi-Fi.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="452"/>
+        <source>G7 Link isn&apos;t ready yet.</source>
+        <translation>G7 Link chưa sẵn sàng.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="453"/>
+        <source>No internet</source>
+        <translation>Không có internet</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="454"/>
+        <source>Pick %1 in the Wi-Fi menu once. This PC joins %2&apos;s hotspot by itself after that.</source>
+        <translation>Hãy chọn %1 trong menu Wi-Fi một lần. Sau đó PC này sẽ tự kết nối vào hotspot của %2.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="455"/>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="456"/>
+        <source>Turn on %1&apos;s hotspot: the phone is asking on its screen.</source>
+        <translation>Hãy bật hotspot của %1: điện thoại đang hỏi trên màn hình.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="457"/>
+        <source>Use %1&apos;s hotspot?</source>
+        <translation>Dùng hotspot của %1?</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="458"/>
+        <source>Use hotspot</source>
+        <translation>Dùng hotspot</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="459"/>
+        <source>your phone</source>
+        <translation>điện thoại của bạn</translation>
     </message>
 </context>
 <context>

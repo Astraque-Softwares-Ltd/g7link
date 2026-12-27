@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::*;
+use super::{turn_on::*, *};
 use std::cell::{Cell, RefCell};
 
 fn spot(name: &str, connected: bool) -> InRange {
@@ -167,18 +167,77 @@ fn the_attempt_ends_when_the_phone_says_its_hotspot_is_on() {
 }
 
 #[test]
-fn a_refusal_lets_the_offer_come_back() {
-    let (mut w, refused, clicked) = clicked_offer();
+fn an_attempt_that_came_to_nothing_waits_for_try_again() {
+    let (mut w, first, clicked) = clicked_offer();
     assert_eq!(look(&mut w, true, false, clicked + WATCH_EVERY), OfferStep::Nothing);
-    w.failed(refused);
-    assert_eq!(look(&mut w, true, false, clicked + WATCH_EVERY * 2), OfferStep::Offer);
+    w.failed(first);
+    // Its notification has "Try again": no offer on top of it, however long it takes.
+    assert_eq!(look(&mut w, true, false, clicked + TRY_WITHIN * 3), OfferStep::Nothing);
 
-    // One that fails late doesn't end the attempt after it.
-    w.offered = Some(PHONE);
-    let second = w.clicked(clicked + WATCH_EVERY * 3);
-    w.failed(refused);
-    assert_eq!(w.attempt, second);
-    assert_eq!(look(&mut w, true, false, clicked + WATCH_EVERY * 4), OfferStep::Nothing);
+    let again = clicked + TRY_WITHIN * 3;
+    let second = w.clicked(again).expect("tried again");
+    assert_eq!(second, Attempt { device: PHONE, clicked: again });
+    assert_eq!(w.clicked(again), None, "one click, one attempt");
+
+    // The first one failing late doesn't end it.
+    w.failed(first);
+    assert_eq!((w.attempt, w.retry), (Some(second), None));
+}
+
+#[test]
+fn nothing_is_left_to_try_once_the_internet_is_back() {
+    let (mut w, attempt, clicked) = clicked_offer();
+    w.failed(attempt);
+    assert_eq!(look(&mut w, false, false, clicked + WATCH_EVERY), OfferStep::Withdraw);
+    assert_eq!(w.clicked(clicked + WATCH_EVERY), None);
+
+    // It was back before the attempt gave up.
+    w.failed(attempt);
+    assert_eq!(w.clicked(clicked + WATCH_EVERY), None);
+    let next = clicked + WATCH_EVERY * 2;
+    assert_eq!(look(&mut w, true, false, next), OfferStep::Nothing);
+    assert_eq!(look(&mut w, true, false, next + OFFLINE_FOR), OfferStep::Offer, "a new outage has its own");
+}
+
+#[test]
+fn phones_can_connect_early_in_an_outage() {
+    let began = Instant::now();
+    assert!(phones_may_connect(None, began), "it begins now");
+    assert!(phones_may_connect(Some(began), began + OFFLINE_FOR));
+    assert!(!phones_may_connect(Some(began), began + PHONES_CONNECT_WITHIN));
+}
+
+#[test]
+fn what_the_phone_answered_says_who_turns_it_on() {
+    assert_eq!(Asked::of(&Ok(())), Asked::Turning);
+    // A phone without Elevated fails the request and asks its user.
+    let failed = Error::Protocol("INTERNAL: failed".into());
+    assert_eq!(Asked::of(&Err(failed)), Asked::OnScreen);
+    for lost in [Error::Offline, Error::Timeout, Error::Network("gone".into())] {
+        assert_eq!(Asked::of(&Err(lost)), Asked::Unreachable);
+    }
+    for no in [Error::Denied, Error::Unsupported, Error::NotPaired] {
+        assert_eq!(Asked::of(&Err(no)), Asked::Refused);
+    }
+}
+
+#[test]
+fn a_phones_hotspot_is_looked_for_once_at_a_time() {
+    let phone = DeviceId([61; 32]);
+    let first = Joining::begin(phone);
+    assert!(first.is_some());
+    assert!(Joining::begin(phone).is_none());
+    drop(first);
+    assert!(Joining::begin(phone).is_some());
+}
+
+#[test]
+fn the_offer_and_a_failure_can_be_clicked_and_the_rest_only_tells() {
+    let actions = |label: Option<&str>| {
+        notification(OFFER_KEY, "t".into(), "b".into(), label.map(str::to_owned), false).actions
+    };
+    assert_eq!(actions(Some("Try again")), [(ACTION_USE.to_owned(), "Try again".to_owned())]);
+    assert!(actions(None).is_empty());
 }
 
 #[test]

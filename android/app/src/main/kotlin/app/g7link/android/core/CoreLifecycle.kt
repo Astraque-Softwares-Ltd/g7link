@@ -354,6 +354,8 @@ fun Core.stop() {
             // Their jobs ended with the run.
             bleSetups.clear()
             bleHolds.clear()
+            bleLossLooks.clear()
+            bleLossBackoffs.clear()
             bleHoldAsked.clear()
             bleHeld.clear()
             bleAllowedBy.clear()

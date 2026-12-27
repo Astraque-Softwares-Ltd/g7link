@@ -82,10 +82,19 @@ The PC serves it while a phone may use the channel, but can be connected to
 only in windows: a connectable advertisement shows the PC's public address. A
 window (30 s when the PC has something for a phone, 45 s after a phone's
 session ends or at start, those two at most once a minute) carries `C` tags
-for the phones wanted; a phone that sees its tag connects. A window asked for
-while another is open joins it (at most three phones). A window closes when a
-link comes up. The PC serves one link at a time. The link ends 10 s after the
-phone's session is back, unless the phone holds it (§4.5).
+for the phones wanted; a phone that sees its tag connects. A PC whose internet
+goes keeps one open for the phones it has no session with, up to about three
+minutes into the outage. A window asked for while another is open joins it (at
+most three phones). A window closes when a link comes up. The PC serves one
+link at a time. The link ends 10 s after the phone's session is back, unless
+the phone holds it (§4.5).
+
+A phone whose session with a PC ends looks for its window with a low-latency
+scan: for 45 s at once, then for 25 s after 20 s and for 25 s after 40 s more,
+until a link or a session is up. It doesn't leave this to the background scan
+(§3.3), which saves power and mostly misses a window that short. When all of it
+came to nothing, the next loss within 20 s, then 40 s, 80 s and five minutes
+isn't looked into.
 
 Ending a link ends only its LE connection. Where the phone's device object in
 BlueZ is its own (an LE address BlueZ can't resolve), the PC disconnects the
