@@ -50,7 +50,7 @@ With Secure Boot on, the driver's signing key may need to be enrolled before the
 When you need to insert a photo of a physical object, whiteboard, or multi-corner receipt straight into a document on your PC:
 
 1. On your PC, trigger Continuity Camera in any of three ways:
-   - Press the global keyboard shortcut: **`Ctrl+Alt+C`** for **Take photo** or **`Ctrl+Alt+D`** for **Scan document** (both shortcuts are customizable in **Settings › Shortcuts & Rules**).
+   - Press the global keyboard shortcut: **`Ctrl+Alt+C`** for **Take photo** or **`Ctrl+Alt+D`** for **Scan document** (both shortcuts are customizable in **Settings › Shortcuts**).
    - Open the `Command Palette` (`Ctrl+Alt+Space`) and choose **Take photo with phone** or **Scan document with phone**.
    - Click **Take photo** or **Scan document** from the Home screen or `Shelf`.
 2. Your phone receives a camera capture prompt (`<PC> wants to take a photo` or `<PC> wants to scan a document`). Tap the notification to open the capture screen.
@@ -110,7 +110,7 @@ Use your phone's microphone to record voice notes, interviews, or meeting memos 
 - **Mirror image** (`Settings › Camera & Audio` on PC, default: **Off**): Flips the webcam video horizontally.
 - **Resolution** (`Settings › Camera & Audio` on PC, default: **720p**): Selects **720p**, **1080p**, or **4K** (`2160p`) webcam output.
 - **Voice recordings** (`Settings › Files & Sync` on PC, default format: **M4A**): Sets the destination folder (**Choose folder** / **Reset**) and output format (**M4A**, **MP3**, **WAV**, or **FLAC**) for incoming voice recordings.
-- **Take photo / Scan document shortcuts** (`Settings › Shortcuts & Rules` on PC, defaults: `Ctrl+Alt+C` and `Ctrl+Alt+D`): Global shortcuts for Continuity Camera (on Wayland, where the desktop offers the Global Shortcuts portal).
+- **Take photo / Scan document shortcuts** (`Settings › Shortcuts` on PC, defaults: `Ctrl+Alt+C` and `Ctrl+Alt+D`): Global shortcuts for Continuity Camera (on Wayland, where the desktop offers the Global Shortcuts portal).
 
 ## Data and Privacy
 

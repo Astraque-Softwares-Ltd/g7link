@@ -10906,18 +10906,8 @@ What it needs
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="121"/>
-        <source>Command palette shortcut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="130"/>
         <source>File shelf</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="175"/>
-        <source>Shelf shortcut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10926,18 +10916,8 @@ What it needs
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="230"/>
-        <source>Take photo shortcut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="239"/>
         <source>Scan document</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="284"/>
-        <source>Scan document shortcut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11053,6 +11033,31 @@ What it needs
     <message>
         <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
         <source>Draw on the screen while recording</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="153"/>
+        <source>Your desktop has no shortcuts for apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="154"/>
+        <source>Some shortcuts are off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="156"/>
+        <source>Bind keys to commands in your desktop&apos;s settings, for example %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="157"/>
+        <source>Your desktop asks you before G7 Link can use new shortcuts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../qml/pages/settings/SettingsShortcuts.qml" line="163"/>
+        <source>Ask again</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

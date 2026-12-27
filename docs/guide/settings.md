@@ -139,16 +139,19 @@ Configures file manager integration, PC folder sharing, LocalSend, voice recordi
 
 ---
 
-### 7. Shortcuts & Rules
+### 7. Shortcuts
 
 Configures global keyboard shortcuts and trigger-action automation rules.
 
 | Setting | Default | What It Does |
 | :--- | :--- | :--- |
-| **Command palette** | `Ctrl+Alt+Space` | Global shortcut to open the `Command Palette` from any app. Click the box and press a new key combination to change it, or click **Reset**. |
+| **Command palette** | `Ctrl+Alt+Space` | Global shortcut to open the `Command Palette` from any app. Click the box and press a new key combination to change it, click **Reset** for the default, or **Turn off**. |
 | **File shelf** | `Ctrl+Alt+S` | Global shortcut to slide out the `Shelf` edge panel. |
 | **Take photo** | `Ctrl+Alt+C` | Global shortcut to trigger Continuity Camera in Photo mode on your phone. |
 | **Scan document** | `Ctrl+Alt+D` | Global shortcut to trigger Continuity Camera in Document Scan mode on your phone. |
+| **Record the screen, or stop** | `Ctrl+Alt+R` | Global shortcut that opens and closes the screen recorder, and stops a recording. |
+| **Pause or resume the recording**, **Microphone of the recording off or on**, **Camera in a corner, alone or hidden**, **Draw on the screen while recording** | Off | Global shortcuts that work while you record the screen. |
+| **Ask again** | Only there when needed | Your desktop hasn't let G7 Link use some of its shortcuts; this has it ask you once more. |
 | **Trigger-action rules** | Empty by default (includes quick buttons for **Lock PC on disconnect** and **Pause media on ring**) | Runs automated actions on your PC (`Lock this PC`, `Sleep this PC`, `Pause PC media`, `Resume PC media`, `Mute PC audio`, `Unmute PC audio`, `Show notification`, `Run command`) when a phone event occurs (`When phone connects`, `When phone disconnects`, `When phone rings`, `When call ends`, `When phone battery is low`, `When phone is charged`). |
 | **OBS Studio** | Port `4455`, no password | Where Deck tiles with `obs:` commands (`obs:record`, `obs:stream`, `obs:scene:<name>`) reach OBS's WebSocket server on this PC. Enter the password from OBS's **Tools › WebSocket Server Settings** and click **Save**; it is stored sealed with the desktop keyring's key (file permissions only without a keyring). **Test connection** checks the port and password. |
 

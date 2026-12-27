@@ -6,6 +6,7 @@ import QtQuick
 // what the windows ask for is kept in `asks` (`[name, value...]`).
 QtObject {
     property int asked: 0
+    property int called: 0
     property string phase: "idle"
     property int count: 0
     property bool locked: false

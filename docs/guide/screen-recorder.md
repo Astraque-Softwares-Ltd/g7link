@@ -39,7 +39,8 @@ The G7 Link packages install these as recommended packages.
 - **Hide notifications**: Turns on your desktop's do not disturb while you record a screen or an area, so that nobody's message ends up in the video, and turns it off again afterwards. It's only there where G7 Link knows how to do that, and it leaves a do not disturb alone that you turned on yourself.
 - **Countdown**: 3, 5 or 10 seconds, or **None**.
 - **Speaker notes**: A window for what you want to say, see [Notes to Read From](#notes-to-read-from).
-- **Shortcuts**: Set your own in **Settings › Shortcuts & Rules**: for starting or stopping, pausing, the microphone, how the camera is shown, and drawing. They are off until you do.
+- **Shortcuts**: `Ctrl+Alt+R` opens this window, closes it again while it's in front, and stops and saves a recording. Press other keys for it in **Settings › Shortcuts**, or turn it off. There you can also set keys for pausing, the microphone, how the camera is shown, and drawing, which have none until you do.
+  - Your desktop may ask you once whether G7 Link can use its shortcuts. If you said no, **Ask again** in the same settings brings the question back.
   - If your desktop has no shortcuts for apps, bind keys to these commands in its own settings: `g7link-desktop --task record-toggle`, `record-pause`, `record-stop`, `record-mute`, `record-camera` and `record-draw`.
 
 When only a window or the camera is recorded, a small bar with the same controls stays on the screen, because it can't get into the video.

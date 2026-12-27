@@ -35,6 +35,13 @@ Column {
         }
     }
 
+    readonly property var otherKeys: ({
+        [Qt.Key_Return]: "Enter", [Qt.Key_Enter]: "Enter", [Qt.Key_Insert]: "Insert", [Qt.Key_Delete]: "Delete",
+        [Qt.Key_Home]: "Home", [Qt.Key_End]: "End", [Qt.Key_PageUp]: "PageUp", [Qt.Key_PageDown]: "PageDown",
+        [Qt.Key_Left]: "Left", [Qt.Key_Right]: "Right", [Qt.Key_Up]: "Up", [Qt.Key_Down]: "Down",
+        [Qt.Key_Equal]: "=", [Qt.Key_Minus]: "-", [Qt.Key_Comma]: ",", [Qt.Key_Period]: "."
+    })
+
     function formatKeyCombo(event) {
         if (event.key === Qt.Key_Control || event.key === Qt.Key_Shift
             || event.key === Qt.Key_Alt || event.key === Qt.Key_Meta
@@ -57,6 +64,8 @@ Column {
             keyName = String.fromCharCode(event.key)
         else if (event.key >= Qt.Key_F1 && event.key <= Qt.Key_F12)
             keyName = "F" + (event.key - Qt.Key_F1 + 1)
+        else
+            keyName = section.otherKeys[event.key] || ""
         if (keyName.length === 0)
             return ""
         return mods.join("+") + "+" + keyName
@@ -64,15 +73,27 @@ Column {
 
     spacing: 14
 
-    // A shortcut that's off until the user presses one here.
+    // A shortcut the user can press other keys for, or turn off.
     component ShortcutRow: SettingRow {
         id: shortcut
         property string combo
+        // The keys it comes with; empty when it's off until some are pressed.
+        property string offered
         signal chosen(string combo)
         width: parent.width
         Row {
             spacing: 6
             Button {
+                objectName: "reset"
+                anchors.verticalCenter: parent.verticalCenter
+                visible: shortcut.offered.length > 0 && shortcut.combo !== shortcut.offered
+                variant: "text"
+                size: "sm"
+                text: qsTr("Reset")
+                onClicked: shortcut.chosen(shortcut.offered)
+            }
+            Button {
+                objectName: "off"
                 anchors.verticalCenter: parent.verticalCenter
                 visible: shortcut.combo.length > 0
                 variant: "text"
@@ -125,226 +146,61 @@ Column {
             width: parent.width
 
             SettingRow {
-                id: paletteShortcutRow
+                objectName: "shortcutsNote"
+                visible: Preferences.shortcutsNote.length > 0
                 width: parent.width
+                iconPath: Icons.lightbulb
+                title: Preferences.shortcutsNote === "none" ? qsTr("Your desktop has no shortcuts for apps")
+                                                            : qsTr("Some shortcuts are off")
+                description: Preferences.shortcutsNote === "none"
+                    ? qsTr("Bind keys to commands in your desktop's settings, for example %1.").arg("g7link-desktop --task record-toggle")
+                    : qsTr("Your desktop asks you before G7 Link can use new shortcuts.")
+                Button {
+                    objectName: "askAgain"
+                    visible: Preferences.shortcutsNote === "ask"
+                    variant: "tonal"
+                    size: "sm"
+                    text: qsTr("Ask again")
+                    onClicked: Preferences.askForShortcutsAgain()
+                }
+            }
+            ShortcutRow {
+                objectName: "paletteShortcut"
                 iconPath: Icons.search
                 title: qsTr("Command palette")
-                Row {
-                    spacing: 6
-                    Button {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: Preferences.commandPaletteHotkey !== "Ctrl+Alt+Space"
-                        variant: "text"
-                        size: "sm"
-                        text: qsTr("Reset")
-                        onClicked: {
-                            paletteHotkeyInput.text = "Ctrl+Alt+Space"
-                            Preferences.commandPaletteHotkey = "Ctrl+Alt+Space"
-                        }
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 124
-                        height: 28
-                        radius: Theme.radiusSm
-                        color: Theme.raised
-                        border.width: paletteHotkeyInput.activeFocus ? 1 : 0
-                        border.color: paletteHotkeyInput.activeFocus ? Theme.focusRing : Theme.outlineVariant
-                        TextInput {
-                            id: paletteHotkeyInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            verticalAlignment: TextInput.AlignVCenter
-                            horizontalAlignment: TextInput.AlignHCenter
-                            font.family: Theme.fontUi
-                            font.pixelSize: 12
-                            color: Theme.surfaceContent
-                            selectionColor: Theme.selection
-                            selectedTextColor: Theme.surfaceContent
-                            clip: true
-                            text: Preferences.commandPaletteHotkey
-                            Keys.onPressed: (event) => {
-                                const combo = section.formatKeyCombo(event)
-                                if (combo.length > 0) {
-                                    text = combo
-                                    Preferences.commandPaletteHotkey = combo
-                                    event.accepted = true
-                                }
-                            }
-                            onEditingFinished: Preferences.commandPaletteHotkey = text.trim()
-                            Accessible.name: qsTr("Command palette shortcut")
-                        }
-                    }
-                }
+                offered: "Ctrl+Alt+Space"
+                combo: Preferences.commandPaletteHotkey
+                onChosen: (combo) => Preferences.commandPaletteHotkey = combo
             }
-            SettingRow {
-                id: shelfShortcutRow
-                width: parent.width
+            ShortcutRow {
+                objectName: "shelfShortcut"
                 iconPath: Icons.folder
                 title: qsTr("File shelf")
-                Row {
-                    spacing: 6
-                    Button {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: Preferences.shelfHotkey !== "Ctrl+Alt+S"
-                        variant: "text"
-                        size: "sm"
-                        text: qsTr("Reset")
-                        onClicked: {
-                            shelfHotkeyInput.text = "Ctrl+Alt+S"
-                            Preferences.shelfHotkey = "Ctrl+Alt+S"
-                        }
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 124
-                        height: 28
-                        radius: Theme.radiusSm
-                        color: Theme.raised
-                        border.width: shelfHotkeyInput.activeFocus ? 1 : 0
-                        border.color: shelfHotkeyInput.activeFocus ? Theme.focusRing : Theme.outlineVariant
-                        TextInput {
-                            id: shelfHotkeyInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            verticalAlignment: TextInput.AlignVCenter
-                            horizontalAlignment: TextInput.AlignHCenter
-                            font.family: Theme.fontUi
-                            font.pixelSize: 12
-                            color: Theme.surfaceContent
-                            selectionColor: Theme.selection
-                            selectedTextColor: Theme.surfaceContent
-                            clip: true
-                            text: Preferences.shelfHotkey
-                            Keys.onPressed: (event) => {
-                                const combo = section.formatKeyCombo(event)
-                                if (combo.length > 0) {
-                                    text = combo
-                                    Preferences.shelfHotkey = combo
-                                    event.accepted = true
-                                }
-                            }
-                            onEditingFinished: Preferences.shelfHotkey = text.trim()
-                            Accessible.name: qsTr("Shelf shortcut")
-                        }
-                    }
-                }
+                offered: "Ctrl+Alt+S"
+                combo: Preferences.shelfHotkey
+                onChosen: (combo) => Preferences.shelfHotkey = combo
             }
-
-            SettingRow {
-                id: photoShortcutRow
-                width: parent.width
+            ShortcutRow {
+                objectName: "photoShortcut"
                 iconPath: Icons.camera
                 title: qsTr("Take photo")
-                Row {
-                    spacing: 6
-                    Button {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: Preferences.continuityPhotoHotkey !== "Ctrl+Alt+C"
-                        variant: "text"
-                        size: "sm"
-                        text: qsTr("Reset")
-                        onClicked: {
-                            photoHotkeyInput.text = "Ctrl+Alt+C"
-                            Preferences.continuityPhotoHotkey = "Ctrl+Alt+C"
-                        }
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 124
-                        height: 28
-                        radius: Theme.radiusSm
-                        color: Theme.raised
-                        border.width: photoHotkeyInput.activeFocus ? 1 : 0
-                        border.color: photoHotkeyInput.activeFocus ? Theme.focusRing : Theme.outlineVariant
-                        TextInput {
-                            id: photoHotkeyInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            verticalAlignment: TextInput.AlignVCenter
-                            horizontalAlignment: TextInput.AlignHCenter
-                            font.family: Theme.fontUi
-                            font.pixelSize: 12
-                            color: Theme.surfaceContent
-                            selectionColor: Theme.selection
-                            selectedTextColor: Theme.surfaceContent
-                            clip: true
-                            text: Preferences.continuityPhotoHotkey
-                            Keys.onPressed: (event) => {
-                                const combo = section.formatKeyCombo(event)
-                                if (combo.length > 0) {
-                                    text = combo
-                                    Preferences.continuityPhotoHotkey = combo
-                                    event.accepted = true
-                                }
-                            }
-                            onEditingFinished: Preferences.continuityPhotoHotkey = text.trim()
-                            Accessible.name: qsTr("Take photo shortcut")
-                        }
-                    }
-                }
+                offered: "Ctrl+Alt+C"
+                combo: Preferences.continuityPhotoHotkey
+                onChosen: (combo) => Preferences.continuityPhotoHotkey = combo
             }
-            SettingRow {
-                id: scanShortcutRow
-                width: parent.width
+            ShortcutRow {
+                objectName: "scanShortcut"
                 iconPath: Icons.scan
                 title: qsTr("Scan document")
-                Row {
-                    spacing: 6
-                    Button {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: Preferences.continuityScanHotkey !== "Ctrl+Alt+D"
-                        variant: "text"
-                        size: "sm"
-                        text: qsTr("Reset")
-                        onClicked: {
-                            scanHotkeyInput.text = "Ctrl+Alt+D"
-                            Preferences.continuityScanHotkey = "Ctrl+Alt+D"
-                        }
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 124
-                        height: 28
-                        radius: Theme.radiusSm
-                        color: Theme.raised
-                        border.width: scanHotkeyInput.activeFocus ? 1 : 0
-                        border.color: scanHotkeyInput.activeFocus ? Theme.focusRing : Theme.outlineVariant
-                        TextInput {
-                            id: scanHotkeyInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            verticalAlignment: TextInput.AlignVCenter
-                            horizontalAlignment: TextInput.AlignHCenter
-                            font.family: Theme.fontUi
-                            font.pixelSize: 12
-                            color: Theme.surfaceContent
-                            selectionColor: Theme.selection
-                            selectedTextColor: Theme.surfaceContent
-                            clip: true
-                            text: Preferences.continuityScanHotkey
-                            Keys.onPressed: (event) => {
-                                const combo = section.formatKeyCombo(event)
-                                if (combo.length > 0) {
-                                    text = combo
-                                    Preferences.continuityScanHotkey = combo
-                                    event.accepted = true
-                                }
-                            }
-                            onEditingFinished: Preferences.continuityScanHotkey = text.trim()
-                            Accessible.name: qsTr("Scan document shortcut")
-                        }
-                    }
-                }
+                offered: "Ctrl+Alt+D"
+                combo: Preferences.continuityScanHotkey
+                onChosen: (combo) => Preferences.continuityScanHotkey = combo
             }
             ShortcutRow {
                 objectName: "recorderShortcut"
                 iconPath: Icons.record
                 title: qsTr("Record the screen, or stop")
+                offered: "Ctrl+Alt+R"
                 combo: Preferences.recorderHotkey
                 onChosen: (combo) => Preferences.recorderHotkey = combo
             }

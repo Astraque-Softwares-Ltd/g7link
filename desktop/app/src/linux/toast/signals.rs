@@ -79,7 +79,7 @@ pub(super) fn monitor_loop() {
 
 /// Whether `token` can be an activation token: short, and without control
 /// characters (it goes into an environment variable).
-pub(super) fn is_activation_token(token: &str) -> bool {
+pub(in crate::sys) fn is_activation_token(token: &str) -> bool {
     !token.is_empty() && token.len() <= 256 && !token.chars().any(char::is_control)
 }
 

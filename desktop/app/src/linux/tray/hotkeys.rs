@@ -12,7 +12,7 @@ use std::{
 };
 
 use super::{
-    SharedHandler, TrayEvent, has_x11_display,
+    SharedHandler, TrayEvent, has_x11_display, shortcuts,
     windows::record_foreground_window,
     x11::{XErrorHandler, XEvent, with_x11_error_guard},
 };
@@ -24,7 +24,7 @@ pub const MOD_WIN: u32 = 0x0008;
 pub const MOD_NOREPEAT: u32 = 0x4000;
 
 /// The shortcuts that work anywhere, as the user wrote them. An empty one is off.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Hotkeys {
     pub photo: String,
     pub scan: String,
@@ -131,11 +131,93 @@ pub fn parse_hotkey(spec: &str) -> Option<(u32, u32)> {
     Some((mods | MOD_NOREPEAT, vk))
 }
 
+/// `spec` as the settings page writes keys, or `None` where it isn't a shortcut.
+pub(super) fn canonical(spec: &str) -> Option<String> {
+    let (mods, vk) = parse_hotkey(spec)?;
+    let named = [(MOD_CONTROL, "Ctrl"), (MOD_ALT, "Alt"), (MOD_SHIFT, "Shift"), (MOD_WIN, "Super")];
+    let mut parts: Vec<String> =
+        named.into_iter().filter(|(flag, _)| mods & flag != 0).map(|(_, name)| name.into()).collect();
+    parts.push(match vk {
+        0x20 => "Space".into(),
+        0x09 => "Tab".into(),
+        0x0D => "Enter".into(),
+        0x1B => "Escape".into(),
+        0x2D => "Insert".into(),
+        0x2E => "Delete".into(),
+        0x24 => "Home".into(),
+        0x23 => "End".into(),
+        0x21 => "PageUp".into(),
+        0x22 => "PageDown".into(),
+        0x25 => "Left".into(),
+        0x26 => "Up".into(),
+        0x27 => "Right".into(),
+        0x28 => "Down".into(),
+        0xBB => "=".into(),
+        0xBD => "-".into(),
+        0xBC => ",".into(),
+        0xBE => ".".into(),
+        0x70..=0x7B => format!("F{}", vk - 0x70 + 1),
+        _ => char::from_u32(vk)?.to_string(),
+    });
+    Some(parts.join("+"))
+}
+
+/// Converts a G7 Link hotkey spec (e.g. `"Ctrl+Alt+C"`) into an XDG GlobalShortcuts
+/// `preferred_trigger` string (e.g. `"CTRL+ALT+c"`).
+pub(crate) fn hotkey_to_portal_trigger(spec: &str) -> Option<String> {
+    let (mods, vk) = parse_hotkey(spec)?;
+    let mut parts: Vec<String> = Vec::new();
+    if (mods & MOD_CONTROL) != 0 {
+        parts.push("CTRL".into());
+    }
+    if (mods & MOD_ALT) != 0 {
+        parts.push("ALT".into());
+    }
+    if (mods & MOD_SHIFT) != 0 {
+        parts.push("SHIFT".into());
+    }
+    if (mods & MOD_WIN) != 0 {
+        parts.push("LOGO".into());
+    }
+    let key_name: String = match vk {
+        0x20 => "space".into(),
+        0x09 => "Tab".into(),
+        0x0D => "Return".into(),
+        0x1B => "Escape".into(),
+        0x2D => "Insert".into(),
+        0x2E => "Delete".into(),
+        0x24 => "Home".into(),
+        0x23 => "End".into(),
+        0x21 => "Page_Up".into(),
+        0x22 => "Page_Down".into(),
+        0x25 => "Left".into(),
+        0x26 => "Up".into(),
+        0x27 => "Right".into(),
+        0x28 => "Down".into(),
+        0xBB => "equal".into(),
+        0xBD => "minus".into(),
+        0xBC => "comma".into(),
+        0xBE => "period".into(),
+        0x30..=0x39 => char::from(vk as u8).to_string(),
+        0x41..=0x5A => char::from((vk as u8).to_ascii_lowercase()).to_string(),
+        0x70..=0x7B => format!("F{}", vk - 0x70 + 1),
+        _ => return None,
+    };
+    parts.push(key_name);
+    Some(parts.join("+"))
+}
+
+/// The shortcuts to use now.
+pub(super) fn hotkeys() -> Hotkeys {
+    HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
 /// Uses these shortcuts from now on.
 pub fn update_hotkeys(hotkeys: Hotkeys) {
     *HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()) = hotkeys;
     HOTKEY_GENERATION.fetch_add(1, Ordering::Release);
     wake_hotkey_loop();
+    shortcuts::wake();
 }
 
 /// Ends the X11 hotkey loop's wait, which has no timeout. One loop reads it:
@@ -314,18 +396,7 @@ pub(super) fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
         while !stop.load(Ordering::Acquire) {
             let current_gen = HOTKEY_GENERATION.load(Ordering::Acquire);
             if current_gen != applied_gen {
-                let specs = HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone();
-                let targets = [
-                    (specs.photo.as_str(), TrayEvent::TakePhoto),
-                    (specs.scan.as_str(), TrayEvent::ScanDocument),
-                    (specs.palette.as_str(), TrayEvent::CommandPalette),
-                    (specs.shelf.as_str(), TrayEvent::Shelf),
-                    (specs.record.as_str(), TrayEvent::Record),
-                    (specs.record_pause.as_str(), TrayEvent::PauseRecording),
-                    (specs.record_mute.as_str(), TrayEvent::MuteRecording),
-                    (specs.record_camera.as_str(), TrayEvent::NextCamera),
-                    (specs.record_draw.as_str(), TrayEvent::Draw),
-                ];
+                let specs = hotkeys();
 
                 let _ = with_x11_error_guard(x_set_error_handler, x_sync, dpy, || {
                     for &(mods, keycode, _) in &grabbed {
@@ -335,8 +406,8 @@ pub(super) fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
                     }
                     grabbed.clear();
 
-                    for (spec, ev) in targets {
-                        let Some((mods, vk)) = parse_hotkey(spec) else { continue };
+                    for kind in &shortcuts::KINDS {
+                        let Some((mods, vk)) = parse_hotkey((kind.keys)(&specs)) else { continue };
                         let Some(keysym) = vk_to_x11_keysym(vk) else { continue };
                         let keycode = u32::from(x_keysym_to_keycode(dpy, keysym));
                         if keycode == 0 {
@@ -357,7 +428,7 @@ pub(super) fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
                                 GRAB_MODE_ASYNC,
                             );
                         }
-                        grabbed.push((x11_mods, keycode, ev));
+                        grabbed.push((x11_mods, keycode, kind.event));
                     }
                 });
                 applied_gen = current_gen;

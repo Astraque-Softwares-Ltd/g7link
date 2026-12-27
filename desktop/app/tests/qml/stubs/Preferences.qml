@@ -13,10 +13,24 @@ QtObject {
     property bool quietWhenLocked: false
     property int uiScale: 100
     property string commandPaletteHotkey: ""
+    property string shelfHotkey: "Ctrl+Alt+S"
+    property string continuityPhotoHotkey: "Ctrl+Alt+C"
+    property string continuityScanHotkey: "Ctrl+Alt+D"
+    property string recorderHotkey: "Ctrl+Alt+R"
+    property string recorderPauseHotkey: ""
+    property string recorderMuteHotkey: ""
+    property string recorderCameraHotkey: ""
+    property string recorderDrawHotkey: ""
+    property string shortcutsNote: ""
+    property int askedAgain: 0
+    property string automationRulesJson: "[]"
     property bool streamPcAudioToPhone: false
     property bool g7Island: true
     property bool g7IslandCalls: true
     property bool g7IslandMedia: true
     property bool g7IslandNotifications: true
     property bool g7IslandTransfers: true
+    function askForShortcutsAgain() { askedAgain += 1 }
+    function obsHasPassword() { return false }
+    function obsPort() { return 4455 }
 }

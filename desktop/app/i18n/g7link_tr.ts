@@ -11210,19 +11210,9 @@ Neler gerekir
         <translation>Sıfırla</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="121"/>
-        <source>Command palette shortcut</source>
-        <translation>Komut paleti kısayolu</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="130"/>
         <source>File shelf</source>
         <translation>Dosya rafı</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="175"/>
-        <source>Shelf shortcut</source>
-        <translation>Raf kısayolu</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="185"/>
@@ -11230,19 +11220,9 @@ Neler gerekir
         <translation>Fotoğraf çek</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="230"/>
-        <source>Take photo shortcut</source>
-        <translation>Fotoğraf çekme kısayolu</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="239"/>
         <source>Scan document</source>
         <translation>Belge tara</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="284"/>
-        <source>Scan document shortcut</source>
-        <translation>Belge tarama kısayolu</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="299"/>
@@ -11358,6 +11338,31 @@ Neler gerekir
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
         <source>Draw on the screen while recording</source>
         <translation>Kayıt sırasında ekrana çiz</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="153"/>
+        <source>Your desktop has no shortcuts for apps</source>
+        <translation>Masaüstünüz uygulamalara kısayol sunmuyor</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="154"/>
+        <source>Some shortcuts are off</source>
+        <translation>Bazı kısayollar kapalı</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="156"/>
+        <source>Bind keys to commands in your desktop&apos;s settings, for example %1.</source>
+        <translation>Masaüstünüzün ayarlarında komutlara tuş atayın, örneğin %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="157"/>
+        <source>Your desktop asks you before G7 Link can use new shortcuts.</source>
+        <translation>G7 Link yeni kısayolları kullanmadan önce masaüstünüz size sorar.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="163"/>
+        <source>Ask again</source>
+        <translation>Yeniden sor</translation>
     </message>
 </context>
 <context>

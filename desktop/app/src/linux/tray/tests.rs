@@ -9,10 +9,10 @@ use std::{
 use super::{
     hotkeys::{
         HOTKEY_GENERATION, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, MOD_WIN, X11_CONTROL_MASK,
-        X11_MOD1_MASK, X11_MOD4_MASK, X11_SHIFT_MASK, mods_to_x11_mask, new_eventfd, parse_hotkey,
-        vk_to_x11_keysym, wait_readable_or_woken, wake_eventfd,
+        X11_MOD1_MASK, X11_MOD4_MASK, X11_SHIFT_MASK, canonical, hotkey_to_portal_trigger, mods_to_x11_mask,
+        new_eventfd, parse_hotkey, vk_to_x11_keysym, wait_readable_or_woken, wake_eventfd,
     },
-    portal::{hotkey_to_portal_trigger, is_portal_appearance_setting, parse_portal_shortcut_id},
+    portal::is_portal_appearance_setting,
     windows::LAST_EXTERNAL_WINDOW,
     *,
 };
@@ -193,22 +193,24 @@ fn a_wake_ends_the_hotkey_wait_even_when_it_came_first() {
 }
 
 #[test]
-fn portal_shortcut_mapping_and_triggers_work() {
-    assert_eq!(parse_portal_shortcut_id("take-photo"), Some(TrayEvent::TakePhoto));
-    assert_eq!(parse_portal_shortcut_id("scan-document"), Some(TrayEvent::ScanDocument));
-    assert_eq!(parse_portal_shortcut_id("command-palette"), Some(TrayEvent::CommandPalette));
-    assert_eq!(parse_portal_shortcut_id("shelf"), Some(TrayEvent::Shelf));
-    assert_eq!(parse_portal_shortcut_id("record-screen"), Some(TrayEvent::Record));
-    assert_eq!(parse_portal_shortcut_id("pause-recording"), Some(TrayEvent::PauseRecording));
-    assert_eq!(parse_portal_shortcut_id("mute-recording"), Some(TrayEvent::MuteRecording));
-    assert_eq!(parse_portal_shortcut_id("recording-camera"), Some(TrayEvent::NextCamera));
-    assert_eq!(parse_portal_shortcut_id("draw-recording"), Some(TrayEvent::Draw));
-    assert_eq!(parse_portal_shortcut_id("unknown"), None);
-
+fn portal_triggers_and_key_names_work() {
     assert_eq!(hotkey_to_portal_trigger("Ctrl+Alt+C").as_deref(), Some("CTRL+ALT+c"));
     assert_eq!(hotkey_to_portal_trigger("Ctrl+Alt+Space").as_deref(), Some("CTRL+ALT+space"));
     assert_eq!(hotkey_to_portal_trigger("Super+Shift+F9").as_deref(), Some("SHIFT+LOGO+F9"));
     assert!(hotkey_to_portal_trigger("none").is_none());
+
+    for (spec, keys) in [
+        ("alt+ctrl+c", "Ctrl+Alt+C"),
+        ("Super+Shift+f9", "Shift+Super+F9"),
+        ("Ctrl+Alt+PgUp", "Ctrl+Alt+PageUp"),
+        ("Ctrl+Alt+plus", "Ctrl+Alt+="),
+        ("Ctrl+Alt+return", "Ctrl+Alt+Enter"),
+        ("Alt+-", "Alt+-"),
+    ] {
+        assert_eq!(canonical(spec).as_deref(), Some(keys));
+        assert_eq!(parse_hotkey(keys), parse_hotkey(spec), "{keys}");
+    }
+    assert!(canonical("").is_none() && canonical("R").is_none());
 }
 
 #[test]

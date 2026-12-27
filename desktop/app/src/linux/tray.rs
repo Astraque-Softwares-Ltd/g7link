@@ -16,6 +16,7 @@ use std::{
 
 mod hotkeys;
 mod portal;
+mod shortcuts;
 mod sleep;
 #[cfg(test)]
 mod tests;
@@ -24,7 +25,8 @@ mod x11;
 
 pub use hotkeys::{Hotkeys, update_hotkeys};
 use hotkeys::{spawn_x11_hotkey_thread, wake_hotkey_loop};
-use portal::{spawn_portal_appearance_listener, spawn_wayland_global_shortcuts_listener};
+use portal::spawn_portal_appearance_listener;
+pub use shortcuts::{ask_for_shortcuts_again, offer_shortcuts, shortcuts_note};
 pub(crate) use sleep::HOLD_FOR as SLEEP_HOLD;
 use windows::record_foreground_window;
 pub use windows::{
@@ -297,7 +299,7 @@ impl Tray {
         }
 
         if !cfg!(test) && has_wayland_display() {
-            spawn_wayland_global_shortcuts_listener(Arc::clone(&stop), Arc::clone(&shared_handler));
+            shortcuts::spawn(Arc::clone(&stop), Arc::clone(&shared_handler));
         } else if let Some(handle) = spawn_x11_hotkey_thread(Arc::clone(&stop), Arc::clone(&shared_handler)) {
             threads.push(handle);
         }
@@ -345,6 +347,7 @@ impl Drop for Tray {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
         wake_hotkey_loop();
+        shortcuts::wake();
         self.handler.clear();
         if !cfg!(test) {
             crate::bridge::native::ffi::linux_tray_teardown();

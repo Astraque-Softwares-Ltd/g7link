@@ -19,6 +19,17 @@ QtObject {
             item.restoreAndBringToFront()
         }
     }
+    // The desktop may ask about the shortcuts: once the window is in use, as
+    // one that is only just coming up would cover the question.
+    property bool shortcutsOffered: false
+    readonly property Timer shortcutsTimer: Timer {
+        interval: 800
+        running: !app.shortcutsOffered && app.mainWindow !== null && app.mainWindow.active
+        onTriggered: {
+            app.shortcutsOffered = true
+            Preferences.offerShortcuts()
+        }
+    }
     readonly property Loader laserLoader: Loader {
         active: AppController.laserActive
         source: active ? "qrc:/qt/qml/app/g7link/qml/LaserOverlay.qml" : ""
@@ -109,6 +120,7 @@ QtObject {
     readonly property bool startMinimized: Qt.application.arguments.indexOf("--minimized") >= 0
         || Qt.application.arguments.indexOf("--send-to") >= 0
         || Qt.application.arguments.indexOf("record-screen") >= 0
+        || Qt.application.arguments.indexOf("record-toggle") >= 0
         || Qt.application.arguments.indexOf("screen-recordings") >= 0
 
     // The screen recorder: its window comes when it's asked for, and is gone
@@ -148,6 +160,14 @@ QtObject {
             const open = app.recorderPicker.item || app.recorderLoader.item
             if (open)
                 open.bringToFront()
+        }
+        // Its shortcut: the window comes, and the same keys close it.
+        function onCalledChanged() {
+            const open = app.recorderPicker.item || app.recorderLoader.item
+            if (open && open.active)
+                open.close()
+            else
+                Recorder.open()
         }
         function onPhaseChanged() {
             // What it was opened for is over once the recording runs, which
@@ -219,7 +239,7 @@ QtObject {
         app.syncMirrorWindows()
         app.syncShelfWindow()
         app.syncIslandWindow()
-        app.recorderWanted = Recorder.asked > 0
+        app.recorderWanted = Recorder.asked > 0 || Recorder.called > 0
         app.recordingsWanted = Takes.asked > 0
         if (!startMinimized)
             showMain()

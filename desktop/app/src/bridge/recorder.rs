@@ -39,6 +39,8 @@ pub mod qobject {
         #[qml_singleton]
         // Goes up each time the window is asked for.
         #[qproperty(i32, asked)]
+        // Goes up each time its shortcut is pressed with nothing to stop.
+        #[qproperty(i32, called)]
         // "idle", "arming", "choosing", "countdown", "recording", "paused" or
         // "saving". While choosing, the recorder's windows stay away, but for
         // the one that asks `question`.
@@ -239,6 +241,7 @@ pub mod qobject {
 #[derive(Default)]
 pub struct RecorderRust {
     asked: i32,
+    called: i32,
     phase: QString,
     count: i32,
     locked: bool,
@@ -469,6 +472,7 @@ impl qobject::Recorder {
         self.as_mut().set_trouble(QString::from(&recorder::trouble().unwrap_or_default()));
         self.as_mut().set_phase(QString::from(phase));
         self.as_mut().set_asked(state.asked);
+        self.as_mut().set_called(state.called);
     }
 
     pub fn open(&self) {

@@ -21,7 +21,7 @@ G7 Link aims to be completely transparent about what works out of the box, what 
 Linux desktops don't all offer the same things, so some features depend on yours:
 
 - **Clipboard on GNOME with Wayland**: GNOME doesn't give background apps the clipboard, so it syncs only while G7 Link's window has focus. KDE Plasma, compositors built on wlroots, and X11 sessions sync in the background.
-- **Global shortcuts on Wayland** (such as the `Command Palette` and `Shelf` shortcuts) go through the desktop's Global Shortcuts portal, so they work only where the desktop offers it. On X11 they work everywhere.
+- **Global shortcuts on Wayland** (such as the `Command Palette` and `Shelf` shortcuts) go through the desktop's Global Shortcuts portal, so they work only where the desktop offers it. On X11 they work everywhere. Keys that G7 Link uses don't reach other apps: `Ctrl+Alt+R`, for example, is also Firefox's Reader View. Change or turn off any of them in **Settings › Shortcuts**.
 - **Sharing your PC screen** needs X11, or on Wayland the ScreenCast portal with PipeWire.
 - **Your device key** is sealed with a key kept in your desktop keyring (GNOME Keyring or KWallet). Without a keyring, it is kept in a file only your user can read, so use full-disk encryption if someone could read your disk. See [Privacy and Security](privacy-and-security.md#1-device-identity-keys).
 - **Some features need a package or a permission first**, such as `v4l2loopback` for the phone as webcam and `/dev/uinput` for typing and moving the pointer from the phone. The one-command install sets these up, and the **Connection Doctor** says what's missing.

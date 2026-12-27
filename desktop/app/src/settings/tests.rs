@@ -74,7 +74,8 @@ fn round_trips_and_defaults() {
     assert_eq!(def, Settings::default());
     assert_eq!(def.command_palette_hotkey, "Ctrl+Alt+Space");
     assert_eq!(def.shelf_hotkey, "Ctrl+Alt+S");
-    assert!(def.recorder_hotkey.is_empty() && def.recorder_pause_hotkey.is_empty());
+    assert_eq!(def.recorder_hotkey, "Ctrl+Alt+R");
+    assert!(def.recorder_pause_hotkey.is_empty());
     assert!(def.recorder_mute_hotkey.is_empty() && def.recorder_camera_hotkey.is_empty());
     assert!(def.recorder_draw_hotkey.is_empty());
     assert!(!def.local_api_enabled);
@@ -123,7 +124,7 @@ fn round_trips_and_defaults() {
         continuity_scan_hotkey: "Ctrl+Alt+S".into(),
         command_palette_hotkey: "Ctrl+Shift+Space".into(),
         shelf_hotkey: "Ctrl+Alt+E".into(),
-        recorder_hotkey: "Ctrl+Alt+R".into(),
+        recorder_hotkey: "Ctrl+Alt+V".into(),
         recorder_pause_hotkey: "Ctrl+Alt+Y".into(),
         recorder_mute_hotkey: "Ctrl+Alt+U".into(),
         recorder_camera_hotkey: "Ctrl+Alt+I".into(),

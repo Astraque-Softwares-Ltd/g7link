@@ -11214,19 +11214,9 @@ What it needs
         <translation>重置</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="121"/>
-        <source>Command palette shortcut</source>
-        <translation>命令面板快捷键</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="130"/>
         <source>File shelf</source>
         <translation>文件收纳架</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="175"/>
-        <source>Shelf shortcut</source>
-        <translation>收纳架快捷键</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="185"/>
@@ -11234,19 +11224,9 @@ What it needs
         <translation>拍照</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="230"/>
-        <source>Take photo shortcut</source>
-        <translation>拍照快捷键</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="239"/>
         <source>Scan document</source>
         <translation>扫描文档</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="284"/>
-        <source>Scan document shortcut</source>
-        <translation>扫描文档快捷键</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="299"/>
@@ -11362,6 +11342,31 @@ What it needs
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
         <source>Draw on the screen while recording</source>
         <translation>录制时在屏幕上绘制</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="153"/>
+        <source>Your desktop has no shortcuts for apps</source>
+        <translation>此桌面不为应用提供快捷键</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="154"/>
+        <source>Some shortcuts are off</source>
+        <translation>部分快捷键已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="156"/>
+        <source>Bind keys to commands in your desktop&apos;s settings, for example %1.</source>
+        <translation>在桌面的设置中为命令绑定按键，例如 %1。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="157"/>
+        <source>Your desktop asks you before G7 Link can use new shortcuts.</source>
+        <translation>G7 Link 使用新的快捷键之前，桌面会先询问你。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="163"/>
+        <source>Ask again</source>
+        <translation>再次询问</translation>
     </message>
 </context>
 <context>

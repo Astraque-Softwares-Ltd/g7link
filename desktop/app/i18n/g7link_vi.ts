@@ -11167,19 +11167,9 @@ Nó cần gì
         <translation>Đặt lại</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="121"/>
-        <source>Command palette shortcut</source>
-        <translation>Phím tắt bảng lệnh</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="130"/>
         <source>File shelf</source>
         <translation>Kệ tệp</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="175"/>
-        <source>Shelf shortcut</source>
-        <translation>Phím tắt kệ</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="185"/>
@@ -11187,19 +11177,9 @@ Nó cần gì
         <translation>Chụp ảnh</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="230"/>
-        <source>Take photo shortcut</source>
-        <translation>Phím tắt chụp ảnh</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="239"/>
         <source>Scan document</source>
         <translation>Quét tài liệu</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="284"/>
-        <source>Scan document shortcut</source>
-        <translation>Phím tắt quét tài liệu</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="299"/>
@@ -11315,6 +11295,31 @@ Nó cần gì
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
         <source>Draw on the screen while recording</source>
         <translation>Vẽ trên màn hình khi đang ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="153"/>
+        <source>Your desktop has no shortcuts for apps</source>
+        <translation>Môi trường máy tính này không có phím tắt cho ứng dụng</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="154"/>
+        <source>Some shortcuts are off</source>
+        <translation>Một số phím tắt đang tắt</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="156"/>
+        <source>Bind keys to commands in your desktop&apos;s settings, for example %1.</source>
+        <translation>Gán phím cho lệnh trong phần cài đặt của môi trường máy tính, ví dụ %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="157"/>
+        <source>Your desktop asks you before G7 Link can use new shortcuts.</source>
+        <translation>Môi trường máy tính sẽ hỏi bạn trước khi G7 Link được dùng phím tắt mới.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="163"/>
+        <source>Ask again</source>
+        <translation>Hỏi lại</translation>
     </message>
 </context>
 <context>

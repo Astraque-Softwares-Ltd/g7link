@@ -11189,19 +11189,9 @@ O que precisa
         <translation>Redefinir</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="121"/>
-        <source>Command palette shortcut</source>
-        <translation>Atalho da paleta de comandos</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="130"/>
         <source>File shelf</source>
         <translation>Bandeja de arquivos</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="175"/>
-        <source>Shelf shortcut</source>
-        <translation>Atalho da Bandeja de arquivos</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="185"/>
@@ -11209,19 +11199,9 @@ O que precisa
         <translation>Tirar foto</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="230"/>
-        <source>Take photo shortcut</source>
-        <translation>Atalho para tirar foto</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="239"/>
         <source>Scan document</source>
         <translation>Digitalizar documento</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="284"/>
-        <source>Scan document shortcut</source>
-        <translation>Atalho para digitalizar documento</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="299"/>
@@ -11337,6 +11317,31 @@ O que precisa
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
         <source>Draw on the screen while recording</source>
         <translation>Desenhar na tela durante a gravação</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="153"/>
+        <source>Your desktop has no shortcuts for apps</source>
+        <translation>Seu ambiente não oferece atalhos para aplicativos</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="154"/>
+        <source>Some shortcuts are off</source>
+        <translation>Alguns atalhos estão desativados</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="156"/>
+        <source>Bind keys to commands in your desktop&apos;s settings, for example %1.</source>
+        <translation>Associe teclas a comandos nas configurações do seu ambiente, por exemplo %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="157"/>
+        <source>Your desktop asks you before G7 Link can use new shortcuts.</source>
+        <translation>Seu ambiente pergunta a você antes que o G7 Link possa usar novos atalhos.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="163"/>
+        <source>Ask again</source>
+        <translation>Perguntar de novo</translation>
     </message>
 </context>
 <context>

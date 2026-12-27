@@ -16,7 +16,7 @@ Beyond the main window, G7 Link integrates into your Linux desktop with fast, lo
 | **`Command Palette` (`Ctrl+Alt+Space`)** | PC app running (window open or in the system tray). The global shortcut needs X11, or the Global Shortcuts portal on Wayland. |
 | **Rich `Handoff` (links, maps, video timestamps, documents)** | `Standard` power level. **Files** toggle enabled in **Settings › Devices**. |
 | **`notify-when` task alerts & CLI (`g7link`)** | PC app running in the same user session. |
-| **Trigger-action automations** | Configured in PC **Settings › Shortcuts & Rules › Trigger-action rules**. |
+| **Trigger-action automations** | Configured in PC **Settings › Shortcuts › Trigger-action rules**. |
 | **Local automation API (`127.0.0.1:53320`)** | Turn on **Local automation API** in PC **Settings › Connection & About** (off by default). |
 
 ## Step-by-Step Use
@@ -117,7 +117,7 @@ When you start a long build, test run, render, or download on your PC and want t
 
 You can automate routine actions between your phone and PC without writing scripts:
 
-1. Open PC **Settings › Shortcuts & Rules** and scroll to the **Trigger-action rules** card.
+1. Open PC **Settings › Shortcuts** and scroll to the **Trigger-action rules** card.
 2. Click one of the quick presets (**Lock PC on disconnect** or **Pause media on ring**) or add custom rules combining a trigger and an action:
    - **Triggers**: `When phone connects`, `When phone disconnects`, `When phone rings`, `When call ends`, `When phone battery is low`, `When phone is charged`.
    - **Actions**: `Lock this PC`, `Sleep this PC`, `Pause PC media`, `Resume PC media`, `Mute PC audio`, `Unmute PC audio`, `Show notification`, `Run command`.
@@ -143,8 +143,8 @@ For power users who drive their desktop with launchers, shell scripts, or Python
 ## What the Options Do
 
 - **G7 Island** and **Island triggers** (`Settings › General` on PC, default: **Off**): Enables the top-of-screen activity pill and selects which triggers (`Calls`, `Transfers`, `Media`, `Alerts`) expand it.
-- **Command palette / File shelf / Take photo / Scan document shortcuts** (`Settings › Shortcuts & Rules` on PC): Customizes the global shortcuts (`Ctrl+Alt+Space`, `Ctrl+Alt+S`, `Ctrl+Alt+C`, `Ctrl+Alt+D`), with a **Reset** button next to each.
-- **Trigger-action rules** (`Settings › Shortcuts & Rules` on PC): Manages "When X, Do Y" automation rules.
+- **Command palette / File shelf / Take photo / Scan document shortcuts** (`Settings › Shortcuts` on PC): Customizes the global shortcuts (`Ctrl+Alt+Space`, `Ctrl+Alt+S`, `Ctrl+Alt+C`, `Ctrl+Alt+D`), with a **Reset** button next to each.
+- **Trigger-action rules** (`Settings › Shortcuts` on PC): Manages "When X, Do Y" automation rules.
 - **Cross-device timeline** (`Settings › Storage & Privacy` on PC and `Settings › Features & Data › Data & storage` on Android, default: **90d**): Sets auto-purge retention (**30d**, **90d**, **1y**, or **All** up to 5,000 items) and provides a **Clear** button.
 - **Local automation API** (`Settings › Connection & About` on PC, default: **Off**, port `53320`): Starts or stops the localhost HTTP server and configures its TCP port (`1024` to `65535`).
 
@@ -155,5 +155,5 @@ For power users who drive their desktop with launchers, shell scripts, or Python
 
 ## Limits
 
-- **Global Shortcut Conflicts**: If another application or your desktop already uses `Ctrl+Alt+Space`, `Ctrl+Alt+S`, `Ctrl+Alt+C`, or `Ctrl+Alt+D`, you can assign any non-conflicting `Ctrl`/`Alt`/`Shift`/`Super` key combination in **Settings › Shortcuts & Rules**.
-- **Global Shortcuts on Wayland**: On Wayland, G7 Link registers its shortcuts through the desktop's Global Shortcuts portal, and your desktop may ask you to confirm them. Where the desktop doesn't offer that portal, the shortcuts don't work; open the `Command Palette` and `Shelf` from the tray instead.
+- **Global Shortcut Conflicts**: If another application or your desktop already uses `Ctrl+Alt+Space`, `Ctrl+Alt+S`, `Ctrl+Alt+C`, or `Ctrl+Alt+D`, you can assign any non-conflicting `Ctrl`/`Alt`/`Shift`/`Super` key combination in **Settings › Shortcuts**.
+- **Global Shortcuts on Wayland**: On Wayland, G7 Link registers its shortcuts through the desktop's Global Shortcuts portal, and your desktop may ask you once to confirm them, when G7 Link's window is open. On GNOME and KDE you can change them there as well, and G7 Link takes them over. Where the desktop doesn't offer that portal, the shortcuts don't work; open the `Command Palette` and `Shelf` from the tray instead.

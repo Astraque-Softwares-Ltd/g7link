@@ -89,6 +89,8 @@ pub(crate) struct State {
     pub(crate) ended: Ended,
     /// Counts the times the recorder's window was asked for.
     pub(crate) asked: i32,
+    /// Counts the times its shortcut was pressed with nothing to stop.
+    pub(crate) called: i32,
     pub(crate) facts: Facts,
     /// What the user is asked, on a picture of the screen.
     pub(crate) question: Question,
@@ -342,8 +344,8 @@ fn finish(outcome: Outcome, what: What, notes: desk::Notes) {
     notify::menu(&View::default());
     lock(&RUNNING).take();
     change_state(|state| {
-        *state =
-            State { ended, asked: state.asked, facts: std::mem::take(&mut state.facts), ..State::default() };
+        let facts = std::mem::take(&mut state.facts);
+        *state = State { ended, asked: state.asked, called: state.called, facts, ..State::default() };
     });
     facts::look();
 }
@@ -449,10 +451,13 @@ pub(crate) fn open() {
     change_state(|state| state.asked = state.asked.wrapping_add(1));
 }
 
-/// The shortcut: stops a recording, or else brings the window up.
+/// The shortcut: stops a recording, or else brings the window up. The window in
+/// front goes instead.
 pub(crate) fn toggle() {
     match state().view.phase {
-        Phase::Idle | Phase::Arming | Phase::Saving => open(),
+        Phase::Idle | Phase::Arming | Phase::Saving => {
+            change_state(|state| state.called = state.called.wrapping_add(1));
+        }
         Phase::Countdown(_) | Phase::Recording | Phase::Paused { .. } => stop(),
     }
 }

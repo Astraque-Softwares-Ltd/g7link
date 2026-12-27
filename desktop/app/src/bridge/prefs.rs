@@ -102,6 +102,9 @@ pub mod qobject {
         #[qproperty(QString, recorder_mute_hotkey)]
         #[qproperty(QString, recorder_camera_hotkey)]
         #[qproperty(QString, recorder_draw_hotkey)]
+        /// "ask" while the desktop hasn't let the app use some of these, "none" where it has no
+        /// shortcuts for apps, or empty.
+        #[qproperty(QString, shortcuts_note, READ, NOTIFY)]
         /// Opt-in localhost HTTP/JSON + SSE automation API (`127.0.0.1`).
         #[qproperty(bool, local_api_enabled)]
         /// TCP port for the localhost automation API (default `53320`).
@@ -178,6 +181,12 @@ pub mod qobject {
         /// Resets the setup walkthrough to step 0 and opens it again.
         #[qinvokable]
         fn restart_walkthrough(self: Pin<&mut Preferences>);
+        /// The main window opened: the desktop may ask the user about new shortcuts.
+        #[qinvokable]
+        fn offer_shortcuts(self: &Preferences);
+        /// The desktop asks about the ones the user said no to, too.
+        #[qinvokable]
+        fn ask_for_shortcuts_again(self: &Preferences);
         /// The languages the app speaks besides the system's, as a JSON array of
         /// `{ code, name }`, each named in its own language.
         #[qinvokable]
@@ -358,6 +367,7 @@ pub struct PreferencesRust {
     recorder_mute_hotkey: QString,
     recorder_camera_hotkey: QString,
     recorder_draw_hotkey: QString,
+    shortcuts_note: QString,
     local_api_enabled: bool,
     local_api_port: i32,
     local_api_token_path: QString,
@@ -411,6 +421,11 @@ impl qobject::Preferences {
         if *self.folder_sync_busy() != busy {
             self.as_mut().set_folder_sync_busy(busy);
         }
+        let note = QString::from(crate::sys::tray::shortcuts_note());
+        if self.shortcuts_note != note {
+            self.as_mut().rust_mut().shortcuts_note = note;
+            self.as_mut().shortcuts_note_changed();
+        }
         // Not being able to read them isn't the user having picked the defaults.
         let Ok(disk) = Settings::read(&core_host::host().data_dir) else { return };
         let disk_theme = QString::from(disk.theme.as_str());
@@ -440,8 +455,44 @@ impl qobject::Preferences {
         if !completed_same && *self.walkthrough_completed() != disk.walkthrough_completed {
             self.as_mut().set_walkthrough_completed(disk.walkthrough_completed);
         }
+        if !same(|l, d| l.hotkeys() == d.hotkeys()) {
+            self.as_mut().take_hotkeys(&disk.hotkeys());
+        }
         // Only read: writing this snapshot back could undo a save that came
         // in between.
+    }
+
+    /// Shows the keys the user chose in the desktop's own settings.
+    fn take_hotkeys(mut self: Pin<&mut Self>, saved: &crate::sys::tray::Hotkeys) {
+        // All of them before any says it changed, which has them all used again.
+        macro_rules! take {
+            ($($field:ident: $keys:ident => $changed:ident),+ $(,)?) => {
+                let mut page = self.as_mut().rust_mut();
+                $(let $keys = std::mem::replace(&mut page.$field, QString::from(&saved.$keys));)+
+                $(if $keys != self.$field {
+                    self.as_mut().$changed();
+                })+
+            };
+        }
+        take!(
+            continuity_photo_hotkey: photo => continuity_photo_hotkey_changed,
+            continuity_scan_hotkey: scan => continuity_scan_hotkey_changed,
+            command_palette_hotkey: palette => command_palette_hotkey_changed,
+            shelf_hotkey: shelf => shelf_hotkey_changed,
+            recorder_hotkey: record => recorder_hotkey_changed,
+            recorder_pause_hotkey: record_pause => recorder_pause_hotkey_changed,
+            recorder_mute_hotkey: record_mute => recorder_mute_hotkey_changed,
+            recorder_camera_hotkey: record_camera => recorder_camera_hotkey_changed,
+            recorder_draw_hotkey: record_draw => recorder_draw_hotkey_changed,
+        );
+    }
+
+    pub fn offer_shortcuts(&self) {
+        crate::sys::tray::offer_shortcuts();
+    }
+
+    pub fn ask_for_shortcuts_again(&self) {
+        crate::sys::tray::ask_for_shortcuts_again();
     }
 
     pub fn restart_walkthrough(mut self: Pin<&mut Self>) {

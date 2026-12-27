@@ -11220,19 +11220,9 @@ Voraussetzungen
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="121"/>
-        <source>Command palette shortcut</source>
-        <translation>Tastenkürzel für Befehlspalette</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="130"/>
         <source>File shelf</source>
         <translation>Datei-Shelf</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="175"/>
-        <source>Shelf shortcut</source>
-        <translation>Tastenkürzel für Shelf</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="185"/>
@@ -11240,19 +11230,9 @@ Voraussetzungen
         <translation>Foto aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="230"/>
-        <source>Take photo shortcut</source>
-        <translation>Tastenkürzel für Fotoaufnahme</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="239"/>
         <source>Scan document</source>
         <translation>Dokument scannen</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="284"/>
-        <source>Scan document shortcut</source>
-        <translation>Tastenkürzel für Dokumentenscan</translation>
     </message>
     <message>
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="299"/>
@@ -11368,6 +11348,31 @@ Voraussetzungen
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="375"/>
         <source>Draw on the screen while recording</source>
         <translation>Während der Aufnahme auf dem Bildschirm zeichnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="153"/>
+        <source>Your desktop has no shortcuts for apps</source>
+        <translation>Dein Desktop bietet Apps keine Tastenkürzel</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="154"/>
+        <source>Some shortcuts are off</source>
+        <translation>Einige Tastenkürzel sind aus</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="156"/>
+        <source>Bind keys to commands in your desktop&apos;s settings, for example %1.</source>
+        <translation>Lege in den Einstellungen deines Desktops Tasten für Befehle fest, zum Beispiel %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="157"/>
+        <source>Your desktop asks you before G7 Link can use new shortcuts.</source>
+        <translation>Dein Desktop fragt dich, bevor G7 Link neue Tastenkürzel nutzen kann.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="163"/>
+        <source>Ask again</source>
+        <translation>Erneut fragen</translation>
     </message>
 </context>
 <context>

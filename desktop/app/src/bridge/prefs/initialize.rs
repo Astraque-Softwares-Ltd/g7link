@@ -443,5 +443,6 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().on_agent_folders_changed(|p| p.save()).release();
 
         super::super::subscribe(self.qt_thread(), crate::state::Changes::PREFS, Self::refresh_runtime_flags);
+        self.as_mut().rust_mut().shortcuts_note = QString::from(crate::sys::tray::shortcuts_note());
     }
 }

@@ -744,7 +744,11 @@ mod tests {
         }
 
         pub(super) fn connect(&self) -> zbus::blocking::connection::Builder<'static> {
-            zbus::blocking::connection::Builder::address(self.address.as_str()).unwrap()
+            zbus::blocking::connection::Builder::address(self.address()).unwrap()
+        }
+
+        pub(super) fn address(&self) -> &str {
+            &self.address
         }
     }
 

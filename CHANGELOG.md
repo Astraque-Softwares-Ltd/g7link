@@ -4,6 +4,27 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Added
+
+- **Ctrl+Alt+R opens the screen recorder,** closes it again, and stops a
+  recording. Choose other keys for it in Settings › Shortcuts, or turn it off.
+- **Shortcuts changed in the desktop's own settings are taken over,** on GNOME
+  and KDE, so both places show the same keys.
+
+### Fixed
+
+- **Shortcuts work after signing in on Wayland.** When G7 Link started together
+  with the desktop, Ctrl+Alt+Space and the others did nothing until it was
+  started again.
+- **Changed shortcuts work right away on GNOME and KDE,** which went on with the
+  first keys.
+- **Saying no to a new shortcut keeps the others,** and the desktop doesn't ask
+  again at every start. "Ask again" in the settings brings the question back.
+- **A shortcut brings its window to the front on GNOME** when that one was open
+  behind another, and no longer leaves a busy pointer.
+
 ## 0.1.42 (2026-12-27)
 
 ### Added

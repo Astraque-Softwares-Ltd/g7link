@@ -216,7 +216,9 @@ pub struct Settings {
     /// Global hotkey to slide out the Shelf panel at the screen edge (e.g. `"Ctrl+Alt+S"`, or `""` to disable).
     #[serde(alias = "shelf_hotkey")]
     pub shelf_hotkey: String,
-    /// Global hotkey that opens the screen recorder, or stops a recording. Off by default.
+    /// Global hotkey that opens and closes the screen recorder, and stops a recording (e.g. `"Ctrl+Alt+R"`,
+    /// or `""` to disable). `recorderHotkey` is from a build that had it off.
+    #[serde(rename = "recordShortcut")]
     pub recorder_hotkey: String,
     /// Global hotkey that pauses a screen recording, or goes on with it. Off by default.
     pub recorder_pause_hotkey: String,
@@ -355,6 +357,18 @@ impl Settings {
         }
     }
 
+    pub fn set_hotkeys(&mut self, hotkeys: crate::sys::tray::Hotkeys) {
+        self.continuity_photo_hotkey = hotkeys.photo;
+        self.continuity_scan_hotkey = hotkeys.scan;
+        self.command_palette_hotkey = hotkeys.palette;
+        self.shelf_hotkey = hotkeys.shelf;
+        self.recorder_hotkey = hotkeys.record;
+        self.recorder_pause_hotkey = hotkeys.record_pause;
+        self.recorder_mute_hotkey = hotkeys.record_mute;
+        self.recorder_camera_hotkey = hotkeys.record_camera;
+        self.recorder_draw_hotkey = hotkeys.record_draw;
+    }
+
     /// Someone who updated is asked for a star right away, unless they already
     /// answered: an answer stays through every update. Whether anything changed.
     pub fn ask_for_star_after_update(&mut self) -> bool {
@@ -409,7 +423,7 @@ impl Default for Settings {
             continuity_scan_hotkey: "Ctrl+Alt+D".into(),
             command_palette_hotkey: "Ctrl+Alt+Space".into(),
             shelf_hotkey: "Ctrl+Alt+S".into(),
-            recorder_hotkey: String::new(),
+            recorder_hotkey: "Ctrl+Alt+R".into(),
             recorder_pause_hotkey: String::new(),
             recorder_mute_hotkey: String::new(),
             recorder_camera_hotkey: String::new(),

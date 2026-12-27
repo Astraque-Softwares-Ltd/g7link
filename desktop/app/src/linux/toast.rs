@@ -16,6 +16,7 @@ mod toaster;
 use message::{close_dbus_notification, format_body, format_summary, send_notification};
 use session::capabilities;
 pub use session::enabled;
+pub(in crate::sys) use signals::is_activation_token;
 use signals::monitor_loop;
 use toaster::{EventCallback, ToastSnapshot, Toaster};
 
