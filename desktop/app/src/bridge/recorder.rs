@@ -273,7 +273,8 @@ fn video_size(options: &Options, facts: &Facts, now: (u32, u32)) -> (u32, u32) {
         return now;
     }
     let part = options.part.filter(|_| options.what == What::Area).map(|part| part.area);
-    let size = part.map(|area| (area.width, area.height)).or(facts.sizes.first().copied());
+    let size = part.map(|area| (area.width, area.height)).or_else(|| facts.filmed(options));
+    let size = size.or_else(|| facts.sizes.first().copied());
     size.unwrap_or((1920, 1080))
 }
 

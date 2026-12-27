@@ -4,6 +4,16 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Fixed
+
+- **The recorder's window stays still** when you change between Screen, Window,
+  Area and Camera. It changed its height each time, and for a moment showed
+  everything in the wrong place.
+- **No loading pointer left behind** on GNOME after the recorder is opened with
+  its keys. It stayed for 15 seconds if no other G7 Link window was open.
+
 ## 0.1.43 (2026-12-27)
 
 ### Added

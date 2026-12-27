@@ -46,6 +46,14 @@ pub(crate) struct Facts {
     pub(crate) room_secs: Option<u64>,
 }
 
+impl Facts {
+    /// The size of the camera's picture, if it's to be recorded alone. Known
+    /// as soon as that's chosen, before everything is found again.
+    pub(crate) fn filmed(&self, options: &Options) -> Option<(u32, u32)> {
+        filmed(options, &self.cameras)
+    }
+}
+
 /// The size in pixels of the largest screen, from the window.
 static SCREEN: Mutex<(u32, u32)> = Mutex::new((0, 0));
 
@@ -65,20 +73,21 @@ fn a_second(options: &Options, shape: Shape, level: Level) -> u64 {
 }
 
 /// The size of the picture of the camera that's to be recorded alone.
-fn filmed(options: &Options) -> Option<(u32, u32)> {
+fn filmed(options: &Options, cameras: &[Device]) -> Option<(u32, u32)> {
     let wish = options.wish().filter(|_| options.what == What::Camera)?;
-    let mode = camera::chosen(&camera::cameras(), &wish)?.mode(wish.height)?;
+    let mode = camera::chosen(cameras, &wish)?.mode(wish.height)?;
     Some((mode.width, mode.height))
 }
 
 fn find(screen: (u32, u32)) -> Facts {
     let options = options();
-    let (width, height) = filmed(&options).unwrap_or(screen);
+    let cameras = camera::cameras();
+    let (width, height) = filmed(&options, &cameras).unwrap_or(screen);
     let mut facts = Facts {
         can: source::can_record(),
         sound: sound::available(),
         microphones: Microphones::find(),
-        cameras: camera::cameras(),
+        cameras,
         clicks: source::can_show_clicks(),
         quiet: crate::sys::quiet::possible(),
         hevc: quality::has_hevc(),
@@ -153,7 +162,10 @@ pub(super) fn look() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::recorder::{options::Measured, quality::Format};
+    use crate::{
+        recorder::{options::Measured, quality::Format},
+        sys::camera::tests::camera,
+    };
 
     #[test]
     fn the_room_is_counted_at_the_most_a_recording_can_take() {
@@ -169,5 +181,15 @@ mod tests {
         (options.pc_sound, options.microphone) = (false, false);
         assert_eq!(with_sound - a_second(&options, shape, Level::Low), u64::from(SOUND_BITRATE / 8));
         assert!(a_second(&options, shape, Level::High) > a_second(&options, shape, Level::Standard));
+    }
+
+    #[test]
+    fn a_camera_alone_has_its_own_size_as_soon_as_its_chosen() {
+        let modes: &[(&[u8; 4], u32, u32, u32)] = &[(b"YUYV", 640, 480, 30), (b"MJPG", 1920, 1080, 30)];
+        let facts = Facts { cameras: vec![camera(modes)], sizes: sizes(1366, 768), ..Facts::default() };
+        let options = Options { what: What::Camera, ..Options::default() };
+        assert_eq!(facts.filmed(&options), Some((1920, 1080)));
+        assert_eq!(facts.filmed(&Options { camera: true, ..Options::default() }), None);
+        assert_eq!(Facts::default().filmed(&options), None);
     }
 }

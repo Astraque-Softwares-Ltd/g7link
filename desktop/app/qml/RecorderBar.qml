@@ -17,12 +17,6 @@ Window {
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
     readonly property int wide: row.width + 20
-    width: wide
-    height: 48
-    minimumWidth: wide
-    maximumWidth: wide
-    minimumHeight: 48
-    maximumHeight: 48
     // Where the desktop lets an app choose.
     x: Screen.virtualX + Math.round((Screen.width - width) / 2)
     y: Screen.virtualY + Screen.desktopAvailableHeight - height - 24

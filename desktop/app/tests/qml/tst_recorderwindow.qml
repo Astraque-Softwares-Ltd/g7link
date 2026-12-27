@@ -13,7 +13,9 @@ Item {
     height: 200
 
     Component { id: windowComponent; RecorderWindow {} }
+    Component { id: watchedComponent; RecorderWindow { property var comings: []; onVisibleChanged: comings = comings.concat(visible) } }
     Component { id: countdownComponent; RecorderCountdown {} }
+    Component { id: roomComponent; RecorderRoom {} }
     SignalSpy { id: closedSpy; signalName: "closed" }
 
     TestCase {
@@ -425,6 +427,20 @@ Item {
             verify(!Qt.colorEqual(picture.pixel(win.width / 2, win.height - 2), picture.pixel(win.width / 2, 0)))
         }
 
+        // One that goes again at once leaves the desktop waiting for it.
+        function test_it_comes_once_when_its_opened() {
+            for (const known of [true, false]) {
+                Recorder.setup = known ? setup() : "{}"
+                win = createTemporaryObject(watchedComponent, root)
+                Recorder.setup = setup()
+                settle()
+                tryVerify(() => win.broughtForward)
+                wait(50)
+                compare(win.comings, [true])
+                win.close()
+            }
+        }
+
         function test_it_is_placed_again_when_it_gets_taller() {
             Recorder.ended = JSON.stringify({ name: "Screen recording.mp4", seconds: 13, bytes: 1000000 })
             open()
@@ -448,6 +464,79 @@ Item {
             verify(item("start").visible)
             verify(win.height > before)
             win.visibleChanged.disconnect(count)
+        }
+
+        // A desktop can't resize a window without a jump.
+        function test_it_is_as_tall_for_a_screen_as_for_a_camera() {
+            const camera = [{ id: "a", name: "Test Camera", width: 1280, height: 720, chosen: true }]
+            const kinds = ["screen", "window", "area", "camera"]
+            const everything = { can: kinds, cameras: camera, canQuiet: true, canClick: ["screen", "area"], hasHevc: true }
+            const picture = { width: 1280, height: 720 }
+            for (const extra of [{}, { asks: false }, { canQuiet: false, canClick: [] }, { cameras: [], can: kinds.slice(0, 3) }]) {
+                const all = (what) => setup(Object.assign({}, everything, extra, { what: what }, what === "camera" ? { stage: picture } : {}))
+                Recorder.setup = all("screen")
+                win = createTemporaryObject(windowComponent, root)
+                settle()
+                const tall = win.height
+                const start = item("start").mapToItem(null, 0, 0).y
+                for (const what of ["window", "area", "camera", "screen"].filter((what) => (extra.can || kinds).includes(what))) {
+                    Recorder.setup = all(what)
+                    settle()
+                    compare(win.height, tall, what)
+                    compare(item("choices").height, item("list").contentHeight)
+                    // The window's edge is the one pixel more.
+                    compare(item("list").height, item("list").contentHeight + 1, what)
+                    compare(item("start").mapToItem(null, 0, 0).y, start)
+                    verify(!item("list").interactive)
+                    checkTexts()
+                    shoot("tab-" + what)
+                }
+                win.close()
+            }
+        }
+
+        function test_room_is_left_only_where_it_does_not_look_like_a_hole() {
+            const all = { can: ["screen", "window", "area", "camera"], asks: true, canQuiet: true }
+            const say = (extra) => Object.assign({}, all, extra)
+            const room = createTemporaryObject(roomComponent, root, { setup: say({ what: "camera" }), hasCamera: true, limit: 2000 })
+            const tall = room.tall
+            verify(room.picture >= room.least && room.picture < room.most)
+            for (const what of ["screen", "window", "area"]) {
+                room.setup = say({ what: what })
+                compare(room.tall, tall)
+                compare(room.picture, room.most)
+            }
+            // With the camera in the other ones as well they're much taller.
+            room.setup = say({ what: "camera", camera: true })
+            compare([room.picture, room.spare], [room.most, 0])
+            room.setup = say({ what: "window", camera: true })
+            verify(room.spare > 0 && room.tall > tall + 100)
+            // None is left where the list is longer than the screen.
+            room.limit = 300
+            compare(room.spare, 0)
+        }
+
+        function test_the_choice_at_the_top_is_not_made_anew() {
+            open()
+            const button = (label) => {
+                let found = null
+                const look = (node) => {
+                    if (node.modelData !== undefined && node.modelData.label === label)
+                        found = node
+                    for (const child of node.children)
+                        look(child)
+                }
+                look(item("what"))
+                verify(found, label)
+                return found
+            }
+            const area = button("Area")
+            Recorder.setup = setup({ what: "area", roomSecs: 100 })
+            settle()
+            verify(button("Area") === area)
+            verify(area.selected)
+            Recorder.setup = setup({ can: ["screen", "area"] })
+            compare(win.whatOptions.map((what) => what.value), ["screen", "area"])
         }
 
         function test_the_recordings_are_a_click_away() {

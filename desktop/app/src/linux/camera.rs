@@ -405,10 +405,11 @@ impl Drop for Camera {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    fn camera(modes: &[(&[u8; 4], u32, u32, u32)]) -> Device {
+    /// A camera with these modes: format, width, height and pictures a second.
+    pub(crate) fn camera(modes: &[(&[u8; 4], u32, u32, u32)]) -> Device {
         let mode = |(code, width, height, fps): &(&[u8; 4], u32, u32, u32)| {
             let code = u32::from_le_bytes(**code);
             let (_, format) = FORMATS.into_iter().find(|(known, _)| *known == code).expect("a known format");

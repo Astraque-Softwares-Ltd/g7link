@@ -45,23 +45,28 @@ Window {
     // The desktop places a window when it comes. One that gets much taller
     // where it is can reach past the edge of the screen, so it comes anew.
     property bool away: false
-    onChoosingChanged: Qt.callLater(comeAnew)
+    // Not before it was seen: a window that's gone at once leaves GNOME waiting
+    // for it, with a busy pointer.
+    onChoosingChanged: if (broughtForward) Qt.callLater(comeAnew)
 
     title: qsTr("Record Screen")
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
-    width: 372
     readonly property int most: Screen.desktopAvailableHeight - 24
     // How tall it was when the desktop placed it, in the middle as a rule: it
     // grows downwards, and not past the edge.
     property int placed: 0
-    readonly property int tall: Math.min(titleBar.height + body.implicitHeight + (ending.visible ? ending.implicitHeight : 0) + 1,
-                                         Math.max(320, placed, placed > 0 ? Math.floor((most + placed) / 2) : most))
-    height: tall
-    minimumWidth: 372
-    maximumWidth: 372
-    minimumHeight: tall
-    maximumHeight: tall
+    readonly property int atMost: Math.max(320, placed, placed > 0 ? Math.floor((most + placed) / 2) : most)
+    readonly property int around: titleBar.height + (ending.visible ? ending.implicitHeight : 0) + 1
+    // The choices are counted, as they're laid out only when the window comes.
+    readonly property int tall: Math.min(around + (choosing ? room.tall : body.implicitHeight), atMost)
+    SizeKeeper { window: win; wide: 372; tall: win.tall }
+    RecorderRoom {
+        id: room
+        setup: win.setup
+        hasCamera: win.camera !== null
+        limit: win.atMost - win.around
+    }
     visible: shown && !away
     // Without this it waits for a window around its Loader, and never shows.
     transientParent: null
@@ -74,10 +79,8 @@ Window {
         if (!choosing || !visible)
             return
         away = true
-        Qt.callLater(() => {
-            away = false
-            bringToFront()
-        })
+        broughtForward = false
+        Qt.callLater(() => { away = false })
     }
     function bringToFront() {
         raise()
@@ -144,10 +147,12 @@ Window {
         return setup.side > 0 && chosenSize ? found(chosenSize)
             : setup.automatic && wholeScreen ? qsTr("Automatic · %1").arg(sizeText(setup.automatic)) : qsTr("Automatic")
     }
+    // As text it only changes when it does, and the choice isn't made anew with every other one.
+    readonly property string can: (setup.can || []).join(" ")
     readonly property var whatOptions: [
         { value: "screen", label: qsTr("Screen") }, { value: "window", label: qsTr("Window") },
         { value: "area", label: qsTr("Area") }, { value: "camera", label: qsTr("Camera") }
-    ].filter((what) => (setup.can || []).includes(what.value))
+    ].filter((what) => can.split(" ").includes(what.value))
     readonly property var rateActions: [
         { label: qsTr("Automatic"), detail: setup.automatic && wholeScreen ? qsTr("%1 a second").arg(setup.automatic.fps) : "",
           checked: !setup.fps, run: () => Recorder.setRate(0) },
@@ -215,7 +220,6 @@ Window {
         placed = visible ? tall : 0
     }
     Timer { interval: 400; running: !win.shown; onTriggered: win.shown = true }
-    SizeKeeper { window: win; wide: 372; tall: win.tall }
     onClosing: {
         Recorder.seen()
         win.closed()
@@ -386,9 +390,9 @@ Window {
                     width: parent.width
 
                     Item {
-                        visible: win.whatOptions.length > 1
+                        visible: room.shows("what", room.what)
                         width: parent.width
-                        height: 38
+                        height: room.choice
                         Segmented {
                             objectName: "what"
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -401,9 +405,8 @@ Window {
                         objectName: "screenRow"
                         // With one screen there's nothing else to choose, but the
                         // desktop may still ask: only a kept answer can be changed.
-                        // Which window is asked each time.
                         readonly property bool window: win.setup.what === "window"
-                        visible: (win.setup.asks === true && !win.filming) || window
+                        visible: room.shows("screen", room.what)
                         width: parent.width
                         iconPath: Icons.desktop
                         tint: Theme.tintBlue
@@ -420,7 +423,7 @@ Window {
                     }
                     ActionRow {
                         objectName: "areaRow"
-                        visible: win.setup.what === "area"
+                        visible: room.shows("area", room.what)
                         width: parent.width
                         iconPath: Icons.screenshot
                         tint: Theme.tintTeal
@@ -479,14 +482,17 @@ Window {
                     Item {
                         visible: win.usesCamera
                         width: parent.width
-                        height: stage.implicitHeight + 14
+                        height: room.around + room.picture
                         RecorderStage {
                             id: stage
                             objectName: "stage"
-                            x: 10; y: 4
+                            x: 10
+                            // The picture of a very wide screen is less tall.
+                            y: 4 + Math.max(0, Math.round((parent.height - 14 - implicitHeight) / 2))
                             width: parent.width - 20
                             setup: win.setup
                             alone: win.filming
+                            most: room.picture
                         }
                     }
                     ActionRow {
@@ -554,7 +560,7 @@ Window {
                     }
                     ActionRow {
                         objectName: "pointerRow"
-                        visible: !win.filming
+                        visible: room.shows("pointer", room.what)
                         width: parent.width
                         iconPath: Icons.mouse
                         tint: Theme.tintGreen
@@ -569,7 +575,7 @@ Window {
                     }
                     ActionRow {
                         objectName: "clicksRow"
-                        visible: win.setup.pointer === true && (win.setup.canClick || []).includes(win.setup.what)
+                        visible: room.shows("clicks", room.what)
                         width: parent.width
                         iconPath: Icons.gesture
                         tint: Theme.tintAmber
@@ -584,8 +590,7 @@ Window {
                     }
                     ActionRow {
                         objectName: "quietRow"
-                        // A window or a camera has none of them in front.
-                        visible: win.setup.canQuiet === true && (win.wholeScreen || win.setup.what === "area")
+                        visible: room.shows("quiet", room.what)
                         width: parent.width
                         iconPath: Icons.bellOff
                         tint: Theme.tintPink
@@ -601,9 +606,10 @@ Window {
                     }
 
                     Item {
+                        objectName: "line"
                         width: parent.width
-                        height: 13
-                        Divider { x: 10; y: 6; width: parent.width - 20 }
+                        height: room.spare + room.line
+                        Divider { x: 10; y: room.spare + 6; width: parent.width - 20 }
                     }
 
                     MenuRow {
@@ -618,8 +624,7 @@ Window {
                     MenuRow {
                         id: rateRow
                         objectName: "rateRow"
-                        // A camera sends what it sends.
-                        visible: !win.filming
+                        visible: room.shows("rate", room.what)
                         iconPath: Icons.video
                         tint: Theme.tintLavender
                         title: qsTr("Smoothness")
@@ -639,8 +644,7 @@ Window {
                     MenuRow {
                         id: formatRow
                         objectName: "formatRow"
-                        // Without a graphics card for the other one there's no choice.
-                        visible: win.setup.hasHevc === true
+                        visible: room.shows("format", room.what)
                         iconPath: Icons.toggles
                         tint: Theme.tintGreen
                         title: qsTr("Format")

@@ -22,6 +22,7 @@ const QML: &[&str] = &[
     "qml/RecorderPen.qml",
     "qml/RecorderCountdown.qml",
     "qml/RecorderPicker.qml",
+    "qml/RecorderRoom.qml",
     "qml/RecorderStage.qml",
     "qml/RecorderWindow.qml",
     "qml/RecordingsCutter.qml",

@@ -13,6 +13,8 @@ Column {
     property bool alone: false
     // "bubble", "whole" or "nothing", as `Recorder.camera`.
     property string shown: "bubble"
+    // How tall the picture can be.
+    property int most: 176
 
     readonly property var video: setup.stage || ({ width: 16, height: 9 })
     readonly property var bubble: video.bubble || ({ x: 0, y: 0, width: 0, height: 0, roundness: 0 })
@@ -29,7 +31,7 @@ Column {
             objectName: "box"
             readonly property real shape: root.video.width / Math.max(1, root.video.height)
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.round(Math.min(parent.width, 176 * shape))
+            width: Math.round(Math.min(parent.width, root.most * shape))
             height: Math.round(width / shape)
             color: root.whole ? "#0e0e10" : Theme.raised
             clip: true

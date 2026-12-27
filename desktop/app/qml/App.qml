@@ -156,8 +156,9 @@ QtObject {
     readonly property Connections recorder: Connections {
         target: Recorder
         function onAskedChanged() {
-            app.recorderWanted = true
+            // One that only opens now comes to the front by itself.
             const open = app.recorderPicker.item || app.recorderLoader.item
+            app.recorderWanted = true
             if (open)
                 open.bringToFront()
         }
