@@ -38,21 +38,14 @@ pub(super) fn is_wayland_screencast_available() -> bool {
         return false;
     }
     static AVAILABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *AVAILABLE.get_or_init(|| {
-        if !pipewire_capture_installed() {
-            return false;
-        }
-        let Ok(conn) = zbus::blocking::Connection::session() else {
-            return false;
-        };
-        let Ok(dbus) = zbus::blocking::fdo::DBusProxy::new(&conn) else {
-            return false;
-        };
-        "org.freedesktop.portal.Desktop"
-            .try_into()
-            .ok()
-            .and_then(|name| dbus.name_has_owner(name).ok())
-            .unwrap_or(false)
+    *AVAILABLE.get_or_init(|| pipewire_capture_installed() && has_portal())
+}
+
+/// Whether the desktop portal runs. The core asks at its start, on its runtime.
+pub(super) fn has_portal() -> bool {
+    crate::sys::non_tokio(|| {
+        zbus::blocking::Connection::session()
+            .is_ok_and(|conn| crate::sys::dbus_name_has_owner(&conn, "org.freedesktop.portal.Desktop"))
     })
 }
 

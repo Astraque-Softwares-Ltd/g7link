@@ -31,6 +31,11 @@ change things that need a step from you, and its notes say so.
   without losing quality. The old recording goes to the trash, and what you
   cut can be put back until you save.
 
+### Fixed
+
+- **G7 Link starts on Wayland desktops without X11 programs.** It stopped
+  working right after it started there.
+
 ## 0.1.41 (2026-12-25)
 
 ### Added

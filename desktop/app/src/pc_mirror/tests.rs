@@ -498,3 +498,9 @@ fn the_stats_line_gives_medians_and_tails() {
     assert_eq!(p50_p95(&mut []), "-");
     assert_eq!(percentile_ms(&mut [Duration::from_micros(1500)], 95), Some(1.5));
 }
+
+/// The core asks this as it starts, and without X11 nothing else answers first.
+#[tokio::test]
+async fn the_portal_is_looked_for_on_the_runtime() {
+    super::screencast::has_portal();
+}
