@@ -35,6 +35,8 @@ change things that need a step from you, and its notes say so.
 
 - **G7 Link starts on Wayland desktops without X11 programs.** It stopped
   working right after it started there.
+- **Covers of what the PC plays are clear on the phone.** Those that had to be
+  made smaller first came out with garbled edges.
 
 ## 0.1.41 (2026-12-25)
 

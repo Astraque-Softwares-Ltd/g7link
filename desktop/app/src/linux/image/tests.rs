@@ -59,6 +59,27 @@ fn jpeg_encode_and_decode_round_trips_solid_color() {
 }
 
 #[test]
+fn a_jpeg_keeps_what_is_in_the_picture() {
+    // Light with a dark box, whose edges lie inside the blocks of 8, and a
+    // slope of colour below it.
+    let (width, height) = (48u32, 40u32);
+    let bgra = (0..height)
+        .flat_map(|y| (0..width).map(move |x| (x, y)))
+        .flat_map(|(x, y)| match (x, y) {
+            (11..=29, 5..=18) => [30, 20, 25, 255],
+            (_, 24..) => [(x * 5) as u8, (y * 6) as u8, 90, 255],
+            _ => [225, 240, 242, 255],
+        })
+        .collect();
+    let original = Bitmap { width, height, bgra };
+    let decoded = decode(&encode_jpeg(&original, 90).expect("encoded")).expect("decoded");
+    let off = |(a, b): (&u8, &u8)| u32::from(a.abs_diff(*b));
+    let sum: u32 = original.bgra.iter().zip(&decoded.bgra).map(off).sum();
+    let mean = f64::from(sum) / f64::from(width * height * 3);
+    assert!(mean < 3.0, "{mean}");
+}
+
+#[test]
 fn scale_to_shrinks_oversized_and_keeps_small() {
     let small = sample_bitmap(32, 24);
     assert_eq!(scale_to(&small, 64), small);

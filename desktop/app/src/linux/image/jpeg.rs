@@ -5,6 +5,7 @@ use std::io::{Error, ErrorKind, Result};
 
 use super::{Bitmap, fits};
 
+/// Where in a block's rows each value of the file's order is.
 const ZIGZAG: [usize; 64] = [
     0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7,
     14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39,
@@ -61,9 +62,8 @@ fn scale_quant_table(base: &[u8; 64], quality: u8) -> [u8; 64] {
     let q = i32::from(quality.clamp(1, 100));
     let scale = if q < 50 { 5000 / q } else { 200 - q * 2 };
     let mut out = [0u8; 64];
-    for (i, &b) in base.iter().enumerate() {
-        let v = (i32::from(b) * scale + 50) / 100;
-        out[ZIGZAG[i]] = v.clamp(1, 255) as u8;
+    for (value, &place) in out.iter_mut().zip(&ZIGZAG) {
+        *value = ((i32::from(base[place]) * scale + 50) / 100).clamp(1, 255) as u8;
     }
     out
 }
@@ -151,19 +151,11 @@ fn fdct_block(block: &[f32; 64], quant_zigzag: &[u8; 64]) -> [i32; 64] {
         }
     }
     let mut out_zz = [0i32; 64];
-    for (v, cos_v) in cos_table.iter().enumerate() {
+    for ((out, &place), &q) in out_zz.iter_mut().zip(&ZIGZAG).zip(quant_zigzag) {
+        let (v, u) = (place / 8, place % 8);
         let cv = if v == 0 { std::f32::consts::FRAC_1_SQRT_2 } else { 1.0 };
-        for u in 0..8 {
-            let mut sum = 0.0f32;
-            for (y, &cos_vy) in cos_v.iter().enumerate() {
-                sum += tmp[y * 8 + u] * cos_vy;
-            }
-            let coeff = 0.5 * cv * sum;
-            let idx = v * 8 + u;
-            let zz = ZIGZAG[idx];
-            let q = f32::from(quant_zigzag[zz]);
-            out_zz[zz] = (coeff / q).round() as i32;
-        }
+        let sum: f32 = cos_table[v].iter().enumerate().map(|(y, cos)| tmp[y * 8 + u] * cos).sum();
+        *out = (0.5 * cv * sum / f32::from(q)).round() as i32;
     }
     out_zz
 }
@@ -415,9 +407,8 @@ fn extend_magnitude(bits: u16, cat: u8) -> i32 {
 
 fn idct_block(zz: &[i32; 64], quant_zigzag: &[u8; 64]) -> [f32; 64] {
     let mut dequant = [0.0f32; 64];
-    for i in 0..64 {
-        let z = ZIGZAG[i];
-        dequant[i] = (zz[z] as f32) * f32::from(quant_zigzag[z]);
+    for ((&place, &value), &q) in ZIGZAG.iter().zip(zz).zip(quant_zigzag) {
+        dequant[place] = value as f32 * f32::from(q);
     }
     let mut cos_table = [[0.0f32; 8]; 8];
     for (u, row) in cos_table.iter_mut().enumerate() {
