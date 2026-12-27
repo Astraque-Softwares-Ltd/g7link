@@ -169,6 +169,29 @@ impl Shape {
     }
 }
 
+/// How a recording's pictures are encoded. It's kept in the file, so that what
+/// has to be encoded again after a cut is encoded alike.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct Recipe {
+    pub(crate) shape: Shape,
+    pub(crate) bitrate: u32,
+}
+
+impl Recipe {
+    pub(crate) fn to_bytes(self) -> Vec<u8> {
+        serde_json::to_vec(&self).unwrap_or_default()
+    }
+
+    /// What `to_bytes` gave, if it fits a video of this size.
+    pub(crate) fn from_bytes(bytes: &[u8], width: u32, height: u32) -> Option<Recipe> {
+        let recipe: Recipe = serde_json::from_slice(bytes).ok()?;
+        let Shape { fps, .. } = recipe.shape;
+        let fits = (recipe.shape.width, recipe.shape.height) == (width, height);
+        (fits && (1..=240).contains(&fps) && (100_000..=400_000_000).contains(&recipe.bitrate))
+            .then_some(recipe)
+    }
+}
+
 /// Encoders take even sizes only.
 fn even(length: u32) -> u32 {
     (length & !1).max(2)

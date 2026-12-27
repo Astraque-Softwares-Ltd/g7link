@@ -7,6 +7,7 @@
 //! much of a phone's sound as the link needs and never breaks it off in the
 //! middle of a wave. [`figures`] counts how the second went.
 
+mod direct;
 mod figures;
 mod media;
 mod restarts;
@@ -25,6 +26,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+pub(crate) use direct::Direct;
 use figures::Backend;
 pub use figures::{GAPS_MS, LATE_MS, PlayFigures, ReportWhy};
 use restarts::Restarts;

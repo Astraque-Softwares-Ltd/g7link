@@ -36,6 +36,8 @@ pub use windows::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayEvent {
     Open,
+    /// The icon itself was clicked.
+    Clicked,
     CommandPalette,
     Shelf,
     /// Open the screen recorder, or stop a recording.
@@ -44,6 +46,14 @@ pub enum TrayEvent {
     PauseRecording,
     /// Open the screen recorder, pausing a recording.
     OpenRecorder,
+    /// End the screen recording and keep it.
+    StopRecording,
+    /// Switch its microphone off, or on again.
+    MuteRecording,
+    /// The next way to show the camera in it.
+    NextCamera,
+    /// One of [`Recording::camera`]'s ways to show the camera in it.
+    ShowCamera(usize),
     TakePhoto,
     ScanDocument,
     FindPhone,
@@ -74,6 +84,50 @@ pub struct MenuLabels {
     pub pause_notifications: String,
     pub resume_notifications: String,
     pub quit: String,
+}
+
+/// The menu's part for a screen recording that runs (translated by the caller).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Recording {
+    /// What it's doing, instead of the icon's tooltip.
+    pub tip: String,
+    pub stop: String,
+    pub pause: String,
+    /// With a microphone in it.
+    pub mute: Option<String>,
+    pub camera: Option<CameraMenu>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CameraMenu {
+    pub title: String,
+    pub ways: [String; 3],
+    /// Which of the ways it is now.
+    pub now: usize,
+}
+
+impl Recording {
+    /// The labels in the order the menu takes them.
+    fn labels(&self) -> Vec<String> {
+        let mut labels = vec![self.stop.clone(), self.pause.clone(), self.mute.clone().unwrap_or_default()];
+        if let Some(camera) = &self.camera {
+            labels.push(camera.title.clone());
+            labels.extend(camera.ways.iter().cloned());
+        }
+        labels
+    }
+}
+
+/// Offers what a recording can do in the menu, and puts a red dot on the
+/// icon. `None` when it's over.
+pub fn set_recording(recording: Option<&Recording>) {
+    if cfg!(test) {
+        return;
+    }
+    let labels = recording.map(Recording::labels).unwrap_or_default();
+    let shown = recording.and_then(|r| r.camera.as_ref()).map_or(-1, |camera| camera.now as i32);
+    let tip = recording.map_or("", |r| r.tip.as_str());
+    crate::bridge::native::ffi::linux_tray_set_recording(&labels, shown, tip);
 }
 
 fn has_x11_display() -> bool {
@@ -128,9 +182,16 @@ fn tray_icon_cache_path() -> PathBuf {
 pub(crate) fn parse_tray_helper_action(line: &str) -> Option<TrayEvent> {
     match line.trim() {
         "OPEN" => Some(TrayEvent::Open),
+        "CLICKED" => Some(TrayEvent::Clicked),
         "COMMAND_PALETTE" => Some(TrayEvent::CommandPalette),
         "SHELF" => Some(TrayEvent::Shelf),
         "RECORD_SCREEN" => Some(TrayEvent::OpenRecorder),
+        "RECORDING_STOP" => Some(TrayEvent::StopRecording),
+        "RECORDING_PAUSE" => Some(TrayEvent::PauseRecording),
+        "RECORDING_MUTE" => Some(TrayEvent::MuteRecording),
+        "CAMERA_BUBBLE" => Some(TrayEvent::ShowCamera(0)),
+        "CAMERA_WHOLE" => Some(TrayEvent::ShowCamera(1)),
+        "CAMERA_HIDDEN" => Some(TrayEvent::ShowCamera(2)),
         "TAKE_PHOTO" => Some(TrayEvent::TakePhoto),
         "SCAN_DOCUMENT" => Some(TrayEvent::ScanDocument),
         "FIND_PHONE" => Some(TrayEvent::FindPhone),

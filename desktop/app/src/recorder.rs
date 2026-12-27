@@ -22,20 +22,26 @@ mod camera;
 mod canvas;
 mod choose;
 mod control;
+pub(crate) mod denoise;
 mod desk;
 mod devices;
+mod edit;
+pub(crate) mod editor;
 mod facts;
 #[cfg(test)]
 mod fakes;
+pub(crate) mod library;
 mod listen;
 mod locked;
 mod mix;
 mod notify;
 mod options;
 mod pace;
+mod playback;
 mod preview;
 mod quality;
 mod session;
+mod small;
 mod sound;
 mod source;
 mod stage;
@@ -203,6 +209,20 @@ pub(crate) fn show_camera(shown: Shown) {
     send(Command::Show(shown));
 }
 
+/// The next of the ways to show it.
+pub(crate) fn next_camera() {
+    if let Some(shown) = state().view.camera {
+        show_camera(shown.next());
+    }
+}
+
+/// The way at this place in the menu.
+pub(crate) fn show_camera_as(way: usize) {
+    if let Some(shown) = Shown::ALL.get(way) {
+        show_camera(*shown);
+    }
+}
+
 /// Why the camera shows nothing, in words.
 pub(crate) fn camera_trouble() -> Option<String> {
     camera::trouble().map(|trouble| notify::camera_text(&trouble))
@@ -236,6 +256,7 @@ fn publish(view: View) {
     if differs {
         notify::recording(&view);
     }
+    notify::menu(&view);
 }
 
 /// What the user should know about the recording that runs now.
@@ -246,6 +267,7 @@ pub(crate) fn trouble() -> Option<String> {
 /// Finishes what a crash left behind. Once, when the app starts.
 pub fn init() {
     let recover = || {
+        crate::sys::quiet::put_back(data_dir());
         let _files = lock(&FILES);
         for file in options::recover(data_dir()) {
             tracing::info!(secs = file.duration.as_secs(), "recovered an interrupted screen recording");
@@ -314,6 +336,7 @@ fn finish(outcome: Outcome, what: What, notes: desk::Notes) {
         }
     };
     notify::recording(&View::default());
+    notify::menu(&View::default());
     lock(&RUNNING).take();
     change_state(|state| {
         *state =
@@ -365,6 +388,40 @@ pub(crate) fn restart() {
 
 pub(crate) fn mute(muted: bool) {
     send(Command::Mute(muted));
+}
+
+pub(crate) fn toggle_mute() {
+    mute(!state().view.muted);
+}
+
+/// Whether there's a recording, or one is about to begin.
+pub(crate) fn is_running() -> bool {
+    lock(&RUNNING).is_some()
+}
+
+/// What `--task` can ask of the recorder, also from a key that's bound to it
+/// where the desktop has no shortcuts for apps.
+const TASKS: [(&str, fn()); 7] = [
+    ("record-screen", open),
+    ("screen-recordings", || editor::ask(None)),
+    ("record-toggle", toggle),
+    ("record-pause", toggle_pause),
+    ("record-stop", stop),
+    ("record-mute", toggle_mute),
+    ("record-camera", next_camera),
+];
+
+pub fn is_task(action: &str) -> bool {
+    TASKS.iter().any(|(task, _)| *task == action)
+}
+
+/// Does it, if it's one of them.
+pub(crate) fn run_task(action: &str) -> bool {
+    let task = TASKS.iter().find(|(task, _)| *task == action);
+    if let Some((_, run)) = task {
+        run();
+    }
+    task.is_some()
 }
 
 /// Brings the recorder's window up. While recording it pauses first, so that
@@ -457,6 +514,7 @@ mod tests {
             include_str!("linux/pipewire.rs"),
             include_str!("linux/pipewire/api.rs"),
             include_str!("linux/pipewire/pod.rs"),
+            include_str!("linux/quiet.rs"),
             include_str!("linux/x11_screen.rs"),
             include_str!("linux/x11_screen/api.rs"),
         ];

@@ -133,7 +133,12 @@ fn parse_tray_helper_action_maps_all_menu_items() {
     assert_eq!(parse_tray_helper_action("OPEN\n"), Some(TrayEvent::Open));
     assert_eq!(parse_tray_helper_action("COMMAND_PALETTE"), Some(TrayEvent::CommandPalette));
     assert_eq!(parse_tray_helper_action("SHELF"), Some(TrayEvent::Shelf));
+    assert_eq!(parse_tray_helper_action("CLICKED"), Some(TrayEvent::Clicked));
     assert_eq!(parse_tray_helper_action("RECORD_SCREEN"), Some(TrayEvent::OpenRecorder));
+    assert_eq!(parse_tray_helper_action("RECORDING_STOP"), Some(TrayEvent::StopRecording));
+    assert_eq!(parse_tray_helper_action("RECORDING_PAUSE"), Some(TrayEvent::PauseRecording));
+    assert_eq!(parse_tray_helper_action("RECORDING_MUTE"), Some(TrayEvent::MuteRecording));
+    assert_eq!(parse_tray_helper_action("CAMERA_WHOLE"), Some(TrayEvent::ShowCamera(1)));
     assert_eq!(parse_tray_helper_action("TAKE_PHOTO"), Some(TrayEvent::TakePhoto));
     assert_eq!(parse_tray_helper_action("SCAN_DOCUMENT"), Some(TrayEvent::ScanDocument));
     assert_eq!(parse_tray_helper_action("FIND_PHONE"), Some(TrayEvent::FindPhone));
@@ -194,6 +199,8 @@ fn portal_shortcut_mapping_and_triggers_work() {
     assert_eq!(parse_portal_shortcut_id("shelf"), Some(TrayEvent::Shelf));
     assert_eq!(parse_portal_shortcut_id("record-screen"), Some(TrayEvent::Record));
     assert_eq!(parse_portal_shortcut_id("pause-recording"), Some(TrayEvent::PauseRecording));
+    assert_eq!(parse_portal_shortcut_id("mute-recording"), Some(TrayEvent::MuteRecording));
+    assert_eq!(parse_portal_shortcut_id("recording-camera"), Some(TrayEvent::NextCamera));
     assert_eq!(parse_portal_shortcut_id("unknown"), None);
 
     assert_eq!(hotkey_to_portal_trigger("Ctrl+Alt+C").as_deref(), Some("CTRL+ALT+c"));

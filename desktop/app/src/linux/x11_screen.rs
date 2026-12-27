@@ -474,6 +474,11 @@ impl X11Screen {
         }
     }
 
+    /// Whether it's a window that's read, also where others cover it.
+    pub(crate) fn sees_covered(&self) -> bool {
+        self.covered.is_some()
+    }
+
     /// Where the pixels are: the window's own pixmap, or its place on the
     /// screen, whatever may be in front of it there. Nothing while a part of
     /// it is outside.

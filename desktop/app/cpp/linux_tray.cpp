@@ -4,14 +4,20 @@
 #include "qt_main_thread.h"
 
 #include <QtCore/QCoreApplication>
+#include <QtCore/QList>
 #include <QtCore/QPointer>
 #include <QtCore/QString>
+#include <QtCore/QStringList>
 #include <QtGui/QAction>
+#include <QtGui/QActionGroup>
 #include <QtGui/QIcon>
+#include <QtGui/QPainter>
+#include <QtGui/QPixmap>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QSystemTrayIcon>
 
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -22,12 +28,19 @@
 namespace {
 struct LinuxTrayState {
     QPointer<QSystemTrayIcon> icon;
+    QIcon plain;
     QPointer<QMenu> menu;
     QPointer<QAction> takePhotoAction;
     QPointer<QAction> scanDocumentAction;
     QPointer<QAction> findPhoneAction;
     QPointer<QAction> openLinkAction;
     QPointer<QAction> pauseAction;
+    // The recorder's part, there while it records.
+    QList<QPointer<QObject>> recording;
+    QStringList recordingLabels;
+    int recordingShown = -1;
+    QString tooltip;
+    QString recordingTip;
     bool phoneActionsEnabled = false;
     std::mutex mutex;
     std::condition_variable cv;
@@ -48,6 +61,78 @@ void pushTrayAction(const char *action)
         st.actions.emplace_back(action);
     }
     st.cv.notify_all();
+}
+
+// The app's icon, with a red dot while something is recorded.
+QIcon recordingIcon(const QIcon &icon)
+{
+    QIcon dotted;
+    for (const int wanted : {16, 22, 24, 32, 48, 64}) {
+        QPixmap pixmap = icon.pixmap(QSize(wanted, wanted), 1.0);
+        // An icon without one this large gives a smaller one.
+        const int side = std::min(pixmap.width(), pixmap.height());
+        if (side <= 0)
+            continue;
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const qreal size = side * 0.5;
+        // A clear rim, so that it stands apart from the icon on any panel.
+        painter.setCompositionMode(QPainter::CompositionMode_Clear);
+        painter.setBrush(Qt::black);
+        painter.setPen(Qt::NoPen);
+        const qreal rim = side / 16.0;
+        painter.drawEllipse(QRectF(side - size - rim, side - size - rim, size + 2 * rim, size + 2 * rim));
+        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+        painter.setBrush(QColor(0xe5, 0x39, 0x35));
+        painter.drawEllipse(QRectF(side - size, side - size, size, size));
+        painter.end();
+        dotted.addPixmap(pixmap);
+    }
+    return dotted;
+}
+
+// Puts the recorder's entries on top of the menu, or takes them away.
+void showRecording()
+{
+    auto &st = linuxTray();
+    if (!st.menu)
+        return;
+    for (const auto &old : std::exchange(st.recording, {}))
+        delete old.data();
+    if (st.icon)
+        st.icon->setIcon(st.recordingLabels.isEmpty() ? st.plain : recordingIcon(st.plain));
+    if (st.recordingLabels.isEmpty())
+        return;
+
+    QMenu *menu = st.menu;
+    QAction *before = menu->actions().value(0);
+    static constexpr const char *ACTIONS[] = {"RECORDING_STOP", "RECORDING_PAUSE", "RECORDING_MUTE"};
+    for (qsizetype i = 0; i < 3; ++i) {
+        const QString label = st.recordingLabels.value(i);
+        if (label.isEmpty())
+            continue;
+        auto *action = new QAction(label, menu);
+        const char *name = ACTIONS[i];
+        QObject::connect(action, &QAction::triggered, menu, [name]() { pushTrayAction(name); });
+        menu->insertAction(before, action);
+        st.recording.append(action);
+    }
+    if (const QString label = st.recordingLabels.value(3); !label.isEmpty()) {
+        auto *camera = new QMenu(label, menu);
+        auto *group = new QActionGroup(camera);
+        static constexpr const char *SHOWN[] = {"CAMERA_BUBBLE", "CAMERA_WHOLE", "CAMERA_HIDDEN"};
+        for (int i = 0; i < 3; ++i) {
+            QAction *action = camera->addAction(st.recordingLabels.value(4 + i));
+            action->setCheckable(true);
+            action->setChecked(i == st.recordingShown);
+            group->addAction(action);
+            const char *name = SHOWN[i];
+            QObject::connect(action, &QAction::triggered, menu, [name]() { pushTrayAction(name); });
+        }
+        menu->insertMenu(before, camera);
+        st.recording.append(camera);
+    }
+    st.recording.append(menu->insertSeparator(before));
 }
 } // namespace
 
@@ -134,14 +219,15 @@ void linux_tray_setup(
         QIcon icon = appIcon();
         if (icon.isNull() && !iconPath.isEmpty())
             icon = QIcon(iconPath);
+        st.plain = icon;
         tray->setIcon(icon);
-        tray->setToolTip(tooltipStr);
+        st.tooltip = tooltipStr;
+        tray->setToolTip(st.recordingTip.isEmpty() ? tooltipStr : st.recordingTip);
         tray->setContextMenu(menu);
         QObject::connect(tray, &QSystemTrayIcon::activated, tray, [](QSystemTrayIcon::ActivationReason reason) {
             if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
-                pushTrayAction("OPEN");
+                pushTrayAction("CLICKED");
         });
-        tray->show();
 
         st.icon = tray;
         st.menu = menu;
@@ -150,6 +236,9 @@ void linux_tray_setup(
         st.findPhoneAction = findPhone;
         st.openLinkAction = openLink;
         st.pauseAction = pause;
+        st.recording.clear();
+        showRecording();
+        tray->show();
     });
 }
 
@@ -166,8 +255,10 @@ void linux_tray_set_tooltip(rust::Str tooltip)
 {
     const QString tooltipStr = QString::fromUtf8(tooltip.data(), static_cast<qsizetype>(tooltip.size()));
     runOnQtMainThread([tooltipStr]() {
-        if (auto *icon = linuxTray().icon.data())
-            icon->setToolTip(tooltipStr);
+        auto &st = linuxTray();
+        st.tooltip = tooltipStr;
+        if (st.icon && st.recordingTip.isEmpty())
+            st.icon->setToolTip(tooltipStr);
     });
 }
 
@@ -184,6 +275,24 @@ void linux_tray_set_find_phone_enabled(bool enabled)
             act->setEnabled(enabled);
         if (auto *act = st.openLinkAction.data())
             act->setEnabled(enabled);
+    });
+}
+
+void linux_tray_set_recording(const rust::Vec<rust::String> &labels, int32_t shown, rust::Str tip)
+{
+    QStringList texts;
+    for (const auto &label : labels)
+        texts.append(QString::fromUtf8(label.data(), static_cast<qsizetype>(label.size())));
+    const QString tipStr = QString::fromUtf8(tip.data(), static_cast<qsizetype>(tip.size()));
+    runOnQtMainThread([texts, shown, tipStr]() {
+        auto &st = linuxTray();
+        if (std::exchange(st.recordingTip, tipStr) != tipStr && st.icon)
+            st.icon->setToolTip(tipStr.isEmpty() ? st.tooltip : tipStr);
+        if (st.recordingLabels == texts && st.recordingShown == shown)
+            return;
+        st.recordingLabels = texts;
+        st.recordingShown = shown;
+        showRecording();
     });
 }
 

@@ -99,6 +99,8 @@ pub mod qobject {
         #[qproperty(QString, shelf_hotkey)]
         #[qproperty(QString, recorder_hotkey)]
         #[qproperty(QString, recorder_pause_hotkey)]
+        #[qproperty(QString, recorder_mute_hotkey)]
+        #[qproperty(QString, recorder_camera_hotkey)]
         /// Opt-in localhost HTTP/JSON + SSE automation API (`127.0.0.1`).
         #[qproperty(bool, local_api_enabled)]
         /// TCP port for the localhost automation API (default `53320`).
@@ -352,6 +354,8 @@ pub struct PreferencesRust {
     shelf_hotkey: QString,
     recorder_hotkey: QString,
     recorder_pause_hotkey: QString,
+    recorder_mute_hotkey: QString,
+    recorder_camera_hotkey: QString,
     local_api_enabled: bool,
     local_api_port: i32,
     local_api_token_path: QString,

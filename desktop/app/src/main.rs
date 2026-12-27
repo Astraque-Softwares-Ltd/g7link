@@ -378,10 +378,9 @@ fn parse_options_from<I: IntoIterator<Item = std::ffi::OsString>>(iter: I) -> Op
         // as positional arguments without `--share`.
         share_targets = paths.into_iter().map(|p| p.to_string_lossy().into_owned()).collect();
     }
-    if matches!(
-        options.task.as_deref(),
-        Some("send-clipboard" | "find-phone" | "take-photo" | "record-screen")
-    ) {
+    if matches!(options.task.as_deref(), Some("send-clipboard" | "find-phone" | "take-photo"))
+        || options.task.as_deref().is_some_and(recorder::is_task)
+    {
         options.minimized = true;
     }
     if !share_targets.is_empty() {

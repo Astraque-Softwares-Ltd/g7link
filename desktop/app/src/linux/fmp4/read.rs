@@ -9,6 +9,7 @@ use std::{
     ops::Range,
     os::unix::fs::OpenOptionsExt,
     path::Path,
+    time::Duration,
 };
 
 pub use super::finalize::{Pictures, Sample, Sound, Table};
@@ -19,10 +20,11 @@ use super::{
 };
 
 /// The index of a finished recording: 256 MB is two days of 120 pictures a second.
-#[allow(dead_code, reason = "for `Reader`")]
 const MAX_INDEX: u64 = 256 << 20;
 /// The `moov` that opens the fragments, and the `moof` of one.
 const MAX_HEAD: u64 = 8 << 20;
+/// What the app keeps with a recording.
+pub(super) const MAX_ABOUT: usize = 4096;
 /// Later than this is no time but a broken file; sums of times stay far from overflowing.
 const MAX_TIME: u64 = 1 << 60;
 
@@ -31,7 +33,6 @@ fn broken(what: &str) -> io::Error {
 }
 
 /// A recording, finished or not.
-#[allow(dead_code, reason = "for the recorder's trimming, which comes later")]
 #[derive(Debug)]
 pub struct Reader {
     file: Box<dyn Disk>,
@@ -39,7 +40,6 @@ pub struct Reader {
     pub sound: Option<Sound>,
 }
 
-#[allow(dead_code, reason = "for the recorder's trimming, which comes later")]
 impl Reader {
     pub fn open(path: &Path) -> io::Result<Self> {
         Self::new(open_file(path, false)?)
@@ -69,12 +69,90 @@ impl Reader {
     }
 }
 
+/// What can be told about a finished recording without reading its index.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Brief {
+    pub about: Vec<u8>,
+    pub duration: Duration,
+    pub width: u32,
+    pub height: u32,
+    pub sound: bool,
+}
+
+/// Looks at a file: `None` for one that isn't a finished recording of ours,
+/// with something kept in it.
+pub fn look(path: &Path) -> io::Result<Option<Brief>> {
+    let file = open_file(path, false)?;
+    let size = file.size()?;
+    let mut start = [0; FTYP.len()];
+    if size < PLACEHOLDER_AT + PLACEHOLDER.len() as u64 || file.read(0, &mut start).is_err() || start != FTYP
+    {
+        return Ok(None);
+    }
+    let Some(moov) = index(&*file, size)? else { return Ok(None) };
+    let mut about = None;
+    let mut ticks = 0;
+    let (mut width, mut height, mut tracks) = (0, 0, 0);
+    let mut at = moov.body;
+    while let Some(child) = box_at(&*file, at, moov.end)? {
+        at = child.end;
+        match &child.kind {
+            b"mvhd" => {
+                let body = read_body(&*file, &child, MAX_HEAD)?;
+                let mut fields = Fields(&body);
+                let version = fields.version()?;
+                fields.time(version)?;
+                fields.time(version)?;
+                if fields.u32()? != VIDEO_TIMESCALE {
+                    return Ok(None);
+                }
+                ticks = fields.time(version)?;
+            }
+            b"trak" => {
+                tracks += 1;
+                let head = box_at(&*file, child.body, child.end)?.filter(|b| &b.kind == b"tkhd");
+                if let Some(head) = head.filter(|_| tracks == 1) {
+                    let body = read_body(&*file, &head, MAX_HEAD)?;
+                    let (_, mut size) = body.split_at_checked(body.len().wrapping_sub(8)).unwrap_or_default();
+                    let mut take = || -> io::Result<u32> {
+                        let (now, rest) =
+                            size.split_first_chunk().ok_or_else(|| broken("a box ends early"))?;
+                        size = rest;
+                        Ok(u32::from_be_bytes(*now) >> 16)
+                    };
+                    (width, height) = (take()?, take()?);
+                }
+            }
+            b"udta" => {
+                let body = read_body(&*file, &child, MAX_HEAD)?;
+                about = find(&body, boxes::ABOUT)?.map(|about| about.0.to_vec());
+            }
+            _ => {}
+        }
+    }
+    let duration = Duration::from_micros(ticks / 9 * 100);
+    Ok(about.map(|about| Brief { about, duration, width, height, sound: tracks > 1 }))
+}
+
 impl Table {
     /// Sample `index`, found through its chunk.
-    #[allow(dead_code, reason = "for the recorder's trimming, which comes later")]
     pub fn get(&self, index: usize) -> Option<Sample> {
         let chunk = self.chunks.partition_point(|chunk| chunk.first as usize <= index).checked_sub(1)?;
         self.samples_in(chunk).nth(index - self.chunks[chunk].first as usize)
+    }
+
+    /// The index of the sample at `time`: the first one before it all, the
+    /// last one after it.
+    pub fn at(&self, time: u64) -> usize {
+        let chunk = self.chunks.partition_point(|chunk| chunk.time <= time).saturating_sub(1);
+        let Some(first) = self.chunks.get(chunk).map(|chunk| chunk.first as usize) else { return 0 };
+        first + self.samples_in(chunk).skip(1).take_while(|sample| sample.time <= time).count()
+    }
+
+    /// The keyframe that the picture `index` is decoded from.
+    pub fn key_of(&self, index: usize) -> usize {
+        let after = self.keys.partition_point(|key| *key as usize <= index);
+        after.checked_sub(1).map_or(0, |key| self.keys[key] as usize)
     }
 }
 
@@ -89,6 +167,11 @@ pub(super) fn open_file(path: &Path, change: bool) -> io::Result<Box<dyn Disk>> 
         return Err(io::Error::new(io::ErrorKind::WouldBlock, "it's still being recorded"));
     }
     Ok(Box::new(file))
+}
+
+/// Whether a recording is being written to `path` now.
+pub fn is_in_use(path: &Path) -> bool {
+    open_file(path, true).is_err_and(|error| error.kind() == io::ErrorKind::WouldBlock)
 }
 
 pub(super) fn read_sample(file: &dyn Disk, sample: &Sample) -> io::Result<Vec<u8>> {
@@ -344,7 +427,8 @@ fn parse_moov(moov: &[u8], samples: &Range<u64>) -> io::Result<(Pictures, Option
         match &handler {
             b"vide" if pictures.is_none() && timescale == VIDEO_TIMESCALE => {
                 let (track, sets) = parse_visual_entry(entry, Fields(body))?;
-                pictures = Some(Pictures { track, sets, samples: parse_table(stbl, false, samples)? });
+                let samples = parse_table(stbl, false, samples)?;
+                pictures = Some(Pictures { track, sets, about: Vec::new(), samples });
             }
             b"soun" if sound.is_none() && &entry == b"mp4a" => {
                 let track = parse_sound_entry(Fields(body), timescale, parse_priming(trak)?)?;
@@ -353,7 +437,13 @@ fn parse_moov(moov: &[u8], samples: &Range<u64>) -> io::Result<(Pictures, Option
             _ => return Err(broken("an unknown track")),
         }
     }
-    Ok((pictures.ok_or_else(|| broken("there is no picture track"))?, sound))
+    let mut pictures = pictures.ok_or_else(|| broken("there is no picture track"))?;
+    if let Some(about) = find(moov, b"udta")?.and_then(|udta| find(udta.0, boxes::ABOUT).ok().flatten())
+        && about.0.len() <= MAX_ABOUT
+    {
+        pictures.about = about.0.to_vec();
+    }
+    Ok((pictures, sound))
 }
 
 fn parse_priming(trak: &[u8]) -> io::Result<u32> {

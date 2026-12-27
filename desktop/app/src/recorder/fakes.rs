@@ -3,6 +3,7 @@
 //! real one.
 
 use std::{
+    path::Path,
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -13,10 +14,14 @@ use std::{
 
 use crate::{
     pc_mirror::monotonic_us,
-    sys::picture::{Order, Still},
+    sys::{
+        fmp4::{AudioTrack, HybridWriter, VideoCodec, VideoTrack},
+        picture::{Order, Still},
+    },
 };
 
 use super::{
+    quality::{Recipe, Shape},
     source::{Frame, Slot, Source, nv12_len},
     take::Encode,
 };
@@ -64,6 +69,26 @@ impl Encode for FakeEncoder {
     fn runs_behind(&self) -> bool {
         self.behind
     }
+}
+
+/// A recording of `pictures`, thirty a second, that says how it was made.
+pub(super) fn write_recording(path: &Path, pictures: u32, sound: bool) {
+    let video = VideoTrack { codec: VideoCodec::H264, width: WIDTH, height: HEIGHT };
+    let audio = AudioTrack { sample_rate: 48_000, channels: 2, priming: 1024 };
+    let mut writer = HybridWriter::create(path, video, sound.then_some(audio)).expect("a file");
+    let recipe = Recipe { shape: Shape::new(WIDTH, HEIGHT, 30), bitrate: 500_000 };
+    writer.keep_about(recipe.to_bytes());
+    let mut encoder = FakeEncoder::default();
+    for picture in 0..pictures {
+        let nv12 = vec![picture as u8 & 0x7F; nv12_len(WIDTH, HEIGHT)];
+        for (keyframe, bytes) in encoder.encode(&nv12, 0).expect("encoded") {
+            writer.video(u64::from(picture) * 3000, keyframe, &bytes).expect("written");
+        }
+        if sound {
+            writer.audio(&picture.to_be_bytes()).expect("written");
+        }
+    }
+    writer.finish(u64::from(pictures) * 3000).expect("finished");
 }
 
 /// A camera's picture of one colour: blue, green, red.

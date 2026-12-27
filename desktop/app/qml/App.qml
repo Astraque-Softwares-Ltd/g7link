@@ -109,6 +109,7 @@ QtObject {
     readonly property bool startMinimized: Qt.application.arguments.indexOf("--minimized") >= 0
         || Qt.application.arguments.indexOf("--send-to") >= 0
         || Qt.application.arguments.indexOf("record-screen") >= 0
+        || Qt.application.arguments.indexOf("screen-recordings") >= 0
 
     // The screen recorder: its window comes when it's asked for, and is gone
     // while anything is recorded, so it's never in the video.
@@ -127,6 +128,11 @@ QtObject {
         active: Recorder.phase === "countdown"
         source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderCountdown.qml" : ""
     }
+    // Controls that stay, where they can't get into the video.
+    readonly property Loader recorderBar: Loader {
+        active: Recorder.apart && (Recorder.phase === "recording" || (Recorder.phase === "paused" && !app.recorderWanted))
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderBar.qml" : ""
+    }
     readonly property Connections recorder: Connections {
         target: Recorder
         function onAskedChanged() {
@@ -139,6 +145,23 @@ QtObject {
             // What it was opened for is over once the recording runs.
             if (Recorder.phase === "recording")
                 app.recorderWanted = false
+        }
+    }
+
+    // The recordings that were made.
+    property bool recordingsWanted: false
+    readonly property Loader recordingsLoader: Loader {
+        active: app.recordingsWanted
+        source: active ? "qrc:/qt/qml/app/g7link/qml/RecordingsWindow.qml" : ""
+        onLoaded: item.closed.connect(() => { app.recordingsWanted = false })
+    }
+    readonly property Connections recordings: Connections {
+        target: Takes
+        function onAskedChanged() {
+            const open = app.recordingsLoader.item
+            app.recordingsWanted = true
+            if (open)
+                open.bringUp()
         }
     }
 
@@ -186,6 +209,7 @@ QtObject {
         app.syncShelfWindow()
         app.syncIslandWindow()
         app.recorderWanted = Recorder.asked > 0
+        app.recordingsWanted = Takes.asked > 0
         if (!startMinimized)
             showMain()
         else

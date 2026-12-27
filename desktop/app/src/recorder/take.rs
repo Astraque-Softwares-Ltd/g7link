@@ -28,7 +28,7 @@ use crate::{
 use super::{
     mix::RATE,
     pace::Effort,
-    quality::{Codec, Shape, open_encoder},
+    quality::{Codec, Recipe, open_encoder},
     sound::{SharedVoice, Track, lock},
     source::{Frame, Slot, Taken},
     stage::Stage,
@@ -92,22 +92,28 @@ impl Encode for Screen {
 /// Makes the encoder on the thread that uses it.
 pub(crate) type MakeEncoder = Box<dyn FnOnce() -> Result<Box<dyn Encode>, String> + Send>;
 
+/// This computer's encoder.
+pub(crate) fn open_screen_encoder(recipe: Recipe) -> Result<Box<dyn Encode>, String> {
+    screen(recipe).map(|screen| Box::new(screen) as Box<dyn Encode>)
+}
+
+fn screen(Recipe { shape, bitrate }: Recipe) -> Result<Screen, String> {
+    let encoder = open_encoder(shape, bitrate)?;
+    // The file has room for one set only.
+    if !encoder.keep_parameter_sets() {
+        return Err("the encoder changes its parameter sets".into());
+    }
+    Ok(Screen { encoder, never: AtomicBool::new(false) })
+}
+
 /// `named` hears which encoder it is.
-pub(crate) fn screen_encoder(
-    shape: Shape,
-    bitrate: u32,
-    named: impl FnOnce(&str) + Send + 'static,
-) -> MakeEncoder {
+pub(crate) fn screen_encoder(recipe: Recipe, named: impl FnOnce(&str) + Send + 'static) -> MakeEncoder {
     Box::new(move || {
-        let encoder = open_encoder(shape, bitrate)?;
-        // The file has room for one set only.
-        if !encoder.keep_parameter_sets() {
-            return Err("the encoder changes its parameter sets".into());
-        }
-        let name = encoder.name();
-        tracing::info!(encoder = name, ?shape, bitrate, "recording the screen");
+        let screen = screen(recipe)?;
+        let name = screen.encoder.name();
+        tracing::info!(encoder = name, ?recipe, "recording the screen");
         named(&name);
-        Ok(Box::new(Screen { encoder, never: AtomicBool::new(false) }))
+        Ok(Box::new(screen))
     })
 }
 
@@ -286,7 +292,7 @@ impl Drop for Reserve {
 /// What a recording is made from.
 pub(crate) struct Parts {
     pub(crate) path: PathBuf,
-    pub(crate) shape: Shape,
+    pub(crate) recipe: Recipe,
     pub(crate) encoder: MakeEncoder,
     pub(crate) slot: Arc<Slot>,
     /// What's on the screen now.
@@ -325,18 +331,21 @@ fn thread<T: Send + 'static>(
 
 impl Take {
     pub(crate) fn start(parts: Parts) -> Result<Take, Fault> {
-        let Parts { path, shape, encoder, slot, latest, stage, voices, on_fault } = parts;
+        let Parts { path, recipe, encoder, slot, latest, stage, voices, on_fault } = parts;
         // Without a sound encoder here it's a recording without sound.
         let aac = (!voices.is_empty())
             .then(|| LiveAac::new(RATE, SOUND_BITRATE))
             .and_then(|aac| aac.inspect_err(|error| tracing::warn!(%error, "recording without sound")).ok());
-        let codec = match shape.codec {
+        let codec = match recipe.shape.codec {
             Codec::H264 => VideoCodec::H264,
             Codec::Hevc => VideoCodec::H265,
         };
+        let shape = recipe.shape;
         let video = VideoTrack { codec, width: shape.width, height: shape.height };
         let audio = AudioTrack { sample_rate: RATE, channels: 2, priming: LiveAac::PRIMING };
-        let file = HybridWriter::create(&path, video, aac.is_some().then_some(audio)).map_err(fault_of)?;
+        let mut file =
+            HybridWriter::create(&path, video, aac.is_some().then_some(audio)).map_err(fault_of)?;
+        file.keep_about(recipe.to_bytes());
         let reserve = Reserve::beside(&path);
 
         let (pieces, waiting) = sync_channel(WAITING);

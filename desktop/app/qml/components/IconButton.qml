@@ -27,6 +27,9 @@ FocusScope {
         }
     }
     Timer { id: doneTimer; interval: 1600; onTriggered: button.done = false }
+    // Off where there's no room for one, and `hovered` says when it's due.
+    property bool tips: true
+    readonly property alias hovered: mouse.containsMouse
     signal clicked
 
     readonly property bool hasText: text.length > 0
@@ -113,7 +116,7 @@ FocusScope {
         id: tipTimer
         interval: 450
         repeat: false
-        running: mouse.containsMouse && !mouse.pressed && button.enabled && button.visible && button.effectiveTip.length > 0 && !tooltipPill.shown
+        running: button.tips && mouse.containsMouse && !mouse.pressed && button.enabled && button.visible && button.effectiveTip.length > 0 && !tooltipPill.shown
         onTriggered: {
             if (mouse.containsMouse && button.visible) {
                 tooltipPill.reposition()

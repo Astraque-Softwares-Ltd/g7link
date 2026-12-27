@@ -696,6 +696,22 @@ pub fn recycle_file(path: &Path) -> Result<(), String> {
     recycle_file_in(&data_dir.join("Trash"), path)
 }
 
+/// Moves a file that may be large to the trash of the disk it's on, where
+/// that isn't the home folder's and the desktop knows how.
+pub(crate) fn to_trash(path: &Path) -> Result<(), String> {
+    use std::os::unix::fs::MetadataExt;
+    let disk = |path: &Path| fs::metadata(path).map(|meta| meta.dev()).ok();
+    let home = dirs::data_local_dir().and_then(|folder| disk(&folder));
+    if home != path.parent().and_then(disk) {
+        let mut gio = Command::new("gio");
+        gio.args(["trash", "--"]).arg(path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if gio.status().is_ok_and(|status| status.success()) && path.symlink_metadata().is_err() {
+            return Ok(());
+        }
+    }
+    recycle_file(path)
+}
+
 fn recycle_file_in(trash_dir: &Path, path: &Path) -> Result<(), String> {
     if path.symlink_metadata().is_err() {
         return Err(format!("{} does not exist", path.display()));

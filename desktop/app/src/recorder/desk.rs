@@ -12,7 +12,7 @@ use std::{
 
 use g7link_core::PcCaptureError;
 
-use crate::sys::{self, camera::Trouble, mp4::local_timestamp_filename, picture::Area};
+use crate::sys::{self, camera::Trouble, mp4::local_timestamp_filename, picture::Area, quiet::Quiet};
 
 use super::{
     camera::{On, look},
@@ -21,7 +21,7 @@ use super::{
     lock,
     locked::Lock,
     options::{self, Measured, Options},
-    quality::{Encoders, Shape, chosen, pick, settle},
+    quality::{Encoders, Recipe, Shape, chosen, pick, settle},
     session::Phase,
     sound::{self, Ears, Wanted},
     source::{self, Ask, Chosen, Screen, What},
@@ -125,13 +125,28 @@ pub(super) struct Here {
     slowed: bool,
     /// Held from the start, so that it doesn't go off and on again.
     camera: Option<Arc<On>>,
+    /// Held while notifications would be in the video.
+    quiet: Option<Quiet>,
+    /// Once each time it goes on, whether that worked or not.
+    asked_for_quiet: bool,
     pub(super) notes: Notes,
 }
 
 impl Here {
     pub(super) fn new(options: Options, data: PathBuf, videos: PathBuf, camera: Option<Arc<On>>) -> Self {
         let (lock, notes) = (Lock::default(), Notes::default());
-        Self { options, data, videos, lock, screen: (0, 0), slowed: false, camera, notes }
+        Self {
+            options,
+            data,
+            videos,
+            lock,
+            screen: (0, 0),
+            slowed: false,
+            camera,
+            quiet: None,
+            asked_for_quiet: false,
+            notes,
+        }
     }
 
     pub(super) fn what(&self) -> What {
@@ -224,14 +239,17 @@ impl Desk for Here {
         self.notes.silent = !hears && (pc_sound || microphone);
         let device = self.options.microphone_device.clone();
         let ears = if hears {
-            Ears::open(Wanted { pc: pc_sound, microphone, device, only_level: false })
+            let cleaned = self.options.less_noise;
+            Ears::open(Wanted { pc: pc_sound, microphone, device, cleaned, only_level: false })
         } else {
             None
         };
         let bitrate = video + if ears.is_some() { SOUND_BITRATE } else { 0 };
+        let apart = screen.is_apart(what);
         let source = screen.start(shape.width, shape.height, shape.fps).map_err(PcCaptureError::Failed)?;
+        let recipe = Recipe { shape, bitrate: video };
         let encoder = move || {
-            screen_encoder(shape, video, move |name| {
+            screen_encoder(recipe, move |name| {
                 // Another graphics card or driver: what was measured no longer counts.
                 super::change_options(|o| {
                     let known = o.measured_for(width, height);
@@ -243,12 +261,13 @@ impl Desk for Here {
         };
         Ok(Opened {
             source,
-            shape,
+            recipe,
             bitrate,
             encoder: Box::new(encoder),
             ears,
             camera: over,
             filmed: what == What::Camera,
+            apart,
         })
     }
 
@@ -284,6 +303,13 @@ impl Desk for Here {
         self.notes.unheard = view.unheard;
         self.notes.unseen = view.unseen;
         self.notes.slowest = view.slowed.into_iter().chain(self.notes.slowest).min();
+        let on = matches!(view.phase, Phase::Countdown(_) | Phase::Recording);
+        if !on {
+            self.quiet = None;
+        } else if self.quiet.is_none() && !view.apart && self.options.quiet && !self.asked_for_quiet {
+            self.quiet = Quiet::begin("Recording the screen", &self.data);
+        }
+        self.asked_for_quiet = on;
         // What follows is shown together with how it ended.
         if view.phase != Phase::Idle {
             super::publish(view.clone());

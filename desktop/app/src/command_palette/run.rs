@@ -41,6 +41,10 @@ pub fn execute(id: &str) -> Option<PaletteUiAction> {
         crate::recorder::open();
         return None;
     }
+    if id == "action:screen_recordings" {
+        crate::recorder::editor::ask(None);
+        return None;
+    }
     if id == "action:continuity_photo" {
         crate::continuity_camera::start("photo");
         return None;

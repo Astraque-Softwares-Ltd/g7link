@@ -13,6 +13,7 @@ use std::{
 use super::super::{
     camera::On,
     fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH, plain_picture},
+    quality::Shape,
     sound::lock,
 };
 use super::*;
@@ -57,7 +58,7 @@ impl Desk for FakeDesk {
         let (no_encoder, breaks_at, takes) = (self.no_encoder, self.breaks_at, self.takes);
         Ok(Opened {
             source: Box::new(screen),
-            shape: Shape::new(WIDTH, HEIGHT, 60),
+            recipe: Recipe { shape: Shape::new(WIDTH, HEIGHT, 60), bitrate: 8_000_000 },
             bitrate: 8_000_000,
             encoder: Box::new(move || {
                 Box::new(move || match no_encoder {
@@ -68,6 +69,7 @@ impl Desk for FakeDesk {
             ears: None,
             camera: self.camera.take(),
             filmed: false,
+            apart: false,
         })
     }
 

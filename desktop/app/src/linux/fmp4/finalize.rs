@@ -11,6 +11,8 @@ use super::{AAC_FRAME, AudioTrack, Disk, ParameterSets, VideoTrack, boxes};
 pub struct Pictures {
     pub track: VideoTrack,
     pub sets: ParameterSets,
+    /// What the app that made it keeps with it. Players skip it.
+    pub about: Vec<u8>,
     pub samples: Table,
 }
 

@@ -40,6 +40,8 @@ pub mod prefs;
 #[allow(unsafe_code)]
 pub mod recorder;
 #[allow(unsafe_code)]
+pub mod takes;
+#[allow(unsafe_code)]
 pub mod timeline;
 #[allow(unsafe_code)]
 pub mod transfers;

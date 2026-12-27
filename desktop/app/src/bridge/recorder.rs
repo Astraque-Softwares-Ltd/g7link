@@ -48,6 +48,10 @@ pub mod qobject {
         // What of the camera is in the video now: "bubble", "whole" for
         // nothing else, or "nothing"; empty without one over the screen.
         #[qproperty(QString, camera)]
+        // There's a microphone in the video.
+        #[qproperty(bool, hears)]
+        // The recorder's own windows can't get into the video.
+        #[qproperty(bool, apart)]
         // What's wrong with the recording that runs, in words.
         #[qproperty(QString, trouble)]
         #[qproperty(QString, setup)]
@@ -67,6 +71,8 @@ pub mod qobject {
         fn look_at(self: &Recorder, width: i32, height: i32);
         #[qinvokable]
         fn start(self: &Recorder);
+        #[qinvokable]
+        fn pause(self: &Recorder);
         #[qinvokable]
         fn resume(self: &Recorder);
         #[qinvokable]
@@ -138,12 +144,23 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "showCamera"]
         fn show_camera(self: &Recorder, shown: &QString);
+        // The next of them.
+        #[qinvokable]
+        #[cxx_name = "nextCamera"]
+        fn next_camera(self: &Recorder);
         #[qinvokable]
         #[cxx_name = "setPcSound"]
         fn set_pc_sound(self: &Recorder, on: bool);
         #[qinvokable]
         #[cxx_name = "setPointer"]
         fn set_pointer(self: &Recorder, on: bool);
+        #[qinvokable]
+        #[cxx_name = "setLessNoise"]
+        fn set_less_noise(self: &Recorder, on: bool);
+        // Hides notifications while they'd be in the video.
+        #[qinvokable]
+        #[cxx_name = "setQuiet"]
+        fn set_quiet(self: &Recorder, on: bool);
         #[qinvokable]
         #[cxx_name = "setCountdown"]
         fn set_countdown(self: &Recorder, seconds: i32);
@@ -169,6 +186,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "showSaved"]
         fn show_saved(self: &Recorder);
+        // Opens it for cutting.
+        #[qinvokable]
+        #[cxx_name = "cutSaved"]
+        fn cut_saved(self: &Recorder);
         #[qinvokable]
         fn seen(self: &Recorder);
     }
@@ -183,6 +204,8 @@ pub struct RecorderRust {
     seconds: i32,
     muted: bool,
     camera: QString,
+    hears: bool,
+    apart: bool,
     trouble: QString,
     setup: QString,
     ended: QString,
@@ -276,6 +299,9 @@ fn setup(options: &Options, facts: &Facts, size: (u32, u32), trouble: Option<Str
         "stage": stage(&options.bubble, video_size(options, facts, size)),
         "pcSound": options.pc_sound,
         "pointer": options.pointer,
+        "lessNoise": options.less_noise,
+        "quiet": options.quiet,
+        "canQuiet": facts.quiet,
         "countdown": options.countdown,
         "countdowns": COUNTDOWNS,
         "side": options.side.unwrap_or(0),
@@ -372,6 +398,8 @@ impl qobject::Recorder {
         self.as_mut().set_seconds(whole(view.recorded_secs));
         self.as_mut().set_muted(view.muted);
         self.as_mut().set_camera(QString::from(view.camera.map_or("", Shown::name)));
+        self.as_mut().set_hears(view.hears);
+        self.as_mut().set_apart(view.apart);
         self.as_mut().set_trouble(QString::from(&recorder::trouble().unwrap_or_default()));
         self.as_mut().set_phase(QString::from(phase));
         self.as_mut().set_asked(state.asked);
@@ -389,6 +417,10 @@ impl qobject::Recorder {
 
     pub fn start(&self) {
         recorder::start();
+    }
+
+    pub fn pause(&self) {
+        recorder::pause();
     }
 
     pub fn resume(&self) {
@@ -498,12 +530,24 @@ impl qobject::Recorder {
         }
     }
 
+    pub fn next_camera(&self) {
+        recorder::next_camera();
+    }
+
     pub fn set_pc_sound(&self, on: bool) {
         recorder::change_options(|o| o.pc_sound = on);
     }
 
     pub fn set_pointer(&self, on: bool) {
         recorder::change_options(|o| o.pointer = on);
+    }
+
+    pub fn set_less_noise(&self, on: bool) {
+        recorder::change_options(|o| o.less_noise = on);
+    }
+
+    pub fn set_quiet(&self, on: bool) {
+        recorder::change_options(|o| o.quiet = on);
     }
 
     pub fn set_countdown(&self, seconds: i32) {
@@ -545,6 +589,12 @@ impl qobject::Recorder {
     pub fn show_saved(&self) {
         if let Ended::Saved { path, .. } = recorder::state().ended {
             crate::transfers::show_in_folder(&path);
+        }
+    }
+
+    pub fn cut_saved(&self) {
+        if let Ended::Saved { path, .. } = recorder::state().ended {
+            recorder::editor::ask(Some(path));
         }
     }
 

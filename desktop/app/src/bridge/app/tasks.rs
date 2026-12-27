@@ -23,8 +23,7 @@ pub fn handle_jump_task(action: &str) {
         return;
     }
     // A window of its own, with nothing of the main one's.
-    if action == "record-screen" {
-        crate::recorder::open();
+    if crate::recorder::run_task(&action) {
         return;
     }
     let Some(qt) = controller() else {
@@ -163,7 +162,8 @@ pub(crate) fn format_tray_device_summary(name: &str, b: &g7link_core::Battery) -
 
 pub(super) fn on_tray_event(qt: &CxxQtThread<qobject::AppController>, event: tray::TrayEvent) {
     match event {
-        tray::TrayEvent::Open => {
+        tray::TrayEvent::Clicked if crate::recorder::is_running() => crate::recorder::open(),
+        tray::TrayEvent::Open | tray::TrayEvent::Clicked => {
             let _ = qt.queue(|object| object.activate_requested());
         }
         tray::TrayEvent::CommandPalette => {
@@ -180,6 +180,10 @@ pub(super) fn on_tray_event(qt: &CxxQtThread<qobject::AppController>, event: tra
         tray::TrayEvent::Record => crate::recorder::toggle(),
         tray::TrayEvent::PauseRecording => crate::recorder::toggle_pause(),
         tray::TrayEvent::OpenRecorder => crate::recorder::open(),
+        tray::TrayEvent::StopRecording => crate::recorder::stop(),
+        tray::TrayEvent::MuteRecording => crate::recorder::toggle_mute(),
+        tray::TrayEvent::NextCamera => crate::recorder::next_camera(),
+        tray::TrayEvent::ShowCamera(way) => crate::recorder::show_camera_as(way),
         tray::TrayEvent::TakePhoto => crate::continuity_camera::start("photo"),
         tray::TrayEvent::ScanDocument => crate::continuity_camera::start("scan"),
         tray::TrayEvent::OpenLinkOnPhone => crate::links::open_copied_link_on_phone(),

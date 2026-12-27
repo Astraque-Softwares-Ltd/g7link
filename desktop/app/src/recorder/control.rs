@@ -18,7 +18,7 @@ use crate::sys::{camera::Trouble, fmp4::Finished};
 
 use super::{
     camera::On,
-    quality::Shape,
+    quality::Recipe,
     session::{Act, Event, Phase, step},
     sound::{Ears, lock},
     source::{Source, Taken},
@@ -118,6 +118,10 @@ pub(crate) struct View {
     pub(crate) unseen: bool,
     /// There's nothing but the camera in it.
     pub(crate) filmed: bool,
+    /// The recorder's own windows can't get into it.
+    pub(crate) apart: bool,
+    /// There's a microphone in it.
+    pub(crate) hears: bool,
 }
 
 /// The camera over what's recorded.
@@ -129,7 +133,7 @@ pub(crate) struct Over {
 /// A screen being captured, and all that's needed to record it.
 pub(crate) struct Opened {
     pub(crate) source: Box<dyn Source>,
-    pub(crate) shape: Shape,
+    pub(crate) recipe: Recipe,
     /// Bits a second, sound included.
     pub(crate) bitrate: u32,
     pub(crate) encoder: Box<dyn Fn() -> MakeEncoder + Send>,
@@ -137,6 +141,8 @@ pub(crate) struct Opened {
     pub(crate) camera: Option<Over>,
     /// It's the camera that's recorded, not the screen.
     pub(crate) filmed: bool,
+    /// Other windows don't get into the picture.
+    pub(crate) apart: bool,
 }
 
 /// The computer a recording is made on, or a test's.
@@ -220,11 +226,12 @@ impl Session<'_> {
             }
         };
         let slot = opened.source.slot();
-        self.view.size = (opened.shape.width, opened.shape.height);
+        self.view.size = (opened.recipe.shape.width, opened.recipe.shape.height);
         self.view.camera = opened.camera.as_ref().map(|camera| lock(&camera.scene).shown);
         self.view.filmed = opened.filmed;
-        if opened.filmed {
-            // The recorder's windows aren't in front of a camera.
+        self.view.apart = opened.apart;
+        self.view.hears = opened.ears.as_ref().is_some_and(Ears::has_microphone);
+        if opened.apart {
             self.pace.settle = Duration::ZERO;
         }
         self.opened = Some(opened);
@@ -338,7 +345,7 @@ impl Session<'_> {
         let recorded = take.recorded().as_secs();
         self.view.recorded_secs = recorded;
         if let Some(opened) = &self.opened {
-            self.view.slowed = opened.source.slot().fps().filter(|fps| *fps < opened.shape.fps);
+            self.view.slowed = opened.source.slot().fps().filter(|fps| *fps < opened.recipe.shape.fps);
             self.view.unheard = opened.ears.as_ref().is_some_and(Ears::hears_nothing);
             self.view.unseen = opened.camera.as_ref().is_some_and(|c| c.on.eye().trouble().is_some());
         }
@@ -410,7 +417,7 @@ impl Session<'_> {
         });
         let parts = Parts {
             path,
-            shape: opened.shape,
+            recipe: opened.recipe,
             encoder: (opened.encoder)(),
             slot: opened.source.slot(),
             latest: self.latest.take(),

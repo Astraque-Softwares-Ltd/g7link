@@ -6,6 +6,7 @@ use crate::sys::fmp4::read::Reader;
 use super::super::{
     camera::Eye,
     fakes::{FakeEncoder, FakeScreen, HEIGHT, WIDTH, plain_picture},
+    quality::Shape,
     source::Source,
     timeline::BLOCK_US,
 };
@@ -203,7 +204,7 @@ fn an_encoder_that_runs_behind_keeps_each_pictures_time() {
 fn parts(folder: &Path, screen: &FakeScreen, encoder: FakeEncoder, on_fault: OnFault) -> Parts {
     Parts {
         path: folder.join("a.mp4"),
-        shape: Shape::new(WIDTH, HEIGHT, 60),
+        recipe: Recipe { shape: Shape::new(WIDTH, HEIGHT, 60), bitrate: 500_000 },
         encoder: Box::new(move || Ok(Box::new(encoder))),
         slot: screen.slot(),
         latest: Some(vec![0; 6]),
@@ -296,8 +297,8 @@ fn a_real_encoder_makes_one_readable_file() {
     let folder = tempfile::tempdir().expect("a folder");
     let screen = FakeScreen::new(Duration::from_millis(10));
     let mut parts = parts(folder.path(), &screen, FakeEncoder::default(), no_faults());
-    parts.shape.fps = 30;
-    parts.encoder = screen_encoder(parts.shape, 500_000, |_| {});
+    parts.recipe.shape.fps = 30;
+    parts.encoder = screen_encoder(parts.recipe, |_| {});
     parts.latest = None;
     let Ok(mut take) = Take::start(parts) else { return };
     take.begin(Duration::ZERO);

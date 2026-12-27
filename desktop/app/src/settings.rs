@@ -220,6 +220,10 @@ pub struct Settings {
     pub recorder_hotkey: String,
     /// Global hotkey that pauses a screen recording, or goes on with it. Off by default.
     pub recorder_pause_hotkey: String,
+    /// Global hotkey that switches a recording's microphone off or on. Off by default.
+    pub recorder_mute_hotkey: String,
+    /// Global hotkey that shows the camera in a recording in the next way. Off by default.
+    pub recorder_camera_hotkey: String,
     /// Whether the localhost HTTP/JSON automation API (`127.0.0.1:<local_api_port>`) is enabled (off by default).
     #[serde(default, alias = "local_api_enabled")]
     pub local_api_enabled: bool,
@@ -343,6 +347,8 @@ impl Settings {
             shelf: own(&self.shelf_hotkey),
             record: own(&self.recorder_hotkey),
             record_pause: own(&self.recorder_pause_hotkey),
+            record_mute: own(&self.recorder_mute_hotkey),
+            record_camera: own(&self.recorder_camera_hotkey),
         }
     }
 
@@ -402,6 +408,8 @@ impl Default for Settings {
             shelf_hotkey: "Ctrl+Alt+S".into(),
             recorder_hotkey: String::new(),
             recorder_pause_hotkey: String::new(),
+            recorder_mute_hotkey: String::new(),
+            recorder_camera_hotkey: String::new(),
             local_api_enabled: false,
             local_api_port: default_local_api_port(),
             clipboard_auto_copy_received_files: true,

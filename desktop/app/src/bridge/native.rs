@@ -110,6 +110,8 @@ pub mod ffi {
 
         fn linux_tray_set_find_phone_enabled(enabled: bool);
 
+        fn linux_tray_set_recording(labels: &Vec<String>, shown: i32, tip: &str);
+
         fn linux_tray_teardown();
 
         fn linux_tray_wait_action(timeout_ms: u32) -> String;

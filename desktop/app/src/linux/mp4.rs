@@ -17,6 +17,7 @@ use std::{
 };
 
 mod aac;
+mod aac_decode;
 mod annexb;
 mod container;
 #[cfg(test)]
@@ -24,6 +25,7 @@ mod tests;
 
 pub(crate) use aac::LiveAac;
 use aac::encode_pcm_to_aac;
+pub(crate) use aac_decode::AacDecoder;
 pub use annexb::merge_sps_pps;
 use annexb::{annexb_to_avcc_sample, has_idr_slice, is_parameter_only};
 use container::write_mp4_container;

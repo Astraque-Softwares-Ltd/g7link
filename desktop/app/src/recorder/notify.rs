@@ -12,6 +12,7 @@ use crate::{
         camera::Trouble,
         fmp4::Finished,
         toast::{self, Toast},
+        tray::{self, CameraMenu, Recording},
     },
 };
 
@@ -20,6 +21,7 @@ use super::{
     desk::Notes,
     session::Phase,
     source::What,
+    stage::Shown,
 };
 
 /// The group of the notification shown while recording.
@@ -93,6 +95,50 @@ pub(super) fn recording(view: &View) {
         }
         Phase::Idle | Phase::Arming | Phase::Saving => toast::remove(TOAST_GROUP, KEY),
     }
+}
+
+/// "1:02:03".
+fn time(secs: u64) -> String {
+    let (hours, minutes, seconds) = (secs / 3600, secs / 60 % 60, secs % 60);
+    if hours > 0 {
+        format!("{hours}:{minutes:02}:{seconds:02}")
+    } else {
+        format!("{minutes:02}:{seconds:02}")
+    }
+}
+
+/// What the tray's menu offers for it.
+fn menu_for(view: &View) -> Option<Recording> {
+    let time = time(view.recorded_secs);
+    let (tip, pause) = match view.phase {
+        Phase::Idle | Phase::Arming | Phase::Saving => return None,
+        Phase::Countdown(_) | Phase::Recording => {
+            (tr!("Recorder", "Recording · %1", time), tr!("Recorder", "Pause recording"))
+        }
+        Phase::Paused { .. } => {
+            (tr!("Recorder", "Recording paused · %1", time), tr!("Recorder", "Resume recording"))
+        }
+    };
+    let mute = match view.muted {
+        true => tr!("Recorder", "Switch the microphone on"),
+        false => tr!("Recorder", "Switch the microphone off"),
+    };
+    let ways = Shown::ALL.map(|shown| match shown {
+        Shown::Bubble => tr!("Recorder", "In a corner"),
+        Shown::Whole => tr!("Recorder", "Only the camera"),
+        Shown::Nothing => tr!("Recorder", "Hidden"),
+    });
+    let camera = view.camera.map(|now| CameraMenu {
+        title: tr!("Recorder", "Camera"),
+        ways,
+        now: Shown::ALL.iter().position(|shown| *shown == now).unwrap_or(0),
+    });
+    let stop = tr!("Recorder", "Stop and save");
+    Some(Recording { tip, stop, pause, mute: view.hears.then_some(mute), camera })
+}
+
+pub(super) fn menu(view: &View) {
+    tray::set_recording(menu_for(view).as_ref());
 }
 
 /// Why a recording that ended by itself did, or `None` when the user ended it.
@@ -222,5 +268,34 @@ pub fn on_toast(action: Option<&str>) {
         Some(RESUME) => super::resume(),
         Some(STOP) => super::stop(),
         _ => super::open(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_menu_offers_what_the_recording_can_do() {
+        let mut view = View { phase: Phase::Recording, recorded_secs: 62, ..View::default() };
+        let menu = menu_for(&view).expect("it records");
+        assert_eq!((menu.tip.as_str(), menu.pause.as_str()), ("Recording · 01:02", "Pause recording"));
+        assert_eq!((menu.mute, menu.camera), (None, None), "it has neither");
+
+        view.phase = Phase::Paused { locked: false };
+        (view.recorded_secs, view.hears, view.muted) = (3723, true, true);
+        view.camera = Some(Shown::Whole);
+        let menu = menu_for(&view).expect("it's paused");
+        assert_eq!(
+            (menu.tip.as_str(), menu.pause.as_str()),
+            ("Recording paused · 1:02:03", "Resume recording")
+        );
+        assert_eq!(menu.mute.as_deref(), Some("Switch the microphone on"));
+        let camera = menu.camera.expect("there's one in it");
+        assert_eq!(camera.ways[camera.now], "Only the camera");
+
+        for phase in [Phase::Idle, Phase::Arming, Phase::Saving] {
+            assert_eq!(menu_for(&View { phase, ..view.clone() }), None);
+        }
     }
 }

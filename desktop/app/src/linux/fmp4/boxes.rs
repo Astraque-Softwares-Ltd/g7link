@@ -14,6 +14,9 @@ pub(super) const FTYP: [u8; 32] = *b"\0\0\0\x20ftypisom\0\0\x02\0isomiso5iso6mp4
 pub(super) const PLACEHOLDER: [u8; 16] = *b"\0\0\0\x10free\0\0\0\0\0\0\0\0";
 pub(super) const PLACEHOLDER_AT: u64 = FTYP.len() as u64;
 
+/// Holds what the app keeps with a recording.
+pub(super) const ABOUT: &[u8; 4] = b"g7lk";
+
 pub(super) const VIDEO_ID: u32 = 1;
 pub(super) const SOUND_ID: u32 = 2;
 
@@ -129,6 +132,9 @@ pub(super) fn moov(video: &Pictures, sound: Option<&Sound>, end: u64) -> io::Res
                 samples: &sound.samples,
             }
             .put(out);
+        }
+        if !video.about.is_empty() {
+            put(out, b"udta", |out| put(out, ABOUT, |out| out.extend_from_slice(&video.about)));
         }
         if fragmented {
             put(out, b"mvex", |out| {

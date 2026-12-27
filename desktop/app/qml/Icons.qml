@@ -115,4 +115,7 @@ QtObject {
     readonly property string toggles: "M16 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2 6m0 6a6 6 0 0 1 6 -6h8a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6z"
     readonly property string channel: "M7 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M17 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 8l0 8M9 18h6a2 2 0 0 0 2 -2v-5M14 14l3 -3l3 3"
     readonly property string doctor: "M3 12h4l3 8l4 -16l3 8h4"
+    readonly property string undo: "M9 14l-4-4l4-4M5 10h11a4 4 0 1 1 0 8h-1"
+    readonly property string redo: "M15 14l4-4l-4-4M19 10h-11a4 4 0 1 0 0 8h1"
+    readonly property string scissors: "M3 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8.6 8.6l10.4 10.4M8.6 15.4l10.4-10.4"
 }

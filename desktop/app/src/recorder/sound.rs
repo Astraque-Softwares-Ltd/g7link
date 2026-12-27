@@ -184,6 +184,8 @@ pub(crate) struct Wanted {
     pub(crate) microphone: bool,
     /// The chosen microphone; `None` is the desktop's default one.
     pub(crate) device: Option<String>,
+    /// Without the noise around it.
+    pub(crate) cleaned: bool,
     /// Only to see how loud the microphone is: a Bluetooth headset is left
     /// alone, as opening it spoils what it plays.
     pub(crate) only_level: bool,
@@ -200,8 +202,10 @@ pub(crate) struct Ears {
 impl Ears {
     /// `None` when neither is wanted, or no thread could be started.
     pub(crate) fn open(wanted: Wanted) -> Option<Ears> {
-        let voice = |wanted: bool| wanted.then(|| Arc::new(Mutex::new(Voice::new())));
-        let (pc, microphone) = (voice(wanted.pc), voice(wanted.microphone));
+        let shared = |voice| Arc::new(Mutex::new(voice));
+        let pc = wanted.pc.then(|| shared(Voice::new()));
+        let microphone = if wanted.cleaned { Voice::cleaned } else { Voice::new };
+        let microphone = wanted.microphone.then(|| shared(microphone()));
         let tap = |kind, voice: &Option<SharedVoice>, device: Option<String>| {
             Some(Tap {
                 kind,
@@ -234,6 +238,10 @@ impl Ears {
     /// somewhere. Not known before it sent a few seconds' worth.
     pub(crate) fn hears_nothing(&self) -> bool {
         self.microphone.as_ref().is_some_and(|voice| lock(voice).is_dead())
+    }
+
+    pub(crate) fn has_microphone(&self) -> bool {
+        self.microphone.is_some()
     }
 
     pub(crate) fn voices(&self) -> Vec<SharedVoice> {

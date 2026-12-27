@@ -93,6 +93,10 @@ void linux_tray_setup(
 void linux_tray_set_tooltip(rust::Str tooltip);
 void linux_tray_set_pause_label(rust::Str label);
 void linux_tray_set_find_phone_enabled(bool enabled);
+// The recorder's part of the menu, and its red dot on the icon. `labels` are: stop, pause, mute, camera, and the
+// camera's three ways to be shown; without any, nothing is recorded. An empty one isn't offered. `shown` is which of
+// the three it is, and `tip` is shown instead of the tooltip.
+void linux_tray_set_recording(const rust::Vec<rust::String> &labels, int32_t shown, rust::Str tip);
 void linux_tray_teardown();
 rust::String linux_tray_wait_action(uint32_t timeout_ms);
 

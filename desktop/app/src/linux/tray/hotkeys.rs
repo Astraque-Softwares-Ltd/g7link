@@ -34,6 +34,10 @@ pub struct Hotkeys {
     pub record: String,
     /// Pauses the recording, or goes on with it.
     pub record_pause: String,
+    /// Switches its microphone off or on.
+    pub record_mute: String,
+    /// Shows its camera in the next way.
+    pub record_camera: String,
 }
 
 pub(super) static HOTKEY_SPECS: Mutex<Hotkeys> = Mutex::new(Hotkeys {
@@ -43,6 +47,8 @@ pub(super) static HOTKEY_SPECS: Mutex<Hotkeys> = Mutex::new(Hotkeys {
     shelf: String::new(),
     record: String::new(),
     record_pause: String::new(),
+    record_mute: String::new(),
+    record_camera: String::new(),
 });
 pub(super) static HOTKEY_GENERATION: AtomicU64 = AtomicU64::new(1);
 
@@ -313,6 +319,8 @@ pub(super) fn run_x11_hotkey_loop(stop: &AtomicBool, handler: &SharedHandler) {
                     (specs.shelf.as_str(), TrayEvent::Shelf),
                     (specs.record.as_str(), TrayEvent::Record),
                     (specs.record_pause.as_str(), TrayEvent::PauseRecording),
+                    (specs.record_mute.as_str(), TrayEvent::MuteRecording),
+                    (specs.record_camera.as_str(), TrayEvent::NextCamera),
                 ];
 
                 let _ = with_x11_error_guard(x_set_error_handler, x_sync, dpy, || {

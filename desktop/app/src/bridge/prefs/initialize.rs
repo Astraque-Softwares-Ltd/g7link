@@ -73,6 +73,8 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().set_shelf_hotkey(QString::from(&settings.shelf_hotkey));
         self.as_mut().set_recorder_hotkey(QString::from(&settings.recorder_hotkey));
         self.as_mut().set_recorder_pause_hotkey(QString::from(&settings.recorder_pause_hotkey));
+        self.as_mut().set_recorder_mute_hotkey(QString::from(&settings.recorder_mute_hotkey));
+        self.as_mut().set_recorder_camera_hotkey(QString::from(&settings.recorder_camera_hotkey));
         self.as_mut().set_local_api_enabled(settings.local_api_enabled);
         self.as_mut().set_local_api_port(i32::from(settings.local_api_port));
         let token_path = crate::local_api::token_file_path();
@@ -306,6 +308,18 @@ impl cxx_qt::Initialize for qobject::Preferences {
             .release();
         self.as_mut()
             .on_recorder_pause_hotkey_changed(|p| {
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
+                p.save();
+            })
+            .release();
+        self.as_mut()
+            .on_recorder_mute_hotkey_changed(|p| {
+                crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
+                p.save();
+            })
+            .release();
+        self.as_mut()
+            .on_recorder_camera_hotkey_changed(|p| {
                 crate::sys::tray::update_hotkeys(p.current_settings().hotkeys());
                 p.save();
             })

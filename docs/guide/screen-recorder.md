@@ -20,8 +20,8 @@ The G7 Link packages install these as recommended packages.
 3. On Wayland, your desktop asks which screen to share the first time. G7 Link remembers it if your desktop allows that; **Change** asks again. On X11, G7 Link asks only if you have more than one screen.
 4. For an area, drag over a picture of your screen, and press **Start recording** there. It's used again the next time; **Change** lets you draw another. For a window, your desktop asks which one, or on X11 you click it.
 5. A countdown runs. Click it or press `Esc` to cancel.
-6. While it records, a quiet notification has **Pause** and **Stop**. Opening the recorder again pauses the recording first, so its window isn't in your video.
-7. When you stop, the video is in your Videos folder.
+6. While it records, the tray icon has a red dot, and its menu has **Pause**, **Stop**, the microphone and the camera. A quiet notification has **Pause** and **Stop** too. Opening the recorder, also with a click on the tray icon, pauses the recording first, so its window isn't in your video.
+7. When you stop, the video is in your Videos folder. **Trim** opens it for cutting.
 
 ## What the Options Do
 
@@ -29,14 +29,42 @@ The G7 Link packages install these as recommended packages.
   - A window is recorded also when others are in front of it. The video keeps the size the window had at the start: if you make the window larger or smaller, its picture is scaled to fit, with black borders. When the window closes, the recording is saved.
   - An area can be any size from 64 × 64 pixels, or keep to 16:9, 9:16 or 1:1. With the keyboard, the arrow keys move it, with `Shift` in larger steps and with `Ctrl` they change its size; `Enter` starts and `Esc` cancels.
 - **Camera**: Puts you over the screen, in a bubble you drag to its place on the small picture of your video. It can be a circle, a square, wide or tall, and small, medium or large; with the keyboard, the arrow keys move it. What you see there is what's in the video, also with **Mirror image**. While the recording is paused you can move the bubble, let the camera fill the whole video, or hide it. Choose **Camera** beside **Area** to record nothing but the camera. It's on only while you see it here or record with it.
-- **Microphone** and **PC sound**: What you hear in the video. Both are mixed into one track. With more than one microphone, click the row to choose; if the chosen one is unplugged, your desktop's default one is used. The bars show how loud it is. They stay away for a Bluetooth headset, because opening its microphone makes everything it plays sound like a call.
+- **Microphone** and **PC sound**: What you hear in the video. Both are mixed into one track. Click the microphone's row to choose another one; if the chosen one is unplugged, your desktop's default one is used. **Reduce background noise**, in the same menu, takes a fan or hiss out of it. It's on unless you turn it off. The bars show how loud it is. They stay away for a Bluetooth headset, because opening its microphone makes everything it plays sound like a call.
 - **Pointer**: Whether the mouse pointer is in the video.
 - **Picture size**: **Automatic** picks the largest size your PC keeps up with, which G7 Link measures. You can also choose a size up to your screen's own; what your PC was too slow for says **may stutter**.
 - **Smoothness**: 30 or 60 frames a second, or **Automatic**.
 - **File**: **Smaller**, **Balanced** or **Best**. The window shows the most a minute can take.
 - **Format**: Only there if your graphics card can make H.265. **Automatic** is H.264, which plays everywhere, and H.265 for screens too large for it (wider than 4096 pixels).
+- **Hide notifications**: Turns on your desktop's do not disturb while you record a screen or an area, so that nobody's message ends up in the video, and turns it off again afterwards. It's only there where G7 Link knows how to do that, and it leaves a do not disturb alone that you turned on yourself.
 - **Countdown**: 3, 5 or 10 seconds, or **None**.
-- **Shortcuts**: Set your own for starting or stopping and for pausing in **Settings › Shortcuts & Rules**. They are off until you do.
+- **Shortcuts**: Set your own in **Settings › Shortcuts & Rules**: for starting or stopping, pausing, the microphone, and how the camera is shown. They are off until you do.
+  - If your desktop has no shortcuts for apps, bind keys to these commands in its own settings: `g7link-desktop --task record-toggle`, `record-pause`, `record-stop`, `record-mute` and `record-camera`.
+
+When only a window or the camera is recorded, a small bar with the same controls stays on the screen, because it can't get into the video.
+
+## Watching, Trimming and Joining
+
+**Screen Recordings** lists what you recorded: the camera button in the recorder's title, **Screen Recordings** in the `Command Palette`, or `g7link-desktop --task screen-recordings`. Right-click one to play it in your video player, show it in its folder, copy, rename or delete it.
+
+Click a recording to open it:
+
+- **Shorten it**: Pull the grips at both ends of the timeline in.
+- **Cut something out**: Drag over the pictures to choose a part, and press **Cut out**. Click a part that's cut out to put it back.
+- **Save** replaces the recording and moves the old one to the trash. **Save a copy** keeps both. Until then nothing changes in the file, and cuts you haven't saved are still there when you open the recording again while G7 Link runs.
+- **Join several**: In the list, hold `Ctrl` and click them in the order they should have, then press **Join**. They must have the same picture size.
+
+Most of the video is copied as it is, so saving takes moments and loses no quality; only the pictures right after a cut are made anew.
+
+| Key | What it does |
+| :--- | :--- |
+| `Space` | Play or pause |
+| `←` `→` | One picture back or on; with `Shift`, five seconds |
+| `Home` `End` | To the beginning or the end |
+| `I` `O` | The chosen part begins, or ends, here |
+| `Delete` | Cut out what's chosen, or put it back |
+| `Ctrl+Z` `Ctrl+Shift+Z` | Undo, redo |
+| `Ctrl+S` | Save |
+| `Esc` | Back to the list |
 
 ## When Something Gets in the Way
 
@@ -52,7 +80,7 @@ The G7 Link packages install these as recommended packages.
 
 ## Data and Privacy
 
-- **Where data stays**: Recordings are ordinary files in your Videos folder that only your user can read. G7 Link keeps no copy.
+- **Where data stays**: Recordings are ordinary files in your Videos folder that only your user can read. G7 Link keeps no copy, only a small picture of each and its length, to list them; they go when the recording does.
 - **Where data travels**: Nowhere.
 
 ## Limits

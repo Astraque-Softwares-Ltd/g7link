@@ -81,8 +81,12 @@ pub(crate) struct Options {
     pub(crate) microphone: bool,
     /// The sound server's name of the chosen one; `None` is its default.
     pub(crate) microphone_device: Option<String>,
+    /// Steady noise is taken out of it.
+    pub(crate) less_noise: bool,
     pub(crate) pc_sound: bool,
     pub(crate) pointer: bool,
+    /// Notifications are hidden while they'd be in the video.
+    pub(crate) quiet: bool,
     /// The camera over what's recorded.
     pub(crate) camera: bool,
     /// The chosen one; `None` is the first there is.
@@ -107,8 +111,10 @@ impl Default for Options {
             monitor: None,
             microphone: true,
             microphone_device: None,
+            less_noise: true,
             pc_sound: true,
             pointer: true,
+            quiet: true,
             camera: false,
             camera_device: None,
             mirrored: false,

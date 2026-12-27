@@ -35,6 +35,8 @@ pub(crate) struct Facts {
     pub(crate) sizes: Vec<(u32, u32)>,
     /// What "Automatic" stands for, once that was measured.
     pub(crate) automatic: Option<Shape>,
+    /// Notifications can be hidden meanwhile.
+    pub(crate) quiet: bool,
     /// This PC can make HEVC as well.
     pub(crate) hevc: bool,
     /// The most a minute takes at each [`Level`], in bytes.
@@ -75,6 +77,7 @@ fn find(screen: (u32, u32)) -> Facts {
         sound: sound::available(),
         microphones: Microphones::find(),
         cameras: camera::cameras(),
+        quiet: crate::sys::quiet::possible(),
         hevc: quality::has_hevc(),
         asks: source::asks_for_screen(),
         remembered: desk::screen_remembered(data_dir(), options.monitor),

@@ -180,7 +180,7 @@ Item {
             shoot("microphone")
             mouseClick(item("microphoneRow"), 60, 18)
             const menu = item("menu")
-            compare(menu.shown.map((a) => a.label), ["Default", "Built-in Audio Analog Stereo", "USB microphone", "Webcam"])
+            compare(menu.shown.map((a) => a.label), ["Default", "Built-in Audio Analog Stereo", "USB microphone", "Webcam", "Reduce background noise"])
             compare(menu.current, 2)
             tryCompare(menu, "opacity", 1)
             checkTexts()
@@ -190,6 +190,8 @@ Item {
             mouseClick(item("microphoneRow"), 60, 18)
             menu.run(0)
             compare(Recorder.last(), ["chooseMicrophone", ""])
+            menu.run(4)
+            compare(Recorder.last(), ["setLessNoise", true])
 
             // It's open only while the bars are there.
             const heard = () => Recorder.asks.filter((a) => a[0] === "showLevel").pop()[1]
@@ -352,6 +354,35 @@ Item {
             compare(Recorder.last(), ["showSaved"])
             mouseClick(item("again"))
             compare(Recorder.last(), ["seen"])
+            // Cutting it takes another window: this one is done.
+            closedSpy.target = win
+            closedSpy.clear()
+            mouseClick(item("cutSaved"))
+            verify(Recorder.asks.some((a) => a[0] === "cutSaved"))
+            tryCompare(closedSpy, "count", 1)
+        }
+
+        function test_the_recordings_are_a_click_away() {
+            open()
+            Takes.asks = []
+            mouseClick(item("recordings"))
+            compare(Takes.last(), ["ask"])
+        }
+
+        function test_notifications_can_be_hidden_where_they_would_be_seen() {
+            open()
+            verify(!item("quietRow").visible, "this desktop can't")
+            open({ canQuiet: true, quiet: true })
+            const row = item("quietRow")
+            verify(row.visible)
+            checkTexts()
+            shoot("quiet")
+            mouseClick(row)
+            compare(Recorder.last(), ["setQuiet", false])
+            Recorder.setup = setup({ canQuiet: true, what: "area" })
+            verify(row.visible)
+            Recorder.setup = setup({ canQuiet: true, what: "window" })
+            verify(!row.visible, "they're not in a window's picture")
         }
 
         function test_closing_it() {
@@ -378,8 +409,8 @@ Item {
                 if (win.activeFocusItem)
                     reached.add(String(win.activeFocusItem))
             }
-            // Close, the three kinds, Screen, three switches, four menus and Start.
-            compare(reached.size, 13)
+            // Recordings, Close, the three kinds, Screen, three switches, five menus and Start.
+            compare(reached.size, 15)
         }
 
         function test_the_countdown_can_be_called_off() {

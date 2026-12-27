@@ -211,6 +211,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("CommandPalette", "Ringing %1…"), // desktop/app/src/command_palette/run.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Scan a document on your phone and paste it into the active window"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Scan document with phone"), // desktop/app/src/command_palette/candidates.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Screen Recordings"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Send a document to %1 and open it automatically upon arrival"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Send clipboard"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Send clipboard to %1"), // desktop/app/src/command_palette/candidates.rs
@@ -248,6 +249,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("CommandPalette", "Use phone as webcam"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Wake-on-LAN is ready on %1 (phones can wake this PC)."), // desktop/app/src/command_palette/run.rs
     QT_TRANSLATE_NOOP("CommandPalette", "Wake-on-LAN on %1 is %2. Check Settings."), // desktop/app/src/command_palette/run.rs
+    QT_TRANSLATE_NOOP("CommandPalette", "Watch, trim and join what was recorded on this PC"), // desktop/app/src/command_palette/candidates.rs
     QT_TRANSLATE_NOOP("ContinuityCamera", "Allow Photos access for %1 in Settings first."), // desktop/app/src/continuity_camera.rs
     QT_TRANSLATE_NOOP("ContinuityCamera", "Camera capture cancelled on %1."), // desktop/app/src/continuity_camera.rs
     QT_TRANSLATE_NOOP("ContinuityCamera", "Camera is busy on %1."), // desktop/app/src/continuity_camera.rs
@@ -572,10 +574,13 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("PlayOnPhone", "Update G7 Link on %1 to play on it."), // desktop/app/src/play_on_phone.rs
     QT_TRANSLATE_NOOP("Prefs", "Connected to OBS."), // desktop/app/src/bridge/prefs.rs
     QT_TRANSLATE_NOOP("Recorder", "Another app is using the camera."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Camera"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Camera recording saved in Videos"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Click to open the recorder."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Click to pause and open the recorder."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "G7 Link closed while recording. The recording is recovered."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Hidden"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "In a corner"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It ended because the disk is almost full."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It ended early because something went wrong."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "It ended when the camera stopped."), // desktop/app/src/recorder/notify.rs
@@ -586,16 +591,24 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "Nothing came from the microphone. Is it switched off somewhere?"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Nothing comes from the camera. Is it still connected?"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Nothing comes from the microphone. Is it switched off somewhere?"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Only the camera"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Open"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Pause"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Pause recording"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Recording paused"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Recording paused · %1"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Recording the camera"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Recording the screen"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Recording · %1"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Resume"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Resume recording"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Screen recording"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Screen recording saved in Videos"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Show in folder"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Stop"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Stop and save"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Switch the microphone off"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Switch the microphone on"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The camera doesn't work. Plug it in again, or choose another one."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The camera isn't connected."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "The disk has room for %1 more."), // desktop/app/src/recorder/notify.rs
@@ -611,6 +624,18 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "about %1 minutes"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "about a minute"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recordings", "Recording from %1 saved"), // desktop/app/src/recordings.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (joined)"), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (trimmed)"), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "A file can't have this name."), // desktop/app/src/bridge/takes.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "It couldn't be renamed."), // desktop/app/src/bridge/takes.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "Only recordings of the same size can be joined."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "Saved as %1"), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "Something has to stay in the video."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "The recording couldn't go to the trash, so both are there."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "The video couldn't be made. The recording is as it was."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "There isn't enough room on the disk."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "There's a file with this name already."), // desktop/app/src/bridge/takes.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "This recording can't be opened."), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("SendTo", "Copied to your phone's clipboard."), // desktop/app/src/send_to.rs
     QT_TRANSLATE_NOOP("SendTo", "Couldn't reach %1."), // desktop/app/src/send_to.rs
     QT_TRANSLATE_NOOP("SendTo", "Couldn't send %1"), // desktop/app/src/send_to.rs

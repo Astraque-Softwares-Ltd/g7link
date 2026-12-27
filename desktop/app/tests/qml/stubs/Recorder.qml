@@ -12,6 +12,8 @@ QtObject {
     property int seconds: 0
     property bool muted: false
     property string camera: ""
+    property bool hears: false
+    property bool apart: false
     property string trouble: ""
     property real loud: 0
     property string setup: "{}"
@@ -25,6 +27,7 @@ QtObject {
     function open() { note("open", []) }
     function lookAt(width, height) { note("lookAt", [width, height]) }
     function start() { note("start", []) }
+    function pause() { note("pause", []) }
     function resume() { note("resume", []) }
     function stop() { note("stop", []) }
     function cancel() { note("cancel", []) }
@@ -46,9 +49,12 @@ QtObject {
     function setBubbleForm(form) { note("setBubbleForm", [form]) }
     function setBubbleSize(size) { note("setBubbleSize", [size]) }
     function moveBubble(x, y) { note("moveBubble", [x, y]) }
+    function nextCamera() { note("nextCamera", []) }
     function showCamera(shown) { note("showCamera", [shown]) }
     function setPcSound(on) { note("setPcSound", [on]) }
     function setPointer(on) { note("setPointer", [on]) }
+    function setLessNoise(on) { note("setLessNoise", [on]) }
+    function setQuiet(on) { note("setQuiet", [on]) }
     function setCountdown(seconds) { note("setCountdown", [seconds]) }
     function setSide(side) { note("setSide", [side]) }
     function setRate(fps) { note("setRate", [fps]) }
@@ -57,5 +63,6 @@ QtObject {
     function forgetScreen() { note("forgetScreen", []) }
     function playSaved() { note("playSaved", []) }
     function showSaved() { note("showSaved", []) }
+    function cutSaved() { note("cutSaved", []) }
     function seen() { note("seen", []) }
 }

@@ -1567,6 +1567,16 @@
         <source>Record this PC&apos;s screen, its sound and your microphone to a video</source>
         <translation>Ghi màn hình, âm thanh của PC này và micrô của bạn thành video</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="214"/>
+        <source>Screen Recordings</source>
+        <translation>Bản ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="252"/>
+        <source>Watch, trim and join what was recorded on this PC</source>
+        <translation>Xem, cắt và ghép những gì đã ghi trên PC này</translation>
+    </message>
 </context>
 <context>
     <name>ContinuityCamera</name>
@@ -8166,6 +8176,119 @@ Nó cần gì
         <source>Camera recording saved in Videos</source>
         <translation>Đã lưu bản quay camera trong Video</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="602"/>
+        <source>Recording · %1</source>
+        <translation>Đang ghi · %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="597"/>
+        <source>Pause recording</source>
+        <translation>Tạm dừng ghi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="599"/>
+        <source>Recording paused · %1</source>
+        <translation>Đã tạm dừng ghi · %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="604"/>
+        <source>Resume recording</source>
+        <translation>Tiếp tục ghi</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="611"/>
+        <source>Switch the microphone on</source>
+        <translation>Bật micrô</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="610"/>
+        <source>Switch the microphone off</source>
+        <translation>Tắt micrô</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="583"/>
+        <source>In a corner</source>
+        <translation>Ở một góc</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="594"/>
+        <source>Only the camera</source>
+        <translation>Chỉ camera</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="582"/>
+        <source>Hidden</source>
+        <translation>Ẩn</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="577"/>
+        <source>Camera</source>
+        <translation>Máy ảnh</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="609"/>
+        <source>Stop and save</source>
+        <translation>Dừng và lưu</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderBar</name>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="16"/>
+        <source>Recording</source>
+        <translation>Đang ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="90"/>
+        <source>%1 · paused</source>
+        <translation>%1 · đã tạm dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="104"/>
+        <source>Stop and save</source>
+        <translation>Dừng và lưu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="110"/>
+        <source>Resume</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="110"/>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="118"/>
+        <source>Microphone on</source>
+        <translation>Bật micrô</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="118"/>
+        <source>Microphone off</source>
+        <translation>Tắt micrô</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="125"/>
+        <source>Only the camera</source>
+        <translation>Chỉ camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="126"/>
+        <source>Hide the camera</source>
+        <translation>Ẩn camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="126"/>
+        <source>Show the camera</source>
+        <translation>Hiện camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderBar.qml" line="132"/>
+        <source>More</source>
+        <translation>Thêm</translation>
+    </message>
 </context>
 <context>
     <name>RecorderCountdown</name>
@@ -8633,6 +8756,36 @@ Nó cần gì
         <source>Hidden</source>
         <translation>Ẩn</translation>
     </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="237"/>
+        <source>Screen Recordings</source>
+        <translation>Bản ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="464"/>
+        <source>Hide notifications</source>
+        <translation>Ẩn thông báo</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="465"/>
+        <source>While recording</source>
+        <translation>Trong khi ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="783"/>
+        <source>Trim</source>
+        <translation>Cắt</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="158"/>
+        <source>Reduce background noise</source>
+        <translation>Giảm tiếng ồn nền</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="158"/>
+        <source>a fan or hiss</source>
+        <translation>quạt hoặc tiếng rè</translation>
+    </message>
 </context>
 <context>
     <name>Recordings</name>
@@ -8643,11 +8796,338 @@ Nó cần gì
     </message>
 </context>
 <context>
+    <name>RecordingsCutter</name>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="136"/>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="136"/>
+        <source>Play</source>
+        <translation>Phát</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="143"/>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="158"/>
+        <source>New length: %1</source>
+        <translation>Độ dài mới: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="164"/>
+        <source>Undo</source>
+        <translation>Hoàn tác</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="171"/>
+        <source>Redo</source>
+        <translation>Làm lại</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="181"/>
+        <source>Put back</source>
+        <translation>Khôi phục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="181"/>
+        <source>Cut out</source>
+        <translation>Cắt bỏ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="204"/>
+        <source>Timeline</source>
+        <translation>Dòng thời gian</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="222"/>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="229"/>
+        <source>Save a copy</source>
+        <translation>Lưu bản sao</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="240"/>
+        <source>Drag over the pictures to choose a part</source>
+        <translation>Kéo trên các hình để chọn một đoạn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="263"/>
+        <source>Saving, %1%</source>
+        <translation>Đang lưu, %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="270"/>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="283"/>
+        <source>Rename</source>
+        <translation>Đổi tên</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="290"/>
+        <source>Copy the video</source>
+        <translation>Sao chép video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="291"/>
+        <source>Copied</source>
+        <translation>Đã sao chép</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="297"/>
+        <source>Show in folder</source>
+        <translation>Hiển thị trong thư mục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="303"/>
+        <source>Open in the video player</source>
+        <translation>Mở trong trình phát video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="309"/>
+        <source>Move to the trash</source>
+        <translation>Chuyển vào thùng rác</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingsGrid</name>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="37"/>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="38"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="46"/>
+        <source>Today, %1</source>
+        <translation>Hôm nay, %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="48"/>
+        <source>Yesterday, %1</source>
+        <translation>Hôm qua, %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="216"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="235"/>
+        <source>More</source>
+        <translation>Thêm</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="256"/>
+        <source>What you record is listed here</source>
+        <translation>Những gì bạn ghi sẽ hiện ở đây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="262"/>
+        <source>Record Screen</source>
+        <translation>Ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="293"/>
+        <source>Joining, %1%</source>
+        <translation>Đang ghép, %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="294"/>
+        <source>%1 selected</source>
+        <translation>Đã chọn %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="301"/>
+        <source>Join</source>
+        <translation>Ghép</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="312"/>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="313"/>
+        <source>Copied</source>
+        <translation>Đã sao chép</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="321"/>
+        <source>Move to the trash</source>
+        <translation>Chuyển vào thùng rác</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="329"/>
+        <source>Clear selection</source>
+        <translation>Bỏ chọn tất cả</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsGrid.qml" line="338"/>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingsWindow</name>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="21"/>
+        <source>Screen Recordings</source>
+        <translation>Bản ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="72"/>
+        <source>Open</source>
+        <translation>Mở</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="73"/>
+        <source>Open in the video player</source>
+        <translation>Mở trong trình phát video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="74"/>
+        <source>Show in folder</source>
+        <translation>Hiển thị trong thư mục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="75"/>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="76"/>
+        <source>Rename</source>
+        <translation>Đổi tên</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="77"/>
+        <source>Deselect</source>
+        <translation>Bỏ chọn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="77"/>
+        <source>Select</source>
+        <translation>Chọn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="79"/>
+        <source>Move to the trash</source>
+        <translation>Chuyển vào thùng rác</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="142"/>
+        <source>All recordings</source>
+        <translation>Tất cả bản ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="171"/>
+        <source>Record</source>
+        <translation>Ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="258"/>
+        <source>Name</source>
+        <translation>Tên</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="274"/>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="295"/>
+        <source>It couldn&apos;t be moved to the trash. It may be on a disk without one.</source>
+        <translation>Không thể chuyển vào thùng rác. Có thể ổ đĩa này không có thùng rác.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsWindow.qml" line="297"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
     <name>SadBee</name>
     <message>
         <location filename="../../qml/setup/SadBee.qml" line="23"/>
         <source>A sad bee</source>
         <translation>Một chú ong buồn</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenRecordings</name>
+    <message>
+        <location filename="rust_strings.h" line="638"/>
+        <source>This recording can&apos;t be opened.</source>
+        <translation>Không thể mở bản ghi này.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="633"/>
+        <source>Something has to stay in the video.</source>
+        <translation>Video phải còn lại một phần nào đó.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="628"/>
+        <source>%1 (trimmed)</source>
+        <translation>%1 (đã cắt)</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="627"/>
+        <source>%1 (joined)</source>
+        <translation>%1 (đã ghép)</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>The recording couldn&apos;t go to the trash, so both are there.</source>
+        <translation>Không thể chuyển bản ghi vào thùng rác nên cả hai đều còn đó.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="632"/>
+        <source>Saved as %1</source>
+        <translation>Đã lưu thành %1</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="631"/>
+        <source>Only recordings of the same size can be joined.</source>
+        <translation>Chỉ có thể ghép các bản ghi có cùng kích thước.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="636"/>
+        <source>There isn&apos;t enough room on the disk.</source>
+        <translation>Ổ đĩa không đủ dung lượng.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="635"/>
+        <source>The video couldn&apos;t be made. The recording is as it was.</source>
+        <translation>Không thể tạo video. Bản ghi vẫn như cũ.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="637"/>
+        <source>There&apos;s a file with this name already.</source>
+        <translation>Đã có tệp mang tên này.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="629"/>
+        <source>A file can&apos;t have this name.</source>
+        <translation>Tệp không thể mang tên này.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="630"/>
+        <source>It couldn&apos;t be renamed.</source>
+        <translation>Không thể đổi tên.</translation>
     </message>
 </context>
 <context>
@@ -10709,6 +11189,16 @@ Nó cần gì
         <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="354"/>
         <source>Pause or resume the recording</source>
         <translation>Tạm dừng hoặc tiếp tục ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="361"/>
+        <source>Microphone of the recording off or on</source>
+        <translation>Tắt hoặc bật micrô của bản ghi</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsShortcuts.qml" line="368"/>
+        <source>Camera in a corner, alone or hidden</source>
+        <translation>Camera ở góc, một mình hoặc ẩn</translation>
     </message>
 </context>
 <context>

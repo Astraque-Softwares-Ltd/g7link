@@ -159,7 +159,16 @@ pub(crate) enum Shown {
 }
 
 impl Shown {
-    const ALL: [Shown; 3] = [Shown::Bubble, Shown::Whole, Shown::Nothing];
+    pub(crate) const ALL: [Shown; 3] = [Shown::Bubble, Shown::Whole, Shown::Nothing];
+
+    /// What comes after it, round and round.
+    pub(super) fn next(self) -> Self {
+        match self {
+            Shown::Bubble => Shown::Whole,
+            Shown::Whole => Shown::Nothing,
+            Shown::Nothing => Shown::Bubble,
+        }
+    }
 
     pub(crate) fn name(self) -> &'static str {
         match self {

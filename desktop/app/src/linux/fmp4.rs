@@ -37,7 +37,7 @@ pub use recover::recover;
 
 pub const VIDEO_TIMESCALE: u32 = 90_000;
 /// Samples in one AAC-LC frame.
-const AAC_FRAME: u32 = 1024;
+pub const AAC_FRAME: u32 = 1024;
 
 const SECOND: u64 = VIDEO_TIMESCALE as u64;
 /// A fragment ends at the first keyframe after this long; a crash costs about as much.
@@ -105,7 +105,7 @@ impl Finished {
 
 /// What the writer, the reader and the recovery need from a file; the tests put
 /// one that fails in its place.
-trait Disk: fmt::Debug + Send {
+trait Disk: fmt::Debug + Send + Sync {
     fn size(&self) -> io::Result<u64>;
     fn read(&self, at: u64, into: &mut [u8]) -> io::Result<()>;
     fn write(&mut self, at: u64, bytes: &[u8]) -> io::Result<()>;
@@ -308,6 +308,8 @@ pub struct HybridWriter {
     whole: u64,
     pictures: Pictures,
     sound: Option<Sound>,
+    /// Every fragment is on the disk before the next one is written.
+    careful: bool,
     fragment: Fragment,
     /// Fragments in the file.
     fragments: u32,
@@ -364,8 +366,14 @@ impl HybridWriter {
             path: path.to_path_buf(),
             file,
             whole: opening.len() as u64,
-            pictures: Pictures { track: video, sets: ParameterSets::default(), samples: Table::pictures() },
+            pictures: Pictures {
+                track: video,
+                sets: ParameterSets::default(),
+                about: Vec::new(),
+                samples: Table::pictures(),
+            },
             sound: audio.map(|track| Sound { track, samples: Table::sound() }),
+            careful: true,
             fragment: Fragment::default(),
             fragments: 0,
             opened: false,
@@ -374,6 +382,20 @@ impl HybridWriter {
             stopped: None,
             lost_from: None,
         })
+    }
+
+    /// Keeps a few bytes with the recording, for [`Reader`](read::Reader) to
+    /// give back. Before the first picture.
+    pub fn keep_about(&mut self, about: Vec<u8>) {
+        if !self.opened && about.len() <= read::MAX_ABOUT {
+            self.pictures.about = about;
+        }
+    }
+
+    /// Writes a copy of something that's there already: a crash may cost all
+    /// of it, so it needn't wait for the disk before the end.
+    pub fn hurry(&mut self) {
+        self.careful = false;
     }
 
     /// Adds an Annex-B access unit shown from `time`, in 90 kHz ticks since the
@@ -601,7 +623,9 @@ impl HybridWriter {
             self.file.write(at, &bytes[run.bytes.clone()])?;
             at += run.bytes.len() as u64;
         }
-        self.file.sync_data()?;
+        if self.careful {
+            self.file.sync_data()?;
+        }
 
         let mut offset = first;
         for run in &runs {

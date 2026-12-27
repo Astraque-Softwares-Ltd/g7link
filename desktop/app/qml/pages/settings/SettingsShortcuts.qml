@@ -355,6 +355,20 @@ Column {
                 combo: Preferences.recorderPauseHotkey
                 onChosen: (combo) => Preferences.recorderPauseHotkey = combo
             }
+            ShortcutRow {
+                objectName: "recorderMuteShortcut"
+                iconPath: Icons.mic
+                title: qsTr("Microphone of the recording off or on")
+                combo: Preferences.recorderMuteHotkey
+                onChosen: (combo) => Preferences.recorderMuteHotkey = combo
+            }
+            ShortcutRow {
+                objectName: "recorderCameraShortcut"
+                iconPath: Icons.camera
+                title: qsTr("Camera in a corner, alone or hidden")
+                combo: Preferences.recorderCameraHotkey
+                onChosen: (combo) => Preferences.recorderCameraHotkey = combo
+            }
         }
     }
 

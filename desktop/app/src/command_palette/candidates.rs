@@ -118,6 +118,17 @@ pub(super) fn build_candidates() -> Vec<PaletteCandidate> {
         base_boost: 90,
     });
     out.push(PaletteCandidate {
+        id: "action:screen_recordings".into(),
+        title: tr!("CommandPalette", "Screen Recordings"),
+        subtitle: tr!("CommandPalette", "Watch, trim and join what was recorded on this PC"),
+        category: "Actions".into(),
+        icon: "video".into(),
+        badge: String::new(),
+        shortcut: String::new(),
+        keywords: "screen recordings videos trim cut join edit recorder".into(),
+        base_boost: 80,
+    });
+    out.push(PaletteCandidate {
         id: "action:continuity_photo".into(),
         title: tr!("CommandPalette", "Take photo with phone"),
         subtitle: tr!("CommandPalette", "Capture a photo on your phone and paste it into the active window"),

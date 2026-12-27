@@ -154,6 +154,10 @@ Window {
             label: qsTr("Default"), detail: setup.defaultMicrophone || "",
             checked: !all.some((m) => m.chosen), run: () => Recorder.chooseMicrophone("")
         })
+        list.push({
+            label: qsTr("Reduce background noise"), detail: qsTr("a fan or hiss"), icon: Icons.sparkle,
+            checked: setup.lessNoise === true, run: () => Recorder.setLessNoise(!setup.lessNoise)
+        })
         return list
     }
     readonly property var cameraActions: cameras.map((camera) => ({
@@ -228,6 +232,17 @@ Window {
                 weight: 500
             }
             IconButton {
+                objectName: "recordings"
+                visible: !win.arming && !win.saving
+                anchors.right: closeButton.left
+                anchors.rightMargin: 2
+                anchors.verticalCenter: parent.verticalCenter
+                iconPath: Icons.video
+                label: qsTr("Screen Recordings")
+                onClicked: Takes.ask()
+            }
+            IconButton {
+                id: closeButton
                 objectName: "close"
                 anchors.right: parent.right
                 anchors.rightMargin: 8
@@ -369,7 +384,7 @@ Window {
                         id: microphoneRow
                         objectName: "microphoneRow"
                         readonly property bool missing: win.setup.known === true && win.setup.hasMicrophone !== true
-                        readonly property bool several: win.setup.microphone === true && (win.setup.microphones || []).length > 1
+                        readonly property bool offers: win.usesMicrophone
                         enabled: !win.silent
                         opacity: enabled ? 1 : 0.55
                         width: parent.width
@@ -377,9 +392,9 @@ Window {
                         tint: Theme.tintCoral
                         title: qsTr("Microphone")
                         meta: win.silent ? qsTr("Not available") : missing ? qsTr("None connected") : ""
-                        activeFocusOnTab: several
+                        activeFocusOnTab: offers
                         onClicked: {
-                            if (several)
+                            if (offers)
                                 win.openMenu(microphoneRow, win.microphoneActions)
                             else
                                 Recorder.setMicrophone(!win.setup.microphone)
@@ -399,7 +414,7 @@ Window {
                             text: win.setup.microphoneName || ""
                         }
                         Icon {
-                            visible: microphoneRow.several && win.usesMicrophone
+                            visible: microphoneRow.offers
                             anchors.verticalCenter: parent.verticalCenter
                             width: 14; height: 14
                             path: Icons.chevronDown
@@ -441,6 +456,23 @@ Window {
                             label: qsTr("Pointer")
                             checked: win.setup.pointer === true
                             onToggled: (on) => Recorder.setPointer(on)
+                        }
+                    }
+                    ActionRow {
+                        objectName: "quietRow"
+                        // A window or a camera has none of them in front.
+                        visible: win.setup.canQuiet === true && (win.wholeScreen || win.setup.what === "area")
+                        width: parent.width
+                        iconPath: Icons.bellOff
+                        tint: Theme.tintAmber
+                        title: qsTr("Hide notifications")
+                        meta: qsTr("While recording")
+                        activeFocusOnTab: false
+                        onClicked: Recorder.setQuiet(!win.setup.quiet)
+                        Toggle {
+                            label: qsTr("Hide notifications")
+                            checked: win.setup.quiet === true
+                            onToggled: (on) => Recorder.setQuiet(on)
                         }
                     }
 
@@ -745,6 +777,17 @@ Window {
                             iconPath: Icons.folder
                             text: qsTr("Show in folder")
                             onClicked: Recorder.showSaved()
+                        }
+                    }
+                    Button {
+                        objectName: "cutSaved"
+                        width: parent.width
+                        variant: "tonal"
+                        iconPath: Icons.scissors
+                        text: qsTr("Trim")
+                        onClicked: {
+                            Recorder.cutSaved()
+                            win.close()
                         }
                     }
                     Button {

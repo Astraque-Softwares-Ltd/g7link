@@ -246,7 +246,7 @@ impl Drop for LiveAac {
 }
 
 #[cfg(linux_ffmpeg_video)]
-fn said(error: &[std::ffi::c_char]) -> String {
+pub(super) fn said(error: &[std::ffi::c_char]) -> String {
     // SAFETY: the buffer starts as zeros and the native side ends what it writes.
     unsafe { std::ffi::CStr::from_ptr(error.as_ptr()) }.to_string_lossy().into_owned()
 }

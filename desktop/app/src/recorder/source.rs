@@ -414,6 +414,16 @@ impl Screen {
         }
     }
 
+    /// Whether other windows stay out of the picture, also when they're in
+    /// front.
+    pub(crate) fn is_apart(&self, what: What) -> bool {
+        match self {
+            Screen::Camera(..) => true,
+            Screen::X11(screen, _) => screen.sees_covered(),
+            Screen::Live { .. } | Screen::Piped(_) => what == What::Window,
+        }
+    }
+
     /// Starts capturing at `width` x `height`, at most `fps` a second.
     pub(crate) fn start(self, width: u32, height: u32, fps: u32) -> Result<Box<dyn Source>, String> {
         Ok(match self {

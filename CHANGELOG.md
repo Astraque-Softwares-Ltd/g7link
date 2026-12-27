@@ -19,6 +19,17 @@ change things that need a step from you, and its notes say so.
   up with, and records fewer frames rather than stutter when the PC is busy.
   It pauses when the PC locks, stops in time when the disk fills up, and gets
   a recording back after a crash. Nothing leaves the PC.
+- **Control a recording without opening anything.** The tray icon shows that
+  the PC records, and its menu pauses, stops, mutes and switches the camera.
+  A small bar does the same where it can't get into the video, and there are
+  shortcuts and commands for all of it. Notifications stay hidden while a
+  screen is recorded, unless you want them in it.
+- **Less background noise in screen recordings.** A fan or hiss is taken out
+  of the microphone, on the PC itself. It can be turned off.
+- **Watch, trim and join your screen recordings.** They're listed with a
+  picture of each. Pull the ends in, cut parts out, or join several into one,
+  without losing quality. The old recording goes to the trash, and what you
+  cut can be put back until you save.
 
 ## 0.1.41 (2026-12-25)
 

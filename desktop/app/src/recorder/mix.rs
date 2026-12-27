@@ -8,6 +8,8 @@
 
 use std::collections::VecDeque;
 
+use super::denoise::Cleaner;
+
 pub(crate) const RATE: u32 = 48_000;
 /// Samples (left and right together) in a block of 10 ms.
 pub(crate) const BLOCK: usize = 480;
@@ -140,7 +142,9 @@ impl Reader {
 #[derive(Debug)]
 pub(crate) struct Voice {
     kept: VecDeque<[f32; 2]>,
-    /// How many samples it has sent.
+    cleaner: Option<Cleaner>,
+    /// How many samples it has sent, and how many of them have been cleaned.
+    heard: u64,
     count: u64,
     reader: Reader,
     muted: bool,
@@ -156,6 +160,8 @@ impl Voice {
     pub(crate) fn new() -> Self {
         Self {
             kept: VecDeque::new(),
+            cleaner: None,
+            heard: 0,
             count: 0,
             reader: Reader::default(),
             muted: false,
@@ -165,23 +171,34 @@ impl Voice {
         }
     }
 
+    /// A microphone without the noise around it.
+    pub(crate) fn cleaned() -> Self {
+        Self { cleaner: Some(Cleaner::new()), ..Self::new() }
+    }
+
     /// Sound that came at `at_us`: 16-bit stereo, little-endian. Half a
     /// sample at the end is left out.
     pub(crate) fn push(&mut self, pcm: &[u8], at_us: u64) {
         let samples = pcm.as_chunks::<4>().0;
-        self.count += samples.len() as u64;
-        let again = self.reader.clock.heard(self.count, at_us);
+        self.heard += samples.len() as u64;
+        let again = self.reader.clock.heard(self.heard, at_us);
         let samples = samples.iter().map(|s| {
             let left = i16::from_le_bytes([s[0], s[1]]);
             let right = i16::from_le_bytes([s[2], s[3]]);
             [f32::from(left) / 32_768.0, f32::from(right) / 32_768.0]
         });
         let mut power = 0.0;
-        self.kept.extend(samples.inspect(|[left, right]| power += left * left + right * right));
+        let samples = samples.inspect(|[left, right]| power += left * left + right * right);
+        let before = self.kept.len();
+        match &mut self.cleaner {
+            Some(cleaner) => cleaner.clean(samples, |sample| self.kept.push_back(sample)),
+            None => self.kept.extend(samples),
+        }
+        self.count += (self.kept.len() - before) as u64;
         self.alive |= power > 0.0;
         self.loudest = self.loudest.max((power / (2 * (pcm.len() / 4).max(1)) as f32).sqrt());
         if let Some(first) = again {
-            let old = self.kept.len().saturating_sub((self.count - first) as usize);
+            let old = self.kept.len().saturating_sub(self.count.saturating_sub(first) as usize);
             self.kept.drain(..old);
         }
         if self.kept.len() > MOST_KEPT {
@@ -197,7 +214,7 @@ impl Voice {
     /// Whether it has sent a few seconds of plain silence, and nothing else.
     /// Every real microphone hears at least its own noise.
     pub(crate) fn is_dead(&self) -> bool {
-        !self.alive && self.count >= DEAD
+        !self.alive && self.heard >= DEAD
     }
 
     pub(crate) fn set_muted(&mut self, muted: bool) {

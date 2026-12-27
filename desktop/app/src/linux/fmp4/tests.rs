@@ -324,17 +324,21 @@ impl Script {
 /// Everything in a recording, checked against its tables on the way.
 fn read_all(reader: &Reader) -> (Vec<Shown>, Vec<Vec<u8>>) {
     let pictures = &reader.pictures.samples;
-    let mut time = 0;
+    let (mut time, mut key) = (0, 0);
     let mut shown = Vec::new();
     for (index, sample) in pictures.iter().enumerate() {
         assert_eq!(pictures.get(index), Some(sample));
         assert_eq!(sample.time, time, "picture {index} starts where the one before ends");
+        assert_eq!((pictures.at(time), pictures.at(time + u64::from(sample.duration) - 1)), (index, index));
+        key = if sample.keyframe { index } else { key };
+        assert_eq!(pictures.key_of(index), key);
         time += u64::from(sample.duration);
         let bytes = reader.read_sample(&sample).unwrap();
         shown.push(Shown { time: sample.time, keyframe: sample.keyframe, bytes });
     }
     assert_eq!((shown.len(), time), (pictures.len(), pictures.end()));
     assert_eq!(pictures.get(shown.len()), None);
+    assert_eq!(pictures.at(u64::MAX), shown.len() - 1);
 
     let mut heard = Vec::new();
     if let Some(sound) = &reader.sound {
@@ -580,4 +584,47 @@ fn five_hours_stay_small_and_finish_at_once() {
     let reader = Reader::new(disk.boxed()).unwrap();
     assert_eq!(reader.pictures.samples.len() as u64, count);
     assert_eq!(reader.sound.unwrap().samples.len() as u64, frames);
+}
+
+#[test]
+fn a_recording_is_known_by_what_is_kept_with_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let script = Script::new(VideoCodec::H264, true, 3, 30, 30);
+    let record = |name: &str, about: &[u8], end: Option<u64>| {
+        let path = folder.path().join(name);
+        let mut writer = HybridWriter::create(&path, script.video, script.audio).unwrap();
+        writer.keep_about(about.to_vec());
+        script.feed(&mut writer).unwrap();
+        writer.keep_about(b"too late".to_vec());
+        match end {
+            Some(end) => drop(writer.finish(end).unwrap()),
+            None => drop(writer),
+        }
+        path
+    };
+    let ours = record("ours.mp4", b"how it was made", Some(script.end));
+    let brief = read::Brief {
+        about: b"how it was made".to_vec(),
+        duration: Duration::from_secs(3),
+        width: 64,
+        height: 64,
+        sound: true,
+    };
+    assert_eq!(read::look(&ours).unwrap(), Some(brief));
+    assert_eq!(Reader::open(&ours).unwrap().pictures.about, b"how it was made");
+
+    let unfinished = record("unfinished.mp4", b"how it was made", None);
+    assert_eq!(read::look(&unfinished).unwrap(), None);
+    recover(&unfinished).unwrap();
+    assert!(read::look(&unfinished).unwrap().is_some(), "it's kept from the beginning");
+    let another = record("another.mp4", b"", Some(script.end));
+    assert_eq!(read::look(&another).unwrap(), None);
+    fs::write(&another, b"not a video").unwrap();
+    assert_eq!(read::look(&another).unwrap(), None);
+    let mut broken = fs::read(&ours).unwrap();
+    for cut in (0..broken.len()).rev().step_by(7) {
+        broken.truncate(cut);
+        fs::write(&another, &broken).unwrap();
+        assert!(matches!(read::look(&another), Ok(None) | Err(_)), "cut to {cut}");
+    }
 }
