@@ -13,7 +13,10 @@ Window {
     color: "transparent"
     width: 56
     height: 56
-    visible: dotRoot.opacity > 0.01
+    // On Wayland it would stay where the desktop put it.
+    visible: dotRoot.opacity > 0.01 && Qt.platform.pluginName !== "wayland"
+    // Without this it waits for a window around its Loader, and never shows.
+    transientParent: null
 
     x: Math.round(Screen.virtualX + AppController.laserX * Math.max(1, Screen.width) - width / 2)
     y: Math.round(Screen.virtualY + AppController.laserY * Math.max(1, Screen.height) - height / 2)

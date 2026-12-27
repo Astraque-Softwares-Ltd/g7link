@@ -35,6 +35,7 @@ change things that need a step from you, and its notes say so.
 
 - **G7 Link starts on Wayland desktops without X11 programs.** It stopped
   working right after it started there.
+- **The phone's laser pointer shows on the PC,** on X11. The dot never appeared.
 - **Covers of what the PC plays are clear on the phone.** Those that had to be
   made smaller first came out with garbled edges.
 
