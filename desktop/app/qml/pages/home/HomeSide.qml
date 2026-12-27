@@ -36,8 +36,8 @@ Flickable {
             visible: sideScroll.phone.callHere
         }
 
-        // ---- The phone and this PC, the link between them ----
-        DevicePair {
+        // ---- The phone, its battery, and the link to this PC ----
+        PhoneHeader {
             width: parent.width
             maker: sideScroll.phone.maker
             kind: sideScroll.phone.kind
@@ -46,9 +46,35 @@ Flickable {
             // The model is often a code (like "SM-X000"), so only the version.
             phoneDetail: [sideScroll.phone.osVersion.length > 0 ? qsTr("Android %1").arg(sideScroll.phone.osVersion) : "",
                           sideScroll.phone.cellType].filter(s => s.length > 0).join(" · ")
+            battery: sideScroll.phone.battery
+            charging: sideScroll.phone.charging
+            batteryLabel: qsTr("Battery")
+            batteryText: sideScroll.phone.charging ? qsTr("%1% · charging").arg(sideScroll.phone.battery) : qsTr("%1%").arg(sideScroll.phone.battery)
+            chargeNote: sideScroll.phone.charging ? sideScroll.words.formatChargeEta(sideScroll.phone.batteryFullIn) : ""
             distro: AppController.distro
             pcName: AppController.deviceName
             pcDetail: AppController.osLabel
+            linkIcon: !sideScroll.phone.online ? Icons.unlink
+                      : sideScroll.phone.path === "usb" ? Icons.usb
+                      : sideScroll.phone.path === "relay" ? Icons.globe
+                      : (sideScroll.phone.wifiBars < 0 && sideScroll.phone.cellBars >= 0 ? Icons.signal : Icons.wifi)
+            linkText: sideScroll.phone.online
+                  ? (sideScroll.phone.path === "relay"
+                     ? (sideScroll.phone.rttMs >= 1 ? qsTr("Away · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("Away"))
+                     : (sideScroll.phone.path === "usb"
+                        ? (sideScroll.phone.rttMs >= 1 ? qsTr("USB · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("USB"))
+                        : (sideScroll.phone.wifiBars >= 0
+                           ? (sideScroll.phone.rttMs >= 1 ? qsTr("Wi‑Fi · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("Wi‑Fi"))
+                           : (sideScroll.phone.cellBars >= 0
+                              ? ((sideScroll.phone.cellType.length > 0 ? sideScroll.phone.cellType : qsTr("Cellular"))
+                                 + (sideScroll.phone.rttMs >= 1 ? qsTr(" · %1 ms").arg(sideScroll.phone.rttMs) : ""))
+                              : (sideScroll.phone.rttMs >= 1 ? qsTr("Wi‑Fi · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("Wi‑Fi"))))))
+                  : !sideScroll.phone.reconnect ? qsTr("Not reconnecting")
+                  : (sideScroll.phone.lastSeen > 0 ? qsTr("Offline · %1").arg(sideScroll.words.relativeTime(sideScroll.phone.lastSeen))
+                                       : qsTr("Offline"))
+            linkHint: qsTr("Check the connection")
+            // Stays paired, and stays disconnected until Reconnect (GitHub #48).
+            disconnectText: sideScroll.phone.reconnect && sideScroll.phone.online ? qsTr("Disconnect") : ""
             nameActions: IconButton {
                 width: 24; height: 24
                 iconSize: 12
@@ -56,29 +82,8 @@ Flickable {
                 label: sideScroll.phone.hasNickname ? qsTr("Change nickname") : qsTr("Set nickname")
                 onClicked: sideScroll.nicknameRequested()
             }
-            TextAction {
-                iconPath: !sideScroll.phone.online ? Icons.unlink
-                          : sideScroll.phone.path === "usb" ? Icons.usb
-                          : sideScroll.phone.path === "relay" ? Icons.globe
-                          : (sideScroll.phone.wifiBars < 0 && sideScroll.phone.cellBars >= 0 ? Icons.signal : Icons.wifi)
-                iconColor: sideScroll.phone.online ? Theme.tintTeal : Theme.surfaceContentVariant
-                Accessible.description: qsTr("Check the connection")
-                text: sideScroll.phone.online
-                      ? (sideScroll.phone.path === "relay"
-                         ? (sideScroll.phone.rttMs >= 1 ? qsTr("Away · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("Away"))
-                         : (sideScroll.phone.path === "usb"
-                            ? (sideScroll.phone.rttMs >= 1 ? qsTr("USB · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("USB"))
-                            : (sideScroll.phone.wifiBars >= 0
-                               ? (sideScroll.phone.rttMs >= 1 ? qsTr("Wi‑Fi · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("Wi‑Fi"))
-                               : (sideScroll.phone.cellBars >= 0
-                                  ? ((sideScroll.phone.cellType.length > 0 ? sideScroll.phone.cellType : qsTr("Cellular"))
-                                     + (sideScroll.phone.rttMs >= 1 ? qsTr(" · %1 ms").arg(sideScroll.phone.rttMs) : ""))
-                                  : (sideScroll.phone.rttMs >= 1 ? qsTr("Wi‑Fi · %1 ms").arg(sideScroll.phone.rttMs) : qsTr("Wi‑Fi"))))))
-                      : !sideScroll.phone.reconnect ? qsTr("Not reconnecting")
-                      : (sideScroll.phone.lastSeen > 0 ? qsTr("Offline · %1").arg(sideScroll.words.relativeTime(sideScroll.phone.lastSeen))
-                                           : qsTr("Offline"))
-                onClicked: AppController.runDoctor()
-            }
+            onLinkClicked: AppController.runDoctor()
+            onDisconnectClicked: AppController.setReconnect(sideScroll.phone.deviceId, false)
         }
 
         Txt {
@@ -90,69 +95,20 @@ Flickable {
             wrapMode: Text.WordWrap
         }
 
-        // ---- What to do about the link ----
+        // ---- What to do about it while it's offline ----
         Flow {
             width: parent.width
             spacing: 4
-            visible: sideScroll.phone.reconnect || !sideScroll.phone.online
-            // Stays paired, and stays disconnected until Reconnect (GitHub #48).
+            visible: !sideScroll.phone.online
             TextAction {
-                visible: sideScroll.phone.reconnect && sideScroll.phone.online
-                text: qsTr("Disconnect")
-                onClicked: AppController.setReconnect(sideScroll.phone.deviceId, false)
-            }
-            TextAction {
-                visible: sideScroll.phone.reconnect && !sideScroll.phone.online
+                visible: sideScroll.phone.reconnect
                 text: qsTr("Stop reconnecting")
                 onClicked: AppController.setReconnect(sideScroll.phone.deviceId, false)
             }
             TextAction {
-                visible: !sideScroll.phone.online
                 text: sideScroll.phone.reconnect ? qsTr("Troubleshoot") : qsTr("Reconnect")
                 onClicked: sideScroll.phone.reconnect ? AppController.runDoctor()
                                           : AppController.setReconnect(sideScroll.phone.deviceId, true)
-            }
-        }
-
-        // ---- Battery ----
-        Column {
-            width: parent.width
-            spacing: 6
-            visible: sideScroll.phone.battery >= 0
-            Item {
-                width: parent.width
-                height: batteryText.height
-                Txt {
-                    role: "bodySmall"
-                    muted: true
-                    text: qsTr("Battery")
-                }
-                Txt {
-                    id: batteryText
-                    anchors.right: parent.right
-                    role: "bodySmall"
-                    color: Theme.batteryColor(sideScroll.phone.battery)
-                    text: sideScroll.phone.charging ? qsTr("%1% · charging").arg(sideScroll.phone.battery) : qsTr("%1%").arg(sideScroll.phone.battery)
-                }
-            }
-            Rectangle {
-                width: parent.width
-                height: 4
-                radius: 2
-                color: Theme.selection
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(100, sideScroll.phone.battery)) / 100
-                    height: parent.height
-                    radius: 2
-                    color: Theme.batteryColor(sideScroll.phone.battery)
-                }
-            }
-            Txt {
-                width: parent.width
-                visible: text.length > 0
-                role: "bodySmall"
-                muted: true
-                text: sideScroll.phone.charging ? sideScroll.words.formatChargeEta(sideScroll.phone.batteryFullIn) : ""
             }
         }
 

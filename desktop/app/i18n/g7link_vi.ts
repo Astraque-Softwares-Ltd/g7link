@@ -5342,6 +5342,21 @@ Nó cần gì
         <source>Nothing playing</source>
         <translation>Không có gì đang phát</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/home/HomeSide.qml" line="51"/>
+        <source>Battery</source>
+        <translation>Pin</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/home/HomeSide.qml" line="52"/>
+        <source>%1% · charging</source>
+        <translation>%1% · đang sạc</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/home/HomeSide.qml" line="75"/>
+        <source>Check the connection</source>
+        <translation>Kiểm tra kết nối</translation>
+    </message>
 </context>
 <context>
     <name>HomeText</name>

@@ -6,6 +6,12 @@ change things that need a step from you, and its notes say so.
 
 ## Unreleased
 
+### Changed
+
+- **Home starts with the phone**: its maker's mark, its name, and its battery as
+  a ring. How it's linked, and to which PC, is one line below. That line still
+  checks the connection when clicked, and has Disconnect at its end.
+
 ### Fixed
 
 - **The recorder's window stays still** when you change between Screen, Window,

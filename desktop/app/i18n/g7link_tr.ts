@@ -5361,6 +5361,21 @@ Neler gerekir
         <source>Nothing playing</source>
         <translation>Çalan bir şey yok</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/home/HomeSide.qml" line="51"/>
+        <source>Battery</source>
+        <translation>Pil</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/home/HomeSide.qml" line="52"/>
+        <source>%1% · charging</source>
+        <translation>%%1 · şarj oluyor</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/home/HomeSide.qml" line="75"/>
+        <source>Check the connection</source>
+        <translation>Bağlantıyı denetle</translation>
+    </message>
 </context>
 <context>
     <name>HomeText</name>
