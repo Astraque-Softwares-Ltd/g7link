@@ -9082,6 +9082,11 @@ O que precisa
         <translation>Arraste sobre as imagens para escolher um trecho</translation>
     </message>
     <message>
+        <location filename="../qml/RecordingsCutter.qml" line="262"/>
+        <source>Auto-zoom</source>
+        <translation>Zoom automático</translation>
+    </message>
+    <message>
         <location filename="../qml/RecordingsCutter.qml" line="263"/>
         <source>Saving, %1%</source>
         <translation>Salvando, %1%</translation>
@@ -9107,6 +9112,11 @@ O que precisa
         <translation>Copiado</translation>
     </message>
     <message>
+        <location filename="../qml/RecordingsCutter.qml" line="295"/>
+        <source>Zoom in less</source>
+        <translation>Ampliar menos</translation>
+    </message>
+    <message>
         <location filename="../qml/RecordingsCutter.qml" line="297"/>
         <source>Show in folder</source>
         <translation>Mostrar na pasta</translation>
@@ -9120,6 +9130,31 @@ O que precisa
         <location filename="../qml/RecordingsCutter.qml" line="309"/>
         <source>Move to the trash</source>
         <translation>Mover para a lixeira</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="310"/>
+        <source>Zoom in more</source>
+        <translation>Ampliar mais</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="319"/>
+        <source>Follow the pointer</source>
+        <translation>Seguir o ponteiro</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="329"/>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="336"/>
+        <source>Zoom in here</source>
+        <translation>Ampliar aqui</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="410"/>
+        <source>Drag the picture to choose what it shows</source>
+        <translation>Arraste a imagem para escolher o que ela mostra</translation>
     </message>
 </context>
 <context>
@@ -9284,6 +9319,19 @@ O que precisa
     </message>
 </context>
 <context>
+    <name>RecordingsZooms</name>
+    <message>
+        <location filename="../qml/RecordingsZooms.qml" line="25"/>
+        <source>%1×</source>
+        <translation>%1×</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsZooms.qml" line="53"/>
+        <source>Zoom at %1</source>
+        <translation>Zoom em %1</translation>
+    </message>
+</context>
+<context>
     <name>SadBee</name>
     <message>
         <location filename="../qml/setup/SadBee.qml" line="23"/>
@@ -9293,6 +9341,11 @@ O que precisa
 </context>
 <context>
     <name>ScreenRecordings</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 (zoomed)</source>
+        <translation>%1 (ampliado)</translation>
+    </message>
     <message>
         <location filename="rust_strings.h" line="638"/>
         <source>This recording can&apos;t be opened.</source>
@@ -9352,6 +9405,16 @@ O que precisa
         <location filename="rust_strings.h" line="630"/>
         <source>It couldn&apos;t be renamed.</source>
         <translation>Não foi possível renomear.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>There&apos;s no room for a zoom here.</source>
+        <translation>Não há espaço para um zoom aqui.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>There&apos;s nothing to zoom in on in this recording.</source>
+        <translation>Não há nada para ampliar nesta gravação.</translation>
     </message>
 </context>
 <context>

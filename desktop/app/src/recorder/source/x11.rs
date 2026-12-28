@@ -11,10 +11,14 @@ use g7link_core::PcCaptureError;
 
 use crate::{
     pc_mirror::monotonic_us,
-    recorder::{canvas::Canvas, choose::Spot},
+    recorder::{
+        canvas::Canvas,
+        choose::Spot,
+        hand::{Clicking, Pointing},
+    },
     sys::{
         picture::Still,
-        x11_screen::{self, Look, Monitor, Pointer, Target, Window, X11Screen},
+        x11_screen::{self, Look, Monitor, Target, Window, X11Screen},
     },
 };
 
@@ -26,7 +30,7 @@ const GONE: Duration = Duration::from_secs(1);
 /// All of the screen as it is now.
 fn still() -> Result<Still, PcCaptureError> {
     let failed = |error: &str| PcCaptureError::Failed(error.to_owned());
-    let mut screen = X11Screen::open(Target::Everything, Pointer::Hidden).map_err(PcCaptureError::Failed)?;
+    let mut screen = X11Screen::open(Target::Everything, false).map_err(PcCaptureError::Failed)?;
     let mut still = None;
     screen.look(monotonic_us(), |picture| still = Still::of(&picture));
     still.ok_or_else(|| failed("the screen can't be read"))
@@ -65,7 +69,7 @@ pub(super) fn choose(ask: &Ask<'_>) -> Result<(Target, Option<Chosen>), PcCaptur
             Ok((Target::Window(one_of(ask, x11_screen::windows, spot)?.id), None))
         }
         What::Area => {
-            let screen = X11Screen::open(Target::Everything, Pointer::Hidden).ok().and_then(|s| s.size());
+            let screen = X11Screen::open(Target::Everything, false).ok().and_then(|s| s.size());
             if let Some(part) = screen.and_then(|screen| part_as_before(ask, screen)) {
                 return Ok((Target::Part(part), None));
             }
@@ -82,6 +86,7 @@ pub(super) struct X11(Reader);
 impl X11 {
     pub(super) fn start(
         mut screen: X11Screen,
+        clicking: Clicking,
         (width, height): (u32, u32),
         fps: u32,
     ) -> Result<Self, String> {
@@ -89,10 +94,15 @@ impl X11 {
             let mut canvas = Canvas::new(width, height);
             let mut nv12 = Vec::new();
             let mut read = Instant::now();
+            let mut area = None;
+            slot.mouse.knows(clicking);
             while read.elapsed() < GONE && !stop.load(Ordering::Relaxed) {
                 let (began, at_us) = (Instant::now(), monotonic_us());
                 let mut drawn = false;
-                let look = screen.look(at_us, |p| drawn = canvas.draw(&p, p.shown, &mut nv12));
+                let look = screen.look(at_us, |p| {
+                    drawn = canvas.draw(&p, p.shown, &mut nv12);
+                    area = Some(p.shown);
+                });
                 // A screen that stands still costs only the reading.
                 if drawn {
                     let took_us = began.elapsed().as_micros() as u64;
@@ -100,6 +110,14 @@ impl X11 {
                 }
                 if look != Look::Failed {
                     read = Instant::now();
+                }
+                if let Some(area) = area
+                    && let Some(now) = screen.mouse()
+                {
+                    let moved = slot.mouse.points(at_us, Pointing::on(&canvas, area, &now.point));
+                    if slot.mouse.presses(at_us, now.down, now.pressed) || moved {
+                        slot.nudge();
+                    }
                 }
                 let interval = Duration::from_secs(1) / slot.fps().unwrap_or(fps).max(1);
                 std::thread::sleep(interval.saturating_sub(began.elapsed()));

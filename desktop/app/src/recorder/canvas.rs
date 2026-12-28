@@ -200,6 +200,48 @@ impl Canvas {
     }
 }
 
+impl Canvas {
+    pub(crate) fn size(&self) -> (f32, f32) {
+        (self.width as f32, self.height as f32)
+    }
+
+    /// Where a pixel goes when `area` is drawn, also one beside it, and how
+    /// much larger things are there.
+    pub(crate) fn spot(&self, area: Area, (x, y): (i32, i32)) -> ((f32, f32), f32) {
+        let from = (area.width as usize, area.height as usize);
+        if from.0 == 0 || from.1 == 0 {
+            return ((f32::NAN, f32::NAN), 1.0);
+        }
+        let (used, place) = fit(from, (self.width, self.height), self.enlarge);
+        let (across, down) = (place.width as f32 / used.0 as f32, place.height as f32 / used.1 as f32);
+        let (x, y) = (i64::from(x) - i64::from(area.x), i64::from(y) - i64::from(area.y));
+        ((place.x as f32 + x as f32 * across, place.y as f32 + y as f32 * down), across)
+    }
+}
+
+/// Makes a small picture smaller or larger. Empty if it isn't all there.
+pub(crate) fn resized(pixels: &[[u8; 4]], from: (usize, usize), to: (usize, usize)) -> Vec<[u8; 4]> {
+    if from.0 == 0 || from.1 == 0 || pixels.len() != from.0 * from.1 {
+        return Vec::new();
+    }
+    let (mut across, mut down) = (Mix::default(), Mix::default());
+    across.prepare(from.0, to.0);
+    down.prepare(from.1, to.1);
+    let pixel = |x: usize, y: usize| {
+        let ((left, columns), (top, rows)) = (across.of(x), down.of(y));
+        let mut all = [1u32 << 15; 4];
+        for (row, part) in (top..).zip(rows) {
+            for (pixel, share) in pixels[row * from.0 + left..].iter().zip(columns) {
+                for (all, colour) in all.iter_mut().zip(pixel) {
+                    *all += u32::from(*colour) * u32::from(*share) * u32::from(*part);
+                }
+            }
+        }
+        all.map(|sum| (sum >> 16) as u8)
+    };
+    (0..to.1).flat_map(|y| (0..to.0).map(move |x| (x, y))).map(|(x, y)| pixel(x, y)).collect()
+}
+
 /// The rows of the canvas from `top`, as many as `luma` has.
 fn draw_rows<const R: usize, const G: usize, const B: usize>(
     job: &Job<'_>,

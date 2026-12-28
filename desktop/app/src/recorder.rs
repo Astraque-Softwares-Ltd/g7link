@@ -30,6 +30,7 @@ pub(crate) mod editor;
 mod facts;
 #[cfg(test)]
 mod fakes;
+mod hand;
 pub(crate) mod library;
 mod listen;
 mod locked;
@@ -49,6 +50,7 @@ mod source;
 mod stage;
 mod take;
 mod timeline;
+pub(crate) mod zoom;
 
 pub(crate) use choose::{Answer, LEAST, Offer, Question, Spot};
 pub(crate) use control::View;
@@ -512,6 +514,7 @@ mod tests {
             include_str!("recorder/desk.rs"),
             include_str!("recorder/devices.rs"),
             include_str!("recorder/facts.rs"),
+            include_str!("recorder/hand.rs"),
             include_str!("recorder/listen.rs"),
             include_str!("recorder/mix.rs"),
             include_str!("recorder/notify.rs"),
@@ -529,17 +532,24 @@ mod tests {
             include_str!("recorder/stage.rs"),
             include_str!("recorder/take.rs"),
             include_str!("recorder/timeline.rs"),
+            include_str!("recorder/zoom.rs"),
+            include_str!("recorder/zoom/plan.rs"),
+            include_str!("recorder/zoom/track.rs"),
+            include_str!("recorder/zoom/witness.rs"),
             include_str!("linux/camera.rs"),
             include_str!("linux/camera/kernel.rs"),
             include_str!("linux/camera/pixels.rs"),
             include_str!("linux/fmp4.rs"),
+            include_str!("linux/launcher_clicks.rs"),
             include_str!("linux/picture.rs"),
             include_str!("linux/pipewire.rs"),
             include_str!("linux/pipewire/api.rs"),
+            include_str!("linux/pipewire/cursor.rs"),
             include_str!("linux/pipewire/pod.rs"),
             include_str!("linux/quiet.rs"),
             include_str!("linux/x11_screen.rs"),
             include_str!("linux/x11_screen/api.rs"),
+            include_str!("linux/x11_screen/buttons.rs"),
         ];
         for source in sources {
             let code = source.split("#[cfg(test)]\nmod tests").next().unwrap_or_default();

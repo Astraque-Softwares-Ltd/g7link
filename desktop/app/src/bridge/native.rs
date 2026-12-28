@@ -31,6 +31,10 @@ pub mod ffi {
             bt601: bool,
             full_range: bool,
         );
+        /// Which part of a stream's pictures is seen from now on: `side` of
+        /// their width and height, from `left` and `top` on, all of them shares
+        /// of the picture. Any thread.
+        fn video_look(stream: &str, left: f32, top: f32, side: f32);
         /// The stream ended: its views go blank. Any thread.
         fn video_clear(stream: &str);
 

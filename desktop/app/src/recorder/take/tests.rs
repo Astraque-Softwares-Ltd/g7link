@@ -28,7 +28,8 @@ struct Simulation {
 impl Simulation {
     fn new(fps: u32, behind: bool) -> Self {
         let encoder = Box::new(FakeEncoder { behind, ..FakeEncoder::default() });
-        let pictures = Pictures::new(encoder, fps, Some(vec![7; 6]), None);
+        let shape = Shape { width: 2, height: 2, fps, codec: Codec::H264 };
+        let pictures = Pictures::new(encoder, &shape, Some(vec![7; 6]), None);
         let timeline = Mutex::default();
         Self { pictures, timeline, shown: Vec::new(), now: START, costs: (0, 0), rates: Vec::new() }
     }

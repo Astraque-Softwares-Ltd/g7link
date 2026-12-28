@@ -9064,6 +9064,11 @@ Nó cần gì
         <translation>Kéo trên các hình để chọn một đoạn</translation>
     </message>
     <message>
+        <location filename="../qml/RecordingsCutter.qml" line="262"/>
+        <source>Auto-zoom</source>
+        <translation>Tự động phóng to</translation>
+    </message>
+    <message>
         <location filename="../qml/RecordingsCutter.qml" line="263"/>
         <source>Saving, %1%</source>
         <translation>Đang lưu, %1%</translation>
@@ -9089,6 +9094,11 @@ Nó cần gì
         <translation>Đã sao chép</translation>
     </message>
     <message>
+        <location filename="../qml/RecordingsCutter.qml" line="295"/>
+        <source>Zoom in less</source>
+        <translation>Phóng to ít hơn</translation>
+    </message>
+    <message>
         <location filename="../qml/RecordingsCutter.qml" line="297"/>
         <source>Show in folder</source>
         <translation>Hiển thị trong thư mục</translation>
@@ -9102,6 +9112,31 @@ Nó cần gì
         <location filename="../qml/RecordingsCutter.qml" line="309"/>
         <source>Move to the trash</source>
         <translation>Chuyển vào thùng rác</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="310"/>
+        <source>Zoom in more</source>
+        <translation>Phóng to nhiều hơn</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="319"/>
+        <source>Follow the pointer</source>
+        <translation>Đi theo con trỏ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="329"/>
+        <source>Remove</source>
+        <translation>Gỡ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="336"/>
+        <source>Zoom in here</source>
+        <translation>Phóng to tại đây</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="410"/>
+        <source>Drag the picture to choose what it shows</source>
+        <translation>Kéo hình để chọn phần được hiển thị</translation>
     </message>
 </context>
 <context>
@@ -9266,6 +9301,19 @@ Nó cần gì
     </message>
 </context>
 <context>
+    <name>RecordingsZooms</name>
+    <message>
+        <location filename="../qml/RecordingsZooms.qml" line="25"/>
+        <source>%1×</source>
+        <translation>%1×</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsZooms.qml" line="53"/>
+        <source>Zoom at %1</source>
+        <translation>Phóng to tại %1</translation>
+    </message>
+</context>
+<context>
     <name>SadBee</name>
     <message>
         <location filename="../../qml/setup/SadBee.qml" line="23"/>
@@ -9275,6 +9323,11 @@ Nó cần gì
 </context>
 <context>
     <name>ScreenRecordings</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 (zoomed)</source>
+        <translation>%1 (đã phóng to)</translation>
+    </message>
     <message>
         <location filename="rust_strings.h" line="638"/>
         <source>This recording can&apos;t be opened.</source>
@@ -9334,6 +9387,16 @@ Nó cần gì
         <location filename="rust_strings.h" line="630"/>
         <source>It couldn&apos;t be renamed.</source>
         <translation>Không thể đổi tên.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>There&apos;s no room for a zoom here.</source>
+        <translation>Không đủ chỗ để phóng to ở đây.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>There&apos;s nothing to zoom in on in this recording.</source>
+        <translation>Không có gì để phóng to trong bản ghi này.</translation>
     </message>
 </context>
 <context>

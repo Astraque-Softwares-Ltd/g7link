@@ -26,9 +26,10 @@ use crate::{
 };
 
 use super::{
+    hand::Hand,
     mix::RATE,
     pace::Effort,
-    quality::{Codec, Recipe, open_encoder},
+    quality::{Codec, Recipe, Shape, open_encoder},
     sound::{SharedVoice, Track, lock},
     source::{Frame, Slot, Taken},
     stage::Stage,
@@ -94,7 +95,11 @@ pub(crate) type MakeEncoder = Box<dyn FnOnce() -> Result<Box<dyn Encode>, String
 
 /// This computer's encoder.
 pub(crate) fn open_screen_encoder(recipe: Recipe) -> Result<Box<dyn Encode>, String> {
-    screen(recipe).map(|screen| Box::new(screen) as Box<dyn Encode>)
+    let screen = screen(recipe)?;
+    if !screen.encoder.keep_every_picture() {
+        tracing::warn!("the encoder may leave pictures out");
+    }
+    Ok(Box::new(screen))
 }
 
 fn screen(Recipe { shape, bitrate }: Recipe) -> Result<Screen, String> {
@@ -119,8 +124,14 @@ pub(crate) fn screen_encoder(recipe: Recipe, named: impl FnOnce(&str) + Send + '
 
 /// What goes to the file.
 enum Piece {
-    Picture { time_us: u64, keyframe: bool, annexb: Vec<u8> },
+    Picture {
+        time_us: u64,
+        keyframe: bool,
+        annexb: Vec<u8>,
+    },
     Sound(Vec<u8>),
+    /// What was noted about it, once it's over.
+    Sights(Vec<u8>),
 }
 
 /// Decides which pictures are encoded, and when each is shown.
@@ -133,6 +144,7 @@ struct Pictures {
     latest: Option<Frame>,
     /// It isn't encoded yet.
     fresh: bool,
+    hand: Hand,
     /// The camera in the video.
     stage: Option<Stage>,
     recording: bool,
@@ -146,13 +158,14 @@ struct Pictures {
 }
 
 impl Pictures {
-    fn new(encoder: Box<dyn Encode>, fps: u32, latest: Option<Vec<u8>>, stage: Option<Stage>) -> Self {
+    fn new(encoder: Box<dyn Encode>, shape: &Shape, latest: Option<Vec<u8>>, stage: Option<Stage>) -> Self {
         Self {
             encoder,
-            effort: Effort::new(fps),
+            effort: Effort::new(shape.fps),
             reading_us: 0,
             latest: latest.map(|nv12| Frame { nv12, at_us: 0, took_us: 0 }),
             fresh: false,
+            hand: Hand::new(shape.width, shape.height),
             stage,
             recording: false,
             due_us: 0,
@@ -187,17 +200,23 @@ impl Pictures {
     ) -> Result<(), String> {
         let came_us = self.latest.as_ref().filter(|_| self.fresh).map(|frame| frame.at_us);
         let came_us = came_us.max(self.stage.as_ref().and_then(|stage| stage.news(now_us)));
+        let came_us = came_us.max(self.hand.news(now_us));
         let fresh = came_us.is_some();
         let (newest_us, took_us) = self.latest.as_ref().map_or((0, 0), |f| (f.at_us, f.took_us));
         let (now, came, began, shows, over) = {
             let mut timeline = lock(timeline);
             let came = came_us.and_then(|at| timeline.time_of(at));
             let shows = timeline.shows(now_us, newest_us, took_us);
+            self.hand.note(&timeline);
             (timeline.time_of(now_us), came, timeline.stretch_at(now_us), shows, timeline.is_over())
         };
         let Some(now) = now else {
             self.effort.rest();
-            let last = std::mem::take(&mut self.recording) && over;
+            let stops = std::mem::take(&mut self.recording);
+            if stops {
+                self.hand.rests(self.last_us.unwrap_or(0));
+            }
+            let last = stops && over;
             // The last picture before the end still belongs to it.
             return match came {
                 Some(came) if last => self.encode(came, out),
@@ -232,16 +251,18 @@ impl Pictures {
 
     fn encode(&mut self, time_us: u64, out: &mut impl FnMut(Piece)) -> Result<(), String> {
         let Some(frame) = &mut self.latest else { return Ok(()) };
-        self.fresh = false;
         self.encoded += 1;
         // At least a tick of the file's clock after the one before.
         let time_us = self.last_us.map_or(time_us, |last| time_us.max(last + 12));
         self.last_us = Some(time_us);
-        let encoder = &mut self.encoder;
-        let packets = match &mut self.stage {
-            Some(stage) => stage.play(&mut frame.nv12, |nv12| encoder.encode(nv12, time_us)),
-            None => encoder.encode(&frame.nv12, time_us),
-        }?;
+        if std::mem::take(&mut self.fresh) {
+            self.hand.sees(time_us, &frame.nv12);
+        }
+        let (encoder, stage) = (&mut self.encoder, &mut self.stage);
+        let packets = self.hand.play(&mut frame.nv12, time_us, |nv12| match stage {
+            Some(stage) => stage.play(nv12, |nv12| encoder.encode(nv12, time_us)),
+            None => encoder.encode(nv12, time_us),
+        })?;
         if !self.encoder.runs_behind() {
             self.times.clear();
         }
@@ -373,7 +394,7 @@ impl Take {
         take.writer = Some(thread("recorder-file", move || writer.run(&waiting)).map_err(Fault::Failed)?);
         let sound = aac.map(|aac| (voices, aac));
         let pictures = move |encoder| {
-            let mut pictures = Pictures::new(encoder, shape.fps, latest, stage);
+            let mut pictures = Pictures::new(encoder, &shape, latest, stage);
             pictures.effort.go_on_at(slot.fps());
             (pictures, slot)
         };
@@ -529,6 +550,7 @@ fn encode_pictures(
         if let Some(latest) = &pictures.latest {
             slot.lend(&latest.nv12);
         }
+        pictures.hand.follow(&slot.mouse);
         let over = lock(timeline).is_over();
         let (began, before) = (monotonic_us(), pictures.encoded);
         let encoded = pictures.step(began, timeline, &mut |piece| {
@@ -549,6 +571,9 @@ fn encode_pictures(
         if over {
             break;
         }
+    }
+    if let Some(sights) = pictures.hand.report() {
+        let _ = pieces.send(Piece::Sights(sights));
     }
     pictures.latest.map(|frame| frame.nv12)
 }
@@ -602,6 +627,10 @@ impl Writer {
                     self.file.video(ticks(time_us), keyframe, &annexb)
                 }
                 Piece::Sound(frame) => self.file.audio(&frame),
+                Piece::Sights(sights) => {
+                    self.file.keep_sights(sights);
+                    Ok(())
+                }
             };
             if let Err(error) = written {
                 failed = true;

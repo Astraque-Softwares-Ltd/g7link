@@ -29,6 +29,7 @@ const QML: &[&str] = &[
     "qml/RecordingsGrid.qml",
     "qml/RecordingsTimeline.qml",
     "qml/RecordingsWindow.qml",
+    "qml/RecordingsZooms.qml",
     "qml/ShelfWindow.qml",
     "qml/components/ActionRow.qml",
     "qml/components/AgentAnswerRow.qml",

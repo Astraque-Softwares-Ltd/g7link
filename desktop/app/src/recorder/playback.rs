@@ -18,10 +18,12 @@ use crate::sys::{
 use super::{
     edit::{Cuts, save::annexb, scale, tools::Pictures},
     sound::lock,
+    zoom::{View, path::Path},
 };
 
-/// Shows a picture of the recording.
-pub(crate) type Show = fn(&Picture);
+/// Shows a picture of the recording, or the one that's there already, and which
+/// part of it is seen.
+pub(crate) type Show = fn(Option<&Picture>, View);
 
 /// Sound is handed over this much before it's heard.
 const SOUND_AHEAD: Duration = Duration::from_millis(60);
@@ -40,7 +42,7 @@ const SETTLES: Duration = Duration::from_millis(150);
 /// What's asked of the player since it last looked.
 #[derive(Default)]
 struct Wanted {
-    cuts: Option<Cuts>,
+    cuts: Option<(Cuts, Path)>,
     go: Option<u64>,
     play: Option<bool>,
     closed: bool,
@@ -113,16 +115,24 @@ pub(crate) struct Player(Arc<Shared>);
 impl Player {
     /// Opens it at its first picture. `changed` is called when it stops by
     /// itself.
-    pub(crate) fn open(reader: Arc<Reader>, cuts: Cuts, show: Show, changed: fn()) -> Result<Player, String> {
+    pub(crate) fn open(
+        reader: Arc<Reader>,
+        cuts: Cuts,
+        path: Path,
+        show: Show,
+        changed: fn(),
+    ) -> Result<Player, String> {
         let shared = Arc::<Shared>::default();
         let pictures = Pictures::new(reader.pictures.track.codec)?;
         let mut playing = Playing {
             sound: Sound::new(&reader),
             reader,
             cuts,
+            path,
             pictures,
             next: 0,
             latest: None,
+            view: View::WHOLE,
             shared: Arc::clone(&shared),
             show,
             changed,
@@ -158,9 +168,9 @@ impl Player {
         });
     }
 
-    /// What it skips from now on.
-    pub(crate) fn skip(&self, cuts: Cuts) {
-        self.0.ask(|state| state.wanted.cuts = Some(cuts));
+    /// What it skips from now on, and what's seen of the rest.
+    pub(crate) fn skip(&self, cuts: Cuts, path: Path) {
+        self.0.ask(|state| state.wanted.cuts = Some((cuts, path)));
     }
 
     pub(crate) fn is_playing(&self) -> bool {
@@ -220,12 +230,15 @@ enum Now {
 struct Playing {
     reader: Arc<Reader>,
     cuts: Cuts,
+    path: Path,
     pictures: Pictures,
     sound: Option<Sound>,
     /// The next picture to decode.
     next: usize,
     /// The one that was decoded last, and when it's shown.
     latest: Option<(u64, Picture)>,
+    /// What's seen of it now.
+    view: View,
     shared: Arc<Shared>,
     show: Show,
     changed: fn(),
@@ -258,8 +271,12 @@ impl Playing {
             if wanted.closed {
                 return;
             }
-            if let Some(cuts) = wanted.cuts {
-                self.cuts = cuts;
+            if let Some((cuts, path)) = wanted.cuts {
+                (self.cuts, self.path) = (cuts, path);
+                if matches!(now, Now::Stands) && wanted.go.is_none() {
+                    let at = lock(&self.shared.state).at;
+                    self.look(at);
+                }
             }
             if wanted.play == Some(false) {
                 now = Now::Stands;
@@ -351,12 +368,23 @@ impl Playing {
                 break;
             }
         }
-        self.present();
+        self.present(at);
     }
 
-    fn present(&self) {
+    /// Shows the latest picture as it's seen at `at`.
+    fn present(&mut self, at: u64) {
         if let Some((_, picture)) = &self.latest {
-            (self.show)(picture);
+            self.view = self.path.at(at);
+            (self.show)(Some(picture), self.view);
+        }
+    }
+
+    /// Shows the part of the picture that's seen at `at`.
+    fn look(&mut self, at: u64) {
+        let view = self.path.at(at);
+        if self.latest.is_some() && !view.is_like(&self.view) {
+            self.view = view;
+            (self.show)(None, view);
         }
     }
 
@@ -394,8 +422,10 @@ impl Playing {
             shows = true;
             next = self.reader.pictures.samples.get(self.next);
         }
-        if shows {
-            self.present();
+        if !shows {
+            self.look(now);
+        } else {
+            self.present(now);
             // It took longer than the pictures last: time waits for them.
             let behind = duration(clock.now().saturating_sub(now));
             if behind > TOO_LATE {
@@ -404,7 +434,8 @@ impl Playing {
         }
         let due = next.map_or(end, |sample| sample.time);
         let wait = clock.until(due);
-        Some(if self.sound.is_some() { wait.min(TURN) } else { wait.min(TURN * 5) })
+        let moves = !self.path.at(now + ticks(TURN)).is_like(&self.view);
+        Some(if self.sound.is_some() || moves { wait.min(TURN) } else { wait.min(TURN * 5) })
     }
 }
 

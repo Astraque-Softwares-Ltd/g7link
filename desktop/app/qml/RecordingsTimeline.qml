@@ -4,7 +4,8 @@ import app.g7link
 
 // A recording from its beginning to its end, as a strip of small pictures.
 // What's cut out is dimmed. The ruler above goes to a place, dragging over the
-// pictures chooses a part, and the grips at both ends pull them in.
+// pictures chooses a part, and the grips at both ends pull them in. Zooms are
+// blocks underneath.
 Item {
     id: line
 
@@ -16,6 +17,9 @@ Item {
     // The part that's chosen, `{ from, to, out }`, or null. `out`: it's one
     // that's cut out.
     property var chosen: null
+    property alias zooms: lane.zooms
+    // The zoom that's chosen, or -1.
+    property alias zoomed: lane.chosen
     readonly property alias strip: strip
     readonly property real first: gone.length > 0 && gone[0].from <= 0 ? gone[0].to : 0
     readonly property real last: {
@@ -27,11 +31,13 @@ Item {
     signal chose(var part)
     signal began(real at)
     signal finished(real at)
+    signal zoomChosen(int n)
+    signal zoomPut(int n, real from, real to)
 
     readonly property int grip: 10
     readonly property real span: Math.max(1, width - 2 * grip)
 
-    implicitHeight: ruler.height + 56
+    implicitHeight: ruler.height + 56 + 6 + lane.height
 
     function xOf(at) { return grip + (seconds > 0 ? at / seconds : 0) * span }
     function timeAt(x) { return Math.max(0, Math.min(1, (x - grip) / span)) * seconds }
@@ -44,6 +50,7 @@ Item {
         const reach = 6 * seconds / span
         return places.reduce((best, place) => Math.abs(place - at) < Math.min(reach, best === at ? reach : Math.abs(best - at)) ? place : best, at)
     }
+    function depthText(depth) { return lane.depthText(depth) }
     function time(seconds) {
         const two = (n) => String(n).padStart(2, "0")
         const whole = Math.floor(seconds)
@@ -90,8 +97,8 @@ Item {
         objectName: "strip"
         x: line.grip
         anchors.top: ruler.bottom
-        anchors.bottom: parent.bottom
         width: line.span
+        height: 56
         clip: true
 
         Rectangle { anchors.fill: parent; color: Theme.raised }
@@ -211,13 +218,27 @@ Item {
     Grip { objectName: "beginning"; onDropped: (at) => line.began(at) }
     Grip { objectName: "end"; first: false; onDropped: (at) => line.finished(at) }
 
+    // ---- The zooms ----
+    // Their room stays when there are none, so that nothing moves under the
+    // mouse when they're turned off.
+    RecordingsZooms {
+        id: lane
+        objectName: "zooms"
+        line: line
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: 22
+        onChose: (n) => line.zoomChosen(n)
+        onPut: (n, from, to) => line.zoomPut(n, from, to)
+    }
+
     // ---- The playhead ----
     Rectangle {
         objectName: "playhead"
         x: line.xOf(line.at) - 1
         y: 21
         width: 2
-        height: parent.height - y
+        height: parent.height - y - (lane.zooms.length > 0 ? 0 : lane.height + 6)
         color: Theme.surfaceContent
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter

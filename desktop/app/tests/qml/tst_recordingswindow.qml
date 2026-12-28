@@ -28,10 +28,21 @@ Item {
             }, extra || {})
         }
         function take(extra) {
-            return JSON.stringify(Object.assign({
+            const it = Object.assign({
                 path: "/v/1.mp4", name: "Screen recording 1", width: 1920, height: 1080, seconds: 100, kept: 100,
-                gone: [], sound: true, canUndo: false, canRedo: false
-            }, extra || {}))
+                gone: [], zooms: [], auto: false, pointer: false, sound: true, canUndo: false, canRedo: false
+            }, extra || {})
+            it.changed = it.gone.length + it.zooms.length > 0
+            return JSON.stringify(it)
+        }
+        function zoom(from, to, extra) { return Object.assign({ from: from, to: to, depth: 1.5, follows: true }, extra || {}) }
+        function blocks() {
+            const found = []
+            for (const child of item("zooms").children) {
+                if (child.objectName === "zoom")
+                    found.push(child)
+            }
+            return found.sort((a, b) => a.index - b.index)
         }
         function open(count, current) {
             Takes.list = JSON.stringify(Array.from({ length: count }, (_, n) => recording(n + 1)))
@@ -286,6 +297,104 @@ Item {
             compare(asked("beginAt").length, 1)
         }
 
+        function test_zooms_are_blocks_under_the_pictures() {
+            const zooms = [zoom(10, 20), zoom(40, 50, { depth: 2 })]
+            open(2, take({ zooms: zooms, auto: true, pointer: true }))
+            compare(blocks().length, 2)
+            verify(item("save").enabled && !item("kept").visible)
+            fuzzyCompare(blocks()[1].x, xOf(40), 0.5)
+            shoot("cutter-zooms")
+            mouseClick(blocks()[1])
+            compare(item("cutter").zoomed, 1)
+            compare(Takes.last(), ["go", 41])
+            // Other buttons are there now.
+            settle()
+            compare(item("depth").text, "2×")
+            verify(!item("cut").visible && !item("follow").enabled)
+            shoot("cutter-zoom-chosen")
+            mouseClick(item("deeper"))
+            compare(Takes.last(), ["deepen", 1, 2.25])
+            mouseClick(item("shallower"))
+            compare(Takes.last(), ["deepen", 1, 1.75])
+            // Another depth, and it's still the chosen one.
+            Takes.current = take({ zooms: [zooms[0], zoom(40, 50, { depth: 1.75, follows: false })], auto: true, pointer: true })
+            compare(item("cutter").zoomed, 1)
+            settle()
+            compare(item("depth").text, "1.8×")
+            mouseClick(item("follow"))
+            compare(Takes.last(), ["follow", 1])
+            mouseClick(item("unzoom"))
+            compare(Takes.last(), ["unzoom", 1])
+            settle()
+            verify(item("cut").visible)
+            mouseClick(item("auto"))
+            compare(Takes.last(), ["autoZoom", false])
+            // The switch is still under the mouse.
+            const auto = item("auto")
+            const at = auto.mapToItem(null, 0, 0)
+            Takes.current = take({ auto: false, pointer: true })
+            settle()
+            compare(blocks().length, 0)
+            compare(auto.mapToItem(null, 0, 0), at)
+        }
+
+        function test_a_zoom_is_moved_and_stretched() {
+            open(2, take({ zooms: [zoom(10, 20), zoom(40, 50)] }))
+            verify(!item("auto").visible, "nothing is known of the pointer")
+            const line = item("timeline")
+            const y = line.height - 8
+            const drag = (from, to) => {
+                mousePress(line, from, y)
+                mouseMove(line, (from + to) / 2, y)
+                mouseMove(line, to, y)
+                mouseRelease(line, to, y)
+                const [name, n, first, last] = asked("putZoom").pop()
+                return [n, Math.round(first), Math.round(last)]
+            }
+            compare(drag(xOf(45), xOf(65)), [1, 60, 70])
+            compare(drag(xOf(45), xOf(12)), [1, 20, 30], "against the one before")
+            compare(drag(xOf(50) - 2, xOf(62)), [1, 40, 62])
+            compare(drag(xOf(10) + 2, xOf(30)), [0, 19, 20], "never turned round")
+            compare(drag(xOf(20) - 2, xOf(60)), [0, 10, 40])
+            // A click only chooses it.
+            Takes.asks = []
+            mouseClick(blocks()[0])
+            compare(asked("putZoom").length, 0)
+            compare(item("cutter").zoomed, 0)
+        }
+
+        function test_a_zoom_is_added_and_shows_what_is_dragged_into_it() {
+            open(2, take())
+            const cutter = item("cutter")
+            cutter.forceActiveFocus()
+            cutter.go(30)
+            keyClick(Qt.Key_Z)
+            compare(Takes.last(), ["zoom", 30, 30])
+            Takes.current = take({ zooms: [zoom(30, 33, { follows: false })] })
+            compare(cutter.zoomed, 0)
+            compare(Takes.last(), ["go", 31])
+            keyClick(Qt.Key_Z)
+            compare(asked("zoom").length, 1, "there's one already")
+            verify(!item("follow").visible)
+            const picture = item("picture")
+            mousePress(picture, 200, 100)
+            mouseMove(picture, 230, 100)
+            mouseMove(picture, 260, 130)
+            mouseMove(picture, 270, 130)
+            mouseRelease(picture, 270, 130)
+            compare(Takes.last()[0], "letGo")
+            compare(asked("play").length, 0, "it wasn't a click")
+            keyClick(Qt.Key_Plus)
+            compare(Takes.last(), ["deepen", 0, 1.75])
+            keyClick(Qt.Key_Delete)
+            compare(Takes.last(), ["unzoom", 0])
+            // Undone and there again, none is chosen.
+            compare(cutter.zoomed, -1)
+            cutter.zoomed = 0
+            Takes.current = take()
+            compare(cutter.zoomed, -1)
+        }
+
         function test_cutting_with_the_keyboard() {
             open(2, take())
             const cutter = item("cutter")
@@ -352,7 +461,7 @@ Item {
         }
 
         function test_a_small_window() {
-            open(3, take({ gone: [{ from: 0, to: 12 }], kept: 88 }))
+            open(3, take({ gone: [{ from: 0, to: 12 }], kept: 88, zooms: [zoom(20, 30)], pointer: true, auto: true }))
             win.width = win.minimumWidth
             win.height = win.minimumHeight
             settle()
@@ -361,6 +470,13 @@ Item {
             const rename = item("rename")
             verify(hint.mapToItem(win.contentItem, hint.width, 0).x <= rename.mapToItem(win.contentItem, 0, 0).x)
             verify(item("picture").height > 90, item("picture").height)
+            const [auto, time] = [item("auto"), item("time")]
+            const isRight = () => auto.mapToItem(win.contentItem, 0, 0).x > time.mapToItem(win.contentItem, time.width, 0).x
+            verify(isRight())
+            item("cutter").choose(0)
+            settle()
+            shoot("cutter-small-zoom")
+            verify(isRight())
         }
     }
 }

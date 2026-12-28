@@ -59,6 +59,53 @@ pub(super) struct Monitor {
     pub(super) output: *mut c_ulong,
 }
 
+/// `XEvent`, whichever it is.
+#[repr(C)]
+pub(super) struct Event([c_ulong; 24]);
+
+/// `XGenericEventCookie`
+#[repr(C)]
+pub(super) struct EventCookie {
+    pub(super) kind: c_int,
+    pub(super) serial: c_ulong,
+    pub(super) sent: c_int,
+    pub(super) display: *mut Display,
+    pub(super) extension: c_int,
+    pub(super) what: c_int,
+    pub(super) cookie: c_uint,
+    pub(super) data: *mut c_void,
+}
+
+/// The beginning of `XIRawEvent`.
+#[repr(C)]
+pub(super) struct RawEvent {
+    pub(super) kind: c_int,
+    pub(super) serial: c_ulong,
+    pub(super) sent: c_int,
+    pub(super) display: *mut Display,
+    pub(super) extension: c_int,
+    pub(super) what: c_int,
+    pub(super) time: c_ulong,
+    pub(super) device: c_int,
+    pub(super) source: c_int,
+    /// Which button.
+    pub(super) detail: c_int,
+}
+
+/// `XIEventMask`
+#[repr(C)]
+pub(super) struct EventMask {
+    pub(super) device: c_int,
+    pub(super) length: c_int,
+    pub(super) bits: *mut c_uchar,
+}
+
+pub(super) const GENERIC_EVENT: c_int = 35;
+/// `XI_RawButtonPress`
+pub(super) const RAW_BUTTON_PRESS: c_int = 15;
+/// `XIAllMasterDevices`: each press counts once.
+pub(super) const ALL_MASTERS: c_int = 1;
+
 type OnError = unsafe extern "C" fn(*mut Display, *mut c_void) -> c_int;
 
 macro_rules! library {
@@ -120,6 +167,11 @@ library! { Xlib from c"libX11.so.6":
     default_screen = c"XDefaultScreen": fn(*mut Display) -> c_int;
     selection_owner = c"XGetSelectionOwner": fn(*mut Display, c_ulong) -> Xid;
     sync = c"XSync": fn(*mut Display, c_int) -> c_int;
+    extension = c"XQueryExtension": fn(*mut Display, *const c_char, *mut c_int, *mut c_int, *mut c_int) -> c_int;
+    pending = c"XPending": fn(*mut Display) -> c_int;
+    next_event = c"XNextEvent": fn(*mut Display, *mut Event) -> c_int;
+    event_data = c"XGetEventData": fn(*mut Display, *mut EventCookie) -> c_int;
+    free_event_data = c"XFreeEventData": fn(*mut Display, *mut EventCookie);
     set_error_handler = c"XSetErrorHandler": fn(Option<OnError>) -> Option<OnError>;
 }
 
@@ -137,6 +189,11 @@ library! { Fixes from c"libXfixes.so.3":
     here = c"XFixesQueryExtension": fn(*mut Display, *mut c_int, *mut c_int) -> c_int;
     version = c"XFixesQueryVersion": fn(*mut Display, *mut c_int, *mut c_int) -> c_int;
     cursor = c"XFixesGetCursorImage": fn(*mut Display) -> *mut CursorImage;
+}
+
+library! { Input from c"libXi.so.6":
+    version = c"XIQueryVersion": fn(*mut Display, *mut c_int, *mut c_int) -> c_int;
+    select = c"XISelectEvents": fn(*mut Display, Xid, *mut EventMask, c_int) -> c_int;
 }
 
 library! { Composite from c"libXcomposite.so.1":

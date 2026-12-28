@@ -42,11 +42,15 @@ struct Nv12Picture
     bool fullRange = false;
 };
 
+const QRectF whole(0, 0, 1, 1);
+
 struct Latest
 {
     QImage image;
     std::shared_ptr<const Nv12Picture> nv12;
     quint64 serial = 0;
+    // The part that's drawn, as shares of the picture.
+    QRectF part = whole;
 
     QSize size() const { return nv12 ? QSize(nv12->width, nv12->height) : image.size(); }
 };
@@ -66,6 +70,17 @@ void wakeViews(const QString &stream)
         if (view->stream() == stream)
             view->queueFrame();
     }
+}
+
+// The next picture of a stream; the part that's drawn stays.
+void show(const QString &stream, QImage image, std::shared_ptr<const Nv12Picture> nv12)
+{
+    std::lock_guard guard(lock);
+    Latest &entry = latest[stream];
+    entry.image = std::move(image);
+    entry.nv12 = std::move(nv12);
+    entry.serial = nextSerial++;
+    wakeViews(stream);
 }
 
 // Owns its texture (replaced with each picture).
@@ -250,12 +265,13 @@ public:
 
     bool hasPicture() const { return m_material.luma && m_material.chroma; }
 
-    void setRect(const QRectF &rect)
+    void setRect(const QRectF &rect, const QRectF &part)
     {
-        if (rect == m_rect)
+        if (rect == m_rect && part == m_part)
             return;
         m_rect = rect;
-        QSGGeometry::updateTexturedRectGeometry(&m_geometry, rect, QRectF(0, 0, 1, 1));
+        m_part = part;
+        QSGGeometry::updateTexturedRectGeometry(&m_geometry, rect, part);
         markDirty(DirtyGeometry);
     }
 
@@ -263,6 +279,7 @@ private:
     QSGGeometry m_geometry;
     Nv12Material m_material;
     QRectF m_rect;
+    QRectF m_part;
 };
 
 } // namespace
@@ -438,7 +455,7 @@ QSGNode *VideoView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
             node->setPicture(window(), picture.nv12);
             m_shown = picture.serial;
         }
-        node->setRect(pictureRect());
+        node->setRect(pictureRect(), picture.part);
         return node;
     }
     auto *node = static_cast<VideoNode *>(old);
@@ -451,6 +468,12 @@ QSGNode *VideoView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         m_shown = picture.serial;
     }
     node->setFiltering(QSGTexture::Linear);
+    if (node->texture()) {
+        const QSizeF size = node->texture()->textureSize();
+        const QRectF &part = picture.part;
+        node->setSourceRect(part.x() * size.width(), part.y() * size.height(), part.width() * size.width(),
+                            part.height() * size.height());
+    }
     node->setRect(pictureRect());
     return node;
 }
@@ -463,10 +486,7 @@ void video_frame(rust::Str stream, uint32_t width, uint32_t height, rust::Slice<
     QImage image(reinterpret_cast<const uchar *>(bgrx.data()), int(width), int(height), int(width) * 4,
                  QImage::Format_RGB32);
     QImage copy = image.copy();
-    const QString key = QString::fromUtf8(stream.data(), qsizetype(stream.size()));
-    std::lock_guard guard(lock);
-    latest.insert(key, Latest{std::move(copy), nullptr, nextSerial++});
-    wakeViews(key);
+    show(QString::fromUtf8(stream.data(), qsizetype(stream.size())), std::move(copy), nullptr);
 }
 
 void video_frame_nv12(rust::Str stream, uint32_t width, uint32_t height, uint32_t stride, uint32_t plane_rows,
@@ -495,9 +515,20 @@ void video_frame_nv12(rust::Str stream, uint32_t width, uint32_t height, uint32_
         std::memcpy(picture->luma.data() + y * row, nv12.data() + y * stride, w);
     for (size_t y = 0; y < h / 2; ++y)
         std::memcpy(picture->chroma.data() + y * row, nv12.data() + chromaStart + y * stride, w);
+    show(QString::fromUtf8(stream.data(), qsizetype(stream.size())), QImage(), std::move(picture));
+}
+
+void video_look(rust::Str stream, float left, float top, float side)
+{
+    const QRectF part = QRectF(left, top, side, side).intersected(whole);
+    if (part.isEmpty())
+        return;
     const QString key = QString::fromUtf8(stream.data(), qsizetype(stream.size()));
     std::lock_guard guard(lock);
-    latest.insert(key, Latest{QImage(), std::move(picture), nextSerial++});
+    Latest &entry = latest[key];
+    if (entry.part == part)
+        return;
+    entry.part = part;
     wakeViews(key);
 }
 

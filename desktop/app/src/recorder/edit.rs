@@ -52,6 +52,12 @@ impl Cuts {
         self.length - self.gone.iter().map(|gone| gone.end - gone.start).sum::<u64>()
     }
 
+    /// How much stays of what comes before `at`: where it is in the new video.
+    pub(crate) fn kept_before(&self, at: u64) -> u64 {
+        let gone = self.gone.iter().take_while(|gone| gone.start < at);
+        at - gone.map(|gone| gone.end.min(at) - gone.start).sum::<u64>()
+    }
+
     /// Cuts out one more part. False if that leaves nothing.
     pub(crate) fn cut(&mut self, part: Range<u64>) -> bool {
         let part = part.start.min(self.length)..part.end.min(self.length);
@@ -202,5 +208,7 @@ mod tests {
         assert_eq!(cuts.next_kept(20 * T), Some(30 * T));
         assert_eq!(cuts.next_kept(95 * T), None);
         assert_eq!(cuts.next_kept(100 * T), None);
+        let before = [0, 20, 25, 30, 50, 95, 100].map(|at| cuts.kept_before(at * T) / T);
+        assert_eq!(before, [0, 20, 20, 20, 40, 80, 80]);
     }
 }

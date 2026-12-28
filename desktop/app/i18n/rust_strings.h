@@ -631,6 +631,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recordings", "Recording from %1 saved"), // desktop/app/src/recordings.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (joined)"), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (trimmed)"), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (zoomed)"), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "A file can't have this name."), // desktop/app/src/bridge/takes.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "It couldn't be renamed."), // desktop/app/src/bridge/takes.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "Only recordings of the same size can be joined."), // desktop/app/src/recorder/editor.rs
@@ -640,6 +641,8 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("ScreenRecordings", "The video couldn't be made. The recording is as it was."), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "There isn't enough room on the disk."), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "There's a file with this name already."), // desktop/app/src/bridge/takes.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "There's no room for a zoom here."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "There's nothing to zoom in on in this recording."), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "This recording can't be opened."), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("SendTo", "Copied to your phone's clipboard."), // desktop/app/src/send_to.rs
     QT_TRANSLATE_NOOP("SendTo", "Couldn't reach %1."), // desktop/app/src/send_to.rs

@@ -22,16 +22,18 @@ use crate::{
     },
     sys::{
         camera::Trouble,
+        launcher_clicks,
         picture::{Area, Still},
         pipewire::{self, PictureStream},
         shell_clicks,
-        x11_screen::{self, Pointer, X11Screen},
+        x11_screen::{self, X11Screen},
     },
 };
 
 use super::{
     camera::{self, On},
     choose::{self, Answer, Choose, Offer},
+    hand::{Clicking, Feed},
     pen::{self, Ground, Pen},
 };
 
@@ -74,6 +76,8 @@ pub(crate) struct Slot {
     wanted: Mutex<Option<Sender<Vec<u8>>>>,
     /// The pictures a second that are used now; 0 is all of them.
     fps: AtomicU32,
+    /// What the mouse does, if that isn't in the pictures.
+    pub(super) mouse: Feed,
 }
 
 #[derive(Debug)]
@@ -277,9 +281,10 @@ pub(crate) enum Screen {
         stream: PictureStream,
         first: Still,
         part: Option<Area>,
+        clicking: Clicking,
     },
     Piped(Negotiated),
-    X11(X11Screen, (u32, u32)),
+    X11(X11Screen, (u32, u32), Clicking),
     Camera(Arc<On>, (u32, u32)),
 }
 
@@ -306,8 +311,19 @@ pub(crate) fn can_show_clicks() -> Vec<What> {
         false if x11_screen::available() => kinds.to_vec(),
         // The rings are on the screen there, not in a window.
         true if shell_clicks::possible() => kinds[..2].to_vec(),
+        // Drawn here, where the pointer is told apart from the picture.
+        true if live_pointer() && launcher_clicks::possible() => kinds.to_vec(),
         _ => Vec::new(),
     }
+}
+
+/// The desktop says it can tell where the pointer is, and then doesn't. Trying
+/// again would have the user choose a window twice each time.
+static NO_LIVE_POINTER: AtomicBool = AtomicBool::new(false);
+
+/// Whether the desktop can say where the pointer is, beside the picture.
+fn live_pointer() -> bool {
+    pipewire::available() && portal::cursor_modes() & 4 != 0 && !NO_LIVE_POINTER.load(Ordering::Relaxed)
 }
 
 fn can_capture() -> Vec<What> {
@@ -343,13 +359,13 @@ pub(crate) fn has_monitor(monitor: Area) -> bool {
 /// own dialog and remembered, or one window, asked for each time. The names
 /// are the recorder's own, new each time, so it can run beside the phone's
 /// screencast.
-fn portal_ask(ask: &Ask<'_>) -> PortalAsk {
+fn portal_ask(ask: &Ask<'_>, cursor_mode: u32) -> PortalAsk {
     static NEXT: AtomicU32 = AtomicU32::new(1);
     let (pid, n) = (std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
     let window = ask.what == What::Window;
     PortalAsk {
         types: if window { 2 } else { 1 },
-        cursor_mode: if ask.pointer { 2 } else { 1 },
+        cursor_mode,
         names: PortalNames {
             requests: ["create", "select", "start"].map(|kind| format!("g7link_rec_{kind}_{pid}_{n}")),
             session: format!("g7link_rec_session_{pid}_{n}"),
@@ -393,36 +409,63 @@ impl Screen {
 
     fn open_x11(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
         let (target, chosen) = x11::choose(ask)?;
-        let pointer = match (ask.pointer, ask.clicks) {
-            (false, _) => Pointer::Hidden,
-            (true, false) => Pointer::Shown,
-            (true, true) => Pointer::Clicking,
-        };
-        let screen = X11Screen::open(target, pointer).map_err(PcCaptureError::Failed)?;
+        let screen = X11Screen::open(target, ask.pointer).map_err(PcCaptureError::Failed)?;
         let size = screen.size().ok_or_else(|| PcCaptureError::Failed("the window is gone".into()))?;
-        Ok((Screen::X11(screen, size), chosen))
+        let clicking = if ask.clicks { Clicking::Shown } else { Clicking::Known };
+        Ok((Screen::X11(screen, size, clicking), chosen))
     }
 
+    /// The pointer is best had apart from the picture, where the desktop does
+    /// that: it's known then where it goes.
     fn ask_portal(ask: &Ask<'_>) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
-        let mut session = portal::ask(&portal_ask(ask), None)?;
-        let (stream, first) = match live::open(&session, ask.what == What::Window) {
-            Ok(opened) => opened,
-            Err(error) if ask.what == What::Screen && pc_mirror::uses_screencast() => {
+        let tries_live = ask.pointer && live_pointer();
+        if tries_live {
+            let session = portal::ask(&portal_ask(ask, 4), None)?;
+            match live::open(&session, ask.what == What::Window, true) {
+                Ok((stream, first)) if stream.tells_pointer() => {
+                    return Self::of_portal(ask, session, stream, first);
+                }
+                Ok(_) => tracing::warn!("the desktop doesn't tell where the pointer is; it has to draw it"),
+                Err(error) => tracing::warn!(%error, "can't read the screen with the pointer beside it"),
+            }
+            session.close();
+        }
+        let mut session = portal::ask(&portal_ask(ask, if ask.pointer { 2 } else { 1 }), None)?;
+        let opened = live::open(&session, ask.what == What::Window, false);
+        let pipes = ask.what == What::Screen && pc_mirror::uses_screencast();
+        if tries_live && (opened.is_ok() || pipes) {
+            NO_LIVE_POINTER.store(true, Ordering::Relaxed);
+        }
+        match opened {
+            Ok((stream, first)) => Self::of_portal(ask, session, stream, first),
+            Err(error) if pipes => {
                 tracing::warn!(%error, "can't read the screen in this process; GStreamer has to");
                 session.connect_again()?;
                 session.measure();
-                return Ok((Screen::Piped(session), None));
+                Ok((Screen::Piped(session), None))
             }
             Err(error) => {
                 session.close();
-                return Err(PcCaptureError::Failed(error));
+                Err(PcCaptureError::Failed(error))
             }
-        };
-        let mut screen = Screen::Live { session, stream, first, part: None };
+        }
+    }
+
+    /// A session that's read in this process, once the user chose which part.
+    fn of_portal(
+        ask: &Ask<'_>,
+        session: Negotiated,
+        stream: PictureStream,
+        first: Still,
+    ) -> Result<(Screen, Option<Chosen>), PcCaptureError> {
+        // GNOME's own rings are in the picture already.
+        let shown = ask.clicks && !shell_clicks::possible();
+        let clicking = if shown { Clicking::Shown } else { Clicking::Known };
+        let mut screen = Screen::Live { session, stream, first, part: None, clicking };
         if ask.what != What::Area {
             return Ok((screen, None));
         }
-        let Screen::Live { session, stream, first, part } = &mut screen else { unreachable!() };
+        let Screen::Live { session, stream, first, part, .. } = &mut screen else { unreachable!() };
         *part = part_as_before(ask, (first.width, first.height));
         if part.is_some() {
             return Ok((screen, None));
@@ -448,7 +491,7 @@ impl Screen {
             Screen::Live { part: Some(part), .. } => (part.width, part.height),
             Screen::Live { first, .. } => (first.width, first.height),
             Screen::Piped(session) => (session.src_w, session.src_h),
-            Screen::X11(_, size) | Screen::Camera(_, size) => *size,
+            Screen::X11(_, size, _) | Screen::Camera(_, size) => *size,
         }
     }
 
@@ -457,7 +500,7 @@ impl Screen {
     pub(crate) fn is_apart(&self, what: What) -> bool {
         match self {
             Screen::Camera(..) => true,
-            Screen::X11(screen, _) => screen.sees_covered(),
+            Screen::X11(screen, ..) => screen.sees_covered(),
             Screen::Live { .. } | Screen::Piped(_) => what == What::Window,
         }
     }
@@ -469,7 +512,7 @@ impl Screen {
                 (pen::part_of(session.place?, (first.width, first.height), *part), false)
             }
             Screen::Piped(session) => (session.place?, false),
-            Screen::X11(screen, _) => (screen.ground()?, true),
+            Screen::X11(screen, ..) => (screen.ground()?, true),
             Screen::Camera(..) => return None,
         };
         Some(Ground { area, pixels })
@@ -483,11 +526,13 @@ impl Screen {
     /// Starts capturing at `width` x `height`, at most `fps` a second.
     pub(crate) fn start(self, width: u32, height: u32, fps: u32) -> Result<Box<dyn Source>, String> {
         Ok(match self {
-            Screen::Live { session, stream, first, part } => {
-                Box::new(live::Live::start(session, stream, first, part, (width, height), fps)?)
+            Screen::Live { session, stream, first, part, clicking } => {
+                Box::new(live::Live::start(session, stream, clicking, first, part, (width, height), fps)?)
             }
             Screen::Piped(session) => Box::new(piped::Piped::start(session, width, height)?),
-            Screen::X11(screen, _) => Box::new(x11::X11::start(screen, (width, height), fps)?),
+            Screen::X11(screen, _, clicking) => {
+                Box::new(x11::X11::start(screen, clicking, (width, height), fps)?)
+            }
             Screen::Camera(on, _) => Box::new(filmed::Filmed::start(on, (width, height), fps)?),
         })
     }
@@ -547,13 +592,13 @@ mod tests {
             all
         };
         let chooser = Chooser::default();
-        let ask = |what, pointer| portal_ask(&ask(what, pointer, None, &chooser));
-        let first = ask(What::Screen, true);
+        let ask = |what, pointer| portal_ask(&ask(what, true, None, &chooser), pointer);
+        let first = ask(What::Screen, 2);
         assert_eq!((first.types, first.cursor_mode, first.remember.is_some()), (1, 2, true));
-        let second = ask(What::Window, false);
+        let second = ask(What::Window, 1);
         assert_eq!((second.types, second.cursor_mode), (2, 1));
         assert!(second.remember.is_none(), "the next window is another one");
-        let third = ask(What::Area, true);
+        let third = ask(What::Area, 4);
         assert_eq!((third.types, third.remember), (1, first.remember.clone()), "of the same screen");
         let mut all = [names(first), names(second)].concat();
         assert!(all.iter().all(|n| n.starts_with("g7link_rec_")), "never the phone's `g7link_sc_`");

@@ -2,8 +2,8 @@
 import QtQuick
 import app.g7link
 
-// One recording, to watch it and to cut parts out of it. Nothing changes in
-// the file before it's saved.
+// One recording, to watch it, to cut parts out of it and to zoom in. Nothing
+// changes in the file before it's saved.
 FocusScope {
     id: cutter
 
@@ -11,10 +11,18 @@ FocusScope {
     property var take: ({})
     readonly property real seconds: take.seconds || 0
     readonly property var gone: take.gone || []
-    readonly property bool changed: gone.length > 0
+    readonly property var zooms: take.zooms || []
+    readonly property bool changed: take.changed === true
     readonly property bool making: Takes.making >= 0
     property real at: 0
     property var chosen: null
+    // The zoom that's chosen, or -1.
+    property int zoomed: -1
+    readonly property var zoom: zooms[zoomed] || null
+    // One that's added here is chosen once it's there.
+    property real wanted: -1
+    property int zoomCount: 0
+    readonly property bool roomy: width > 760
 
     signal renameAsked
     signal discarded
@@ -43,13 +51,67 @@ FocusScope {
             Takes.cut(chosen.from, chosen.to)
         chosen = null
     }
+    function zoomAt(at) { return zooms.findIndex((zoom) => at >= zoom.from - 0.001 && at < zoom.to) }
+    function choose(n) {
+        chosen = null
+        zoomed = n
+        showZoom()
+    }
+    // Goes to where the chosen zoom is all the way in, unless it's there.
+    function showZoom() {
+        const shown = zooms[zoomed]
+        if (!shown)
+            return
+        const isIn = Math.min(shown.from + 1, (shown.from + shown.to) / 2)
+        if (at < isIn || at >= shown.to)
+            go(isIn)
+    }
+    // Zooms in where it plays, or in the chosen part.
+    function zoomIn() {
+        if (making)
+            return
+        const part = chosen && !chosen.out ? chosen : { from: at, to: at }
+        const there = zoomAt(part.from)
+        if (there >= 0) {
+            choose(there)
+            return
+        }
+        wanted = part.from
+        Takes.zoom(part.from, part.to)
+        chosen = null
+    }
+    function unzoom() {
+        if (!zoom || making)
+            return
+        Takes.unzoom(zoomed)
+        zoomed = -1
+    }
+    // By a quarter, to the next whole one.
+    function deepen(more) {
+        if (!zoom || making)
+            return
+        const quarters = zoom.depth * 4
+        const next = more ? Math.floor(quarters + 1.01) : Math.ceil(quarters - 1.01)
+        Takes.deepen(zoomed, Math.max(5, Math.min(16, next)) / 4)
+    }
     // To tenths of a second.
     function time(seconds) {
         const tenths = Math.floor(seconds * 10 + 0.001)
         return timeline.time(Math.floor(tenths / 10)) + "." + tenths % 10
     }
 
+    onChosenChanged: if (chosen) zoomed = -1
     onTakeChanged: if (!take.path) chosen = null
+    onZoomsChanged: {
+        // Another number of them: it may be another one now.
+        if (zooms.length !== zoomCount)
+            zoomed = -1
+        zoomCount = zooms.length
+        const there = wanted >= 0 ? zoomAt(wanted) : -1
+        wanted = -1
+        if (there >= 0)
+            choose(there)
+    }
     Keys.onPressed: (event) => {
         const jump = event.modifiers & Qt.ShiftModifier
         event.accepted = true
@@ -67,10 +129,16 @@ FocusScope {
             mark(true)
         else if (event.key === Qt.Key_O)
             mark(false)
+        else if (event.key === Qt.Key_Z && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+            zoomIn()
+        else if ((event.key === Qt.Key_Plus || event.key === Qt.Key_Equal || event.key === Qt.Key_Minus) && zoom)
+            deepen(event.key !== Qt.Key_Minus)
         else if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
-            cutOrPutBack()
-        else if (event.key === Qt.Key_Escape && chosen)
+            zoom ? unzoom() : cutOrPutBack()
+        else if (event.key === Qt.Key_Escape && (chosen || zoom)) {
             chosen = null
+            zoomed = -1
+        }
         else
             event.accepted = false
     }
@@ -102,6 +170,7 @@ FocusScope {
             color: "black"
         }
         VideoView {
+            id: picture
             objectName: "picture"
             anchors.fill: parent
             anchors.margins: 1
@@ -115,6 +184,36 @@ FocusScope {
             onTapped: {
                 cutter.forceActiveFocus()
                 Takes.play(!Takes.playing)
+            }
+        }
+        HoverHandler {
+            enabled: pan.enabled
+            cursorShape: pan.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        }
+        // Moves what the chosen zoom shows.
+        DragHandler {
+            id: pan
+            property point last
+            target: null
+            enabled: cutter.zoom !== null && !cutter.making
+            onActiveChanged: {
+                if (active) {
+                    last = Qt.point(0, 0)
+                    cutter.forceActiveFocus()
+                    if (Takes.playing)
+                        Takes.play(false)
+                    cutter.showZoom()
+                } else {
+                    Takes.letGo()
+                }
+            }
+            onTranslationChanged: {
+                const seen = picture.pictureRect()
+                if (!active || seen.width <= 0 || seen.height <= 0)
+                    return
+                const [x, y] = [activeTranslation.x - last.x, activeTranslation.y - last.y]
+                last = Qt.point(activeTranslation.x, activeTranslation.y)
+                Takes.pan(cutter.zoomed, -x / seen.width, -y / seen.height)
             }
         }
     }
@@ -149,9 +248,26 @@ FocusScope {
             enabled: !cutter.making
             spacing: 6
             Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: auto.visible && cutter.roomy
+                role: "bodySmall"
+                muted: true
+                text: auto.label
+            }
+            Toggle {
+                id: auto
+                objectName: "auto"
+                anchors.verticalCenter: parent.verticalCenter
+                visible: cutter.take.pointer === true
+                label: qsTr("Auto-zoom")
+                checked: cutter.take.auto === true
+                onToggled: (on) => Takes.autoZoom(on)
+            }
+            Item { visible: auto.visible; width: 4; height: 1 }
+            Txt {
                 objectName: "kept"
                 anchors.verticalCenter: parent.verticalCenter
-                visible: cutter.changed
+                visible: cutter.gone.length > 0 && (cutter.roomy || !cutter.zoom)
                 rightPadding: 6
                 role: "bodySmall"
                 muted: true
@@ -171,8 +287,58 @@ FocusScope {
                 label: qsTr("Redo")
                 onClicked: Takes.redo()
             }
+            IconButton {
+                objectName: "shallower"
+                visible: cutter.zoom !== null
+                enabled: visible && cutter.zoom.depth > 1.25
+                iconPath: Icons.zoomOut
+                label: qsTr("Zoom in less")
+                onClicked: cutter.deepen(false)
+            }
+            Txt {
+                objectName: "depth"
+                anchors.verticalCenter: parent.verticalCenter
+                visible: cutter.zoom !== null
+                role: "code"
+                text: visible ? timeline.depthText(cutter.zoom.depth) : ""
+            }
+            IconButton {
+                objectName: "deeper"
+                visible: cutter.zoom !== null
+                enabled: visible && cutter.zoom.depth < 4
+                iconPath: Icons.zoomIn
+                label: qsTr("Zoom in more")
+                onClicked: cutter.deepen(true)
+            }
+            IconButton {
+                objectName: "follow"
+                visible: cutter.zoom !== null && cutter.take.pointer === true
+                enabled: visible && !cutter.zoom.follows
+                checked: visible && cutter.zoom.follows
+                iconPath: Icons.mouse
+                label: qsTr("Follow the pointer")
+                onClicked: Takes.follow(cutter.zoomed)
+            }
+            Button {
+                objectName: "unzoom"
+                visible: cutter.zoom !== null
+                size: "sm"
+                variant: "tonal"
+                anchors.verticalCenter: parent.verticalCenter
+                iconPath: Icons.close
+                text: qsTr("Remove")
+                onClicked: cutter.unzoom()
+            }
+            IconButton {
+                objectName: "zoomIn"
+                visible: cutter.zoom === null
+                iconPath: Icons.zoomIn
+                label: qsTr("Zoom in here")
+                onClicked: cutter.zoomIn()
+            }
             Button {
                 objectName: "cut"
+                visible: cutter.zoom === null
                 size: "sm"
                 variant: "tonal"
                 anchors.verticalCenter: parent.verticalCenter
@@ -195,8 +361,12 @@ FocusScope {
         gone: cutter.gone
         at: cutter.at
         chosen: cutter.chosen
+        zooms: cutter.zooms
+        zoomed: cutter.zoomed
+        onZoomChosen: (n) => { cutter.forceActiveFocus(); cutter.choose(n) }
+        onZoomPut: (n, from, to) => { Takes.putZoom(n, from, to); cutter.showZoom() }
         onSought: (at) => { cutter.forceActiveFocus(); cutter.go(at) }
-        onChose: (part) => { cutter.forceActiveFocus(); cutter.chosen = part }
+        onChose: (part) => { cutter.forceActiveFocus(); cutter.zoomed = -1; cutter.chosen = part }
         onBegan: (at) => { cutter.chosen = null; Takes.beginAt(at) }
         onFinished: (at) => { cutter.chosen = null; Takes.endAt(at) }
 
@@ -237,6 +407,7 @@ FocusScope {
                 role: "bodySmall"
                 muted: true
                 text: Takes.said.length > 0 ? Takes.said
+                    : cutter.zoom ? qsTr("Drag the picture to choose what it shows")
                     : cutter.chosen ? "" : qsTr("Drag over the pictures to choose a part")
             }
         }

@@ -3,8 +3,10 @@ use std::{cell::Cell, path::PathBuf};
 
 use super::*;
 use crate::recorder::{
+    edit::Cuts,
     fakes::{FakeEncoder, HEIGHT, WIDTH},
     source::nv12_len,
+    zoom::{Aim, Spot, Zoom},
 };
 use crate::sys::fmp4::VideoTrack;
 
@@ -38,20 +40,35 @@ impl Made {
         self.folder.path().join(name)
     }
 
-    fn with(mut self, first: u8, pictures: u8, group: u8, sound: bool, sets: &[u8]) -> Self {
+    fn with(self, first: u8, pictures: u8, group: u8, sound: bool, sets: &[u8]) -> Self {
+        self.every(PICTURE, first, pictures, group, sound, sets, &Track::default())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn every(
+        mut self,
+        picture_ticks: u64,
+        first: u8,
+        pictures: u8,
+        group: u8,
+        sound: bool,
+        sets: &[u8],
+        track: &Track,
+    ) -> Self {
         let path = self.path(&format!("{}.mp4", self.readers.len()));
         let video = VideoTrack { codec: VideoCodec::H264, width: WIDTH, height: HEIGHT };
         let audio = AudioTrack { sample_rate: 48_000, channels: 2, priming: PRIMING };
         let mut writer = HybridWriter::create(&path, video, sound.then_some(audio)).expect("a file");
         writer.keep_about(b"made for a test".to_vec());
+        writer.keep_sights(track.to_bytes());
         for picture in 0..pictures {
             let keyframe = picture % group == 0;
             let mut bytes = if keyframe { sets.to_vec() } else { Vec::new() };
             // Another reference mark than the fake encoder's: it tells them apart.
             bytes.extend([0, 0, 0, 1, if keyframe { 0x25 } else { 0x21 }, 0x80 | (first + picture), 0x80]);
-            writer.video(u64::from(picture) * PICTURE, keyframe, &bytes).expect("written");
+            writer.video(u64::from(picture) * picture_ticks, keyframe, &bytes).expect("written");
         }
-        let end = u64::from(pictures) * PICTURE;
+        let end = u64::from(pictures) * picture_ticks;
         if sound {
             let frames = (u64::from(pictures) * HEARD + u64::from(PRIMING)).div_ceil(1024);
             for frame in 0..frames {
@@ -64,7 +81,7 @@ impl Made {
     }
 
     fn part(&self, of: usize, kept: Range<u64>) -> Part<'_> {
-        Part { of: &self.readers[of], kept }
+        Part { of: &self.readers[of], kept, seen: None }
     }
 }
 
@@ -77,17 +94,27 @@ impl Decode for FakeDecoder {
     }
 }
 
-/// Saves with the fakes. `ours` is whether the encoder has the recording's
-/// parameter sets.
 fn save_with(
     parts: &[Part<'_>],
     to: &Path,
     behind: bool,
     going: &dyn Fn(f32) -> bool,
 ) -> Result<Finished, Failed> {
+    save_leaving_out(parts, to, behind, None, going)
+}
+
+/// Saves with the fakes, of which the encoder leaves one picture out.
+fn save_leaving_out(
+    parts: &[Part<'_>],
+    to: &Path,
+    behind: bool,
+    leaves_out: Option<usize>,
+    going: &dyn Fn(f32) -> bool,
+) -> Result<Finished, Failed> {
     let tools = Tools {
         decoder: &|_| Ok(Box::new(FakeDecoder)),
-        encoder: &|_| Ok(Box::new(FakeEncoder { behind, ..FakeEncoder::default() })),
+        encoder: &|_| Ok(Box::new(FakeEncoder { behind, leaves_out, ..FakeEncoder::default() })),
+        fps: &|_| 30,
         silence: &|_| Ok(vec![0; 4]),
     };
     save(parts, to, &tools, going)
@@ -243,6 +270,7 @@ fn one_thats_stopped_or_fails_leaves_nothing() {
     let tools = Tools {
         decoder: &|_| Err("none here".into()),
         encoder: &|_| Err("none here".into()),
+        fps: &|_| 30,
         silence: &|_| Err("none here".into()),
     };
     assert!(matches!(save(&[kept()], &to, &tools, &|_| true), Err(Failed::Coding(_))));
@@ -251,4 +279,90 @@ fn one_thats_stopped_or_fails_leaves_nothing() {
     let taken = save_with(&[kept()], &to, false, &|_| true);
     assert!(matches!(taken, Err(Failed::File(error)) if error.kind() == io::ErrorKind::AlreadyExists));
     assert_eq!(std::fs::read(&to).expect("still there"), b"somebody's");
+}
+
+fn zoomed(when: Range<u64>, length: u64) -> Seen {
+    let zoom = Zoom { when, depth: 2.0, aim: Aim::At(Spot { x: 0.2, y: 0.3 }) };
+    Seen::new(&[zoom], &Track::default(), &Cuts::new(length))
+}
+
+#[test]
+fn only_what_is_zoomed_is_encoded_again() {
+    let made = Made::new().with(0, 120, 20, true, &sets());
+    let to = made.path("zoomed.mp4");
+    let seen = zoomed(22 * PICTURE..40 * PICTURE, 120 * PICTURE);
+    let part = Part { seen: Some(&seen), ..made.part(0, 0..120 * PICTURE) };
+    save_with(&[part], &to, false, &|_| true).expect("saved");
+    let reader = Reader::open(&to).expect("read back");
+    // It takes a second to be all the way out, and copying begins at a keyframe.
+    let expected = (0..120).map(|n| (u64::from(n) * PICTURE, n, !(23..80).contains(&n)));
+    assert_eq!(pictures(&reader), expected.collect::<Vec<_>>());
+    assert_eq!(sounds(&reader), sounds(&made.readers[0]));
+    assert_eq!(reader.pictures.samples.end(), 120 * PICTURE);
+}
+
+#[test]
+fn a_zoom_moves_smoothly_over_a_screen_that_stands_still() {
+    // Two pictures a second.
+    const STILL: u64 = 15 * PICTURE;
+    let made = Made::new().every(STILL, 0, 20, 4, false, &sets(), &Track::default());
+    for behind in [false, true] {
+        let to = made.path(&format!("zoomed {behind}.mp4"));
+        let seen = zoomed(33 * PICTURE..95 * PICTURE, 20 * STILL);
+        let part = Part { seen: Some(&seen), ..made.part(0, 0..20 * STILL) };
+        save_with(&[part], &to, behind, &|_| true).expect("saved");
+        let reader = Reader::open(&to).expect("read back");
+        let shown = pictures(&reader);
+        for (time, number, _) in &shown {
+            assert_eq!(u64::from(*number), time / STILL, "the picture that was there then");
+        }
+        let gaps = |from: u64, to: u64| {
+            let times = shown.iter().map(|(time, ..)| *time).filter(|time| (from..to).contains(time));
+            let times: Vec<_> = times.collect();
+            times.windows(2).map(|two| (two[1] - two[0]) / PICTURE).collect::<Vec<_>>()
+        };
+        for (from, to) in [(34, 60), (96, 120)] {
+            assert!(gaps(from * PICTURE, to * PICTURE).iter().all(|gap| *gap == 1), "{from}: {shown:?}");
+        }
+        assert_eq!(gaps(75 * PICTURE, 95 * PICTURE), [15], "it stands still in between");
+        assert!(shown.iter().filter(|(.., copied)| *copied).all(|(time, ..)| time % STILL == 0));
+        assert!(shown.iter().filter(|(time, ..)| *time >= 180 * PICTURE).all(|(.., copied)| *copied));
+        assert_eq!(reader.pictures.samples.end(), 20 * STILL);
+    }
+}
+
+#[test]
+fn a_picture_the_encoder_leaves_out_moves_no_other() {
+    let made = Made::new().with(0, 60, 20, true, &sets());
+    let to = made.path("fewer.mp4");
+    let seen = zoomed(PICTURE..30 * PICTURE, 60 * PICTURE);
+    let part = Part { seen: Some(&seen), ..made.part(0, 0..60 * PICTURE) };
+    save_leaving_out(&[part], &to, false, Some(9), &|_| true).expect("saved");
+    let shown = pictures(&Reader::open(&to).expect("read back"));
+    assert_eq!(shown.len(), 59);
+    assert!(shown.iter().all(|(time, number, _)| *time == u64::from(*number) * PICTURE), "{shown:?}");
+}
+
+#[test]
+fn what_was_noted_goes_along_until_it_is_zoomed() {
+    let spot = |x: f32| Spot { x, y: 0.0 };
+    let track = Track {
+        pointer: vec![(0, spot(0.0)), (1500, spot(1.0))],
+        clicks: vec![(1600, spot(1.0)), (3000, spot(1.0))],
+        knows_clicks: true,
+        stirs: Vec::new(),
+    };
+    let made = Made::new().every(PICTURE, 0, 120, 20, false, &sets(), &track);
+    let to = made.path("cut.mp4");
+    let second = 30 * PICTURE;
+    save_with(&[made.part(0, second..2 * second)], &to, false, &|_| true).expect("saved");
+    let kept = Track::from_bytes(&Reader::open(&to).expect("read back").pictures.sights).expect("a track");
+    assert_eq!(kept.pointer, [(0, spot(0.0)), (500, spot(1.0))]);
+    assert_eq!((kept.clicks, kept.knows_clicks), (vec![(600, spot(1.0))], true));
+
+    let to = made.path("zoomed.mp4");
+    let seen = zoomed(second..2 * second, 4 * second);
+    let part = Part { seen: Some(&seen), ..made.part(0, 0..4 * second) };
+    save_with(&[part], &to, false, &|_| true).expect("saved");
+    assert!(Reader::open(&to).expect("read back").pictures.sights.is_empty());
 }

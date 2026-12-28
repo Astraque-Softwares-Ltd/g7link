@@ -24,7 +24,7 @@ Window {
     // What fits a small screen too.
     width: Math.min(980, Screen.desktopAvailableWidth - 40)
     height: Math.min(680, Screen.desktopAvailableHeight - 40)
-    minimumWidth: 560
+    minimumWidth: 640
     minimumHeight: 420
     visible: true
     // Without this it waits for a window around its Loader, and never shows.

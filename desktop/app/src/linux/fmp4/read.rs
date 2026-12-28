@@ -25,6 +25,8 @@ const MAX_INDEX: u64 = 256 << 20;
 const MAX_HEAD: u64 = 8 << 20;
 /// What the app keeps with a recording.
 pub(super) const MAX_ABOUT: usize = 4096;
+/// What was noted while recording.
+pub(super) const MAX_SIGHTS: usize = 8 << 20;
 /// Later than this is no time but a broken file; sums of times stay far from overflowing.
 const MAX_TIME: u64 = 1 << 60;
 
@@ -428,7 +430,7 @@ fn parse_moov(moov: &[u8], samples: &Range<u64>) -> io::Result<(Pictures, Option
             b"vide" if pictures.is_none() && timescale == VIDEO_TIMESCALE => {
                 let (track, sets) = parse_visual_entry(entry, Fields(body))?;
                 let samples = parse_table(stbl, false, samples)?;
-                pictures = Some(Pictures { track, sets, about: Vec::new(), samples });
+                pictures = Some(Pictures { track, sets, about: Vec::new(), sights: Vec::new(), samples });
             }
             b"soun" if sound.is_none() && &entry == b"mp4a" => {
                 let track = parse_sound_entry(Fields(body), timescale, parse_priming(trak)?)?;
@@ -442,6 +444,11 @@ fn parse_moov(moov: &[u8], samples: &Range<u64>) -> io::Result<(Pictures, Option
         && about.0.len() <= MAX_ABOUT
     {
         pictures.about = about.0.to_vec();
+    }
+    if let Some(sights) = find(moov, b"uuid")?.and_then(|uuid| uuid.0.strip_prefix(boxes::SIGHTS))
+        && sights.len() <= MAX_SIGHTS
+    {
+        pictures.sights = sights.to_vec();
     }
     Ok((pictures, sound))
 }

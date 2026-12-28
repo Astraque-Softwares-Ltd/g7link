@@ -163,6 +163,16 @@ impl ScreenEncoder {
         }
     }
 
+    /// Has every picture come out, for a video that's made at leisure. FFmpeg's
+    /// encoders leave none out.
+    pub(crate) fn keep_every_picture(&self) -> bool {
+        match &self.codec {
+            Codec::OpenH264(encoder) => encoder.keep_every_picture(),
+            #[cfg(linux_ffmpeg_video)]
+            Codec::Hardware(_) => true,
+        }
+    }
+
     pub(crate) fn set_bitrate(&self, bitrate: u32) -> bool {
         match &self.codec {
             Codec::OpenH264(encoder) => encoder.set_bitrate(bitrate),

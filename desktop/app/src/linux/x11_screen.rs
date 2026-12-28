@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Reads the X11 screen, or one window on it, as often as it's asked: through
-//! shared memory where the server is on this computer, with the pointer as it
-//! really looks, and a window also where others are in front of it.
+//! shared memory where the server is on this computer, a window also where
+//! others are in front of it. The pointer is told apart.
 
 use std::{
     ffi::{CStr, CString, c_int, c_ulong, c_void},
     ptr,
+    sync::Arc,
 };
 
 mod api;
-mod clicks;
+mod buttons;
 
 use api::{Composite, Display, Fixes, Randr, Shm, ShmInfo, Xid, Xlib};
-use clicks::{Canvas, Clicks};
+use buttons::Buttons;
 
 use super::{
     picture::{Area, Order, Picture},
+    pointer::{Arrow, Point},
     x11_layout::{XImage, XWindowAttributes},
 };
 
@@ -62,13 +64,23 @@ pub(crate) enum Target {
     Window(u64),
 }
 
-/// How the pointer is shown.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Pointer {
-    Hidden,
-    Shown,
-    /// With a ring where it clicks.
-    Clicking,
+/// The pointer, if it's to be known.
+struct Mouse {
+    fixes: &'static Fixes,
+    buttons: Buttons,
+    /// What it looks like, and the server's number for that.
+    arrow: (c_ulong, Arc<Arrow>),
+}
+
+/// What the mouse does now.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Moment {
+    /// Where the pointer is, in the pixels of the last picture.
+    pub(crate) point: Point,
+    /// A button is down.
+    pub(crate) down: bool,
+    /// One was pressed since the last time.
+    pub(crate) pressed: bool,
 }
 
 /// A connection to the server.
@@ -349,8 +361,9 @@ pub(crate) struct X11Screen {
     window: Option<(Xid, Xid)>,
     /// The part of the screen to read, if it isn't all of it.
     part: Option<Area>,
-    pointer: Option<&'static Fixes>,
-    clicks: Option<Clicks>,
+    mouse: Option<Mouse>,
+    /// Where the corner of the last picture is on the screen.
+    origin: (c_int, c_int),
     covered: Option<Covered>,
     shm: Option<&'static Shm>,
     /// Shared memory gave a picture before.
@@ -370,7 +383,8 @@ pub(crate) struct X11Screen {
 unsafe impl Send for X11Screen {}
 
 impl X11Screen {
-    pub(crate) fn open(target: Target, shown: Pointer) -> Result<Self, String> {
+    /// `mouse` if that's to be known.
+    pub(crate) fn open(target: Target, mouse: bool) -> Result<Self, String> {
         let connection = Connection::open().ok_or("there's no X11 screen")?;
         let (window, part) = match target {
             Target::Everything => (None, None),
@@ -380,10 +394,9 @@ impl X11Screen {
         let display = connection.display;
         let (mut first, mut second) = (0, 0);
         // SAFETY: these only ask what the server can do.
-        let (pointer, shm, composite) = unsafe {
-            let fixes = Fixes::get().filter(|f| {
-                shown != Pointer::Hidden && (f.here)(display, &raw mut first, &raw mut second) != 0
-            });
+        let (fixes, shm, composite) = unsafe {
+            let fixes =
+                Fixes::get().filter(|f| mouse && (f.here)(display, &raw mut first, &raw mut second) != 0);
             if let Some(fixes) = fixes {
                 // It answers nothing before it knows which version is meant.
                 (first, second) = (4, 0);
@@ -403,13 +416,18 @@ impl X11Screen {
             unsafe { (composite.redirect)(display, outer, 0) };
             Covered { composite, pixmap: 0 }
         });
+        let mouse = fixes.map(|fixes| Mouse {
+            fixes,
+            buttons: Buttons::listen(&connection),
+            arrow: (0, Arc::default()),
+        });
         let images = [const { None }; 2];
         Ok(Self {
             connection,
             window,
             part,
-            pointer,
-            clicks: (shown == Pointer::Clicking).then(Clicks::default),
+            mouse,
+            origin: (0, 0),
             covered,
             shm,
             shm_works: false,
@@ -477,7 +495,7 @@ impl X11Screen {
         if deep {
             eight_bits(bytes);
         }
-        self.draw_pointer(Canvas { bytes, stride, order, across: at.width as usize }, origin, at_us);
+        self.origin = origin;
         let before = self.before(stride, (at.width, at.height));
         if before.is_some_and(|before| before == &*bytes) {
             self.unchanged += 1;
@@ -576,32 +594,30 @@ impl X11Screen {
         keys & api::BUTTONS != 0
     }
 
-    fn draw_pointer(&mut self, canvas: Canvas<'_>, origin: (c_int, c_int), at_us: u64) {
-        let Some(fixes) = self.pointer else { return };
-        let down = self.clicks.is_some() && self.is_clicking();
-        // SAFETY: Xlib gives an image with all its pixels, or null.
-        unsafe {
-            let cursor = (fixes.cursor)(self.connection.display);
-            if cursor.is_null() {
-                return;
+    /// What the mouse does, if it's to be known.
+    pub(crate) fn mouse(&mut self) -> Option<Moment> {
+        let down = self.mouse.is_some() && self.is_clicking();
+        let mouse = self.mouse.as_mut()?;
+        let pressed = mouse.buttons.pressed(&self.connection, down);
+        // SAFETY: Xlib gives an image with all its pixels, or null, and it's
+        // given back once they're copied.
+        let at = unsafe {
+            let given = (mouse.fixes.cursor)(self.connection.display);
+            if given.is_null() {
+                return None;
             }
-            {
-                let cursor = &*cursor;
-                let size = (usize::from(cursor.width), usize::from(cursor.height));
-                let pixels = std::slice::from_raw_parts(cursor.pixels, size.0 * size.1);
-                let x = i32::from(cursor.x) - i32::from(cursor.hot_x) - origin.0;
-                let y = i32::from(cursor.y) - i32::from(cursor.hot_y) - origin.1;
-                let Canvas { bytes, stride, order, across } = canvas;
-                if let Some(clicks) = &mut self.clicks {
-                    clicks.seen((i32::from(cursor.x), i32::from(cursor.y)), down, at_us);
-                    // The desktop's own idea of what can be seen well.
-                    let radius = size.0.max(size.1).clamp(24, 128) as f32 * 0.75;
-                    clicks.draw(Canvas { bytes: &mut *bytes, stride, order, across }, origin, radius, at_us);
-                }
-                blend(bytes, stride, order, pixels, size, (x, y), across);
+            let cursor = &*given;
+            if cursor.serial != mouse.arrow.0 {
+                let (width, height) = (usize::from(cursor.width), usize::from(cursor.height));
+                let pixels = std::slice::from_raw_parts(cursor.pixels, width * height);
+                mouse.arrow = (cursor.serial, Arc::new(arrow(pixels, (width, height), cursor)));
             }
-            (self.connection.xlib.free)(cursor.cast());
-        }
+            let at = (i32::from(cursor.x), i32::from(cursor.y));
+            (self.connection.xlib.free)(given.cast());
+            at
+        };
+        let at = (at.0 - self.origin.0, at.1 - self.origin.1);
+        Some(Moment { point: Point { at, arrow: Arc::clone(&mouse.arrow.1) }, down, pressed })
     }
 
     fn forget(&mut self, i: usize) {
@@ -751,32 +767,14 @@ fn eight_bits(bytes: &mut [u8]) {
     }
 }
 
-/// Draws the pointer, whose colours are already multiplied by its alpha.
-fn blend(
-    bytes: &mut [u8],
-    stride: usize,
-    order: Order,
-    pixels: &[c_ulong],
-    (width, height): (usize, usize),
-    (x, y): (i32, i32),
-    across: usize,
-) {
-    let [red, green, blue] = order.places();
-    let rows = bytes.len() / stride;
-    for (row, pixels) in pixels.chunks_exact(width.max(1)).take(height).enumerate() {
-        let Some(row) = usize::try_from(y + row as i32).ok().filter(|row| *row < rows) else { continue };
-        for (column, pixel) in pixels.iter().enumerate() {
-            let Some(column) = usize::try_from(x + column as i32).ok().filter(|c| *c < across) else {
-                continue;
-            };
-            let [b, g, r, alpha, ..] = pixel.to_le_bytes();
-            let at = row * stride + column * 4;
-            for (place, colour) in [(red, r), (green, g), (blue, b)] {
-                let below = u32::from(bytes[at + place]) * (255 - u32::from(alpha));
-                bytes[at + place] = colour.saturating_add(((below + 127) / 255) as u8);
-            }
-        }
-    }
+/// The server's picture of the pointer: a pixel is the low half of a long.
+fn arrow(pixels: &[c_ulong], (width, height): (usize, usize), about: &api::CursorImage) -> Arrow {
+    let color = |pixel: &c_ulong| {
+        let [blue, green, red, solid, ..] = pixel.to_le_bytes();
+        [red, green, blue, solid]
+    };
+    let hot = (i32::from(about.hot_x), i32::from(about.hot_y));
+    Arrow { width, height, hot, pixels: pixels.iter().map(color).collect() }
 }
 
 #[cfg(test)]
@@ -813,21 +811,13 @@ mod tests {
     }
 
     #[test]
-    fn the_pointer_is_drawn_where_it_is() {
-        // 3 x 2: solid red, half black, nothing; then solid white.
-        let pixels = [0xffff_0000, 0x8000_0000, 0, 0xffff_ffff, 0xffff_ffff, 0xffff_ffff];
-        let mut picture = vec![200; 4 * 4 * 3];
-        blend(&mut picture, 16, Order::Bgrx, &pixels, (3, 2), (1, 1), 4);
-        let pixel = |x: usize, y: usize| [0, 1, 2].map(|c| picture[y * 16 + x * 4 + c]);
-        assert_eq!(pixel(1, 1), [0, 0, 255]);
-        assert_eq!(pixel(2, 1), [100, 100, 100]);
-        assert_eq!(pixel(3, 1), [200, 200, 200]);
-        assert_eq!(pixel(1, 2), [255, 255, 255]);
-        assert_eq!(pixel(0, 1), [200, 200, 200]);
-        // Half outside, on every side.
-        for at in [(-2, -1), (3, 2), (-50, 0), (0, 50), (i32::from(i16::MAX), 0)] {
-            blend(&mut picture, 16, Order::Rgbx, &pixels, (3, 2), at, 4);
-        }
-        blend(&mut picture, 16, Order::Rgbx, &[], (0, 0), (0, 0), 4);
+    fn the_pointers_picture_is_the_low_half() {
+        // SAFETY: numbers and pointers, all of which may be zero.
+        let mut about: api::CursorImage = unsafe { std::mem::zeroed() };
+        (about.hot_x, about.hot_y) = (1, 0);
+        let pixels = [0xffff_0000, (1 << 40) | 0x8000_1000];
+        let arrow = arrow(&pixels, (2, 1), &about);
+        assert_eq!((arrow.width, arrow.height, arrow.hot), (2, 1, (1, 0)));
+        assert_eq!(arrow.pixels, [[255, 0, 0, 255], [0, 16, 0, 128]]);
     }
 }

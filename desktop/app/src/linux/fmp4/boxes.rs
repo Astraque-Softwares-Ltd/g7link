@@ -16,6 +16,8 @@ pub(super) const PLACEHOLDER_AT: u64 = FTYP.len() as u64;
 
 /// Holds what the app keeps with a recording.
 pub(super) const ABOUT: &[u8; 4] = b"g7lk";
+/// What a `uuid` box with [`Pictures::sights`] begins with.
+pub(super) const SIGHTS: &[u8; 16] = b"g7link:sights:v1";
 
 pub(super) const VIDEO_ID: u32 = 1;
 pub(super) const SOUND_ID: u32 = 2;
@@ -135,6 +137,12 @@ pub(super) fn moov(video: &Pictures, sound: Option<&Sound>, end: u64) -> io::Res
         }
         if !video.about.is_empty() {
             put(out, b"udta", |out| put(out, ABOUT, |out| out.extend_from_slice(&video.about)));
+        }
+        if !video.sights.is_empty() {
+            put(out, b"uuid", |out| {
+                out.extend_from_slice(SIGHTS);
+                out.extend_from_slice(&video.sights);
+            });
         }
         if fragmented {
             put(out, b"mvex", |out| {

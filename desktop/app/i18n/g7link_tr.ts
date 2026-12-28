@@ -9095,6 +9095,11 @@ Neler gerekir
         <translation>Bir bölüm seçmek için resimlerin üzerinde sürükleyin</translation>
     </message>
     <message>
+        <location filename="../qml/RecordingsCutter.qml" line="262"/>
+        <source>Auto-zoom</source>
+        <translation>Otomatik yakınlaştırma</translation>
+    </message>
+    <message>
         <location filename="../qml/RecordingsCutter.qml" line="263"/>
         <source>Saving, %1%</source>
         <translation>Kaydediliyor, %%1</translation>
@@ -9120,6 +9125,11 @@ Neler gerekir
         <translation>Kopyalandı</translation>
     </message>
     <message>
+        <location filename="../qml/RecordingsCutter.qml" line="295"/>
+        <source>Zoom in less</source>
+        <translation>Daha az yakınlaştır</translation>
+    </message>
+    <message>
         <location filename="../qml/RecordingsCutter.qml" line="297"/>
         <source>Show in folder</source>
         <translation>Klasörde göster</translation>
@@ -9133,6 +9143,31 @@ Neler gerekir
         <location filename="../qml/RecordingsCutter.qml" line="309"/>
         <source>Move to the trash</source>
         <translation>Çöp kutusuna taşı</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="310"/>
+        <source>Zoom in more</source>
+        <translation>Daha fazla yakınlaştır</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="319"/>
+        <source>Follow the pointer</source>
+        <translation>İmleci takip et</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="329"/>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="336"/>
+        <source>Zoom in here</source>
+        <translation>Burada yakınlaştır</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsCutter.qml" line="410"/>
+        <source>Drag the picture to choose what it shows</source>
+        <translation>Neyin görüneceğini seçmek için resmi sürükleyin</translation>
     </message>
 </context>
 <context>
@@ -9297,6 +9332,19 @@ Neler gerekir
     </message>
 </context>
 <context>
+    <name>RecordingsZooms</name>
+    <message>
+        <location filename="../qml/RecordingsZooms.qml" line="25"/>
+        <source>%1×</source>
+        <translation>%1×</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingsZooms.qml" line="53"/>
+        <source>Zoom at %1</source>
+        <translation>%1 anında yakınlaştırma</translation>
+    </message>
+</context>
+<context>
     <name>SadBee</name>
     <message>
         <location filename="../qml/setup/SadBee.qml" line="23"/>
@@ -9306,6 +9354,11 @@ Neler gerekir
 </context>
 <context>
     <name>ScreenRecordings</name>
+    <message>
+        <location filename="rust_strings.h" line="634"/>
+        <source>%1 (zoomed)</source>
+        <translation>%1 (yakınlaştırılmış)</translation>
+    </message>
     <message>
         <location filename="rust_strings.h" line="638"/>
         <source>This recording can&apos;t be opened.</source>
@@ -9365,6 +9418,16 @@ Neler gerekir
         <location filename="rust_strings.h" line="630"/>
         <source>It couldn&apos;t be renamed.</source>
         <translation>Yeniden adlandırılamadı.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="644"/>
+        <source>There&apos;s no room for a zoom here.</source>
+        <translation>Burada yakınlaştırma için yer yok.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="645"/>
+        <source>There&apos;s nothing to zoom in on in this recording.</source>
+        <translation>Bu kayıtta yakınlaştırılacak bir şey yok.</translation>
     </message>
 </context>
 <context>

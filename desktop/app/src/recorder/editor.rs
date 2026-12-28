@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The recording that's open for cutting: what plays, what's cut out, and
-//! making the new video. The file itself stays as it is until it's saved, and
+//! The recording that's open for cutting: what plays, what's cut out and zoomed
+//! in, and making the new video. The file itself stays as it is until it's saved, and
 //! goes to the trash then.
 
 use std::{
@@ -24,77 +24,38 @@ use crate::{
 use super::{
     changed, desk,
     edit::{
-        Cuts,
         save::{Failed, Part, save},
+        scale,
         tools::HERE,
     },
     library::{self, SAVING},
     lock,
     playback::{Player, Show},
     small::{self, Small},
+    zoom::{Aim, Spot, Track, Zoom, plan::plan, sharp_depth},
 };
 
-/// Steps that can be taken back.
-const MOST_STEPS: usize = 200;
+mod steps;
+
+use steps::{Edits, Left, Steps};
+
 /// How high the pictures in the strip under the video are, and how many there
 /// can be.
 const STRIP_HEIGHT: u32 = 72;
 const STRIP_PICTURES: RangeInclusive<f64> = 4.0..=40.0;
+/// A zoom that's added isn't deeper than this at first.
+const USUAL_DEPTH: f32 = 2.0;
 /// Left free on the disk when a video was saved.
 const SPARE: u64 = 64 << 20;
-
-/// Recordings whose cuts are kept after they're closed.
-const MOST_LEFT: usize = 20;
 
 /// Shows the strip.
 pub(crate) type ShowStrip = fn(&Small);
 
-/// What has been cut, and what it was before each step.
-#[derive(Debug, Default)]
-struct Steps {
-    cuts: Cuts,
-    past: Vec<Cuts>,
-    undone: Vec<Cuts>,
-}
-
-impl Steps {
-    fn of(length: u64) -> Self {
-        Self { cuts: Cuts::new(length), ..Self::default() }
-    }
-
-    /// Takes a step. False if it can't be: nothing would be left.
-    fn step(&mut self, change: impl FnOnce(&mut Cuts) -> bool) -> bool {
-        let before = self.cuts.clone();
-        if !change(&mut self.cuts) {
-            self.cuts = before;
-            return false;
-        }
-        if self.cuts != before {
-            self.undone.clear();
-            self.past.push(before);
-            if self.past.len() > MOST_STEPS {
-                self.past.remove(0);
-            }
-        }
-        true
-    }
-
-    fn undo(&mut self) {
-        if let Some(before) = self.past.pop() {
-            self.undone.push(std::mem::replace(&mut self.cuts, before));
-        }
-    }
-
-    fn redo(&mut self) {
-        if let Some(after) = self.undone.pop() {
-            self.past.push(std::mem::replace(&mut self.cuts, after));
-        }
-    }
-}
-
 struct Open {
     path: PathBuf,
     reader: Arc<Reader>,
+    /// What was noted while it was recorded; empty for one from another program.
+    track: Track,
     steps: Steps,
     player: Player,
     /// Its strip isn't wanted any more once this is set.
@@ -107,30 +68,6 @@ struct Making {
     /// In thousandths.
     done: Arc<AtomicU32>,
     stop: Arc<AtomicBool>,
-}
-
-/// Cuts that weren't saved when their recording was closed: they're there
-/// again when it's opened.
-#[derive(Debug, Default)]
-struct Left(Vec<(PathBuf, Steps)>);
-
-impl Left {
-    fn keep(&mut self, path: PathBuf, steps: Steps) {
-        if steps.past.is_empty() && steps.undone.is_empty() {
-            return;
-        }
-        if self.0.len() >= MOST_LEFT {
-            self.0.remove(0);
-        }
-        self.0.push((path, steps));
-    }
-
-    /// Those of this recording, unless it's another one by now.
-    fn take(&mut self, path: &Path, length: u64) -> Option<Steps> {
-        let n = self.0.iter().position(|(left, _)| left == path)?;
-        let (_, steps) = self.0.remove(n);
-        (steps.cuts.length() == length).then_some(steps)
-    }
 }
 
 #[derive(Default)]
@@ -151,12 +88,22 @@ struct Editor {
 static EDITOR: Mutex<Editor> = Mutex::new(Editor {
     asked: 0,
     wanted: None,
-    left: Left(Vec::new()),
+    left: Left::new(),
     open: None,
     opening: None,
     making: None,
     said: None,
 });
+
+/// A zoom as the window shows it. Times are in seconds.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Block {
+    pub(crate) from: f64,
+    pub(crate) to: f64,
+    pub(crate) depth: f32,
+    /// It goes where the pointer goes.
+    pub(crate) follows: bool,
+}
 
 /// What the window shows. Times are in seconds.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -169,6 +116,13 @@ pub(crate) struct Shown {
     pub(crate) length: f64,
     pub(crate) kept: f64,
     pub(crate) gone: Vec<Range<f64>>,
+    pub(crate) zooms: Vec<Block>,
+    /// Zooms come by themselves.
+    pub(crate) auto: bool,
+    /// It's known where the pointer was.
+    pub(crate) pointer: bool,
+    /// There's something to save.
+    pub(crate) changed: bool,
     pub(crate) sound: bool,
     pub(crate) playing: bool,
     pub(crate) can_undo: bool,
@@ -198,16 +152,27 @@ pub(crate) fn shown() -> Shown {
         ..Shown::default()
     };
     if let Some(open) = &editor.open {
-        let (track, cuts) = (open.reader.pictures.track, &open.steps.cuts);
+        let (track, now) = (open.reader.pictures.track, &open.steps.now);
+        let cuts = &now.cuts;
         shown.path = Some(open.path.clone());
         shown.size = (track.width, track.height);
         shown.length = secs(open.reader.pictures.samples.end());
         shown.kept = secs(cuts.kept_length());
         shown.gone = cuts.gone().iter().map(|gone| secs(gone.start)..secs(gone.end)).collect();
+        let block = |zoom: &Zoom| Block {
+            from: secs(zoom.when.start),
+            to: secs(zoom.when.end),
+            depth: zoom.depth,
+            follows: zoom.aim == Aim::Pointer,
+        };
+        shown.zooms = now.zooms.all().iter().map(block).collect();
+        shown.auto = now.auto;
+        shown.pointer = !open.track.is_empty();
+        shown.changed = !now.is_nothing();
         shown.sound = open.reader.sound.is_some();
         shown.playing = open.player.is_playing();
-        shown.can_undo = !open.steps.past.is_empty();
-        shown.can_redo = !open.steps.undone.is_empty();
+        shown.can_undo = open.steps.can_undo();
+        shown.can_redo = open.steps.can_redo();
     }
     shown
 }
@@ -289,9 +254,31 @@ pub(crate) fn open(path: PathBuf, wide: f64, show: Show, strip: ShowStrip) {
 fn open_now(path: &Path, show: Show) -> Result<Open, String> {
     let reader = Arc::new(Reader::open(path).map_err(|error| error.to_string())?);
     let length = reader.pictures.samples.end();
-    let steps = lock(&EDITOR).left.take(path, length).unwrap_or_else(|| Steps::of(length));
-    let player = Player::open(Arc::clone(&reader), steps.cuts.clone(), show, changed)?;
-    Ok(Open { path: path.to_path_buf(), reader, steps, player, closed: Arc::default() })
+    let track = Track::from_bytes(&reader.pictures.sights).unwrap_or_default().complete();
+    let left = lock(&EDITOR).left.take(path, length);
+    let steps = left.unwrap_or_else(|| {
+        let mut edits = Edits::new(length);
+        edits.auto = super::options().auto_zoom && !track.is_empty();
+        if edits.auto {
+            edits.zooms.fill(planned(&reader, &track));
+        }
+        Steps::of(edits)
+    });
+    let (cuts, seen) = (steps.now.cuts.clone(), steps.now.path(&track));
+    let player = Player::open(Arc::clone(&reader), cuts, seen, show, changed)?;
+    Ok(Open { path: path.to_path_buf(), reader, track, steps, player, closed: Arc::default() })
+}
+
+/// How deep a zoom in this recording is by itself.
+fn depth(reader: &Reader) -> f32 {
+    let track = reader.pictures.track;
+    sharp_depth(track.width.min(track.height))
+}
+
+/// The zooms that come by themselves.
+fn planned(reader: &Reader, track: &Track) -> Vec<Zoom> {
+    let millis = scale(reader.pictures.samples.end(), 1000, VIDEO_TIMESCALE);
+    plan(track, u32::try_from(millis).unwrap_or(u32::MAX), depth(reader))
 }
 
 /// Closes it. A video that's being made is finished.
@@ -336,7 +323,8 @@ pub(crate) fn go_by(pictures: i32) {
     changed();
 }
 
-/// A change to what's cut out.
+/// A change to what's cut out, or to a zoom: those are told by their place in
+/// the row.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Change {
     /// From, to.
@@ -344,32 +332,123 @@ pub(crate) enum Change {
     PutBack(f64),
     BeginAt(f64),
     EndAt(f64),
+    /// Zooms come by themselves, or there are none.
+    Auto(bool),
+    /// From, to; one of the usual length when that's the same.
+    Zoom(f64, f64),
+    Unzoom(usize),
+    /// Moves it, or one of its ends.
+    PutZoom(usize, f64, f64),
+    Deepen(usize, f32),
+    /// Moves what it shows, by a share of what's seen now.
+    Pan(usize, f32, f32),
+    /// It has been panned as far as it should be.
+    LetGo,
+    Follow(usize),
     Undo,
     Redo,
 }
 
 pub(crate) fn change(change: Change) {
-    let mut fine = true;
+    let mut said = None;
+    let mut news = true;
+    let mut auto = None;
     with_open(|open| {
-        let steps = &mut open.steps;
+        let could = open.steps.can_undo();
+        let was = open.steps.now.auto;
+        said = open.change(change);
+        if change != Change::LetGo {
+            let now = &open.steps.now;
+            open.player.skip(now.cuts.clone(), now.path(&open.track));
+        }
+        // While it's dragged the window has nothing new to show.
+        news = !matches!(change, Change::Pan(..) | Change::LetGo) || !could;
+        auto = Some(open.steps.now.auto).filter(|now| *now != was);
+    });
+    if let Some(auto) = auto {
+        super::change_options(|options| options.auto_zoom = auto);
+    }
+    if news || said.is_some() {
+        say(said);
+    }
+}
+
+impl Open {
+    /// What there's to say if it can't be done.
+    fn change(&mut self, change: Change) -> Option<String> {
+        let length = self.reader.pictures.samples.end();
+        let part = |from: f64, to: f64| ticks(from).min(length)..ticks(to).min(length);
+        let stays = || tr!("ScreenRecordings", "Something has to stay in the video.");
+        let steps = &mut self.steps;
+        let mut fine = true;
         match change {
-            Change::Cut(from, to) => fine = steps.step(|cuts| cuts.cut(ticks(from)..ticks(to))),
-            Change::BeginAt(at) => fine = steps.step(|cuts| cuts.begin_at(ticks(at))),
-            Change::EndAt(at) => fine = steps.step(|cuts| cuts.end_at(ticks(at))),
+            Change::Cut(from, to) => fine = steps.step(|now| now.cuts.cut(part(from, to))),
+            Change::BeginAt(at) => fine = steps.step(|now| now.cuts.begin_at(ticks(at))),
+            Change::EndAt(at) => fine = steps.step(|now| now.cuts.end_at(ticks(at))),
             Change::PutBack(at) => {
-                steps.step(|cuts| {
-                    if let Some(gone) = cuts.gone_at(ticks(at)) {
-                        cuts.put_back(gone);
+                steps.step(|now| {
+                    if let Some(gone) = now.cuts.gone_at(ticks(at)) {
+                        now.cuts.put_back(gone);
                     }
+                    true
+                });
+            }
+            Change::Auto(on) => {
+                let planned = if on { planned(&self.reader, &self.track) } else { Vec::new() };
+                steps.step(|now| {
+                    now.auto = on;
+                    if on {
+                        now.zooms.fill(planned)
+                    } else {
+                        now.zooms.clear()
+                    }
+                    true
+                });
+                if on && steps.now.zooms.all().is_empty() {
+                    return Some(tr!("ScreenRecordings", "There's nothing to zoom in on in this recording."));
+                }
+            }
+            Change::Zoom(from, to) => {
+                let aim = if self.track.is_empty() { Aim::At(Spot::MIDDLE) } else { Aim::Pointer };
+                let depth = depth(&self.reader).min(USUAL_DEPTH);
+                if !steps.step(|now| now.zooms.add(part(from, to), depth, aim)) {
+                    return Some(tr!("ScreenRecordings", "There's no room for a zoom here."));
+                }
+            }
+            Change::Unzoom(n) => {
+                steps.step(|now| {
+                    now.zooms.remove(n);
+                    true
+                });
+            }
+            Change::PutZoom(n, from, to) => {
+                steps.step(|now| {
+                    now.zooms.put(n, ticks(from)..ticks(to));
+                    true
+                });
+            }
+            Change::Deepen(n, depth) => {
+                steps.step(|now| {
+                    now.zooms.deepen(n, depth);
+                    true
+                });
+            }
+            Change::Pan(n, x, y) => {
+                let seen = steps.now.path(&self.track).at(self.player.at());
+                steps.nudge(n, |now| now.zooms.pan(n, Spot { x, y }, seen.middle));
+            }
+            Change::LetGo => steps.let_go(),
+            Change::Follow(n) => {
+                steps.step(|now| {
+                    now.zooms.follow(n);
                     true
                 });
             }
             Change::Undo => steps.undo(),
             Change::Redo => steps.redo(),
         }
-        open.player.skip(open.steps.cuts.clone());
-    });
-    say((!fine).then(|| tr!("ScreenRecordings", "Something has to stay in the video.")));
+        (!fine).then(stays)
+    }
 }
 
 /// Stops making a video; nothing of it is left.
@@ -388,13 +467,14 @@ fn begin(editor: &mut Editor) -> Option<Making> {
     Some(editor.making.insert(Making::default()).clone())
 }
 
-/// Saves the open recording without what's cut out: in its place, or beside
-/// it.
+/// Saves the open recording as it's shown: in its place, or beside it.
 pub(crate) fn save_cut(beside: bool) {
     let mut editor = lock(&EDITOR);
-    let Some((path, reader, cuts)) = editor.open.as_ref().map(|open| {
+    let Some((path, reader, edits, seen)) = editor.open.as_ref().map(|open| {
         open.player.pause();
-        (open.path.clone(), Arc::clone(&open.reader), open.steps.cuts.clone())
+        let now = open.steps.now.clone();
+        let seen = now.path(&open.track);
+        (open.path.clone(), Arc::clone(&open.reader), now, seen)
     }) else {
         return;
     };
@@ -402,13 +482,15 @@ pub(crate) fn save_cut(beside: bool) {
     drop(editor);
     changed();
     thread("recorder-save", move || {
-        let parts: Vec<Part<'_>> = cuts.kept().into_iter().map(|kept| Part { of: &reader, kept }).collect();
+        let kept = edits.cuts.kept().into_iter();
+        let parts: Vec<Part<'_>> = kept.map(|kept| Part { of: &reader, kept, seen: Some(&seen) }).collect();
         let name = path.file_stem().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-        let to = if beside {
-            Place::Beside(tr!("ScreenRecordings", "%1 (trimmed)", name))
+        let name = if edits.cuts.gone().is_empty() {
+            tr!("ScreenRecordings", "%1 (zoomed)", name)
         } else {
-            Place::Instead
+            tr!("ScreenRecordings", "%1 (trimmed)", name)
         };
+        let to = if beside { Place::Beside(name) } else { Place::Instead(name) };
         let made = make(&parts, &path, to, &making);
         ended(made, (!beside).then_some(path.as_path()));
     });
@@ -423,7 +505,7 @@ pub(crate) fn join(paths: Vec<PathBuf>) {
         let made = (|| {
             let readers: Vec<Reader> =
                 paths.iter().map(|path| Reader::open(path)).collect::<Result<_, _>>()?;
-            let whole = |of| Part { of, kept: 0..of.pictures.samples.end() };
+            let whole = |of| Part { of, kept: 0..of.pictures.samples.end(), seen: None };
             let parts: Vec<Part<'_>> = readers.iter().map(whole).collect();
             let name = first.file_stem().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
             make(&parts, &first, Place::Beside(tr!("ScreenRecordings", "%1 (joined)", name)), &making)
@@ -433,8 +515,9 @@ pub(crate) fn join(paths: Vec<PathBuf>) {
 }
 
 enum Place {
-    /// Where the recording was, which goes to the trash.
-    Instead,
+    /// Where the recording was, which goes to the trash. If it can't, it's put
+    /// beside it with this name.
+    Instead(String),
     /// In the same folder, with a name like this.
     Beside(String),
 }
@@ -487,7 +570,7 @@ fn put(hidden: &Path, from: &Path, place: Place) -> Result<Made, Failed> {
     let mut both = false;
     let name = match place {
         Place::Beside(name) => name,
-        Place::Instead => {
+        Place::Instead(name) => {
             let when = fs::metadata(from).and_then(|meta| meta.modified()).ok();
             match crate::sys::shell::to_trash(from) {
                 Ok(()) => {
@@ -505,7 +588,7 @@ fn put(hidden: &Path, from: &Path, place: Place) -> Result<Made, Failed> {
                     both = true;
                 }
             }
-            tr!("ScreenRecordings", "%1 (trimmed)", from.file_stem().unwrap_or_default().to_string_lossy())
+            name
         }
     };
     let folder = from.parent().unwrap_or(Path::new("."));
@@ -574,46 +657,6 @@ mod tests {
     use crate::recorder::fakes::write_recording;
 
     #[test]
-    fn every_step_can_be_taken_back_and_again() {
-        let mut steps = Steps::of(ticks(100.0));
-        assert!(steps.step(|cuts| cuts.cut(ticks(10.0)..ticks(20.0))));
-        assert!(steps.step(|cuts| cuts.begin_at(ticks(5.0))));
-        assert!(!steps.step(|cuts| cuts.cut(0..u64::MAX)));
-        assert!(steps.step(|cuts| cuts.cut(ticks(12.0)..ticks(13.0))), "it's gone already");
-        assert_eq!((steps.cuts.gone().len(), steps.past.len()), (2, 2));
-        steps.undo();
-        assert_eq!(steps.cuts.gone(), [Range { start: ticks(10.0), end: ticks(20.0) }]);
-        steps.undo();
-        steps.undo();
-        assert_eq!(steps.cuts, Cuts::new(ticks(100.0)));
-        steps.redo();
-        assert_eq!(steps.cuts.gone().len(), 1);
-        assert!(steps.step(|cuts| cuts.end_at(ticks(90.0))));
-        assert!(steps.undone.is_empty(), "another way was taken");
-    }
-
-    #[test]
-    fn cuts_that_were_not_saved_wait_for_their_recording() {
-        let mut left = Left::default();
-        left.keep("/a.mp4".into(), Steps::of(ticks(9.0)));
-        assert!(left.0.is_empty(), "nothing was done");
-        let cut = || {
-            let mut steps = Steps::of(ticks(9.0));
-            assert!(steps.step(|cuts| cuts.begin_at(ticks(2.0))));
-            steps
-        };
-        left.keep("/a.mp4".into(), cut());
-        assert_eq!(left.take(Path::new("/a.mp4"), ticks(9.0)).expect("kept").cuts, cut().cuts);
-        assert!(left.take(Path::new("/a.mp4"), ticks(9.0)).is_none(), "only once");
-        left.keep("/a.mp4".into(), cut());
-        assert!(left.take(Path::new("/a.mp4"), ticks(8.0)).is_none(), "it's another recording now");
-        for n in 0..2 * MOST_LEFT {
-            left.keep(format!("/{n}.mp4").into(), cut());
-        }
-        assert_eq!(left.0.len(), MOST_LEFT);
-    }
-
-    #[test]
     fn a_time_that_is_none_does_no_harm() {
         assert_eq!((ticks(-3.0), ticks(f64::NAN)), (0, 0));
         assert_eq!(ticks(f64::INFINITY), u64::MAX);
@@ -632,8 +675,8 @@ mod tests {
         assert_eq!(fs::read(at("Demo (trimmed).mp4")).expect("there"), b"another");
 
         let reader = Reader::open(&at("Demo.mp4")).expect("opened");
-        let whole = size(&[Part { of: &reader, kept: 0..ticks(2.0) }]);
-        let half = size(&[Part { of: &reader, kept: ticks(1.0)..ticks(2.0) }]);
+        let whole = size(&[Part { of: &reader, kept: 0..ticks(2.0), seen: None }]);
+        let half = size(&[Part { of: &reader, kept: ticks(1.0)..ticks(2.0), seen: None }]);
         assert!(whole > 60 * 7 && (whole / 2).abs_diff(half) <= 1, "{whole} {half}");
     }
 }

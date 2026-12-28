@@ -16,12 +16,17 @@ use std::{
 };
 
 mod api;
+mod cursor;
 mod pod;
 
 use api::{Api, PwBuffer, SpaBuffer};
+use cursor::Cursor;
 use pod::Value;
 
-use super::picture::{Area, Order, Picture};
+use super::{
+    picture::{Area, Order, Picture},
+    pointer::Point,
+};
 
 /// The largest side a picture may have.
 const MAX_SIDE: u32 = 16_384;
@@ -42,10 +47,22 @@ const FORMATS: [(u32, Order); 8] = [
 /// Those of them whose fourth byte says how solid a pixel is.
 const WITH_ALPHA: [u32; 4] = [12, 11, 13, 14];
 
+fn order(format: u32) -> Option<Order> {
+    FORMATS.into_iter().find(|(known, _)| *known == format).map(|(_, order)| order)
+}
+
+/// Which byte of a pixel says how solid it is.
+fn alpha(format: u32) -> Option<usize> {
+    let order = order(format).filter(|_| WITH_ALPHA.contains(&format))?;
+    Some(6 - order.places().iter().sum::<usize>())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Next {
     /// A picture was looked at.
     Picture,
+    /// Only the pointer changed.
+    Pointer,
     Nothing,
     /// The stream ended, and nothing more comes.
     Ended(String),
@@ -77,6 +94,7 @@ struct Held {
     reading: Option<Buffer>,
     /// Looked at, and to be given back.
     done: Option<Buffer>,
+    cursor: Cursor,
     ended: Option<String>,
 }
 
@@ -84,6 +102,8 @@ struct Held {
 struct Shared {
     api: &'static Api,
     stream: *mut api::Stream,
+    /// The pointer is to come beside the picture.
+    pointer: bool,
     /// The library's alone.
     hook: UnsafeCell<api::Hook>,
     held: Mutex<Held>,
@@ -207,28 +227,30 @@ fn offers(most_fps: u32, window: bool) -> Pods {
 }
 
 /// The buffers this wants, once the format is known.
-fn wishes() -> Pods {
-    let meta = |kind: u32, size: usize| {
-        pod::object(pod::META_OBJECT, pod::META, &[(1, Value::Id(kind)), (2, Value::Int(size as i32))])
+fn wishes(pointer: bool) -> Pods {
+    let meta = |kind: u32, size: Value<'_>| {
+        pod::object(pod::META_OBJECT, pod::META, &[(1, Value::Id(kind)), (2, size)])
     };
-    Pods::new([
+    let exactly = |size: usize| Value::Int(size as i32);
+    let cursor = || meta(cursor::META_CURSOR, Value::Ints([64, 1, 1024].map(cursor::room)));
+    let all = [
         pod::object(
             pod::BUFFERS_OBJECT,
             pod::BUFFERS,
             &[(1, Value::Ints([4, 2, 8])), (6, Value::Bits(api::MEMORY))],
         ),
-        meta(api::META_HEADER, size_of::<api::MetaHeader>()),
-        meta(api::META_CROP, size_of::<api::MetaRegion>()),
-    ])
+        meta(api::META_HEADER, exactly(size_of::<api::MetaHeader>())),
+        meta(api::META_CROP, exactly(size_of::<api::MetaRegion>())),
+    ];
+    Pods::new(all.into_iter().chain(pointer.then(cursor)))
 }
 
 fn shape(format: &[u8]) -> Option<Shape> {
     let id = pod::id(format, pod::VIDEO_FORMAT)?;
-    let (_, order) = FORMATS.into_iter().find(|(known, _)| *known == id)?;
+    let order = order(id)?;
     let (width, height) = pod::rectangle(format, pod::VIDEO_SIZE)?;
     let fits = |side: u32| (1..=MAX_SIDE).contains(&side);
-    let alpha = WITH_ALPHA.contains(&id).then(|| 6 - order.places().iter().sum::<usize>());
-    (fits(width) && fits(height)).then_some(Shape { order, alpha, width, height })
+    (fits(width) && fits(height)).then_some(Shape { order, alpha: alpha(id), width, height })
 }
 
 // ---- What PipeWire's thread calls ----
@@ -261,7 +283,7 @@ unsafe extern "C" fn param_changed(data: *mut c_void, id: u32, param: *const c_v
         return shared.end("a format nobody asked for".to_owned());
     };
     shared.lock().shape = Some(shape);
-    let wishes = wishes();
+    let wishes = wishes(shared.pointer);
     let mut pointers = wishes.pointers();
     // SAFETY: called by the stream on its own thread, with pods that live
     // until it returns.
@@ -294,6 +316,10 @@ unsafe extern "C" fn process(data: *mut c_void) {
             if next.is_null() {
                 break;
             }
+            // One that's too late for its picture may have the pointer's look.
+            if let Some(meta) = metadata(&*(*next).buffer, cursor::META_CURSOR) {
+                shared.lock().cursor.read(meta);
+            }
             // Some only say that the pointer moved.
             let (keep, back) = if has_picture(next) { (next, newest) } else { (newest, next) };
             newest = keep;
@@ -302,6 +328,9 @@ unsafe extern "C" fn process(data: *mut c_void) {
             }
         }
         if newest.is_null() {
+            if shared.lock().cursor.wakes {
+                shared.changed.notify_all();
+            }
             return;
         }
         let late = {
@@ -353,9 +382,11 @@ fn is_all_there(data: &api::SpaData) -> bool {
     size.and_then(|size| u64::try_from(size).ok()).is_some_and(|size| end <= size)
 }
 
+/// The bytes of a `kind` of metadata.
+///
 /// # Safety
-/// `T` must be what PipeWire keeps in a `kind` of metadata.
-unsafe fn meta<T: Copy>(buffer: &SpaBuffer, kind: u32) -> Option<T> {
+/// `buffer` must be one PipeWire gave out, for as long as they're used.
+unsafe fn metadata(buffer: &SpaBuffer, kind: u32) -> Option<&[u8]> {
     if buffer.metas.is_null() {
         return None;
     }
@@ -363,8 +394,19 @@ unsafe fn meta<T: Copy>(buffer: &SpaBuffer, kind: u32) -> Option<T> {
     unsafe {
         std::slice::from_raw_parts(buffer.metas, buffer.n_metas as usize)
             .iter()
-            .find(|m| m.kind == kind && m.size as usize >= size_of::<T>() && !m.data.is_null())
-            .map(|m| m.data.cast::<T>().read_unaligned())
+            .find(|m| m.kind == kind && !m.data.is_null())
+            .map(|m| std::slice::from_raw_parts(m.data.cast(), m.size as usize))
+    }
+}
+
+/// # Safety
+/// `T` must be what PipeWire keeps in a `kind` of metadata, and `buffer` one
+/// it gave out.
+unsafe fn meta<T: Copy>(buffer: &SpaBuffer, kind: u32) -> Option<T> {
+    // SAFETY: it's large enough, and needn't be aligned.
+    unsafe {
+        let bytes = metadata(buffer, kind).filter(|bytes| bytes.len() >= size_of::<T>())?;
+        Some(bytes.as_ptr().cast::<T>().read_unaligned())
     }
 }
 
@@ -469,8 +511,14 @@ static EVENTS: api::StreamEvents = api::StreamEvents {
 impl PictureStream {
     /// Reads stream `node` through `remote`, a connection the desktop portal
     /// opened, with at most `most_fps` pictures a second. Of a `window` there's
-    /// no more to see than the window.
-    pub(crate) fn open(remote: OwnedFd, node: u32, most_fps: u32, window: bool) -> Result<Self, String> {
+    /// no more to see than the window. `pointer` if that comes beside it.
+    pub(crate) fn open(
+        remote: OwnedFd,
+        node: u32,
+        most_fps: u32,
+        window: bool,
+        pointer: bool,
+    ) -> Result<Self, String> {
         let api = api::api().ok_or("PipeWire's library isn't there")?;
         let failed = |what: &str| format!("PipeWire: {what}: {}", std::io::Error::last_os_error());
         // SAFETY: the order PipeWire wants: a loop, a context on it, the
@@ -505,6 +553,7 @@ impl PictureStream {
             let shared = Arc::new(Shared {
                 api,
                 stream: made.stream,
+                pointer,
                 hook: UnsafeCell::new(api::Hook::EMPTY),
                 held: Mutex::default(),
                 changed: Condvar::new(),
@@ -529,16 +578,31 @@ impl PictureStream {
         }
     }
 
+    /// Whether the desktop tells where the pointer is. That's known with the
+    /// first picture.
+    pub(crate) fn tells_pointer(&self) -> bool {
+        self.shared.lock().cursor.told
+    }
+
+    /// Where the pointer is now, or that it's gone, if that changed since the
+    /// last time.
+    pub(crate) fn pointer(&self) -> Option<Option<Point>> {
+        self.shared.lock().cursor.take()
+    }
+
     /// Waits up to `wait` for a picture and lets `see` look at the newest.
     pub(crate) fn next(&mut self, wait: Duration, see: impl FnOnce(Picture<'_>)) -> Next {
         let shared = &*self.shared;
         let (buffer, shape, came_us) = {
+            let nothing = |h: &mut Held| h.waiting.is_none() && h.ended.is_none() && !h.cursor.wakes;
             let (mut held, _) = shared
                 .changed
-                .wait_timeout_while(shared.lock(), wait, |h| h.waiting.is_none() && h.ended.is_none())
+                .wait_timeout_while(shared.lock(), wait, nothing)
                 .unwrap_or_else(|e| e.into_inner());
+            let pointer = std::mem::take(&mut held.cursor.wakes);
             let Some((buffer, shape, came_us)) = held.waiting.take() else {
-                return held.ended.clone().map_or(Next::Nothing, Next::Ended);
+                let pointer = if pointer { Next::Pointer } else { Next::Nothing };
+                return held.ended.clone().map_or(pointer, Next::Ended);
             };
             held.reading = Some(buffer);
             (buffer, shape, came_us)

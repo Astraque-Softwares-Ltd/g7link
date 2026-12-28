@@ -88,6 +88,8 @@ pub(crate) struct Options {
     pub(crate) pointer: bool,
     /// Shows where it's clicked.
     pub(crate) clicks: bool,
+    /// Recordings are shown zoomed in where it was clicked.
+    pub(crate) auto_zoom: bool,
     /// Notifications are hidden while they'd be in the video.
     pub(crate) quiet: bool,
     /// The camera over what's recorded.
@@ -123,6 +125,7 @@ impl Default for Options {
             pc_sound: true,
             pointer: true,
             clicks: false,
+            auto_zoom: true,
             quiet: true,
             camera: false,
             camera_device: None,

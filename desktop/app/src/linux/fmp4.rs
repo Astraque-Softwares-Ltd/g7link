@@ -370,6 +370,7 @@ impl HybridWriter {
                 track: video,
                 sets: ParameterSets::default(),
                 about: Vec::new(),
+                sights: Vec::new(),
                 samples: Table::pictures(),
             },
             sound: audio.map(|track| Sound { track, samples: Table::sound() }),
@@ -389,6 +390,14 @@ impl HybridWriter {
     pub fn keep_about(&mut self, about: Vec<u8>) {
         if !self.opened && about.len() <= read::MAX_ABOUT {
             self.pictures.about = about;
+        }
+    }
+
+    /// Keeps what was noted while recording, up to 8 MB. Any time before the
+    /// end; a crash loses it.
+    pub fn keep_sights(&mut self, sights: Vec<u8>) {
+        if sights.len() <= read::MAX_SIGHTS {
+            self.pictures.sights = sights;
         }
     }
 

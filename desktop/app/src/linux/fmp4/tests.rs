@@ -596,6 +596,7 @@ fn a_recording_is_known_by_what_is_kept_with_it() {
         writer.keep_about(about.to_vec());
         script.feed(&mut writer).unwrap();
         writer.keep_about(b"too late".to_vec());
+        writer.keep_sights(b"what was seen".to_vec());
         match end {
             Some(end) => drop(writer.finish(end).unwrap()),
             None => drop(writer),
@@ -611,7 +612,8 @@ fn a_recording_is_known_by_what_is_kept_with_it() {
         sound: true,
     };
     assert_eq!(read::look(&ours).unwrap(), Some(brief));
-    assert_eq!(Reader::open(&ours).unwrap().pictures.about, b"how it was made");
+    let pictures = Reader::open(&ours).unwrap().pictures;
+    assert_eq!((pictures.about, pictures.sights), (b"how it was made".to_vec(), b"what was seen".to_vec()));
 
     let unfinished = record("unfinished.mp4", b"how it was made", None);
     assert_eq!(read::look(&unfinished).unwrap(), None);

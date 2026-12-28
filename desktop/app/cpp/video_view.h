@@ -93,6 +93,11 @@ void video_frame(rust::Str stream, uint32_t width, uint32_t height, rust::Slice<
 void video_frame_nv12(rust::Str stream, uint32_t width, uint32_t height, uint32_t stride, uint32_t plane_rows,
                       rust::Slice<const uint8_t> nv12, bool bt601, bool full_range);
 
+// Which part of `stream`'s pictures is drawn from now on, until it ends: `side`
+// of their width and height, from `left` and `top` on, all of them shares of the
+// picture. Any thread.
+void video_look(rust::Str stream, float left, float top, float side);
+
 // The stream ended: views of it go blank. Any thread.
 void video_clear(rust::Str stream);
 

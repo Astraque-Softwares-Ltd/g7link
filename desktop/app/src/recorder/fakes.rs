@@ -39,6 +39,8 @@ pub(super) struct FakeEncoder {
     pub(super) behind: bool,
     /// It fails at this picture.
     pub(super) breaks_at: Option<usize>,
+    /// It gives nothing for this picture.
+    pub(super) leaves_out: Option<usize>,
     /// What a picture takes.
     pub(super) takes: Duration,
     pub(super) pictures: usize,
@@ -52,8 +54,11 @@ impl Encode for FakeEncoder {
             return Err("the encoder broke".into());
         }
         std::thread::sleep(self.takes);
-        let keyframe = std::mem::take(&mut self.keyframe) || self.pictures == 0;
         self.pictures += 1;
+        if self.leaves_out == Some(self.pictures - 1) {
+            return Ok(Vec::new());
+        }
+        let keyframe = std::mem::take(&mut self.keyframe) || self.pictures == 1;
         let mut packet = if keyframe { SETS.to_vec() } else { Vec::new() };
         // One byte of the picture, never one that looks like a start code.
         packet.extend([0, 0, 0, 1, if keyframe { 0x65 } else { 0x41 }, 0x80 | nv12[0], 0x80]);

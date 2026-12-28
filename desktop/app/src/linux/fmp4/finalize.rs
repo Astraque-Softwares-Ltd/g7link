@@ -13,6 +13,8 @@ pub struct Pictures {
     pub sets: ParameterSets,
     /// What the app that made it keeps with it. Players skip it.
     pub about: Vec<u8>,
+    /// What it noted while recording. Players skip that too.
+    pub sights: Vec<u8>,
     pub samples: Table,
 }
 

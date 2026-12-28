@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! `Takes`: QML singleton for the window with this PC's screen recordings:
-//! the list of them, and the one that's open for cutting.
+//! the list of them, and the one that's open for cutting and zooming.
 
 use std::{path::PathBuf, pin::Pin};
 
@@ -11,8 +11,9 @@ use serde_json::json;
 use crate::{
     i18n::tr,
     recorder::{
-        editor::{self, Change, Shown},
+        editor::{self, Block, Change, Shown},
         library::{self, BadName, Library},
+        zoom::View,
     },
     state::Changes,
     sys::h264::Picture,
@@ -99,11 +100,37 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "endAt"]
         fn end_at(self: &Takes, at: f64);
+        // Zooms come by themselves where it was clicked, or there are none.
+        #[qinvokable]
+        #[cxx_name = "autoZoom"]
+        fn auto_zoom(self: &Takes, on: bool);
+        // Zooms in from here to there; for a while when that's the same.
+        #[qinvokable]
+        fn zoom(self: &Takes, from: f64, to: f64);
+        // `n` is a zoom's place in `current.zooms`.
+        #[qinvokable]
+        fn unzoom(self: &Takes, n: i32);
+        // Moves it, or one of its ends, as far as there's room.
+        #[qinvokable]
+        #[cxx_name = "putZoom"]
+        fn put_zoom(self: &Takes, n: i32, from: f64, to: f64);
+        #[qinvokable]
+        fn deepen(self: &Takes, n: i32, depth: f64);
+        // Moves what it shows, by shares of what's seen now. All of it until
+        // `letGo` is one step.
+        #[qinvokable]
+        fn pan(self: &Takes, n: i32, x: f64, y: f64);
+        #[qinvokable]
+        #[cxx_name = "letGo"]
+        fn let_go(self: &Takes);
+        // It shows where the pointer is again.
+        #[qinvokable]
+        fn follow(self: &Takes, n: i32);
         #[qinvokable]
         fn undo(self: &Takes);
         #[qinvokable]
         fn redo(self: &Takes);
-        // Saves it without what's cut out: as another file, or in its place.
+        // Saves it as it's shown: as another file, or in its place.
         #[qinvokable]
         fn save(self: &Takes, beside: bool);
         #[qinvokable]
@@ -190,6 +217,7 @@ fn list(library: &Library) -> String {
 fn current(shown: &Shown) -> String {
     let Some(path) = &shown.path else { return String::new() };
     let gone: Vec<_> = shown.gone.iter().map(|gone| json!({ "from": gone.start, "to": gone.end })).collect();
+    let zoom = |zoom: &Block| json!({ "from": zoom.from, "to": zoom.to, "depth": zoom.depth, "follows": zoom.follows });
     json!({
         "path": path.to_string_lossy(),
         "name": name_of(path),
@@ -198,6 +226,10 @@ fn current(shown: &Shown) -> String {
         "seconds": shown.length,
         "kept": shown.kept,
         "gone": gone,
+        "zooms": shown.zooms.iter().map(zoom).collect::<Vec<_>>(),
+        "auto": shown.auto,
+        "pointer": shown.pointer,
+        "changed": shown.changed,
         "sound": shown.sound,
         "canUndo": shown.can_undo,
         "canRedo": shown.can_redo,
@@ -205,7 +237,10 @@ fn current(shown: &Shown) -> String {
     .to_string()
 }
 
-fn show(picture: &Picture) {
+fn show(picture: Option<&Picture>, view: View) {
+    let half = view.side / 2.0;
+    ffi::video_look(VIEW, view.middle.x - half, view.middle.y - half, view.side);
+    let Some(picture) = picture else { return };
     ffi::video_frame_nv12(
         VIEW,
         picture.width,
@@ -291,6 +326,44 @@ impl qobject::Takes {
 
     pub fn end_at(&self, at: f64) {
         editor::change(Change::EndAt(at));
+    }
+
+    pub fn auto_zoom(&self, on: bool) {
+        editor::change(Change::Auto(on));
+    }
+
+    pub fn zoom(&self, from: f64, to: f64) {
+        editor::change(Change::Zoom(from, to));
+    }
+
+    pub fn unzoom(&self, n: i32) {
+        Self::zoomed(n, Change::Unzoom);
+    }
+
+    pub fn put_zoom(&self, n: i32, from: f64, to: f64) {
+        Self::zoomed(n, |n| Change::PutZoom(n, from, to));
+    }
+
+    pub fn deepen(&self, n: i32, depth: f64) {
+        Self::zoomed(n, |n| Change::Deepen(n, depth as f32));
+    }
+
+    pub fn pan(&self, n: i32, x: f64, y: f64) {
+        Self::zoomed(n, |n| Change::Pan(n, x as f32, y as f32));
+    }
+
+    pub fn let_go(&self) {
+        editor::change(Change::LetGo);
+    }
+
+    pub fn follow(&self, n: i32) {
+        Self::zoomed(n, Change::Follow);
+    }
+
+    fn zoomed(n: i32, change: impl FnOnce(usize) -> Change) {
+        if let Ok(n) = usize::try_from(n) {
+            editor::change(change(n));
+        }
     }
 
     pub fn undo(&self) {

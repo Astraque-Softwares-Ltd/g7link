@@ -15,7 +15,8 @@ use crate::{
 
 use super::save::{Decode, Tools};
 
-pub(crate) const HERE: Tools<'static> = Tools { decoder: &decoder, encoder: &encoder, silence: &silence };
+pub(crate) const HERE: Tools<'static> =
+    Tools { decoder: &decoder, encoder: &encoder, fps: &fps, silence: &silence };
 
 /// Decodes with the graphics card, or without it where that fails.
 pub(crate) struct Pictures {
@@ -99,6 +100,10 @@ fn recipe(reader: &Reader) -> Recipe {
 
 fn encoder(reader: &Reader) -> Result<Box<dyn Encode>, String> {
     open_screen_encoder(recipe(reader))
+}
+
+fn fps(reader: &Reader) -> u32 {
+    recipe(reader).shape.fps
 }
 
 fn silence(track: AudioTrack) -> Result<Vec<u8>, String> {

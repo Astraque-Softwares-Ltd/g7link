@@ -34,6 +34,14 @@ QtObject {
     function putBack(at) { note("putBack", [at]) }
     function beginAt(at) { note("beginAt", [at]) }
     function endAt(at) { note("endAt", [at]) }
+    function autoZoom(on) { note("autoZoom", [on]) }
+    function zoom(from, to) { note("zoom", [from, to]) }
+    function unzoom(n) { note("unzoom", [n]) }
+    function putZoom(n, from, to) { note("putZoom", [n, from, to]) }
+    function deepen(n, depth) { note("deepen", [n, depth]) }
+    function pan(n, x, y) { note("pan", [n, x, y]) }
+    function letGo() { note("letGo", []) }
+    function follow(n) { note("follow", [n]) }
     function undo() { note("undo", []) }
     function redo() { note("redo", []) }
     function save(beside) { note("save", [beside]) }

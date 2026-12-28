@@ -4,13 +4,19 @@
 //! Pictures are copied as they are. Only a part that doesn't begin with a
 //! keyframe has its first pictures encoded again, up to the next keyframe (two
 //! seconds at most), so that it begins exactly where it was cut in every
-//! player. That takes an encoder with the very same parameter sets, which the
-//! one that made the recording has. Another one has to encode everything.
+//! player. So are those that are zoomed in, with more of them where the screen
+//! stood still and the view moves. That takes an encoder with the very same
+//! parameter sets, which the one that made the recording has. Another one has
+//! to encode everything.
 
 use std::{collections::VecDeque, fmt, io, ops::Range, path::Path};
 
 use crate::{
-    recorder::{edit::scale, take::Encode},
+    recorder::{
+        edit::scale,
+        take::Encode,
+        zoom::{Track, View, lens::Lens, path::Path as Seen},
+    },
     sys::fmp4::{
         AAC_FRAME, AudioTrack, Finished, HybridWriter, VIDEO_TIMESCALE, VideoCodec,
         read::{Reader, Sample},
@@ -34,6 +40,8 @@ pub(crate) struct Tools<'a> {
     pub(crate) decoder: &'a dyn Fn(VideoCodec) -> Result<Box<dyn Decode>, String>,
     /// One like that which made the recording, as far as can be.
     pub(crate) encoder: &'a dyn Fn(&Reader) -> Encoding,
+    /// The pictures a second it was made with.
+    pub(crate) fps: &'a dyn Fn(&Reader) -> u32,
     /// An AAC frame with nothing in it.
     pub(crate) silence: &'a dyn Fn(AudioTrack) -> Result<Vec<u8>, String>,
 }
@@ -42,6 +50,14 @@ pub(crate) struct Tools<'a> {
 pub(crate) struct Part<'a> {
     pub(crate) of: &'a Reader,
     pub(crate) kept: Range<u64>,
+    /// What's seen of its pictures; all of them without it.
+    pub(crate) seen: Option<&'a Seen>,
+}
+
+impl Part<'_> {
+    fn view(&self, at: u64) -> View {
+        self.seen.map_or(View::WHOLE, |seen| seen.at(at))
+    }
 }
 
 #[derive(Debug)]
@@ -124,6 +140,7 @@ struct Output<'a> {
     writer: HybridWriter,
     tools: &'a Tools<'a>,
     going: &'a dyn Fn(f32) -> bool,
+    lens: Lens,
     copy: bool,
     /// Where the part that's added begins in it.
     base: u64,
@@ -168,42 +185,33 @@ pub(crate) fn annexb(reader: &Reader, sample: &Sample, with_sets: bool) -> io::R
     Ok(whole)
 }
 
-/// The pictures of a part, in the recording's order.
-struct Span {
-    /// The keyframe it's decoded from.
-    key: usize,
-    /// The picture that's shown when it begins.
-    first: usize,
-    /// The next keyframe, or the end.
-    copied: usize,
-    end: usize,
+/// The pictures that are seen in a part. The first one is there already when it
+/// begins.
+fn pictures(part: &Part<'_>) -> Range<usize> {
+    let (samples, kept) = (&part.of.pictures.samples, &part.kept);
+    if kept.is_empty() || kept.start >= samples.end() || samples.is_empty() {
+        return 0..0;
+    }
+    samples.at(kept.start)..samples.at(kept.end - 1) + 1
 }
 
-impl Span {
-    fn of(reader: &Reader, kept: &Range<u64>) -> Option<Span> {
-        let mut span: Option<Span> = None;
-        let mut key = 0;
-        for (index, sample) in reader.pictures.samples.iter().enumerate() {
-            if sample.time >= kept.end {
-                break;
-            }
-            if sample.keyframe {
-                key = index;
-            }
-            if sample.time + u64::from(sample.duration) <= kept.start {
-                continue;
-            }
-            let span = span.get_or_insert(Span { key, first: index, copied: usize::MAX, end: index });
-            if sample.keyframe && span.copied == usize::MAX {
-                span.copied = index;
-            }
-            span.end = index + 1;
-        }
-        if let Some(span) = &mut span {
-            span.copied = span.copied.min(span.end);
-        }
-        span
+/// What was noted while the parts were recorded. Once a video is zoomed in it
+/// says nothing about its pictures any more.
+fn sights(parts: &[Part<'_>]) -> Vec<u8> {
+    let millis = |ticks: u64| u32::try_from(scale(ticks, 1000, VIDEO_TIMESCALE)).unwrap_or(u32::MAX);
+    if parts.iter().any(|part| part.seen.is_some_and(|seen| !seen.is_still())) {
+        return Vec::new();
     }
+    let mut all = Track { knows_clicks: true, ..Track::default() };
+    let mut from = 0u32;
+    for part in parts {
+        let kept = millis(part.kept.start)..millis(part.kept.end);
+        if let Some(track) = Track::from_bytes(&part.of.pictures.sights) {
+            all.add(&track.complete(), &kept, from);
+        }
+        from = from.saturating_add(kept.end - kept.start);
+    }
+    if all.is_empty() { Vec::new() } else { all.to_bytes() }
 }
 
 impl<'a> Output<'a> {
@@ -219,30 +227,57 @@ impl<'a> Output<'a> {
         let sound = parts.iter().find_map(|part| part.of.sound.as_ref()).map(|sound| sound.track);
         let mut writer = HybridWriter::create(to, track, sound)?;
         writer.keep_about(first.pictures.about.clone());
+        writer.keep_sights(sights(parts));
         writer.hurry();
         let length = parts.iter().map(|part| part.kept.end - part.kept.start).sum();
         let sound = sound.map(|track| SoundOut { track, next: 0, silence: None });
-        Ok(Self { writer, tools, going, copy, base: 0, length, sound })
+        let lens = Lens::new(track.width, track.height);
+        Ok(Self { writer, tools, going, lens, copy, base: 0, length, sound })
     }
 
     fn add(&mut self, part: &Part<'_>) -> Result<(), Failed> {
-        let Part { of: reader, kept } = part;
-        let Some(span) = Span::of(reader, kept) else { return Ok(()) };
-        let copied = if self.copy { span.copied } else { span.end };
-        if span.first < copied {
-            self.encode(part, span.key, span.first..copied)?;
+        let Part { of: reader, kept, .. } = part;
+        let pictures = pictures(part);
+        if pictures.is_empty() {
+            return Ok(());
         }
-        for index in copied..span.end {
+        let step = self.step(part);
+        // Copying can begin at a keyframe only, and goes on until it's zoomed.
+        let mut copies = false;
+        let mut waiting = pictures.start;
+        for index in pictures.clone() {
             let sample = self.sample(reader, index)?;
-            let time = self.time(part, &sample);
-            self.go_on(part, time)?;
-            let bytes = annexb(reader, &sample, sample.keyframe)?;
-            self.picture(time, sample.keyframe, &bytes)?;
+            let whole = |seen: &Seen| seen.is_whole(self.shown(part, index, &sample), step);
+            let as_it_is = self.copy && part.seen.is_none_or(whole);
+            let copied = as_it_is && (copies || sample.keyframe);
+            if copied {
+                if !copies {
+                    self.encode(part, waiting..index)?;
+                }
+                let time = self.time(part, sample.time);
+                self.go_on(part, time)?;
+                let bytes = annexb(reader, &sample, sample.keyframe)?;
+                self.picture(time, sample.keyframe, &bytes)?;
+                waiting = index + 1;
+            }
+            copies = copied;
         }
+        self.encode(part, waiting..pictures.end)?;
         let end = self.base + (kept.end - kept.start);
         self.sound_until(part, end)?;
         self.base = end;
         Ok(())
+    }
+
+    /// Ticks from one picture to the next while the view moves.
+    fn step(&self, part: &Part<'_>) -> u64 {
+        u64::from(VIDEO_TIMESCALE / (self.tools.fps)(part.of).clamp(1, 240))
+    }
+
+    /// When a picture is seen, in the recording.
+    fn shown(&self, part: &Part<'_>, index: usize, sample: &Sample) -> Range<u64> {
+        let next = part.of.pictures.samples.get(index + 1).map_or(part.kept.end, |next| next.time);
+        sample.time.max(part.kept.start)..next.min(part.kept.end)
     }
 
     fn picture(&mut self, time: u64, keyframe: bool, bytes: &[u8]) -> Result<(), Failed> {
@@ -259,9 +294,9 @@ impl<'a> Output<'a> {
         reader.pictures.samples.get(index).ok_or_else(missing)
     }
 
-    /// When a picture of this part is shown in the new video.
-    fn time(&self, part: &Part<'_>, sample: &Sample) -> u64 {
-        self.base + sample.time.saturating_sub(part.kept.start)
+    /// When it is in the new video what's `at` in the recording of this part.
+    fn time(&self, part: &Part<'_>, at: u64) -> u64 {
+        self.base + at.saturating_sub(part.kept.start)
     }
 
     /// Brings the sound up to a picture at `time`, and says how far it is.
@@ -272,24 +307,46 @@ impl<'a> Output<'a> {
         self.sound_until(part, time)
     }
 
-    /// Encodes `pictures` again, decoded from the keyframe `key` on.
-    fn encode(&mut self, part: &Part<'_>, key: usize, pictures: Range<usize>) -> Result<(), Failed> {
+    /// Encodes `pictures` again, as they're seen.
+    fn encode(&mut self, part: &Part<'_>, pictures: Range<usize>) -> Result<(), Failed> {
+        if pictures.is_empty() {
+            return Ok(());
+        }
         let reader = part.of;
+        let step = self.step(part);
         let mut decoder = (self.tools.decoder)(reader.pictures.track.codec).map_err(Failed::Coding)?;
         let mut encoder = (self.tools.encoder)(reader).map_err(Failed::Coding)?;
         // Of pictures that are still in the decoder, and in the encoder.
         let mut decoding = VecDeque::new();
         let mut encoding = VecDeque::new();
         let mut latest = Vec::new();
+        let key = reader.pictures.samples.key_of(pictures.start);
         for index in key..pictures.end {
             let sample = self.sample(reader, index)?;
-            decoding.push_back((index >= pictures.start).then(|| self.time(part, &sample)));
+            decoding.push_back((index >= pictures.start).then(|| self.shown(part, index, &sample)));
             let bytes = annexb(reader, &sample, index == key)?;
             for nv12 in decoder.decode(&bytes).map_err(Failed::Coding)? {
-                let Some(Some(time)) = decoding.pop_front() else { continue };
-                self.go_on(part, time)?;
-                encoding.push_back(time);
-                self.put(encoder.encode(&nv12, micros(time)), &mut encoding)?;
+                let Some(Some(shown)) = decoding.pop_front() else { continue };
+                let mut view = part.view(shown.start);
+                let mut at = shown.start;
+                loop {
+                    let time = self.time(part, at);
+                    self.go_on(part, time)?;
+                    if !encoder.runs_behind() {
+                        // One that's still there was left out.
+                        encoding.clear();
+                    }
+                    encoding.push_back(time);
+                    let packets = encoder.encode(self.lens.look(&nv12, view), micros(time));
+                    self.put(packets, &mut encoding)?;
+                    // It's shown for longer than one picture is, and the view moves.
+                    let later = (at..shown.end.saturating_sub(step / 2)).step_by(step as usize).skip(1);
+                    let moved = |at: &u64| !part.view(*at).is_like(&view);
+                    let Some(next) = later.into_iter().find(moved).filter(|_| part.seen.is_some()) else {
+                        break;
+                    };
+                    (at, view) = (next, part.view(next));
+                }
                 latest = nv12;
             }
         }

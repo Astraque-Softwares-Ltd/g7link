@@ -148,7 +148,8 @@ pub(super) fn open_pipewire_remote(
 pub(crate) struct PortalAsk {
     /// What the user may choose: 1 a monitor, 2 a window.
     pub(crate) types: u32,
-    /// 1 leaves the pointer out, 2 draws it in.
+    /// 1 leaves the pointer out, 2 draws it in, and with 4 it comes beside the
+    /// picture.
     pub(crate) cursor_mode: u32,
     /// Names the session and its requests: two sessions of this app with the
     /// same names would collide.
@@ -193,6 +194,15 @@ pub(super) fn select_options<'a>(ask: &'a PortalAsk, restore: Option<&'a str>) -
 /// What the portal can share: 1 is a monitor, 2 a window. Nothing where it
 /// can't, or there's no portal.
 pub(crate) fn source_types() -> u32 {
+    screencast_can("AvailableSourceTypes")
+}
+
+/// How it can show the pointer, as [`PortalAsk::cursor_mode`] has it.
+pub(crate) fn cursor_modes() -> u32 {
+    screencast_can("AvailableCursorModes")
+}
+
+fn screencast_can(what: &str) -> u32 {
     let ask = || -> zbus::Result<u32> {
         let conn = zbus::blocking::Connection::session()?;
         let reply = conn.call_method(
@@ -200,10 +210,10 @@ pub(crate) fn source_types() -> u32 {
             "/org/freedesktop/portal/desktop",
             Some("org.freedesktop.DBus.Properties"),
             "Get",
-            &("org.freedesktop.portal.ScreenCast", "AvailableSourceTypes"),
+            &("org.freedesktop.portal.ScreenCast", what),
         )?;
-        let types: zbus::zvariant::OwnedValue = reply.body().deserialize()?;
-        Ok(u32::try_from(types)?)
+        let bits: zbus::zvariant::OwnedValue = reply.body().deserialize()?;
+        Ok(u32::try_from(bits)?)
     };
     ask().unwrap_or_default()
 }

@@ -269,6 +269,30 @@ impl OpenH264Encoder {
         }
     }
 
+    /// Leaves no picture out when much changes, which by itself OpenH264 does to
+    /// keep to its bitrate.
+    pub(crate) fn keep_every_picture(&self) -> bool {
+        if self.encoder.is_null() {
+            return false;
+        }
+        // SAFETY: the encoder is live, and the eighth entry of its table is
+        // `SetOption`, which reads one bool for this option.
+        unsafe {
+            let vtable = *(self.encoder as *const *const usize);
+            let set_option: unsafe extern "C" fn(
+                *mut std::ffi::c_void,
+                std::ffi::c_int,
+                *mut std::ffi::c_void,
+            ) -> std::ffi::c_int = std::mem::transmute(*vtable.add(7));
+            let mut skips = false;
+            set_option(
+                self.encoder,
+                9, // ENCODER_OPTION_RC_FRAME_SKIP
+                (&raw mut skips).cast(),
+            ) == 0
+        }
+    }
+
     pub(crate) fn set_bitrate(&self, bitrate: u32) -> bool {
         if self.encoder.is_null() {
             return false;
@@ -434,5 +458,38 @@ impl OpenH264Encoder {
             self.sent_first_frame = true;
             Ok(vec![(is_idr, bytes)])
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How many of 60 pictures come out, all of them noise, for which there are
+    /// far too few bits.
+    fn encoded(every: bool) -> Option<usize> {
+        const SIDE: usize = 320;
+        let mut encoder = OpenH264Encoder::new(SIDE as u32, SIDE as u32, 30, 500_000).ok()?;
+        assert!(!every || encoder.keep_every_picture());
+        let never = AtomicBool::new(false);
+        let mut noise = 1u32;
+        let mut count = 0;
+        for picture in 0..60 {
+            let mut next = || {
+                noise = noise.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (noise >> 24) as u8
+            };
+            let nv12: Vec<u8> = (0..SIDE * SIDE * 3 / 2).map(|_| next()).collect();
+            count += encoder.encode(&nv12, picture * 333_333, 0, &never).expect("encoded").len();
+        }
+        Some(count)
+    }
+
+    #[test]
+    fn every_picture_comes_out_when_that_is_asked_for() {
+        // Without the library there's nothing to try.
+        let Some(some) = encoded(false) else { return };
+        assert!(some < 60, "by itself it leaves pictures out");
+        assert_eq!(encoded(true), Some(60));
     }
 }

@@ -6,6 +6,19 @@ change things that need a step from you, and its notes say so.
 
 ## Unreleased
 
+### Added
+
+- **Auto-zoom for screen recordings.** Open a recording, and it zooms in where
+  you clicked and worked, and back out in between. The zooms are blocks under
+  the timeline: move, stretch or remove them, choose how near they go, drag the
+  picture to show another part, or press Z to add one. One switch turns them all
+  off. Your file stays as it is until you save, and only the zoomed parts are
+  made again.
+- Recordings made before this one can be zoomed by hand. Auto-zoom needs to know
+  where the pointer went, which is noted from now on, in the file itself.
+- **Rings around clicks on more Wayland desktops,** where G7 Linux runs with
+  its input helper and the desktop tells where the pointer is.
+
 ### Changed
 
 - **Home starts with the phone**: its maker's mark, its name, and its battery as
@@ -28,6 +41,8 @@ change things that need a step from you, and its notes say so.
 - **A PC without Wi-Fi isn't offered a hotspot** it couldn't join.
 - **This PC joins a hotspot you turn on yourself** after the offer couldn't
   reach the phone or turn it on.
+- **Trimming works without a graphics card that encodes video.** Where much
+  changed on the screen, it could end with "The video couldn't be made".
 - **No loading pointer left behind** on GNOME after the recorder is opened with
   its keys. It stayed for 15 seconds if no other G7 Link window was open.
 
