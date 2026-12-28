@@ -1,44 +1,66 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.1.44",
+  "version": "0.1.45",
   "name": "Pollen",
-  "published": "2026-12-28T12:49:46Z",
-  "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.44",
+  "published": "2026-12-28T19:16:38Z",
+  "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.45",
+  "news": [
+    {
+      "kind": "added",
+      "text": "Controls at the edge of the screen while you record"
+    },
+    {
+      "kind": "added",
+      "text": "The video in Videos is zoomed in by itself"
+    },
+    {
+      "kind": "changed",
+      "text": "Updates are a quiet row at the bottom of the sidebar"
+    },
+    {
+      "kind": "changed",
+      "text": "On the phone, an update is a small icon beside the PC's name"
+    },
+    {
+      "kind": "changed",
+      "text": "The Auto-zoom switch beside a recording that's open is only for that recording"
+    }
+  ],
   "files": [
     {
-      "name": "G7Link-0.1.44-android.apk",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/G7Link-0.1.44-android.apk",
-      "sha256": "4a834e4942ca790061597fe1227619e2d9500f5ffae3c8f5a1a4dace06654b8c",
-      "size": 72003589
+      "name": "G7Link-0.1.45-android.apk",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/G7Link-0.1.45-android.apk",
+      "sha256": "2d0d3f9669c006aa55afa66ac65d33e9fe91efe80419f6d3c0dbd0a6293b7242",
+      "size": 72020993
     },
     {
-      "name": "G7Link-0.1.44-linux-x86_64.tar.gz",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/G7Link-0.1.44-linux-x86_64.tar.gz",
-      "sha256": "9420e4c35eafba8d4ac29322f48e77f2a51e751f287ac994901406985a7626cf",
-      "size": 88694086
+      "name": "G7Link-0.1.45-linux-x86_64.tar.gz",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/G7Link-0.1.45-linux-x86_64.tar.gz",
+      "sha256": "485c943b56f855e003fa1e8acb7160b993a8dbc1c6b60d0fdd9bfc6463cdbe8f",
+      "size": 88885714
     },
     {
-      "name": "G7Link-0.1.44-x86_64.AppImage",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/G7Link-0.1.44-x86_64.AppImage",
-      "sha256": "5aa45365c971c7325da16f04847d524a312373b6cd0b27f4753fcd302bdc1baf",
-      "size": 80046584
+      "name": "G7Link-0.1.45-x86_64.AppImage",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/G7Link-0.1.45-x86_64.AppImage",
+      "sha256": "56a488b67e9b4ee601da4f0d0d0980ef3bc4f63584add2d010dad55c17f12a60",
+      "size": 80271864
     },
     {
-      "name": "g7link-0.1.44-1.x86_64.rpm",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/g7link-0.1.44-1.x86_64.rpm",
-      "sha256": "308b8e48c3fcd96d023e4cd1e4eacb6c7e1130025a6c386fb965b4f7c07c5f9d",
-      "size": 88156300
+      "name": "g7link-0.1.45-1.x86_64.rpm",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/g7link-0.1.45-1.x86_64.rpm",
+      "sha256": "36a80131e5a3b139c71c3c1fb2c5a2c23e8411924efdae16ed0d832789169449",
+      "size": 88350511
     },
     {
-      "name": "g7link_0.1.44_amd64.deb",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/g7link_0.1.44_amd64.deb",
-      "sha256": "0076cde3ad5fd3d746ba693a90338bc7c701d49073c46e386d88b06589a28a3e",
-      "size": 65257932
+      "name": "g7link_0.1.45_amd64.deb",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/g7link_0.1.45_amd64.deb",
+      "sha256": "c9850afb98912a6865e89618b325ac1abe1ea577499fde6230246e9f6221ad66",
+      "size": 65424344
     },
     {
       "name": "install.sh",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/install.sh",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/install.sh",
       "sha256": "a3915dd688402ad74bde17202aba2568ed4270de67b8cd37dd1a1080393e766a",
       "size": 27361
     }
