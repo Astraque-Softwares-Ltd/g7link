@@ -1,44 +1,44 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.1.43",
+  "version": "0.1.44",
   "name": "Pollen",
-  "published": "2026-12-27T14:41:33Z",
-  "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.43",
+  "published": "2026-12-28T12:49:46Z",
+  "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.44",
   "files": [
     {
-      "name": "G7Link-0.1.43-android.apk",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.43/G7Link-0.1.43-android.apk",
-      "sha256": "cdaa6abb1ead5d5a3edcbcbd2cb419b27e17c57ebe793c32b38b6d69682ff568",
-      "size": 72003593
+      "name": "G7Link-0.1.44-android.apk",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/G7Link-0.1.44-android.apk",
+      "sha256": "4a834e4942ca790061597fe1227619e2d9500f5ffae3c8f5a1a4dace06654b8c",
+      "size": 72003589
     },
     {
-      "name": "G7Link-0.1.43-linux-x86_64.tar.gz",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.43/G7Link-0.1.43-linux-x86_64.tar.gz",
-      "sha256": "41f913b2172c3efd1b0fce16fed62ae492ab9c46475a1330dba82a41945d31da",
-      "size": 88602142
+      "name": "G7Link-0.1.44-linux-x86_64.tar.gz",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/G7Link-0.1.44-linux-x86_64.tar.gz",
+      "sha256": "9420e4c35eafba8d4ac29322f48e77f2a51e751f287ac994901406985a7626cf",
+      "size": 88694086
     },
     {
-      "name": "G7Link-0.1.43-x86_64.AppImage",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.43/G7Link-0.1.43-x86_64.AppImage",
-      "sha256": "9e5bea17d887b02e015e10f44c7a95309425a1008b70cd409e1a67c529115243",
-      "size": 79964664
+      "name": "G7Link-0.1.44-x86_64.AppImage",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/G7Link-0.1.44-x86_64.AppImage",
+      "sha256": "5aa45365c971c7325da16f04847d524a312373b6cd0b27f4753fcd302bdc1baf",
+      "size": 80046584
     },
     {
-      "name": "g7link-0.1.43-1.x86_64.rpm",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.43/g7link-0.1.43-1.x86_64.rpm",
-      "sha256": "82df89b3a4badc34dbfba4cc58b2a78001d7c2321a6ddc2f19cb523130bf98d7",
-      "size": 88058408
+      "name": "g7link-0.1.44-1.x86_64.rpm",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/g7link-0.1.44-1.x86_64.rpm",
+      "sha256": "308b8e48c3fcd96d023e4cd1e4eacb6c7e1130025a6c386fb965b4f7c07c5f9d",
+      "size": 88156300
     },
     {
-      "name": "g7link_0.1.43_amd64.deb",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.43/g7link_0.1.43_amd64.deb",
-      "sha256": "d668fc8250fdbe3157405d3c483875ea54e919e66fe70ec71aa33d93faed4a18",
-      "size": 65209116
+      "name": "g7link_0.1.44_amd64.deb",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/g7link_0.1.44_amd64.deb",
+      "sha256": "0076cde3ad5fd3d746ba693a90338bc7c701d49073c46e386d88b06589a28a3e",
+      "size": 65257932
     },
     {
       "name": "install.sh",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.43/install.sh",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.44/install.sh",
       "sha256": "a3915dd688402ad74bde17202aba2568ed4270de67b8cd37dd1a1080393e766a",
       "size": 27361
     }
