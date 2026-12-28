@@ -5,6 +5,20 @@ import QtQuick
 // Stands in for the Rust AgentTimeline in QML tests: one row of each kind,
 // every role set, as the model gives them.
 ListModel {
+    // Around a batch of changes, as the model has them.
+    signal rowsChanging()
+    signal rowsSettled()
+
+    function keyAt(row) {
+        return row >= 0 && row < count ? get(row).key : ""
+    }
+    function rowOfKey(key) {
+        for (let i = 0; i < count; ++i) {
+            if (get(i).key === key)
+                return i
+        }
+        return -1
+    }
     // The model's own lookup: a row's item ("" past the ends).
     function itemIdAt(row) {
         return row >= 0 && row < count ? get(row).itemId : ""

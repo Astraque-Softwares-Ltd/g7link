@@ -67,10 +67,6 @@ internal suspend fun LazyListState.toEnd(animate: Boolean) {
 private const val END_SCROLL = 100_000f
 
 /**
- * The first message on screen when Earlier was tapped: its key, its index in the list
- * and how far below the list's top it was, so it can be put back after rows go in above it.
- */
-/**
  * When the timeline follows its end and when it offers to go there (the
  * owner's ask, 2026-11-24): it follows while the reader is at the end, stops
  * while they read further up, and goes back on their own send or the button.
@@ -169,19 +165,3 @@ private val ROW_OUT: FiniteAnimationSpec<Float> = tween(120, easing = LinearOutS
 
 /** A disclosure chevron's turn. */
 internal const val TURN_MS = G7Motion.SMALL_IN
-
-internal data class EarlierAnchor(val key: Any, val index: Int, val offset: Int) {
-    companion object {
-        /**
-         * The held message's index now, if earlier rows went in above it; else null (nothing
-         * came, or it's gone). [keys]: the rows' keys in order; [earlier]: the Earlier row
-         * still leads the list.
-         */
-        fun moved(keys: List<Any>, held: EarlierAnchor, earlier: Boolean): Int? {
-            val at = keys.indexOf(held.key)
-            if (at < 0) return null
-            val index = at + if (earlier) 1 else 0
-            return index.takeIf { it > held.index }
-        }
-    }
-}

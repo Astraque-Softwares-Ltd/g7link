@@ -402,10 +402,13 @@ object AgentsModel {
     fun withSessionPage(state: AgentsState, page: AgentSessionPage): AgentsState {
         val next = withSession(state, page.session)
         val open = next.openSession?.takeIf { it.sessionId == page.session.id } ?: return next
-        val items = page.items.distinctBy { it.seq }.sortedBy { it.seq }
+        val read = page.items.distinctBy { it.seq }.sortedBy { it.seq }
+        val older = if (page.moreBefore) stillBefore(read, open.items) else emptyList()
+        val items = older + read
+        val more = if (older.isEmpty()) page.moreBefore else open.moreBefore
         val kept = if (items.size > MAX_SESSION_ITEMS) items.takeLast(MAX_SESSION_ITEMS) else items
         return next.copy(
-            openSession = open.copy(items = kept, moreBefore = page.moreBefore || kept.size < items.size, loaded = true, removed = false),
+            openSession = open.copy(items = kept, moreBefore = more || kept.size < items.size, loaded = true, removed = false),
         )
     }
 
@@ -472,7 +475,11 @@ object AgentsModel {
         val withAsks = withAsksOf(withThread(state, page.thread), threadId, page.asks)
         val next = withQuestionsOf(withAsks, threadId, page.questions.map(AgentControlFfi::question))
         val open = next.open?.takeIf { it.threadId == threadId } ?: return next
-        val items = page.items.distinctBy { it.seq }.sortedBy { it.seq }
+        val read = page.items.distinctBy { it.seq }.sortedBy { it.seq }
+        // What this phone saved doesn't say whether there's more before it.
+        val older = if (page.moreBefore && open.savedMs == null) stillBefore(read, open.items) else emptyList()
+        val whole = older + read
+        val items = if (whole.size > MAX_ITEMS) whole.takeLast(MAX_ITEMS) else whole
         val pageIds = items.mapTo(HashSet()) { it.id }
         val newest = items.lastOrNull()?.seq ?: 0uL
         // Text still streaming past the page's end is an assistant message in progress: keep it.
@@ -492,7 +499,7 @@ object AgentsModel {
             open = open.copy(
                 items = items,
                 streaming = streaming,
-                moreBefore = page.moreBefore,
+                moreBefore = (if (older.isEmpty()) page.moreBefore else open.moreBefore) || items.size < whole.size,
                 loaded = true,
                 resolved = open.resolved.filter { it.afterSeq >= (items.firstOrNull()?.seq ?: 0uL) },
                 savedMs = null,

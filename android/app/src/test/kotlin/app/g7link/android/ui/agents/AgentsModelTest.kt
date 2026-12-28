@@ -303,6 +303,19 @@ class AgentsModelTest {
     }
 
     @Test
+    fun `the newest page read again leaves the earlier ones that were loaded`() {
+        val open = AgentsModel.opened(AgentsState(), "t1")
+        var state = AgentsModel.withPage(open, page(thread(), listOf(item(3u), item(4u)), moreBefore = true))
+        state = AgentsModel.withOlder(state, page(thread(), listOf(item(1u), item(2u))))
+        state = AgentsModel.withPage(state, page(thread(), listOf(item(4u), item(5u)), moreBefore = true))
+        assertEquals(listOf(1uL, 2uL, 3uL, 4uL, 5uL), state.open!!.items.map { it.seq })
+        assertFalse("they reach the first one", state.open!!.moreBefore)
+        // Nothing comes before this page: it's all there is.
+        state = AgentsModel.withPage(state, page(thread(), listOf(item(4u), item(5u)), moreBefore = false))
+        assertEquals(listOf(4uL, 5uL), state.open!!.items.map { it.seq })
+    }
+
+    @Test
     fun `a page keeps text that is still streaming past its end`() {
         var state = opened()
         state = reduce(state, Event.AgentDelta(pc, "t1", "m3", 3u, 0u, "Hel")).state

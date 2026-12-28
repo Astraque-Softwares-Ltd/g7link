@@ -47,7 +47,12 @@ impl cxx_qt::Initialize for qobject::AgentTimeline {
 
 impl qobject::AgentTimeline {
     fn apply_updates(mut self: Pin<&mut Self>) {
-        for update in agents::take_ui() {
+        let updates = agents::take_ui();
+        let kept = !updates.iter().any(|update| matches!(update, UiUpdate::Reset(_)));
+        if kept {
+            self.as_mut().rows_changing();
+        }
+        for update in updates {
             match update {
                 UiUpdate::Ops(ops) => {
                     for op in ops {
@@ -58,7 +63,10 @@ impl qobject::AgentTimeline {
             }
         }
         let count = i32::try_from(self.rows.len()).unwrap_or(i32::MAX);
-        self.set_count(count);
+        self.as_mut().set_count(count);
+        if kept {
+            self.rows_settled();
+        }
     }
 
     fn reset(mut self: Pin<&mut Self>, rows: Vec<Arc<ModelRow>>) {
@@ -149,5 +157,13 @@ impl qobject::AgentTimeline {
     pub fn item_id_at(&self, row: i32) -> QString {
         let Ok(row) = usize::try_from(row) else { return QString::default() };
         first_item(&self.rows, row).map(QString::from).unwrap_or_default()
+    }
+
+    pub fn key_at(&self, row: i32) -> QString {
+        usize::try_from(row)
+            .ok()
+            .and_then(|row| self.rows.get(row))
+            .map(|r| QString::from(r.key()))
+            .unwrap_or_default()
     }
 }

@@ -1315,8 +1315,7 @@ fun AgentThreadScreen(
                                 )
                             },
                             actions = actions,
-                            earlier = open.moreBefore && open.items.isNotEmpty() && !offline,
-                            loadingEarlier = loadingEarlier,
+                            earlier = EarlierState.of(open.items.firstOrNull()?.seq, made?.input?.items?.firstOrNull()?.seq, open.moreBefore && !offline, loadingEarlier),
                             onLoadEarlier = loadEarlier,
                             listState = listState,
                             modifier = Modifier.weight(1f),

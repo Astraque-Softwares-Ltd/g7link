@@ -4,6 +4,34 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Changed
+
+- **On the phone, screens and tabs switch at once.** Nothing slides or fades, the
+  last screen's text no longer lies over the next one for a moment, and a tap
+  draws no background behind a tab.
+- **The phone's tab that's open has a solid icon** in the accent colour and a
+  stronger name; the others are outlines.
+- **Auto-zoom goes back to the whole screen before it zooms in somewhere else.**
+  Each zoom shows one place and stands still, instead of moving across to the
+  next. Where there's no time to go out and in again, all of the screen stays in
+  view.
+
+### Fixed
+
+- **Loading earlier messages of an agent moves nothing.** On the phone and on the
+  PC, older ones go in above what you're reading, which stays exactly where it
+  is, as in any chat. A thread whose newest page doesn't fill the screen loads
+  the one before it by itself. On the phone, what you loaded also stays when the
+  connection comes back, instead of being let go.
+- **Scrolling with a touchpad in the PC app.** Pages moved less than half as far
+  as in other apps for the same swipe, and stood still for the first moment of
+  each one. They now start with your fingers, go as far as in GNOME's own apps,
+  and glide on everywhere after you lift them.
+- **Long call and contact lists scroll smoothly.** Rows are used again instead of
+  being made anew for every one that comes into view.
+
 ## 0.1.45 (2026-12-28)
 
 ### Added

@@ -508,8 +508,7 @@ private fun PreviewRows(items: List<AgentItem>, folder: String) {
             rows = shown,
             context = remember(byId, folder) { RowsContext(byId, folder) },
             actions = remember { RowActions(toggle = {}, link = { _, _ -> }, copy = {}, output = {}, diff = { _, _ -> }, mark = {}) },
-            earlier = false,
-            loadingEarlier = false,
+            earlier = EarlierState(shown = false, loading = false),
             onLoadEarlier = {},
             listState = rememberLazyListState(),
         )

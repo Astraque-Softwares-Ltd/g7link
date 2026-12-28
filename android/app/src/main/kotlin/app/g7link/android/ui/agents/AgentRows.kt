@@ -7,7 +7,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import app.g7link.android.R
 import app.g7link.android.ui.theme.G7Motion
 import app.g7link.android.ui.theme.G7Icons
-import app.g7link.android.ui.theme.G7RowAction
 import app.g7link.android.ui.theme.LocalReducedMotion
 import app.g7link.core.AgentBlockKind
 import app.g7link.core.AgentDiffDoc
@@ -151,8 +148,7 @@ internal fun AgentRowsList(
     rows: List<AgentRow>,
     context: RowsContext,
     actions: RowActions,
-    earlier: Boolean,
-    loadingEarlier: Boolean,
+    earlier: EarlierState,
     onLoadEarlier: () -> Unit,
     listState: LazyListState,
     modifier: Modifier = Modifier,
@@ -209,17 +205,10 @@ internal fun AgentRowsList(
         follow = true
         unseen = false
     }
-    // The list keeps its place by the first item on screen, which is the Earlier row when
-    // it's tapped: earlier rows would go in below it and the view would stay on it. Hold
-    // the first message on screen instead, at the same height.
-    var anchor by remember { mutableStateOf<EarlierAnchor?>(null) }
-    val loadEarlier: () -> Unit = {
-        val layout = listState.layoutInfo
-        anchor = layout.visibleItemsInfo.firstOrNull { it.key != EARLIER_KEY }?.let {
-            EarlierAnchor(it.key, it.index, it.offset - layout.viewportStartOffset)
-        }
-        onLoadEarlier()
-    }
+    val units = remember(rows) { AgentPlanCards.units(rows) }
+    val keys = remember(units) { units.map { it.key } }
+    KeepPlace(listState, keys, earlier.shown)
+    FillList(listState, keys, earlier, onLoadEarlier)
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress to listState.canScrollForward }
             .collect { (scrolling, more) ->
@@ -239,7 +228,7 @@ internal fun AgentRowsList(
         toLatest(!reduced)
     }
     LaunchedEffect(rows, scrollTo) {
-        val newest = AgentPlanCards.units(rows).lastOrNull()?.key
+        val newest = keys.lastOrNull()
         val tapped = motion.key?.let { key ->
             motion.landed(RowsMotion.openIn(rows, key), SystemClock.uptimeMillis(), coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f)
         }
@@ -247,23 +236,13 @@ internal fun AgentRowsList(
         // What the reader opened isn't news from below.
         if (tapped == null) unseen = TimelineFollow.unseen(unseen, follow, newestKey, newest)
         newestKey = newest
-        val held = anchor
-        val moved = held?.let { EarlierAnchor.moved(AgentPlanCards.units(rows).map { unit -> unit.key }, it, earlier) }
-        if (held != null && moved != null) {
-            anchor = null
-            follow = false
-            listState.scrollToItem(moved)
-            listState.scrollBy(-held.offset.toFloat())
-            return@LaunchedEffect
-        }
         val target = scrollTo
         if (target != null && scrolledTo != target && rows.isNotEmpty()) {
-            val units = AgentPlanCards.units(rows)
             val at = units.indexOfFirst { unit -> (lastRow(unit)?.seq ?: 0uL) >= target }
             if (at >= 0) {
                 scrolledTo = target
                 follow = false
-                listState.scrollToItem(at + if (earlier) 1 else 0)
+                listState.scrollToItem(at + if (earlier.shown) 1 else 0)
                 return@LaunchedEffect
             }
         }
@@ -282,29 +261,23 @@ internal fun AgentRowsList(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         ) {
-            if (earlier) {
+            if (earlier.shown) {
                 item(key = EARLIER_KEY, contentType = "earlier") {
-                    Box(rowMotion(moving).fillMaxWidth().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
-                        if (loadingEarlier) {
-                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        } else {
-                            G7RowAction(label = stringResource(R.string.agents_load_earlier), onClick = loadEarlier)
-                        }
-                    }
+                    EarlierRow(earlier.loading, onLoadEarlier, rowMotion(moving))
                 }
             }
-            val units = AgentPlanCards.units(rows)
             items(units.size, key = { units[it].key }, contentType = { unitType(units[it]) }) { index ->
                 val moves = rowMotion(moving)
                 when (val unit = units[index]) {
                     is RowUnit.One -> {
                         val row = unit.row
-                        val gap = topGap(lastRow(units.getOrNull(index - 1)), row)
+                        // Under the Earlier row as under most rows, so it's seldom another once rows come in between.
+                        val gap = if (index == 0 && earlier.shown) 12.dp else topGap(lastRow(units.getOrNull(index - 1)), row)
                         NestedRow(row.depth.toInt(), gap, moves) {
                             Lit(lit = context.highlightSeq != null && row.seq == context.highlightSeq) { AgentRowView(row, context, listActions) }
                         }
                     }
-                    is RowUnit.Plan -> NestedRow(unit.head.depth.toInt(), if (index > 0) 12.dp else 0.dp, moves) { PlanCard(unit, context, listActions) }
+                    is RowUnit.Plan -> NestedRow(unit.head.depth.toInt(), if (index > 0 || earlier.shown) 12.dp else 0.dp, moves) { PlanCard(unit, context, listActions) }
                 }
             }
             footer?.invoke(MovingItems(this) { moving })
@@ -523,6 +496,3 @@ private fun UserRow(row: AgentRow, kind: AgentRowKind.User, item: AgentItem?, th
         }
     }
 }
-
-/** The list's key for the Earlier row. */
-private const val EARLIER_KEY = "earlier"

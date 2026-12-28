@@ -691,6 +691,19 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "itemIdAt"]
         fn item_id_at(self: &AgentTimeline, row: i32) -> QString;
+        /// The key of the row at `row` ("" for none).
+        #[qinvokable]
+        #[cxx_name = "keyAt"]
+        fn key_at(self: &AgentTimeline, row: i32) -> QString;
+        /// The open thread's rows are about to change: the page notes what the
+        /// reader sees. Not when they're all replaced.
+        #[qsignal]
+        #[cxx_name = "rowsChanging"]
+        fn rows_changing(self: Pin<&mut AgentTimeline>);
+        /// All of those changes are in: the page puts the reader back there.
+        #[qsignal]
+        #[cxx_name = "rowsSettled"]
+        fn rows_settled(self: Pin<&mut AgentTimeline>);
     }
 
     impl cxx_qt::Threading for AgentTimeline {}

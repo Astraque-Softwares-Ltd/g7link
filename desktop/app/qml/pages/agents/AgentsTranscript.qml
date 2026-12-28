@@ -25,7 +25,28 @@ AgentTimelineView {
     onReadingAt: (itemId) => Agents.readingAt(itemId)
     Connections {
         target: Agents
-        function onOpenIdChanged() { transcript.follow = true }
+        function onOpenIdChanged() {
+            transcript.follow = true
+            transcript.hadEarlier = Agents.more
+            transcript.filledFrom = ""
+        }
+        function onMoreChanged() { if (Agents.more) transcript.hadEarlier = true }
+    }
+    // There was more to load: its line's room stays, so what's under it does too.
+    property bool hadEarlier: Agents.more
+
+    // A page that doesn't fill the view: the one before it comes too, or the
+    // rows on screen would have to move down once it does. Once for each first row.
+    property string filledFrom: ""
+    readonly property bool roomLeft: count > 0 && Agents.more && !Agents.loading && contentHeight < height
+    onRoomLeftChanged: Qt.callLater(fill)
+    onCountChanged: Qt.callLater(fill)
+    function fill() {
+        const first = AgentTimeline.keyAt(0)
+        if (!roomLeft || filledFrom === first)
+            return
+        filledFrom = first
+        Agents.loadEarlier()
     }
 
     header: Column {
@@ -61,26 +82,33 @@ AgentTimelineView {
                 }
             }
         }
-        TextAction {
-            visible: Agents.more
-            enabled: !Agents.loading
-            text: qsTr("Load earlier")
-            iconPath: Icons.history
-            onClicked: Agents.loadEarlier()
-        }
-        Row {
-            visible: Agents.loading
-            spacing: 8
-            Spinner {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
+        // One line, whether it can be clicked or loads.
+        Item {
+            visible: transcript.hadEarlier || Agents.loading
+            width: parent.width
+            height: loadEarlier.height
+            TextAction {
+                id: loadEarlier
+                visible: Agents.more && !Agents.loading
+                text: qsTr("Load earlier")
+                iconPath: Icons.history
+                onClicked: Agents.loadEarlier()
             }
-            Txt {
+            Row {
+                visible: Agents.loading
                 anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Loading…")
-                role: "bodySmall"
-                muted: true
+                spacing: 8
+                Spinner {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 16
+                    height: 16
+                }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Loading…")
+                    role: "bodySmall"
+                    muted: true
+                }
             }
         }
     }

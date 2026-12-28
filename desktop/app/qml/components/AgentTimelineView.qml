@@ -78,6 +78,60 @@ ListView {
         return ""
     }
 
+    // What the reader sees, noted before rows change: { front, atEnd, rows }, each
+    // row { key, before (the key above it), y (in the view) }. Rows that come in
+    // above it (Load earlier) or fold then leave it where it is, at once.
+    property var place: null
+    function notePlace() {
+        place = null
+        if (count === 0 || AgentMotion.gliding)
+            return
+        let row = -1
+        for (let y = 2; y < height && row < 0; y += 12)
+            row = indexAt(width / 2, contentY + y)
+        const rows = []
+        for (let item = itemAtIndex(row); row >= 0 && item && item.y < contentY + height; item = itemAtIndex(++row))
+            rows.push({ key: AgentTimeline.keyAt(row), before: AgentTimeline.keyAt(row - 1), y: item.y - contentY })
+        place = { front: AgentTimeline.keyAt(0), atEnd: atYEnd, rows: rows }
+    }
+    function keepPlace() {
+        const was = place
+        place = null
+        if (was === null || (follow && was.front === AgentTimeline.keyAt(0)))
+            return
+        if (follow && was.atEnd) {
+            forceLayout()
+            positionViewAtEnd()
+            return
+        }
+        // By a row that still has the same one above it, else by any that's left.
+        let held = null
+        let index = -1
+        for (const seen of was.rows) {
+            const row = AgentTimeline.rowOfKey(seen.key)
+            if (row < 0)
+                continue
+            const same = AgentTimeline.keyAt(row - 1) === seen.before
+            if (held === null || same) {
+                held = seen
+                index = row
+            }
+            if (same)
+                break
+        }
+        if (held === null)
+            return
+        follow = false
+        forceLayout()
+        let item = itemAtIndex(index)
+        if (item && Math.abs(item.y - contentY - held.y) < 1)
+            return
+        positionViewAtIndex(index, ListView.Beginning)
+        item = itemAtIndex(index)
+        if (item)
+            contentY = Math.max(originY, item.y - held.y)
+    }
+
     model: AgentTimeline
     clip: true
     spacing: 0
@@ -100,12 +154,12 @@ ListView {
     onAtYEndChanged: if (atYEnd) follow = true
     // While a click's rows settle, the clicked row stays where it is: no going
     // to the end for what it opened.
-    onContentHeightChanged: if (follow && !AgentMotion.gliding) Qt.callLater(() => timeline.positionViewAtEnd())
+    onContentHeightChanged: if (follow && !AgentMotion.gliding) Qt.callLater(() => timeline?.positionViewAtEnd())
     onCountChanged: {
         if (AgentMotion.gliding)
             return
         if (follow)
-            Qt.callLater(() => timeline.positionViewAtEnd())
+            Qt.callLater(() => timeline?.positionViewAtEnd())
         else
             checkNewBelow()
     }
@@ -116,6 +170,8 @@ ListView {
         target: AgentTimeline
         function onRowsInserted() { AgentMotion.landed() }
         function onRowsRemoved() { AgentMotion.landed() }
+        function onRowsChanging() { timeline.notePlace() }
+        function onRowsSettled() { timeline.keepPlace() }
     }
     Connections {
         target: AgentMotion

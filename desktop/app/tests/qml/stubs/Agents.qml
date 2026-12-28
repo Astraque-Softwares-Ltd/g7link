@@ -8,9 +8,12 @@ QtObject {
     property bool busy: false
     property bool more: false
     property bool loading: false
+    property string openId: "t1"
     property var calls: []
     function record(call) { calls = calls.concat([call]) }
     function reset() { calls = [] }
+    function loadEarlier() { record("earlier") }
+    function readingAt(item) {}
     function toggle(key) { record("toggle " + key) }
     function toggleWrap(key) { record("wrap " + key) }
     function copyText(key) { record("copy " + key); return true }

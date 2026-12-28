@@ -168,6 +168,18 @@ internal fun AgentsModel.itemChanged(state: AgentsState, event: Event.AgentItemC
 }
 
 /**
+ * What was [shown] before the items of the newest page just [read] (coming back, or connected again), so a
+ * reader up there keeps their place: earlier pages they loaded. None when items may be missing in between
+ * (the page's first isn't one that was shown), or when one of them was still under way and may have ended.
+ */
+internal fun AgentsModel.stillBefore(read: List<AgentItem>, shown: List<AgentItem>): List<AgentItem> {
+    val first = read.firstOrNull() ?: return emptyList()
+    if (shown.none { it.seq == first.seq && it.id == first.id }) return emptyList()
+    val older = shown.filter { it.seq < first.seq }
+    return if (runningTool(older) == null && older.none { thinking(it) }) older else emptyList()
+}
+
+/**
  * An item whose text still arrives as deltas: a thought that hasn't ended,
  * or a plan Codex is still writing (it opens empty, then its text streams).
  */
