@@ -22,6 +22,13 @@ change things that need a step from you, and its notes say so.
 
 ### Changed
 
+- **Updates are a quiet row at the bottom of the sidebar.** Click it to see
+  what's new, how large the download is, and Update or Later. It shows how far
+  the download is, and afterwards what came with the new version. The
+  notification comes once per version, and opens the same thing instead of
+  installing at once.
+- **On the phone, an update is a small icon beside the PC's name** instead of a
+  large row on Home. Tap it for what's new and Update.
 - The Auto-zoom switch beside a recording that's open is only for that recording.
 
 ## 0.1.44 (2026-12-28)

@@ -310,6 +310,10 @@
     <string name="update_offline">Güncelleme indirilemedi. İnternete bağlandığınızda tekrar deneyin.</string>
     <string name="update_install_failed">Android güncellemeyi kurmadı. Tekrar deneyin.</string>
     <string name="update_whats_new">Yenilikler</string>
+    <string name="update_have">Sizdeki sürüm: %1$s</string>
+    <string name="update_later">Daha sonra</string>
+    <string name="update_hide">Gizle</string>
+    <string name="update_all_changes">Tüm değişiklikler</string>
     <string name="update_check">Güncellemeleri denetle</string>
     <string name="action_lock_pc">Bilgisayarı kilitle</string>
     <string name="action_sleep_pc">Uyut</string>

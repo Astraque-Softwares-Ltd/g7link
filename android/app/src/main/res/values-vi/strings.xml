@@ -309,6 +309,10 @@
 <string name="update_offline">Không thể tải bản cập nhật. Hãy thử lại khi bạn có mạng.</string>
 <string name="update_install_failed">Android không cài đặt được bản cập nhật. Hãy thử lại.</string>
 <string name="update_whats_new">Có gì mới</string>
+<string name="update_have">Bạn đang dùng %1$s</string>
+<string name="update_later">Để sau</string>
+<string name="update_hide">Ẩn</string>
+<string name="update_all_changes">Mọi thay đổi</string>
 <string name="update_check">Kiểm tra cập nhật</string>
 <string name="action_lock_pc">Khóa PC</string>
 <string name="action_sleep_pc">Ngủ</string>

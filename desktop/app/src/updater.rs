@@ -30,11 +30,14 @@ use crate::{
     version::{self, Channel, is_newer},
 };
 
+mod dialog;
 mod install;
+pub(crate) mod news;
 mod releases;
 #[cfg(test)]
 mod tests;
 
+pub use dialog::{offer_json, seen, updated_json};
 pub use install::install;
 use releases::latest;
 
@@ -49,7 +52,9 @@ const STABLE_EVERY: Duration = Duration::from_secs(12 * 3600);
 const MIN_BETWEEN: Duration = Duration::from_secs(5 * 60);
 /// The toast "device" for update notices.
 pub const TOAST_GROUP: &str = "update";
-pub const ACTION_UPDATE: &str = "update";
+pub const ACTION_OPEN: &str = "open";
+/// The key of the notice that an update didn't install, which has nothing new to show.
+pub const KEY_FAILED: &str = "failed";
 
 /// A newer build.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,6 +63,10 @@ pub struct Update {
     /// A nightly's name ("Amber Clover"), when its feed gave one.
     pub name: Option<String>,
     pub notes_url: String,
+    /// What's new in it, in a few short lines.
+    pub news: Vec<news::Line>,
+    /// How large the installer is, in bytes (0 when that isn't known).
+    pub size: u64,
     installer_url: String,
     installer_name: String,
     /// Where the build's SHA-256 sums are, for a release found through
@@ -186,10 +195,10 @@ pub fn check_now(told: bool) -> Option<String> {
     CHECKING.store(false, Ordering::Release);
     match result {
         Ok(Some(update)) => {
-            let new = found().as_ref() != Some(&update);
             *found() = Some(update.clone());
-            core_host::host().hub.update(|_| Changes::UPDATE);
-            if new {
+            let host = core_host::host();
+            host.hub.update(|_| Changes::UPDATE);
+            if first_time(&host.data_dir, &update.version) {
                 announce(&update);
             }
             Some(tr!("Updater", "G7 Link %1 is available.", update.title()))
@@ -209,16 +218,32 @@ pub fn check_now(told: bool) -> Option<String> {
     }
 }
 
+/// The file that remembers which update was last announced, so that a
+/// version is announced once, not each time the app starts.
+const ANNOUNCED_FILE: &str = "announced-version";
+
+fn first_time(data_dir: &Path, version: &str) -> bool {
+    let path = data_dir.join(ANNOUNCED_FILE);
+    if std::fs::read_to_string(&path).is_ok_and(|announced| announced.trim() == version) {
+        return false;
+    }
+    if let Err(e) = std::fs::write(&path, version) {
+        tracing::warn!(error = %e, "can't note the update announced");
+    }
+    true
+}
+
+/// Says there's an update. A click opens its dialog; nothing installs yet.
 fn announce(update: &Update) {
     toast::show(toast::Toast {
         device: TOAST_GROUP.into(),
         key: update.version.clone(),
         title: tr!("Updater", "G7 Link %1 is available", update.title()),
-        body: tr!("Updater", "Update now, or later from Settings."),
+        body: tr!("Updater", "Click to see what's new and update."),
         attribution: "G7 Link".into(),
         icon: None,
         image: None,
-        actions: vec![(ACTION_UPDATE.into(), "Update".into())],
+        actions: vec![(ACTION_OPEN.into(), tr!("Updater", "What's new"))],
         reply: None,
         silent: true,
         progress: None,
@@ -253,8 +278,10 @@ pub fn note_running_version(data_dir: &Path) -> Option<String> {
 pub fn announce_update(previous: String, shown: bool) {
     let current = env!("CARGO_PKG_VERSION");
     tracing::info!(from = previous, to = current, "updated");
+    dialog::updated(previous);
     after_start(
         shown,
+        "updated",
         tr!("Updater", "G7 Link is updated to %1", current),
         tr!("Updater", "Your phone reconnects on its own."),
     );
@@ -266,12 +293,13 @@ pub fn announce_update_failed(shown: bool) {
     tracing::warn!("the update didn't install");
     after_start(
         shown,
+        KEY_FAILED,
         tr!("Updater", "The update didn't install"),
         tr!("Updater", "G7 Link is still on the version you had. Try again from Settings."),
     );
 }
 
-fn after_start(shown: bool, title: String, body: String) {
+fn after_start(shown: bool, key: &'static str, title: String, body: String) {
     std::thread::spawn(move || {
         // Once the window exists.
         std::thread::sleep(Duration::from_millis(1500));
@@ -280,7 +308,7 @@ fn after_start(shown: bool, title: String, body: String) {
         }
         toast::show(toast::Toast {
             device: TOAST_GROUP.into(),
-            key: "updated".into(),
+            key: key.into(),
             title,
             body,
             attribution: "G7 Link".into(),

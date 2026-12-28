@@ -47,7 +47,6 @@ import app.g7link.android.ui.guide.GuideHighlightTarget
 import app.g7link.android.ui.player.LocalMiniPlayerInset
 import app.g7link.android.ui.theme.LocalReducedMotion
 import app.g7link.android.update.AppUpdater
-import app.g7link.android.update.UpdateCard
 import app.g7link.android.webcam.WebcamSession
 import android.content.Intent
 import androidx.compose.runtime.LaunchedEffect
@@ -251,6 +250,7 @@ fun HomeScreen(
                 onSetReconnect = onSetReconnect,
                 awayMode = state.awayMode,
                 onShowAwaySwitch = onShowAwaySwitch,
+                updater = updater,
             )
         }
         if (pc != null && !pc.online && pc.wakeState == WakeState.Waking) {
@@ -435,7 +435,6 @@ fun HomeScreen(
                 )
             }
         }
-        g7Item(key = "update_card", contentType = "update") { UpdateCard(updater) }
         if (!backgroundServiceEnabled) {
             g7Item(key = "background_connection_off", contentType = "notice") {
                 NoticeRow(

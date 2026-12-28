@@ -55,6 +55,23 @@ class AppUpdaterTest {
     }
 
     @Test
+    fun whatAFeedSaysIsNewComesAlongWithTheSize() {
+        val feed = feed("stable", "0.1.5", apk("0.1.5"))
+        assertEquals(emptyList<AppUpdater.NewsLine>(), AppUpdater.feedUpdate(feed, "0.1.4")!!.news)
+        assertEquals(1L, AppUpdater.feedUpdate(feed, "0.1.4")!!.size)
+        val lines = org.json.JSONArray()
+            .put(org.json.JSONObject("""{"kind":"added","text":"Auto-zoom"}"""))
+            .put(org.json.JSONObject("""{"kind":"fixed","text":"a\u0007b"}"""))
+            .put("not a line")
+            .put(org.json.JSONObject().put("kind", "fixed").put("text", "x".repeat(5000)))
+        repeat(9) { lines.put(org.json.JSONObject().put("kind", "fixed").put("text", "Fix $it")) }
+        val news = AppUpdater.feedUpdate(feed.put("news", lines), "0.1.4")!!.news
+        assertEquals(5, news.size)
+        assertEquals(AppUpdater.NewsLine("added", "Auto-zoom"), news[0])
+        assertEquals("Fix 0", news[1].text)
+    }
+
+    @Test
     fun feedsMustMatchTheirChannel() {
         fun fails(block: () -> Unit) = assertTrue(runCatching(block).isFailure)
         fails { AppUpdater.checkedFeed(feed("stable", "0.1.5-nightly.7", ""), AppUpdater.Channel.Nightly) }

@@ -310,6 +310,10 @@
     <string name="update_offline">Não foi possível baixar a atualização. Tente de novo quando estiver conectado à internet.</string>
     <string name="update_install_failed">O Android não instalou a atualização. Tente de novo.</string>
     <string name="update_whats_new">Novidades</string>
+    <string name="update_have">Você tem a %1$s</string>
+    <string name="update_later">Depois</string>
+    <string name="update_hide">Ocultar</string>
+    <string name="update_all_changes">Todas as mudanças</string>
     <string name="update_check">Verificar atualizações</string>
     <string name="action_lock_pc">Bloquear PC</string>
     <string name="action_sleep_pc">Suspender</string>

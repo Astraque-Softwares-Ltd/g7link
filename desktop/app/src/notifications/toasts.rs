@@ -275,14 +275,16 @@ pub fn on_toast(event: ToastEvent) {
             return;
         }
         ToastEvent::Dismissed { device, .. } if device == crate::send_to::TOAST_GROUP => return,
-        // "Update" on the update notice.
-        ToastEvent::Action { device, .. } if device == crate::updater::TOAST_GROUP => {
-            return crate::bridge::app::install_update_in_background();
+        // An update, or that it's installed: its dialog, where the user decides.
+        ToastEvent::Opened { device, key } | ToastEvent::Action { device, key, .. }
+            if device == crate::updater::TOAST_GROUP =>
+        {
+            if key == crate::updater::KEY_FAILED {
+                return crate::bridge::app::request_activation();
+            }
+            return crate::bridge::app::show_update();
         }
         ToastEvent::Dismissed { device, .. } if device == crate::updater::TOAST_GROUP => return,
-        ToastEvent::Opened { device, .. } if device == crate::updater::TOAST_GROUP => {
-            return crate::bridge::app::request_activation();
-        }
         // New photos: open, save or copy one.
         ToastEvent::Opened { device, key } if device == crate::photos::TOAST_GROUP => {
             return crate::photos::on_toast(key, None);
@@ -395,13 +397,15 @@ pub fn on_toast(event: ToastEvent) {
 }
 
 /// Whether what [`on_toast`] does with `event` shows a window of this app,
-/// which takes the click's activation token. Buttons act without one, and
-/// so do the hotspot offer and a link's prompt when they're clicked.
+/// which takes the click's activation token. Buttons act without one, except
+/// the update's Open, and so do the hotspot offer and a link's prompt when
+/// they're clicked.
 pub fn opens_window(event: &ToastEvent) -> bool {
     match event {
         ToastEvent::Opened { device, .. } => {
             device != crate::hotspot::TOAST_GROUP && device != crate::links::PROMPT_GROUP
         }
-        ToastEvent::Action { .. } | ToastEvent::Reply { .. } | ToastEvent::Dismissed { .. } => false,
+        ToastEvent::Action { device, .. } => device == crate::updater::TOAST_GROUP,
+        ToastEvent::Reply { .. } | ToastEvent::Dismissed { .. } => false,
     }
 }

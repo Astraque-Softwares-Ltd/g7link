@@ -34,11 +34,14 @@ import androidx.compose.material3.DropdownMenuItem
 import app.g7link.android.ui.theme.G7IconButton
 import app.g7link.android.ui.theme.G7Icons
 import app.g7link.android.ui.theme.G7Mark
+import app.g7link.android.update.AppUpdater
+import app.g7link.android.update.UpdateButton
 
 /**
  * The PC's mark (the G7 mark until one is paired), its name, its connection,
- * and why it's offline when that's known. The chevron switches PC, pairs
- * another, refreshes, and connects or disconnects.
+ * and why it's offline when that's known; an update of G7 Link, while there's
+ * one. The chevron switches PC, pairs another, refreshes, and connects or
+ * disconnects.
  */
 @Composable
 internal fun HomeHeader(
@@ -51,6 +54,7 @@ internal fun HomeHeader(
     onSetReconnect: (String, Boolean) -> Unit,
     awayMode: Boolean,
     onShowAwaySwitch: () -> Unit,
+    updater: AppUpdater,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
@@ -80,6 +84,7 @@ internal fun HomeHeader(
             )
             if (pc != null) PcWhy(pc, awayMode, onShowAwaySwitch)
         }
+        UpdateButton(updater)
         Box {
             G7IconButton(
                 icon = G7Icons.chevronDown,

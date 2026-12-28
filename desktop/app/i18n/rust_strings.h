@@ -93,6 +93,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("App", "G7 Link · 1 device connected"), // desktop/app/src/bridge/app/refresh.rs
     QT_TRANSLATE_NOOP("App", "G7 Link · no devices paired"), // desktop/app/src/bridge/app/refresh.rs
     QT_TRANSLATE_NOOP("App", "G7 Link · not connected"), // desktop/app/src/bridge/app/refresh.rs
+    QT_TRANSLATE_NOOP("App", "Installing. G7 Link reopens by itself."), // desktop/app/src/bridge/app/upkeep.rs
     QT_TRANSLATE_NOOP("App", "No phone is paired yet."), // desktop/app/src/bridge/app/shelf.rs
     QT_TRANSLATE_NOOP("App", "Open G7 Link"), // desktop/app/src/bridge/app/initialize.rs
     QT_TRANSLATE_NOOP("App", "Open copied link on phone"), // desktop/app/src/bridge/app/initialize.rs
@@ -696,13 +697,14 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("UpdateRelay", "Its version is too old to connect to this PC."), // desktop/app/src/update_relay.rs
     QT_TRANSLATE_NOOP("UpdateRelay", "Update G7 Link on %1"), // desktop/app/src/update_relay.rs
     QT_TRANSLATE_NOOP("UpdateRelay", "Update G7 Link on your phone"), // desktop/app/src/update_relay.rs
+    QT_TRANSLATE_NOOP("Updater", "Click to see what's new and update."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Couldn't check for updates. Check your internet connection."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "G7 Link %1 is available"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "G7 Link %1 is available."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "G7 Link is still on the version you had. Try again from Settings."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "G7 Link is up to date."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "G7 Link is updated to %1"), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "Nightly %1"), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "Nightly %1"), // desktop/app/src/updater/dialog.rs
     QT_TRANSLATE_NOOP("Updater", "Nightly %1 (%2)"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "The download was damaged, so it wasn't installed. Try again."), // desktop/app/src/updater/install.rs
     QT_TRANSLATE_NOOP("Updater", "The update couldn't be downloaded. Check your internet connection and try again."), // desktop/app/src/updater/install.rs
@@ -710,7 +712,7 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Updater", "The update couldn't be started. Try again."), // desktop/app/src/updater/install.rs
     QT_TRANSLATE_NOOP("Updater", "The update didn't install"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "The update is installed. Restart G7 Link to use it."), // desktop/app/src/updater/install.rs
-    QT_TRANSLATE_NOOP("Updater", "Update now, or later from Settings."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "What's new"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Your phone reconnects on its own."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Webcam", "Starting camera on %1…"), // desktop/app/src/bridge/webcam.rs
     QT_TRANSLATE_NOOP("Webcam", "Streaming %1 × %2 · %3 fps from %4"), // desktop/app/src/bridge/webcam.rs

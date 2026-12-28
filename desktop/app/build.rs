@@ -146,6 +146,8 @@ const QML: &[&str] = &[
     "qml/components/SwitchBar.qml",
     "qml/components/TextAction.qml",
     "qml/components/Txt.qml",
+    "qml/components/UpdateRow.qml",
+    "qml/components/UpdateSheet.qml",
     "qml/pages/AgentsPage.qml",
     "qml/pages/AppsPage.qml",
     "qml/pages/CallsPage.qml",

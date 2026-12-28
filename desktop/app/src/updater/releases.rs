@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use super::{LATEST, Update, channel};
+use super::{LATEST, Update, channel, news};
 use crate::{
     feed::{self, RELEASE_DOWNLOADS},
     sys::http,
@@ -21,6 +21,9 @@ pub(super) struct Release {
     pub(super) draft: bool,
     #[serde(default)]
     pub(super) prerelease: bool,
+    /// Its notes, in Markdown.
+    #[serde(default)]
+    pub(super) body: Option<String>,
     pub(super) assets: Vec<Asset>,
 }
 
@@ -28,6 +31,8 @@ pub(super) struct Release {
 pub(super) struct Asset {
     pub(super) name: String,
     pub(super) browser_download_url: String,
+    #[serde(default)]
+    pub(super) size: u64,
 }
 
 /// The newest build for this install's channel, if it's newer than this one.
@@ -93,6 +98,8 @@ fn feed_update(found: &feed::Feed, current: &str) -> Option<Update> {
         version: found.version.clone(),
         name: found.name.clone(),
         notes_url: found.notes.clone(),
+        news: found.news.clone(),
+        size: file.size,
         installer_url: file.url.clone(),
         installer_name: file.name.clone(),
         sums_url: None,
@@ -133,6 +140,21 @@ pub(super) enum LinuxInstallKind {
     Deb,
     Rpm,
     Tarball,
+}
+
+/// Whether installing this file asks for the administrator's password.
+pub(super) fn asks_password(installer: &str) -> bool {
+    installer.ends_with(".deb")
+        || installer.ends_with(".rpm")
+        || (installer.ends_with(".tar.gz") && in_system_folder())
+}
+
+/// Whether this copy is where only root can write.
+pub(super) fn in_system_folder() -> bool {
+    std::env::current_exe().is_ok_and(|exe| {
+        let resolved = std::fs::canonicalize(&exe).unwrap_or(exe);
+        resolved.starts_with("/opt/") || resolved.starts_with("/usr/")
+    })
 }
 
 fn detect_linux_install_kind() -> LinuxInstallKind {
@@ -208,6 +230,8 @@ pub(super) fn newer_release_for(release: Release, current: &str, suffix: &str) -
         version,
         name: None,
         notes_url: release.html_url,
+        news: news::from_notes(release.body.as_deref().unwrap_or_default()),
+        size: installer.size,
         installer_url: installer.browser_download_url.clone(),
         installer_name: installer.name.clone(),
         sums_url: Some(sums.browser_download_url.clone()),
@@ -217,7 +241,11 @@ pub(super) fn newer_release_for(release: Release, current: &str, suffix: &str) -
 
 impl Clone for Asset {
     fn clone(&self) -> Self {
-        Self { name: self.name.clone(), browser_download_url: self.browser_download_url.clone() }
+        Self {
+            name: self.name.clone(),
+            browser_download_url: self.browser_download_url.clone(),
+            size: self.size,
+        }
     }
 }
 impl Clone for Release {
@@ -227,6 +255,7 @@ impl Clone for Release {
             html_url: self.html_url.clone(),
             draft: self.draft,
             prerelease: self.prerelease,
+            body: self.body.clone(),
             assets: self.assets.clone(),
         }
     }

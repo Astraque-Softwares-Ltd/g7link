@@ -78,11 +78,9 @@ impl cxx_qt::Initialize for qobject::AppController {
                 | Changes::QUEUE,
             Self::refresh,
         );
-        super::super::subscribe(qt.clone(), Changes::UPDATE, |object| {
-            // Its name for people: "0.1.5", or "Nightly 7 (Amber Clover)".
-            let version = crate::updater::available().map(|u| u.title()).unwrap_or_default();
-            object.set_update_version(QString::from(&version));
-        });
+        super::super::subscribe(qt.clone(), Changes::UPDATE, Self::refresh_update);
+        // This version's own news is there from the start.
+        self.as_mut().refresh_update();
         super::super::subscribe(qt.clone(), Changes::CLIPBOARD, |mut object| {
             let json = crate::clipboard::history_json();
             object.as_mut().set_clipboard_history(QString::from(&json));

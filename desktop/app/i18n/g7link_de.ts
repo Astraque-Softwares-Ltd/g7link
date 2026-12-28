@@ -329,6 +329,11 @@
         <source>Record screen</source>
         <translation>Bildschirm aufnehmen</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="96"/>
+        <source>Installing. G7 Link reopens by itself.</source>
+        <translation>Wird installiert. G7 Link öffnet sich von selbst wieder.</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -6143,6 +6148,11 @@ Voraussetzungen
         <location filename="../qml/MainWindow.qml" line="541"/>
         <source>Record screen</source>
         <translation>Bildschirm aufnehmen</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="539"/>
+        <source>Update to %1</source>
+        <translation>Auf %1 aktualisieren</translation>
     </message>
 </context>
 <context>
@@ -12733,6 +12743,117 @@ Voraussetzungen
     </message>
 </context>
 <context>
+    <name>UpdateRow</name>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="21"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="39"/>
+        <source>Updating</source>
+        <translation>Wird aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="40"/>
+        <source>Updated</source>
+        <translation>Aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="40"/>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="43"/>
+        <source>Updating %1</source>
+        <translation>Wird aktualisiert, %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="44"/>
+        <source>Updated to %1</source>
+        <translation>Auf %1 aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="45"/>
+        <source>Update to %1</source>
+        <translation>Auf %1 aktualisieren</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateSheet</name>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="87"/>
+        <source>Updated to %1</source>
+        <translation>Auf %1 aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="88"/>
+        <source>G7 Link %1</source>
+        <translation>G7 Link %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="95"/>
+        <source>You had %1</source>
+        <translation>Du hattest %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="96"/>
+        <source>You have %1</source>
+        <translation>Du hast %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="162"/>
+        <source>It asks for your password, then G7 Link reopens by itself.</source>
+        <translation>Du wirst nach deinem Passwort gefragt, dann öffnet sich G7 Link von selbst wieder.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="163"/>
+        <source>G7 Link reopens by itself when it&apos;s done.</source>
+        <translation>Danach öffnet sich G7 Link von selbst wieder.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="183"/>
+        <source>Update download</source>
+        <translation>Update-Download</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="217"/>
+        <source>All changes</source>
+        <translation>Alle Änderungen</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="230"/>
+        <source>Later</source>
+        <translation>Später</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="237"/>
+        <source>Hide</source>
+        <translation>Ausblenden</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="237"/>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="238"/>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="238"/>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <location filename="rust_strings.h" line="507"/>
@@ -12805,14 +12926,19 @@ Voraussetzungen
         <translation>Das Update ist installiert. Starte G7 Link neu, um es zu verwenden.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="521"/>
-        <source>Update now, or later from Settings.</source>
-        <translation>Jetzt oder später über die Einstellungen aktualisieren.</translation>
-    </message>
-    <message>
         <location filename="rust_strings.h" line="522"/>
         <source>Your phone reconnects on its own.</source>
         <translation>Dein Gerät verbindet sich automatisch wieder.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="700"/>
+        <source>Click to see what&apos;s new and update.</source>
+        <translation>Klicke, um die Neuigkeiten zu sehen und zu aktualisieren.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="709"/>
+        <source>What&apos;s new</source>
+        <translation>Neuigkeiten</translation>
     </message>
 </context>
 <context>

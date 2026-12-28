@@ -14,7 +14,7 @@ import org.junit.Test
 class HomeJumpTest {
     /** Home with a PC, two phones and everything else it can hold. */
     private val everything = listOf(
-        HomeKeys.HEADER, "whats_new_guide_banner", "keyboard_a", "keyboard_b", "update_card", "pc_agents",
+        HomeKeys.HEADER, "whats_new_guide_banner", "keyboard_a", "keyboard_b", "pc_agents",
         HomeKeys.PC_SEND, HomeKeys.PC_CONTROL, "pc_phone", HomeKeys.SETUP, "phone-1", "phone-2",
         HomeKeys.ACTIVITY, HomeKeys.SEND_QUEUE, "transfers_card", HomeKeys.LOCALSEND,
     )
@@ -39,8 +39,8 @@ class HomeJumpTest {
         val home = GuideHighlightTarget.values().filter { it.name.startsWith("HOME_") }
         assertEquals("every target of Home is checked", home.toSet(), landsOn.keys)
         for ((target, key) in landsOn) assertEquals(target.name, key, landing(target, everything))
-        assertEquals(6, homeJumpIndex(GuideHighlightTarget.HOME_PC_CARD, everything))
-        assertEquals(15, homeJumpIndex(GuideHighlightTarget.HOME_LOCALSEND, everything))
+        assertEquals(5, homeJumpIndex(GuideHighlightTarget.HOME_PC_CARD, everything))
+        assertEquals(14, homeJumpIndex(GuideHighlightTarget.HOME_LOCALSEND, everything))
     }
 
     @Test
@@ -59,7 +59,7 @@ class HomeJumpTest {
 
     @Test
     fun `without a PC, its card is the row that pairs one`() {
-        val shown = listOf(HomeKeys.HEADER, "update_card", HomeKeys.NO_PC)
+        val shown = listOf(HomeKeys.HEADER, "keyboard_a", HomeKeys.NO_PC)
         assertEquals(2, homeJumpIndex(GuideHighlightTarget.HOME_PC_CARD, shown))
         assertNull(homeJumpIndex(GuideHighlightTarget.HOME_PC_AUDIO, shown))
     }

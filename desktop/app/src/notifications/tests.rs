@@ -35,6 +35,9 @@ fn only_a_click_that_shows_a_window_keeps_its_token_for_it() {
     assert!(!opens_window(&action("0123abcd", "mark_read")));
     assert!(!opens_window(&action(crate::photos::TOAST_GROUP, crate::photos::ACTION_COPY)));
     assert!(!opens_window(&action(crate::calls::TOAST_GROUP, crate::sys::toast::CALL_ANSWER)));
+    // The update's Open shows its dialog, in the main window.
+    assert!(opens_window(&opened(crate::updater::TOAST_GROUP)));
+    assert!(opens_window(&action(crate::updater::TOAST_GROUP, crate::updater::ACTION_OPEN)));
     let reply = ToastEvent::Reply {
         device: "0123abcd".into(),
         key: "k".into(),

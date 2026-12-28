@@ -74,6 +74,16 @@ pub fn request_activation() {
     }
 }
 
+/// Shows the main window with the update's dialog (from any thread).
+pub(crate) fn show_update() {
+    if let Some(qt) = controller() {
+        let _ = qt.queue(|mut object| {
+            object.as_mut().activate_requested();
+            object.update_requested();
+        });
+    }
+}
+
 /// Pauses or resumes pop-ups for phone notifications (from any thread).
 pub(crate) fn toggle_notifications_pause() {
     if let Some(qt) = controller() {

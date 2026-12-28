@@ -17,33 +17,39 @@ fn release(tag: &str) -> Release {
         html_url: "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v9".into(),
         draft: false,
         prerelease: false,
+        body: None,
         assets: vec![
             Asset {
                 name: "G7Link-9.0.0-x86_64.AppImage".into(),
                 browser_download_url:
                     "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-x64"
                         .into(),
+                size: 0,
             },
             Asset {
                 name: "G7Link-9.0.0-aarch64.AppImage".into(),
                 browser_download_url:
                     "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/appimage-arm64"
                         .into(),
+                size: 0,
             },
             Asset {
                 name: "g7link_9.0.0_amd64.deb".into(),
                 browser_download_url:
                     "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/deb-amd64".into(),
+                size: 0,
             },
             Asset {
                 name: "g7link-9.0.0-1.x86_64.rpm".into(),
                 browser_download_url:
                     "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/rpm-x86_64".into(),
+                size: 0,
             },
             Asset {
                 name: "SHA256SUMS.txt".into(),
                 browser_download_url:
                     "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v9/sums".into(),
+                size: 0,
             },
         ],
     }
@@ -64,6 +70,25 @@ fn notices_a_newer_version_once() {
     // Going back to an older build isn't an update.
     std::fs::write(dir.path().join(LAST_VERSION_FILE), "999.0.0").unwrap();
     assert_eq!(note_running_version(dir.path()), None);
+}
+
+#[test]
+fn an_update_is_announced_once_however_often_the_app_starts() {
+    let dir = tempfile::tempdir().unwrap();
+    assert!(first_time(dir.path(), "9.0.0"));
+    assert!(!first_time(dir.path(), "9.0.0"));
+    assert!(first_time(dir.path(), "9.0.1"), "a later one is new again");
+    assert!(!first_time(dir.path(), "9.0.1"));
+}
+
+#[test]
+fn a_release_found_without_a_feed_says_whats_new_and_how_large_it_is() {
+    let mut found = release("v9.0.0");
+    found.body = Some("### Fixed\r\n\r\n- **Shortcuts work.** They didn't.\r\n".into());
+    found.assets[0].size = 80_000_000;
+    let update = newer_release_for(found, "0.0.1", "-x86_64.AppImage").unwrap();
+    assert_eq!(update.news, [news::Line { kind: news::Kind::Fixed, text: "Shortcuts work".into() }]);
+    assert_eq!(update.size, 80_000_000);
 }
 
 #[test]

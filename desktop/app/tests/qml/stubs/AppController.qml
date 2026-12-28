@@ -25,6 +25,23 @@ QtObject {
     property string doctorDrops: ""
     property var commandPaletteResults: []
     property double commandPaletteOpenMs: 0
+    property string version: "0.1.44"
+    property bool canUpdate: true
+    property string updateVersion: ""
+    property string updateDetails: ""
+    property string updated: ""
+    property string updateProblem: ""
+    property bool updateBusy: false
+    property real updateProgress: -1
+    property string updateStatus: ""
+    // What was asked of the updater, in order.
+    property var updateCalls: []
+    function installUpdate() { updateCalls = updateCalls.concat("install") }
+    function seenUpdated() {
+        updateCalls = updateCalls.concat("seen")
+        updated = ""
+    }
+    signal updateRequested()
     signal activateRequested()
     function workArea() { return null }
     function triggerHighlight(target) { highlightTarget = target }

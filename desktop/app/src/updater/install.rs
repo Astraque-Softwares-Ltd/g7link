@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-use super::{UPDATED_ARG, Update, available};
+use super::{UPDATED_ARG, Update, available, releases::in_system_folder};
 use crate::{i18n::tr, sys::http};
 
 const MAX_INSTALLER: u64 = 400 * 1024 * 1024;
@@ -20,15 +20,16 @@ pub(super) fn listed_hash(sums: &str, name: &str) -> Option<String> {
 }
 
 /// Installs the update found: downloads it (reporting `progress(done,
-/// total)`), then installs it, asking for administrator rights when the
-/// install needs them. Blocking. Returns what went wrong, in words for the
-/// user. On success the app is about to quit for the new version.
-pub fn install(progress: impl FnMut(u64, u64)) -> Result<(), String> {
+/// total)`, then `downloaded()`), and installs it, asking for administrator
+/// rights when the install needs them. Blocking. Returns what went wrong, in
+/// words for the user. On success the app is about to quit for the new version.
+pub fn install(progress: impl FnMut(u64, u64), downloaded: impl FnOnce()) -> Result<(), String> {
     let update = available().ok_or("There's no update to install.")?;
     let staged = stage(&update, progress).map_err(|e| {
         tracing::warn!(error = %e, "update download failed");
         e.for_user()
     })?;
+    downloaded();
     install_with_prompt(&update, &staged)
 }
 
@@ -296,11 +297,7 @@ fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
 
     if staged_name.ends_with(".tar.gz") {
         let exe = std::env::current_exe().ok();
-        let resolved_exe = exe.as_ref().map(|p| std::fs::canonicalize(p).unwrap_or_else(|_| p.clone()));
-        let needs_root =
-            resolved_exe.as_ref().is_some_and(|p| p.starts_with("/opt/") || p.starts_with("/usr/"));
-
-        if needs_root {
+        if in_system_folder() {
             let staged_str = staged.to_string_lossy();
             let code = crate::sys::elevated::run_elevated(
                 Path::new("sh"),

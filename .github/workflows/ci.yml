@@ -279,5 +279,7 @@ jobs:
         run: ./scripts/check-headers.ps1
       - name: No oversized source files
         run: python3 .github/scripts/check-file-sizes.py
+      - name: What the update feed says is new
+        run: python3 -m unittest discover -s .github/scripts -p 'test_write_feed.py'
       - name: Dependency policy (licenses, advisories, sources)
         uses: EmbarkStudios/cargo-deny-action@v2

@@ -11,6 +11,7 @@
 //! { "schema": 1, "channel": "nightly", "version": "0.1.5-nightly.7",
 //!   "name": "Amber Clover", "published": "2026-11-03T10:17:00Z",
 //!   "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.5-nightly.7",
+//!   "news": [{ "kind": "added", "text": "Auto-zoom for screen recordings" }],
 //!   "files": [{ "name": "G7Link-0.1.5-nightly.7-x86_64.AppImage",
 //!               "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/…",
 //!               "sha256": "…", "size": 41234567 }] }
@@ -22,6 +23,7 @@ use serde::Deserialize;
 
 use crate::{
     sys::http::{self, Fresh},
+    updater::news,
     version::{self, Channel},
 };
 
@@ -47,6 +49,9 @@ pub struct Feed {
     #[serde(default)]
     pub published: Option<String>,
     pub notes: String,
+    /// What's new, in a few short lines.
+    #[serde(default)]
+    pub news: Vec<news::Line>,
     pub files: Vec<FeedFile>,
 }
 
@@ -89,6 +94,7 @@ fn validated(mut feed: Feed, channel: Channel) -> Result<Feed, String> {
         feed.notes = format!("{NOTES}releases");
     }
     feed.name = feed.name.filter(|n| n.len() <= 64 && !n.chars().any(char::is_control));
+    feed.news = news::checked(feed.news);
     feed.files.retain(|f| {
         is_plain_name(&f.name)
             && f.url.starts_with(RELEASE_DOWNLOADS)
@@ -138,6 +144,7 @@ mod tests {
             name: Some("Amber Clover".into()),
             published: None,
             notes: "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v1".into(),
+            news: Vec::new(),
             files: vec![FeedFile {
                 name: "G7Link-0.1.5-nightly.7-x86_64.AppImage".into(),
                 url: format!("{RELEASE_DOWNLOADS}v0.1.5-nightly.7/G7Link-0.1.5-nightly.7-x86_64.AppImage"),
@@ -192,6 +199,16 @@ mod tests {
             "url":"https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.5-nightly.7/G7Link-0.1.5-nightly.7-android.apk",
             "sha256":"0000000000000000000000000000000000000000000000000000000000000000","size":12}],"later":"ignored"}"#;
         let parsed: Feed = serde_json::from_slice(json).unwrap();
+        assert!(parsed.news.is_empty(), "a feed from before it told what's new");
         assert_eq!(validated(parsed, Channel::Nightly).unwrap().files.len(), 1);
+    }
+
+    #[test]
+    fn what_a_feed_says_is_new_is_kept_when_its_plain_text() {
+        let news = r#"[{"kind":"fixed","text":"Shortcuts work"},{"kind":"added","text":"a\u0007b"}]"#;
+        let mut f = feed("stable", "0.1.5");
+        f.news = serde_json::from_str(news).unwrap();
+        let checked = validated(f, Channel::Stable).unwrap();
+        assert_eq!(checked.news, [news::Line { kind: news::Kind::Fixed, text: "Shortcuts work".into() }]);
     }
 }

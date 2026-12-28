@@ -2,7 +2,7 @@
 import QtQuick
 import app.g7link
 
-// The main window's pages, with what waits on each.
+// The main window's pages, with what waits on each, and an update below them.
 Item {
     id: sidebar
 
@@ -13,6 +13,7 @@ Item {
     required property int windowWidth
 
     signal pagePicked(string page)
+    signal updateRequested()
 
     readonly property real fullWidth: sidebar.windowWidth < 1000 ? 52 : Theme.sidebarWidth
     readonly property bool hidden: sidebar.page === "agents" && Agents.navHidden
@@ -92,6 +93,15 @@ Item {
                 }
             }
         }
+    }
+    UpdateRow {
+        x: sidebar.iconsOnly ? 4 : 8
+        width: sidebar.fullWidth - 2 * x
+        height: implicitHeight
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: x
+        iconsOnly: sidebar.iconsOnly
+        onClicked: sidebar.updateRequested()
     }
     Rectangle {
         anchors.right: parent.right

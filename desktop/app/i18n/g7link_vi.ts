@@ -328,6 +328,11 @@
         <source>Record screen</source>
         <translation>Ghi màn hình</translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="96"/>
+        <source>Installing. G7 Link reopens by itself.</source>
+        <translation>Đang cài đặt. G7 Link sẽ tự mở lại.</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -6109,6 +6114,11 @@ Nó cần gì
         <location filename="../qml/MainWindow.qml" line="541"/>
         <source>Record screen</source>
         <translation>Ghi màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="539"/>
+        <source>Update to %1</source>
+        <translation>Cập nhật lên %1</translation>
     </message>
 </context>
 <context>
@@ -12664,6 +12674,117 @@ Nó cần gì
     </message>
 </context>
 <context>
+    <name>UpdateRow</name>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="21"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="39"/>
+        <source>Updating</source>
+        <translation>Đang cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="40"/>
+        <source>Updated</source>
+        <translation>Đã cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="40"/>
+        <source>Update</source>
+        <translation>Cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="43"/>
+        <source>Updating %1</source>
+        <translation>Đang cập nhật, %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="44"/>
+        <source>Updated to %1</source>
+        <translation>Đã cập nhật lên %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="45"/>
+        <source>Update to %1</source>
+        <translation>Cập nhật lên %1</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateSheet</name>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="87"/>
+        <source>Updated to %1</source>
+        <translation>Đã cập nhật lên %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="88"/>
+        <source>G7 Link %1</source>
+        <translation>G7 Link %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="95"/>
+        <source>You had %1</source>
+        <translation>Trước đó là %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="96"/>
+        <source>You have %1</source>
+        <translation>Bạn đang dùng %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="162"/>
+        <source>It asks for your password, then G7 Link reopens by itself.</source>
+        <translation>Bạn sẽ được hỏi mật khẩu, sau đó G7 Link tự mở lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="163"/>
+        <source>G7 Link reopens by itself when it&apos;s done.</source>
+        <translation>Khi xong, G7 Link sẽ tự mở lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="183"/>
+        <source>Update download</source>
+        <translation>Tải xuống bản cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="217"/>
+        <source>All changes</source>
+        <translation>Mọi thay đổi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="230"/>
+        <source>Later</source>
+        <translation>Để sau</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="237"/>
+        <source>Hide</source>
+        <translation>Ẩn</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="237"/>
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="238"/>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="238"/>
+        <source>Update</source>
+        <translation>Cập nhật</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <location filename="../rust_strings.h" line="507"/>
@@ -12736,14 +12857,19 @@ Nó cần gì
         <translation>Bản cập nhật đã được cài đặt. Khởi động lại G7 Link để sử dụng.</translation>
     </message>
     <message>
-        <location filename="../rust_strings.h" line="521"/>
-        <source>Update now, or later from Settings.</source>
-        <translation>Cập nhật ngay, hoặc sau từ Cài đặt.</translation>
-    </message>
-    <message>
         <location filename="../rust_strings.h" line="522"/>
         <source>Your phone reconnects on its own.</source>
         <translation>Điện thoại của bạn sẽ tự động kết nối lại.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="700"/>
+        <source>Click to see what&apos;s new and update.</source>
+        <translation>Nhấp để xem có gì mới và cập nhật.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="709"/>
+        <source>What&apos;s new</source>
+        <translation>Có gì mới</translation>
     </message>
 </context>
 <context>

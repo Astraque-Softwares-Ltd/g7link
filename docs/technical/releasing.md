@@ -42,7 +42,8 @@ desktop app picks the file for the way it was installed (AppImage, `.deb`,
 4. **Review the draft.** The workflow creates a draft release. Its notes are
    the version's section of `CHANGELOG.md`, or GitHub's generated notes when
    there is none. Edit the notes (what's new, anything users must do), check
-   the files are there, then **Publish**. Publishing runs `channels.yml`,
+   the files are there, then **Publish**. The apps' update dialog lists up to
+   five points: their words in bold, or their first sentence. Publishing runs `channels.yml`,
    which points the stable feed at the release; installed copies on Stable
    see it within half a day, sooner when a paired device tells them.
 
@@ -51,7 +52,7 @@ desktop app picks the file for the way it was installed (AppImage, `.deb`,
 Installs follow a channel, picked in Settings: **Stable** (releases) or
 **Nightly**. Each channel has a feed, a small JSON file on the `channels`
 branch (`stable.json`, `nightly.json`), with the newest build's version,
-name, notes page, and each file's download address and SHA-256
+name, notes page, what's new, and each file's download address and SHA-256
 (`.github/scripts/write-feed.py`; the format is in
 `desktop/app/src/feed.rs`). The apps read it with a conditional request, so
 an unchanged feed costs a few hundred bytes; until a feed exists they fall

@@ -534,7 +534,11 @@ NativeWindow {
         list.push({ label: qsTr("Pair a phone"), icon: Icons.plus, tint: Theme.accent, run: () => window.openPairing() })
         return list
     }
-    readonly property var g7MenuActions: [
+    // The update has its row in the sidebar, which Agents can hide.
+    readonly property var g7MenuActions: (AppController.updateVersion.length > 0 ? [
+        { label: qsTr("Update to %1").arg(AppController.updateVersion), icon: Icons.download, tint: Theme.accent,
+          run: () => window.showUpdate() }
+    ] : []).concat([
         { label: qsTr("Guide"), icon: Icons.book, tint: Theme.tintBlue, run: () => { window.page = "guide" } },
         { label: qsTr("Pair a phone"), icon: Icons.plus, tint: Theme.accent, run: () => window.openPairing() },
         { label: qsTr("Check this PC"), icon: Icons.doctor, tint: Theme.tintTeal, run: () => AppController.runDoctor() },
@@ -545,7 +549,7 @@ NativeWindow {
             window.saveWindowState()
             Qt.quit()
         } }
-    ]
+    ])
     function openActions() {
         const list = window.screenActions.slice()
         if (list.length === 0)
@@ -590,6 +594,7 @@ NativeWindow {
         currentDeviceId: window.currentDeviceId
         windowWidth: window.width
         onPagePicked: (page) => { window.page = page }
+        onUpdateRequested: window.showUpdate()
     }
 
     // ---- Pages ----
@@ -783,6 +788,21 @@ NativeWindow {
         }
     }
 
+    Loader {
+        id: updateLoader
+        anchors.fill: parent
+        active: false
+        source: active ? "qrc:/qt/qml/app/g7link/qml/components/UpdateSheet.qml" : ""
+    }
+    function showUpdate() {
+        updateLoader.active = true
+        updateLoader.item.show()
+    }
+    Connections {
+        target: AppController
+        function onUpdateRequested() { window.showUpdate() }
+    }
+
     // `--ui-check`: visit every page, the menus, the palette, the Shelf,
     // the Island and the welcome screen once, so a QML error on any of them
     // fails the check.
@@ -883,7 +903,11 @@ NativeWindow {
     }
     Connections {
         target: AppController
-        function onToast(message) { toast.show(message) }
+        function onToast(message) {
+            // The update's open dialog says itself why it didn't work.
+            if (!(updateLoader.item && updateLoader.item.opened && message === AppController.updateProblem))
+                toast.show(message)
+        }
         function onToastWithAction(message, actionLabel) { toast.showWithAction(message, actionLabel) }
         function onPendingDialChanged() {
             if (AppController.pendingDial.length > 0 && window.page !== "calls")

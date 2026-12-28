@@ -328,6 +328,11 @@
         <source>Record screen</source>
         <translation>Ekranı kaydet</translation>
     </message>
+    <message>
+        <location filename="rust_strings.h" line="96"/>
+        <source>Installing. G7 Link reopens by itself.</source>
+        <translation>Kuruluyor. G7 Link kendiliğinden yeniden açılır.</translation>
+    </message>
 </context>
 <context>
     <name>AppsPage</name>
@@ -6136,6 +6141,11 @@ Neler gerekir
         <location filename="../qml/MainWindow.qml" line="541"/>
         <source>Record screen</source>
         <translation>Ekranı kaydet</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="539"/>
+        <source>Update to %1</source>
+        <translation>%1 sürümüne güncelle</translation>
     </message>
 </context>
 <context>
@@ -12719,6 +12729,117 @@ Neler gerekir
     </message>
 </context>
 <context>
+    <name>UpdateRow</name>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="21"/>
+        <source>%1%</source>
+        <translation>%%1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="39"/>
+        <source>Updating</source>
+        <translation>Güncelleniyor</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="40"/>
+        <source>Updated</source>
+        <translation>Güncellendi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="40"/>
+        <source>Update</source>
+        <translation>Güncelle</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="43"/>
+        <source>Updating %1</source>
+        <translation>Güncelleniyor, %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="44"/>
+        <source>Updated to %1</source>
+        <translation>%1 sürümüne güncellendi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="45"/>
+        <source>Update to %1</source>
+        <translation>%1 sürümüne güncelle</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateSheet</name>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="87"/>
+        <source>Updated to %1</source>
+        <translation>%1 sürümüne güncellendi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="88"/>
+        <source>G7 Link %1</source>
+        <translation>G7 Link %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="95"/>
+        <source>You had %1</source>
+        <translation>Önceki sürüm: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="96"/>
+        <source>You have %1</source>
+        <translation>Sizdeki sürüm: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="162"/>
+        <source>It asks for your password, then G7 Link reopens by itself.</source>
+        <translation>Parolanız sorulur, ardından G7 Link kendiliğinden yeniden açılır.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="163"/>
+        <source>G7 Link reopens by itself when it&apos;s done.</source>
+        <translation>Bittiğinde G7 Link kendiliğinden yeniden açılır.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="183"/>
+        <source>Update download</source>
+        <translation>Güncelleme indirmesi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="217"/>
+        <source>All changes</source>
+        <translation>Tüm değişiklikler</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="230"/>
+        <source>Later</source>
+        <translation>Daha sonra</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="237"/>
+        <source>Hide</source>
+        <translation>Gizle</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="237"/>
+        <source>Done</source>
+        <translation>Bitti</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="238"/>
+        <source>Try again</source>
+        <translation>Tekrar dene</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="238"/>
+        <source>Update</source>
+        <translation>Güncelle</translation>
+    </message>
+</context>
+<context>
     <name>Updater</name>
     <message>
         <location filename="rust_strings.h" line="507"/>
@@ -12791,14 +12912,19 @@ Neler gerekir
         <translation>Güncelleme kuruldu. Kullanmak için G7 Link&apos;i yeniden başlatın.</translation>
     </message>
     <message>
-        <location filename="rust_strings.h" line="521"/>
-        <source>Update now, or later from Settings.</source>
-        <translation>Şimdi veya daha sonra Ayarlar&apos;dan güncelleyin.</translation>
-    </message>
-    <message>
         <location filename="rust_strings.h" line="522"/>
         <source>Your phone reconnects on its own.</source>
         <translation>Telefonunuz kendiliğinden yeniden bağlanır.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="700"/>
+        <source>Click to see what&apos;s new and update.</source>
+        <translation>Yenilikleri görmek ve güncellemek için tıklayın.</translation>
+    </message>
+    <message>
+        <location filename="rust_strings.h" line="709"/>
+        <source>What&apos;s new</source>
+        <translation>Yenilikler</translation>
     </message>
 </context>
 <context>

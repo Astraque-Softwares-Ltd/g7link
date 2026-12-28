@@ -77,6 +77,10 @@ class AppUpdater(context: Context) {
         internal val sha256: String? = null,
         /** A nightly's name ("Amber Clover"). */
         val name: String? = null,
+        /** What's new in it, in a few short lines. */
+        val news: List<NewsLine> = emptyList(),
+        /** How large the APK is, in bytes (0 when that isn't known). */
+        val size: Long = 0,
     ) {
         /** How to name it to people: "0.1.5" or "Nightly 7 (Amber Clover)". */
         fun title(context: Context): String {
@@ -84,6 +88,10 @@ class AppUpdater(context: Context) {
             return if (name != null) context.getString(R.string.update_nightly_named, n, name) else context.getString(R.string.update_nightly, n)
         }
     }
+
+    /** One thing that's new: "added", "changed" or "fixed", and what. */
+    @androidx.compose.runtime.Immutable
+    data class NewsLine(val kind: String, val text: String)
 
     /** Which builds this install updates to. */
     enum class Channel(val key: String) {
@@ -325,6 +333,7 @@ class AppUpdater(context: Context) {
             apkUrl = apk.getString("browser_download_url"),
             apkName = apk.getString("name"),
             sumsUrl = sums.getString("browser_download_url"),
+            size = apk.optLong("size"),
         )
     }
 
@@ -583,7 +592,7 @@ class AppUpdater(context: Context) {
     /** "G7 Link 0.2.0 is ready", opening Android's install prompt when tapped. */
     internal fun notifyReady(confirm: Intent) {
         val version = (_state.value as? State.Installing)?.update?.title(context).orEmpty()
-        // Return to Available so UpdateCard shows an actionable Update button instead of
+        // Return to Available so Home and Settings show an actionable Update button instead of
         // remaining wedged in Installing when the confirmation dialog could not open immediately.
         installCancelled()
         if (!mayNotify()) return
@@ -650,6 +659,8 @@ class AppUpdater(context: Context) {
         private const val NOTES = "https://github.com/Astraque-Softwares-Ltd/g7link/"
         private const val FEED_SCHEMA = 1
         private const val MAX_FEED = 64 * 1024
+        private const val MAX_NEWS = 5
+        private const val MAX_NEWS_TEXT = 120
         private const val UPDATE_CHANNEL = "channel"
         private const val LAST_CHECK = "lastCheck"
         private const val AUTO_INSTALL = "autoInstall"
@@ -770,7 +781,20 @@ class AppUpdater(context: Context) {
                 sumsUrl = null,
                 sha256 = apk.getString("sha256"),
                 name = feed.optString("name").takeIf { it.isNotEmpty() && it.length <= 64 },
+                news = feedNews(feed),
+                size = apk.optLong("size").coerceAtLeast(0),
             )
+        }
+
+        /** What the feed says is new: a few short lines of plain text; anything else is left out. */
+        private fun feedNews(feed: JSONObject): List<NewsLine> {
+            val lines = feed.optJSONArray("news") ?: return emptyList()
+            return (0 until lines.length()).asSequence()
+                .mapNotNull { lines.optJSONObject(it) }
+                .map { NewsLine(it.optString("kind"), it.optString("text").trim()) }
+                .filter { it.text.isNotEmpty() && it.text.length <= MAX_NEWS_TEXT && it.text.none(Char::isISOControl) }
+                .take(MAX_NEWS)
+                .toList()
         }
 
         private fun sha256(file: File): String {

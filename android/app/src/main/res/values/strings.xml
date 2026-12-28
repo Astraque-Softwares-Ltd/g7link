@@ -313,6 +313,10 @@
     <string name="update_offline">The update couldn’t be downloaded. Try again when you’re online.</string>
     <string name="update_install_failed">Android didn’t install the update. Try again.</string>
     <string name="update_whats_new">What’s new</string>
+    <string name="update_have">You have %1$s</string>
+    <string name="update_later">Later</string>
+    <string name="update_hide">Hide</string>
+    <string name="update_all_changes">All changes</string>
     <string name="update_check">Check for updates</string>
     <string name="action_lock_pc">Lock PC</string>
     <string name="action_sleep_pc">Sleep</string>

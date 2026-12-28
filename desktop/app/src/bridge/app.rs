@@ -29,7 +29,7 @@ mod upkeep;
 use any_thread::{CONTROLLER, UI_CHECK};
 pub(crate) use any_thread::{
     describe, open_dialer, show_dismissed, show_message, show_message_with_action, show_offline_queued_toast,
-    show_page, toggle_notifications_pause,
+    show_page, show_update, toggle_notifications_pause,
 };
 pub use any_thread::{is_quit_requested, request_activation, request_quit, set_ui_check};
 use home::{note_interactive, release_home_summary};
@@ -37,7 +37,6 @@ pub(crate) use home::{on_home_event, update_home_calls, update_home_sms};
 pub(super) use refresh::devices_shown;
 pub use shelf::{is_shelf_open, toggle_shelf_from_anywhere};
 pub use tasks::handle_jump_task;
-pub use upkeep::install_update_in_background;
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -106,12 +105,20 @@ pub mod qobject {
         #[qproperty(bool, can_update)]
         /// A newer version that's available ("" when none).
         #[qproperty(QString, update_version)]
+        /// That version for its dialog, as JSON: { title, short, size, password,
+        /// news: [{ kind: "added" | "changed" | "fixed", text }], notes } ("" when none).
+        #[qproperty(QString, update_details)]
+        /// This version, just installed, as JSON: { version, from, news, notes }
+        /// ("" when it isn't new, or the user has seen it).
+        #[qproperty(QString, updated)]
+        /// Why the last try to update didn't work, until the next one.
+        #[qproperty(QString, update_problem)]
         /// Checking for or installing an update.
         #[qproperty(bool, update_busy)]
         /// How far the update's download is, 0 to 1 (-1: not downloading,
         /// or the size isn't known yet).
         #[qproperty(f64, update_progress)]
-        /// What the update is doing, for Settings ("" when idle).
+        /// What the update is doing ("" when idle).
         #[qproperty(QString, update_status)]
         /// Device ID and name of a phone asking to control this PC for the
         /// first time while `remote_input` is off ("" when none).
@@ -424,6 +431,9 @@ pub mod qobject {
         /// Downloads and installs the update found.
         #[qinvokable]
         fn install_update(self: Pin<&mut AppController>);
+        /// What came with this version was seen: `updated` empties.
+        #[qinvokable]
+        fn seen_updated(self: &AppController);
 
         /// The folder with the app's logs, as a file URL.
         #[qinvokable]
@@ -502,6 +512,9 @@ pub mod qobject {
         /// The user chose Quit in the tray.
         #[qsignal]
         fn quit_requested(self: Pin<&mut AppController>);
+        /// Show the update's dialog.
+        #[qsignal]
+        fn update_requested(self: Pin<&mut AppController>);
         /// Show the Connection Doctor.
         #[qsignal]
         fn doctor_requested(self: Pin<&mut AppController>);
@@ -544,6 +557,9 @@ pub struct AppControllerRust {
     doctor_busy: bool,
     can_update: bool,
     update_version: QString,
+    update_details: QString,
+    updated: QString,
+    update_problem: QString,
     update_busy: bool,
     update_progress: f64,
     update_status: QString,

@@ -9,10 +9,10 @@ use cxx_qt_lib::QString;
 use super::{any_thread::controller, qobject};
 use crate::{core_host, i18n::tr};
 
-/// Downloads and starts the update (from the app or its notification),
-/// showing how far the download is. The app quits for the installer only
-/// once the download is checked; until then it keeps working.
-pub fn install_update_in_background() {
+/// Downloads and starts the update, showing how far the download is. The app
+/// quits for the installer only once the download is checked; until then it
+/// keeps working.
+fn install_update_in_background() {
     let Some(qt) = controller() else { return };
     let started = qt.queue(|mut object| {
         if object.update_busy {
@@ -20,13 +20,15 @@ pub fn install_update_in_background() {
         }
         object.as_mut().set_update_busy(true);
         object.as_mut().set_update_progress(-1.0);
-        object.as_mut().set_update_status(QString::from("Downloading the update…"));
+        object.as_mut().set_update_problem(QString::default());
+        object.as_mut().set_update_status(QString::from(&tr!("App", "Downloading the update…")));
         let qt = object.qt_thread();
         std::thread::spawn(move || {
             let progress_qt = qt.clone();
+            let downloaded_qt = qt.clone();
             // A panic would leave the update busy until a restart: it's a failure.
             let result = std::panic::catch_unwind(move || {
-                crate::updater::install(move |done, total| {
+                let progress = move |done, total| {
                     let fraction =
                         if total > 0 { (done as f64 / total as f64).clamp(0.0, 1.0) } else { -1.0 };
                     let text = if total > 0 {
@@ -38,22 +40,25 @@ pub fn install_update_in_background() {
                         object.as_mut().set_update_progress(fraction);
                         object.as_mut().set_update_status(QString::from(&text));
                     });
-                })
+                };
+                let downloaded = move || {
+                    let text = tr!("App", "Installing. G7 Link reopens by itself.");
+                    let _ = downloaded_qt.queue(move |mut object| {
+                        object.as_mut().set_update_progress(-1.0);
+                        object.as_mut().set_update_status(QString::from(&text));
+                    });
+                };
+                crate::updater::install(progress, downloaded)
             })
             .unwrap_or_else(|_| Err(tr!("App", "The update couldn't be installed. Try again.")));
-            let _ = qt.queue(move |mut object| match result {
-                Ok(()) => {
-                    object.as_mut().set_update_progress(-1.0);
-                    object
-                        .as_mut()
-                        .set_update_status(QString::from("Installing. G7 Link reopens by itself."));
-                }
-                Err(message) => {
-                    object.as_mut().set_update_busy(false);
-                    object.as_mut().set_update_progress(-1.0);
-                    object.as_mut().set_update_status(QString::default());
-                    object.toast(QString::from(&message));
-                }
+            // Installed: the app is about to quit for the new version.
+            let Err(message) = result else { return };
+            let _ = qt.queue(move |mut object| {
+                object.as_mut().set_update_busy(false);
+                object.as_mut().set_update_progress(-1.0);
+                object.as_mut().set_update_status(QString::default());
+                object.as_mut().set_update_problem(QString::from(&message));
+                object.toast(QString::from(&message));
             });
         });
     });
@@ -125,6 +130,21 @@ impl qobject::AppController {
 
     pub fn install_update(self: Pin<&mut Self>) {
         install_update_in_background();
+    }
+
+    pub fn seen_updated(&self) {
+        crate::updater::seen();
+    }
+
+    /// The update found, and what came with this version if it's new here.
+    pub(super) fn refresh_update(mut self: Pin<&mut Self>) {
+        let found = crate::updater::available();
+        // Its name for people: "0.1.5", or "Nightly 7 (Amber Clover)".
+        let version = found.as_ref().map(|u| u.title()).unwrap_or_default();
+        let offer = found.as_ref().map(crate::updater::offer_json).unwrap_or_default();
+        self.as_mut().set_update_details(QString::from(&offer));
+        self.as_mut().set_update_version(QString::from(&version));
+        self.set_updated(QString::from(&crate::updater::updated_json().unwrap_or_default()));
     }
 
     pub fn run_doctor(mut self: Pin<&mut Self>) {
