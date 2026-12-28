@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Proposes zooms for a recording that's over, so that it knows what comes
-//! next: to go in before a click, and not to go out for a moment.
+//! next: to go in before a click. Each shows one place and stands still, and
+//! between two of them all of the picture is seen.
 
 use std::ops::Range;
 
@@ -18,16 +19,17 @@ const HOLD: u32 = 1_500;
 const LEAST: u32 = 1_000;
 /// The most it stays for what still happens there, such as typing.
 const LONGEST_HOLD: u32 = 12_000;
-/// Two shots with less than this of all the picture between them are one: it
-/// never goes out only to come in again.
+/// From the end of one to the beginning of the next: it goes out, and all of
+/// the picture is seen for a moment.
 const APART: u32 = 1_500;
+/// Two that are too near to each other for that can't both be: one stays that
+/// has this much to show.
+const WORTH: u32 = 2_500;
 /// All of the picture is seen this long at the beginning, and at the end.
 const OPENING: u32 = 2_000;
 const CLOSING: u32 = 1_000;
 /// Clicks in one place that are this near to each other are one shot.
 const TOGETHER: u32 = 3_000;
-/// It moves from one place to another at most this often, on the whole.
-const PER_MOVE: u32 = 2_500;
 /// A zoom each so often, on the whole.
 const PER_ZOOM: u32 = 7_500;
 
@@ -46,17 +48,8 @@ const DEEP: f32 = 2.0;
 struct Shot {
     first: u32,
     last: u32,
-    /// Where they are, without those it has to move for.
-    patches: Vec<Patch>,
-}
-
-impl Shot {
-    fn all(&self) -> Patch {
-        let corners = |p: &Patch| [Spot { x: p.left, y: p.top }, Spot { x: p.right, y: p.bottom }];
-        let mut spots = self.patches.iter().flat_map(corners);
-        let first = Patch::at(spots.next().unwrap_or(Spot::MIDDLE));
-        spots.fold(first, Patch::with)
-    }
+    /// Where they are.
+    patch: Patch,
 }
 
 fn ticks(millis: u32) -> u64 {
@@ -81,13 +74,12 @@ pub(crate) fn plan(track: &Track, length: u32, most: f32) -> Vec<Zoom> {
         add(&mut shots, *at, *spot, deep);
     }
     let end = |shot: &Shot| hold(track, shot, &scrolling).min(length - CLOSING);
-    let mut shots: Vec<(Shot, u32)> = join(shots, deep, end);
-    shots.retain(|(shot, end)| !is_restless(shot) && *end >= shot.last + LEAST);
+    let mut shots = apart(join(shots, deep, end));
     thin(&mut shots, ((length + PER_ZOOM / 2) / PER_ZOOM).max(1) as usize);
     let zoom = |(shot, end): (Shot, u32)| Zoom {
         when: ticks(shot.first.saturating_sub(LEAD))..ticks(end),
-        depth: shot.patches.iter().map(fitting).fold(deep, f32::min).max(LEAST_DEPTH),
-        aim: Aim::Pointer,
+        depth: fitting(&shot.patch).clamp(LEAST_DEPTH, deep),
+        aim: Aim::At(shot.patch.middle()),
     };
     shots.into_iter().map(zoom).collect()
 }
@@ -100,14 +92,13 @@ fn fitting(patch: &Patch) -> f32 {
 /// Adds a click to the last shot if it belongs there, or begins one.
 fn add(shots: &mut Vec<Shot>, at: u32, spot: Spot, deep: f32) {
     if let Some(shot) = shots.last_mut().filter(|shot| at.saturating_sub(shot.last) < TOGETHER)
-        && let Some(patch) = shot.patches.last_mut()
-        && fitting(&patch.with(spot)) >= deep
+        && fitting(&shot.patch.with(spot)) >= deep
     {
-        *patch = patch.with(spot);
+        shot.patch = shot.patch.with(spot);
         shot.last = at;
         return;
     }
-    shots.push(Shot { first: at, last: at, patches: vec![Patch::at(spot)] });
+    shots.push(Shot { first: at, last: at, patch: Patch::at(spot) });
 }
 
 /// Until when a shot is worth looking at: as long as something still changes
@@ -115,12 +106,11 @@ fn add(shots: &mut Vec<Shot>, at: u32, spot: Spot, deep: f32) {
 fn hold(track: &Track, shot: &Shot, scrolling: &[Range<u32>]) -> u32 {
     let mut end = shot.last + HOLD;
     let from = track.stirs.partition_point(|stir| stir.at <= shot.last);
-    let near = shot.patches.last().copied().unwrap_or(Patch::at(Spot::MIDDLE));
     for stir in &track.stirs[from..] {
         if stir.at > end || stir.at > shot.last + LONGEST_HOLD {
             break;
         }
-        if stir.share < MUCH && near.far_from(stir.patch.middle()) < 0.2 {
+        if stir.share < MUCH && shot.patch.far_from(stir.patch.middle()) < 0.2 {
             end = end.max(stir.at + HOLD * 2 / 3);
         }
     }
@@ -128,32 +118,58 @@ fn hold(track: &Track, shot: &Shot, scrolling: &[Range<u32>]) -> u32 {
     scrolled.map_or(end, |when| end.min(when.start))
 }
 
-/// Makes shots that would hardly be apart into one, and gives each its end.
+/// Makes shots that would hardly be apart into one if a view that's a little
+/// less deep shows both, and gives each its end.
 fn join(shots: Vec<Shot>, deep: f32, end: impl Fn(&Shot) -> u32) -> Vec<(Shot, u32)> {
     let mut joined: Vec<(Shot, u32)> = Vec::with_capacity(shots.len());
     for shot in shots {
         let ends = end(&shot);
-        match joined.last_mut() {
-            Some((before, until)) if shot.first < *until + LEAD + APART => {
-                before.last = shot.last;
-                before.patches.extend(shot.patches);
-                *until = ends;
-                // A little less deep, and it needn't move.
-                let all = before.all();
-                if fitting(&all) >= LEAST_DEPTH.max(deep * 0.7) {
-                    before.patches = vec![all];
-                }
+        if let Some((before, until)) = joined.last_mut()
+            && shot.first < *until + LEAD + APART
+        {
+            let both = before.patch.with(shot.patch.corners()[0]).with(shot.patch.corners()[1]);
+            if fitting(&both) >= LEAST_DEPTH.max(deep * 0.7) {
+                (before.last, before.patch, *until) = (shot.last, both, ends);
+                continue;
             }
-            _ => joined.push((shot, ends)),
         }
+        joined.push((shot, ends));
     }
     joined
 }
 
-/// It would have to move about all the time.
-fn is_restless(shot: &Shot) -> bool {
-    let moves = shot.patches.len() - 1;
-    moves > 1 && (shot.last - shot.first) / (moves as u32) < PER_MOVE
+/// Makes room for all of the picture between any two: the first goes out sooner.
+/// Where even that's too late, only those stay that are worth it, and of two
+/// that clash the one that shows more.
+fn apart(mut shots: Vec<(Shot, u32)>) -> Vec<(Shot, u32)> {
+    let latest = |next: &(Shot, u32)| next.0.first.saturating_sub(LEAD + APART);
+    let clash = |(shot, end): &(Shot, u32), next: &(Shot, u32)| (shot.last + LEAST).min(*end) > latest(next);
+    let shows = |(shot, end): &(Shot, u32)| end.saturating_sub(shot.first);
+    let clashes: Vec<bool> = shots.windows(2).map(|pair| clash(&pair[0], &pair[1])).collect();
+    let hurried = |n: usize| [n.wrapping_sub(1), n].iter().any(|n| clashes.get(*n) == Some(&true));
+
+    // Also out by the next click if that one gets no zoom of its own.
+    for n in 1..shots.len() {
+        let next = shots[n].0.first.saturating_sub(LEAD);
+        shots[n - 1].1 = shots[n - 1].1.min(next);
+    }
+    let mut kept: Vec<(Shot, u32)> = Vec::with_capacity(shots.len());
+    for (n, shot) in shots.into_iter().enumerate() {
+        if shot.1 < shot.0.last + LEAST || (hurried(n) && shows(&shot) < WORTH) {
+            continue;
+        }
+        while kept.last().is_some_and(|before| clash(before, &shot) && shows(before) < shows(&shot)) {
+            kept.pop();
+        }
+        if kept.last().is_some_and(|before| clash(before, &shot)) {
+            continue;
+        }
+        if let Some((_, end)) = kept.last_mut() {
+            *end = (*end).min(latest(&shot));
+        }
+        kept.push(shot);
+    }
+    kept
 }
 
 /// Leaves this many: those that show the most.

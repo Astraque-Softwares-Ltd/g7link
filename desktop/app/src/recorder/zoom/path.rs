@@ -15,6 +15,9 @@ use crate::{recorder::edit::Cuts, sys::fmp4::VIDEO_TIMESCALE};
 /// goal is nine tenths reached after 3.9 divided by this, in seconds.
 const ZOOMS: f64 = 8.0;
 const FOLLOWS: f64 = 5.0;
+/// Before the next zoom it goes out in so many seconds: all of the picture is
+/// seen in between, however near they are.
+const OUT: f64 = 1.2;
 /// The view stands still while what matters is this far from its edges.
 pub(super) const MARGIN: f32 = 0.12;
 /// How closely the pointer is looked at, in milliseconds.
@@ -85,25 +88,29 @@ fn ticks(millis: u32) -> u64 {
 impl Path {
     pub(crate) fn new(zooms: &[Zoom], track: &Track, cuts: &Cuts) -> Self {
         let mut path = Self { legs: Vec::new(), cuts: cuts.clone() };
+        let since = |at: u64| secs(cuts.kept_before(at));
         for (n, zoom) in zooms.iter().enumerate() {
             let goals = match zoom.aim {
                 Aim::At(spot) => vec![(zoom.when.start, View::of(spot, zoom.depth))],
                 Aim::Pointer => follow(zoom, track),
             };
+            let (start, end) = (since(zoom.when.start), since(zoom.when.end));
+            let next = zooms.get(n + 1).map_or(f64::INFINITY, |next| since(next.when.start));
+            // A short one is at least half as long as it was to be.
+            let out = end.min((next - OUT).max((start + end) / 2.0));
             for (n, (at, view)) in goals.into_iter().enumerate() {
-                path.go(at, view, if n == 0 { ZOOMS } else { FOLLOWS });
+                let at = since(at);
+                if n == 0 || at < out {
+                    path.go(at, view, if n == 0 { ZOOMS } else { FOLLOWS });
+                }
             }
-            // One that begins where this ends takes over.
-            if zooms.get(n + 1).is_none_or(|next| next.when.start > zoom.when.end) {
-                path.go(zoom.when.end, View::WHOLE, ZOOMS);
-            }
+            path.go(out, View::WHOLE, ZOOMS);
         }
         path
     }
 
-    /// From `at` on it goes to `view`.
-    fn go(&mut self, at: u64, view: View, tight: f64) {
-        let since = secs(self.cuts.kept_before(at));
+    /// From `since` on, in seconds of the new video, it goes to `view`.
+    fn go(&mut self, since: f64, view: View, tight: f64) {
         let goal = state(view);
         if since <= 0.0 {
             // A video that begins zoomed in doesn't zoom first.

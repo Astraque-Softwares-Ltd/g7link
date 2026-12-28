@@ -155,6 +155,15 @@ fn score(session: &Session, zooms: &[Zoom]) -> Score {
         grows = grows.max((seen.side - before.side).abs() / seen.side * 100.0);
         before = seen;
     }
+    for pair in zooms.windows(2) {
+        let between = (pair[0].when.end..=pair[1].when.start).step_by(at(10) as usize);
+        let whole = between.filter(|at| path.at(*at).is_whole()).count() * 10;
+        assert!(whole >= 400, "all of it is seen for {whole} ms only between {pair:?}");
+    }
+    for Zoom { when, .. } in zooms {
+        let (there, end) = (path.at(when.start + at(1_200)), path.at(when.end));
+        assert!(there.middle.far_from(end.middle) < 0.005, "it moves in a zoom: {there:?} {end:?}");
+    }
     Score {
         seen: share(session.clicked.iter().filter(well).count()),
         near: share(session.clicked.iter().filter(|(when, _)| view(*when).side < 0.85).count()),
@@ -292,10 +301,10 @@ fn cuts_and_neighbours_make_no_jumps() {
     let path = Path::new(&zooms, &Track::default(), &cuts);
     assert_eq!((path.at(0), path.at(at(2_000))), (View::WHOLE, View::WHOLE));
     let seen = |when| path.at(at(when));
-    assert!((seen(3_900).side - 0.5).abs() < 0.01 && (seen(3_900).middle.x - 0.3).abs() < 0.01);
+    assert!((seen(3_700).side - 0.5).abs() < 0.01 && (seen(3_700).middle.x - 0.3).abs() < 0.01);
     assert_eq!(seen(4_000), seen(5_000), "nothing happens in what's cut out");
     assert_eq!(seen(4_500), seen(5_000));
-    assert!(seen(6_400).side < 0.55, "it goes to the next one without going out");
+    assert!(seen(5_990).is_whole(), "all of it is seen before the next one: {:?}", seen(5_990));
     assert!((seen(8_900).middle.x - 0.7).abs() < 0.01);
     assert_eq!(seen(11_000), View::WHOLE);
 
@@ -336,6 +345,32 @@ fn clicks_are_seen_from_near_and_the_rest_is_calm() {
             }
         }
     }
+}
+
+#[test]
+fn it_goes_out_between_two_places() {
+    let begin = || Session::new().wait(3_000).go(0.1, 0.1).click();
+    let end = |session: Session| session.go(0.9, 0.9).click().typing(20).wait(5_000);
+    let far = end(begin().typing(20).wait(3_000));
+    let zooms = far.zooms(2.0);
+    assert_eq!(zooms.len(), 2, "{:?}", shown(&zooms));
+    assert!(score(&far, &zooms).near > 0.99);
+    // It goes out sooner than it would by itself.
+    let soon = end(begin().typing(20));
+    let zooms = soon.zooms(2.0);
+    assert_eq!(zooms.len(), 2, "{:?}", shown(&zooms));
+    assert!(score(&soon, &zooms).near > 0.99);
+    // No time to go out and in again: all of it is seen, and then where more happens.
+    let hurried = end(begin());
+    let zooms = hurried.zooms(2.0);
+    assert_eq!(zooms.len(), 1, "{:?}", shown(&zooms));
+    assert!(zooms[0].when.contains(&at(hurried.clicked[1].0)), "{:?}", shown(&zooms));
+    assert!(score(&hurried, &zooms).seen > 0.99);
+    // Something short between two that are long: they don't come too near to each other either.
+    let crowded = begin().typing(30).go(0.9, 0.1).click().go(0.1, 0.9).click().typing(30).wait(5_000);
+    let zooms = crowded.zooms(2.0);
+    assert!(!zooms.is_empty(), "{:?}", shown(&zooms));
+    assert!(score(&crowded, &zooms).seen > 0.99);
 }
 
 #[test]

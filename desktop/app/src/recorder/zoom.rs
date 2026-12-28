@@ -67,6 +67,10 @@ impl Patch {
         Spot { x: (self.left + self.right) / 2.0, y: (self.top + self.bottom) / 2.0 }
     }
 
+    pub(crate) fn corners(&self) -> [Spot; 2] {
+        [Spot { x: self.left, y: self.top }, Spot { x: self.right, y: self.bottom }]
+    }
+
     /// The longer of its sides.
     pub(crate) fn side(&self) -> f32 {
         (self.right - self.left).max(self.bottom - self.top)
