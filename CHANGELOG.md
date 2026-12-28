@@ -43,6 +43,8 @@ change things that need a step from you, and its notes say so.
   reach the phone or turn it on.
 - **Trimming works without a graphics card that encodes video.** Where much
   changed on the screen, it could end with "The video couldn't be made".
+- **G7 Link stays connected to the desktop** when another program sends it a
+  message with parts it doesn't know, thanks to zbus 5.19.1.
 - **No loading pointer left behind** on GNOME after the recorder is opened with
   its keys. It stayed for 15 seconds if no other G7 Link window was open.
 
