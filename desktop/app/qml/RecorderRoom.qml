@@ -42,6 +42,7 @@ QtObject {
         // A camera sends what it sends.
         case "pointer": case "rate": return what !== "camera"
         case "clicks": return setup.pointer === true && (setup.canClick || []).includes(what)
+        case "zoom": return setup.pointer === true && setup.canZoom === true && what !== "camera"
         // A window or a camera has none of them in front.
         case "quiet": return setup.canQuiet === true && (what === "screen" || what === "area")
         // Without a graphics card for the other one there's no choice.
@@ -53,7 +54,7 @@ QtObject {
     // How tall it is with a picture this tall. For all but the camera alone
     // the picture is as tall as it can be.
     function needs(what, picture) {
-        const rows = ["screen", "area", "camera", "microphone", "pcSound", "pointer", "clicks", "quiet",
+        const rows = ["screen", "area", "camera", "microphone", "pcSound", "pointer", "clicks", "zoom", "quiet",
                       "size", "rate", "level", "format", "countdown", "notes"].filter((row) => shows(row, what)).length
         return (shows("what", what) ? choice : 0) + line + rows * Theme.rowHeight
             + (shows("stage", what) ? around + (what === "camera" ? picture : most) : 0)

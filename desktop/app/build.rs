@@ -17,6 +17,7 @@ const QML: &[&str] = &[
     "qml/MainWindow.qml",
     "qml/MirrorWindow.qml",
     "qml/RecorderBar.qml",
+    "qml/RecorderFloat.qml",
     "qml/RecorderGround.qml",
     "qml/RecorderNotes.qml",
     "qml/RecorderPen.qml",
@@ -531,6 +532,7 @@ fn main() {
             "cpp/linux_tray.cpp",
             "cpp/native_window.h",
             "cpp/native_window.cpp",
+            "cpp/panel_paint.cpp",
             "cpp/video_view.h",
             "cpp/video_view.cpp",
         ])
@@ -549,6 +551,7 @@ fn main() {
             "src/bridge/mirror.rs",
             "src/bridge/notifications.rs",
             "src/bridge/pairing.rs",
+            "src/bridge/panel.rs",
             "src/bridge/phone_mic.rs",
             "src/bridge/photo_backup.rs",
             "src/bridge/photos.rs",
@@ -572,6 +575,8 @@ fn main() {
     println!("cargo:rerun-if-changed=cpp/qt_thread_sync.h");
     println!("cargo:rerun-if-changed=cpp/native_window.h");
     println!("cargo:rerun-if-changed=cpp/native_window.cpp");
+    println!("cargo:rerun-if-changed=cpp/panel_paint.h");
+    println!("cargo:rerun-if-changed=cpp/panel_paint.cpp");
     println!("cargo:rerun-if-changed=cpp/video_view.h");
     println!("cargo:rerun-if-changed=cpp/video_view.cpp");
 }

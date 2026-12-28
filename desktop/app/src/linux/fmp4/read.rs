@@ -79,6 +79,7 @@ pub struct Brief {
     pub width: u32,
     pub height: u32,
     pub sound: bool,
+    pub sights: Vec<u8>,
 }
 
 /// Looks at a file: `None` for one that isn't a finished recording of ours,
@@ -92,7 +93,7 @@ pub fn look(path: &Path) -> io::Result<Option<Brief>> {
         return Ok(None);
     }
     let Some(moov) = index(&*file, size)? else { return Ok(None) };
-    let mut about = None;
+    let (mut about, mut sights) = (None, Vec::new());
     let mut ticks = 0;
     let (mut width, mut height, mut tracks) = (0, 0, 0);
     let mut at = moov.body;
@@ -129,11 +130,15 @@ pub fn look(path: &Path) -> io::Result<Option<Brief>> {
                 let body = read_body(&*file, &child, MAX_HEAD)?;
                 about = find(&body, boxes::ABOUT)?.map(|about| about.0.to_vec());
             }
+            b"uuid" if child.end - child.body <= MAX_HEAD => {
+                let body = read_body(&*file, &child, MAX_HEAD)?;
+                sights = body.strip_prefix(boxes::SIGHTS).map(<[u8]>::to_vec).unwrap_or(sights);
+            }
             _ => {}
         }
     }
     let duration = Duration::from_micros(ticks / 9 * 100);
-    Ok(about.map(|about| Brief { about, duration, width, height, sound: tracks > 1 }))
+    Ok(about.map(|about| Brief { about, duration, width, height, sound: tracks > 1, sights }))
 }
 
 impl Table {

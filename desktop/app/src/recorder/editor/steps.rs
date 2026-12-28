@@ -34,6 +34,11 @@ impl Edits {
         path::Path::new(self.zooms.all(), track, &self.cuts)
     }
 
+    /// The video would look the same.
+    pub(super) fn is_like(&self, other: &Edits) -> bool {
+        (&self.cuts, &self.zooms) == (&other.cuts, &other.zooms)
+    }
+
     /// The video would be the recording as it is.
     pub(super) fn is_nothing(&self) -> bool {
         self.cuts.gone().is_empty() && self.zooms.all().is_empty()

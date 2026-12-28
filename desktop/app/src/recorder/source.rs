@@ -33,6 +33,7 @@ use crate::{
 use super::{
     camera::{self, On},
     choose::{self, Answer, Choose, Offer},
+    floating,
     hand::{Clicking, Feed},
     pen::{self, Ground, Pen},
 };
@@ -317,6 +318,12 @@ pub(crate) fn can_show_clicks() -> Vec<What> {
     }
 }
 
+/// Whether a recording notes where the pointer goes. Clicks nobody tells of
+/// are guessed from that.
+pub(crate) fn can_zoom() -> bool {
+    if is_wayland() { live_pointer() } else { x11_screen::available() }
+}
+
 /// The desktop says it can tell where the pointer is, and then doesn't. Trying
 /// again would have the user choose a window twice each time.
 static NO_LIVE_POINTER: AtomicBool = AtomicBool::new(false);
@@ -523,11 +530,19 @@ impl Screen {
         (!self.is_apart(what)).then(|| Pen::here(is_wayland()))
     }
 
-    /// Starts capturing at `width` x `height`, at most `fps` a second.
-    pub(crate) fn start(self, width: u32, height: u32, fps: u32) -> Result<Box<dyn Source>, String> {
+    /// Starts capturing at `width` x `height`, at most `fps` a second. `apart`
+    /// if other windows stay out of it.
+    pub(crate) fn start(
+        self,
+        (width, height): (u32, u32),
+        fps: u32,
+        apart: bool,
+    ) -> Result<Box<dyn Source>, String> {
+        floating::begin();
         Ok(match self {
             Screen::Live { session, stream, first, part, clicking } => {
-                Box::new(live::Live::start(session, stream, clicking, first, part, (width, height), fps)?)
+                let size = (width, height);
+                Box::new(live::Live::start(session, (stream, first), clicking, part, !apart, size, fps)?)
             }
             Screen::Piped(session) => Box::new(piped::Piped::start(session, width, height)?),
             Screen::X11(screen, _, clicking) => {

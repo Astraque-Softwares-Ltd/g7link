@@ -8367,6 +8367,26 @@ Neler gerekir
         <source>Draw on the screen</source>
         <translation>Ekrana çiz</translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="632"/>
+        <source>Zooming in where you clicked. It will be in Videos in a moment.</source>
+        <translation>Tıkladığınız yerler yakınlaştırılıyor. Birazdan Videolar klasöründe olacak.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="609"/>
+        <source>Saved in Videos, zoomed in where you clicked</source>
+        <translation>Videolar klasörüne kaydedildi, tıkladığınız yerler yakınlaştırıldı</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="611"/>
+        <source>Saved in Videos. There isn&apos;t enough room on the disk to zoom in.</source>
+        <translation>Videolar klasörüne kaydedildi. Yakınlaştırmak için diskte yeterli yer yok.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="610"/>
+        <source>Saved in Videos. It couldn&apos;t be zoomed in.</source>
+        <translation>Videolar klasörüne kaydedildi. Yakınlaştırılamadı.</translation>
+    </message>
 </context>
 <context>
     <name>RecorderBar</name>
@@ -8422,6 +8442,79 @@ Neler gerekir
     </message>
     <message>
         <location filename="../qml/RecorderBar.qml" line="132"/>
+        <source>More</source>
+        <translation>Daha fazla</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderFloat</name>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="19"/>
+        <source>Stop and save</source>
+        <translation>Bitir ve kaydet</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="20"/>
+        <source>Resume</source>
+        <translation>Devam ettir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="21"/>
+        <source>Pause</source>
+        <translation>Duraklat</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Click again to start over</source>
+        <translation>Baştan başlamak için yeniden tıklayın</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Start over</source>
+        <translation>Baştan başla</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Click again to delete</source>
+        <translation>Silmek için yeniden tıklayın</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="26"/>
+        <source>Draw on the screen</source>
+        <translation>Ekrana çiz</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone on</source>
+        <translation>Mikrofon açık</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone off</source>
+        <translation>Mikrofon kapalı</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="30"/>
+        <source>Only the camera</source>
+        <translation>Yalnızca kamera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Hide the camera</source>
+        <translation>Kamerayı gizle</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Show the camera</source>
+        <translation>Kamerayı göster</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="34"/>
         <source>More</source>
         <translation>Daha fazla</translation>
     </message>
@@ -9022,6 +9115,31 @@ Neler gerekir
         <location filename="../qml/RecorderWindow.qml" line="725"/>
         <source>Escape ends drawing</source>
         <translation>Escape çizimi bitirir</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="580"/>
+        <source>Auto-zoom</source>
+        <translation>Otomatik yakınlaştırma</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="581"/>
+        <source>Where you click</source>
+        <translation>Tıkladığınız yerde</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="784"/>
+        <source>Floating controls</source>
+        <translation>Yüzen denetimler</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="785"/>
+        <source>Never in the video</source>
+        <translation>Videoda görünmez</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="838"/>
+        <source>Zooming in where you clicked… %1%</source>
+        <translation>Tıkladığınız yerler yakınlaştırılıyor… %%1</translation>
     </message>
 </context>
 <context>

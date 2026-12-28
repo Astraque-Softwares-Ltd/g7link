@@ -8336,6 +8336,26 @@ Nó cần gì
         <source>Draw on the screen</source>
         <translation>Vẽ trên màn hình</translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="632"/>
+        <source>Zooming in where you clicked. It will be in Videos in a moment.</source>
+        <translation>Đang phóng to nơi bạn đã nhấp. Bản ghi sẽ có trong Video sau giây lát.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="609"/>
+        <source>Saved in Videos, zoomed in where you clicked</source>
+        <translation>Đã lưu trong Video, phóng to nơi bạn đã nhấp</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="611"/>
+        <source>Saved in Videos. There isn&apos;t enough room on the disk to zoom in.</source>
+        <translation>Đã lưu trong Video. Ổ đĩa không đủ chỗ để phóng to.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="610"/>
+        <source>Saved in Videos. It couldn&apos;t be zoomed in.</source>
+        <translation>Đã lưu trong Video. Không thể phóng to.</translation>
+    </message>
 </context>
 <context>
     <name>RecorderBar</name>
@@ -8391,6 +8411,79 @@ Nó cần gì
     </message>
     <message>
         <location filename="../qml/RecorderBar.qml" line="132"/>
+        <source>More</source>
+        <translation>Thêm</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderFloat</name>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="19"/>
+        <source>Stop and save</source>
+        <translation>Dừng và lưu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="20"/>
+        <source>Resume</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="21"/>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Click again to start over</source>
+        <translation>Nhấp lần nữa để ghi lại từ đầu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Start over</source>
+        <translation>Ghi lại từ đầu</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Click again to delete</source>
+        <translation>Nhấp lần nữa để xóa</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="26"/>
+        <source>Draw on the screen</source>
+        <translation>Vẽ trên màn hình</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone on</source>
+        <translation>Bật micrô</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone off</source>
+        <translation>Tắt micrô</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="30"/>
+        <source>Only the camera</source>
+        <translation>Chỉ camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Hide the camera</source>
+        <translation>Ẩn camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Show the camera</source>
+        <translation>Hiện camera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="34"/>
         <source>More</source>
         <translation>Thêm</translation>
     </message>
@@ -8991,6 +9084,31 @@ Nó cần gì
         <location filename="../qml/RecorderWindow.qml" line="725"/>
         <source>Escape ends drawing</source>
         <translation>Nhấn Escape để ngừng vẽ</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="580"/>
+        <source>Auto-zoom</source>
+        <translation>Tự động phóng to</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="581"/>
+        <source>Where you click</source>
+        <translation>Nơi bạn nhấp</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="784"/>
+        <source>Floating controls</source>
+        <translation>Nút điều khiển nổi</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="785"/>
+        <source>Never in the video</source>
+        <translation>Không có trong video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="838"/>
+        <source>Zooming in where you clicked… %1%</source>
+        <translation>Đang phóng to nơi bạn đã nhấp… %1%</translation>
     </message>
 </context>
 <context>

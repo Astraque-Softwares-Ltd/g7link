@@ -15,6 +15,8 @@ use crate::{
         canvas::Canvas,
         choose::Spot,
         hand::{Clicking, Pointing},
+        pen::Ground,
+        veil::{Seen, Veil},
     },
     sys::{
         picture::Still,
@@ -92,6 +94,9 @@ impl X11 {
     ) -> Result<Self, String> {
         let reader = Reader::start(move |stop, slot| {
             let mut canvas = Canvas::new(width, height);
+            // Nothing is in front of a window that's read by itself.
+            let ground = screen.ground().map(|area| Ground { area, pixels: true });
+            let mut veil = ground.is_some().then(|| Veil::new(ground));
             let mut nv12 = Vec::new();
             let mut read = Instant::now();
             let mut area = None;
@@ -100,8 +105,11 @@ impl X11 {
                 let (began, at_us) = (Instant::now(), monotonic_us());
                 let mut drawn = false;
                 let look = screen.look(at_us, |p| {
-                    drawn = canvas.draw(&p, p.shown, &mut nv12);
                     area = Some(p.shown);
+                    if veil.as_mut().is_none_or(|veil| veil.lift(&p) == Seen::Clear) {
+                        let mended = veil.as_ref().and_then(Veil::mended);
+                        drawn = canvas.draw_mended(&p, mended, p.shown, &mut nv12);
+                    }
                 });
                 // A screen that stands still costs only the reading.
                 if drawn {

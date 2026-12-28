@@ -1,42 +1,37 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The recording that's open for cutting: what plays, what's cut out and zoomed
-//! in, and making the new video. The file itself stays as it is until it's saved, and
-//! goes to the trash then.
+//! in. The file itself stays as it is until it's saved. One that's zoomed in is
+//! shown as it was made, with its zooms, as long as that's kept.
 
 use std::{
-    fs, io,
     ops::{Range, RangeInclusive},
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, AtomicU32, Ordering},
+        atomic::{AtomicBool, Ordering},
     },
 };
 
 use crate::{
     i18n::tr,
-    sys::{
-        files::move_file,
-        fmp4::{VIDEO_TIMESCALE, read::Reader},
-    },
+    sys::fmp4::{VIDEO_TIMESCALE, read::Reader},
 };
 
 use super::{
-    changed, desk,
-    edit::{
-        save::{Failed, Part, save},
-        scale,
-        tools::HERE,
-    },
-    library::{self, SAVING},
+    changed,
+    edit::scale,
     lock,
+    original::{self, Id, Note},
     playback::{Player, Show},
     small::{self, Small},
     zoom::{Aim, Spot, Track, Zoom, plan::plan, sharp_depth},
 };
 
+mod making;
 mod steps;
 
+use making::Making;
+pub(crate) use making::{discarded, join, save_cut, stop_making, zoom_in};
 use steps::{Edits, Left, Steps};
 
 /// How high the pictures in the strip under the video are, and how many there
@@ -45,8 +40,6 @@ const STRIP_HEIGHT: u32 = 72;
 const STRIP_PICTURES: RangeInclusive<f64> = 4.0..=40.0;
 /// A zoom that's added isn't deeper than this at first.
 const USUAL_DEPTH: f32 = 2.0;
-/// Left free on the disk when a video was saved.
-const SPARE: u64 = 64 << 20;
 
 /// Shows the strip.
 pub(crate) type ShowStrip = fn(&Small);
@@ -57,17 +50,14 @@ struct Open {
     /// What was noted while it was recorded; empty for one from another program.
     track: Track,
     steps: Steps,
+    /// The recording the file was made from, if it's zoomed in: that's what is
+    /// read and shown.
+    original: Option<Id>,
+    /// What the file is like.
+    saved: Edits,
     player: Player,
     /// Its strip isn't wanted any more once this is set.
     closed: Arc<AtomicBool>,
-}
-
-/// A video that's being made.
-#[derive(Clone, Default)]
-struct Making {
-    /// In thousandths.
-    done: Arc<AtomicU32>,
-    stop: Arc<AtomicBool>,
 }
 
 #[derive(Default)]
@@ -147,7 +137,7 @@ pub(crate) fn shown() -> Shown {
         asked: editor.asked,
         wanted: editor.wanted.clone(),
         opening: editor.opening.is_some(),
-        making: editor.making.as_ref().map(|m| m.done.load(Ordering::Relaxed) as f32 / 1000.0),
+        making: editor.making.as_ref().map(Making::done),
         said: editor.said.clone(),
         ..Shown::default()
     };
@@ -168,7 +158,7 @@ pub(crate) fn shown() -> Shown {
         shown.zooms = now.zooms.all().iter().map(block).collect();
         shown.auto = now.auto;
         shown.pointer = !open.track.is_empty();
-        shown.changed = !now.is_nothing();
+        shown.changed = !now.is_like(&open.saved);
         shown.sound = open.reader.sound.is_some();
         shown.playing = open.player.is_playing();
         shown.can_undo = open.steps.can_undo();
@@ -252,21 +242,42 @@ pub(crate) fn open(path: PathBuf, wide: f64, show: Show, strip: ShowStrip) {
 }
 
 fn open_now(path: &Path, show: Show) -> Result<Open, String> {
-    let reader = Arc::new(Reader::open(path).map_err(|error| error.to_string())?);
+    let read = |path: &Path| Reader::open(path).map(Arc::new).map_err(|error| error.to_string());
+    let file = read(path)?;
+    let note = Note::from_bytes(&file.pictures.sights);
+    let original = note.and_then(|note| {
+        let kept = original::find(path.parent()?, &note.original)?;
+        Some((read(&kept).ok()?, note))
+    });
+    let (reader, note) = original.map_or((file, None), |(reader, note)| (reader, Some(note)));
     let length = reader.pictures.samples.end();
     let track = Track::from_bytes(&reader.pictures.sights).unwrap_or_default().complete();
+    let mut saved = Edits::new(length);
+    if let Some(note) = &note {
+        (saved.auto, saved.zooms) = (note.auto, note.zooms(length));
+    }
     let left = lock(&EDITOR).left.take(path, length);
     let steps = left.unwrap_or_else(|| {
-        let mut edits = Edits::new(length);
-        edits.auto = super::options().auto_zoom && !track.is_empty();
-        if edits.auto {
+        let mut edits = saved.clone();
+        if note.is_none() && super::options().auto_zoom && !track.is_empty() {
+            edits.auto = true;
             edits.zooms.fill(planned(&reader, &track));
         }
         Steps::of(edits)
     });
+    let original = note.map(|note| note.original);
     let (cuts, seen) = (steps.now.cuts.clone(), steps.now.path(&track));
     let player = Player::open(Arc::clone(&reader), cuts, seen, show, changed)?;
-    Ok(Open { path: path.to_path_buf(), reader, track, steps, player, closed: Arc::default() })
+    Ok(Open {
+        path: path.to_path_buf(),
+        reader,
+        track,
+        steps,
+        original,
+        saved,
+        player,
+        closed: Arc::default(),
+    })
 }
 
 /// How deep a zoom in this recording is by itself.
@@ -352,10 +363,8 @@ pub(crate) enum Change {
 pub(crate) fn change(change: Change) {
     let mut said = None;
     let mut news = true;
-    let mut auto = None;
     with_open(|open| {
         let could = open.steps.can_undo();
-        let was = open.steps.now.auto;
         said = open.change(change);
         if change != Change::LetGo {
             let now = &open.steps.now;
@@ -363,11 +372,7 @@ pub(crate) fn change(change: Change) {
         }
         // While it's dragged the window has nothing new to show.
         news = !matches!(change, Change::Pan(..) | Change::LetGo) || !could;
-        auto = Some(open.steps.now.auto).filter(|now| *now != was);
     });
-    if let Some(auto) = auto {
-        super::change_options(|options| options.auto_zoom = auto);
-    }
     if news || said.is_some() {
         say(said);
     }
@@ -451,196 +456,6 @@ impl Open {
     }
 }
 
-/// Stops making a video; nothing of it is left.
-pub(crate) fn stop_making() {
-    if let Some(making) = &lock(&EDITOR).making {
-        making.stop.store(true, Ordering::Relaxed);
-    }
-}
-
-/// Begins to make one, unless one is made already.
-fn begin(editor: &mut Editor) -> Option<Making> {
-    if editor.making.is_some() {
-        return None;
-    }
-    editor.said = None;
-    Some(editor.making.insert(Making::default()).clone())
-}
-
-/// Saves the open recording as it's shown: in its place, or beside it.
-pub(crate) fn save_cut(beside: bool) {
-    let mut editor = lock(&EDITOR);
-    let Some((path, reader, edits, seen)) = editor.open.as_ref().map(|open| {
-        open.player.pause();
-        let now = open.steps.now.clone();
-        let seen = now.path(&open.track);
-        (open.path.clone(), Arc::clone(&open.reader), now, seen)
-    }) else {
-        return;
-    };
-    let Some(making) = begin(&mut editor) else { return };
-    drop(editor);
-    changed();
-    thread("recorder-save", move || {
-        let kept = edits.cuts.kept().into_iter();
-        let parts: Vec<Part<'_>> = kept.map(|kept| Part { of: &reader, kept, seen: Some(&seen) }).collect();
-        let name = path.file_stem().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-        let name = if edits.cuts.gone().is_empty() {
-            tr!("ScreenRecordings", "%1 (zoomed)", name)
-        } else {
-            tr!("ScreenRecordings", "%1 (trimmed)", name)
-        };
-        let to = if beside { Place::Beside(name) } else { Place::Instead(name) };
-        let made = make(&parts, &path, to, &making);
-        ended(made, (!beside).then_some(path.as_path()));
-    });
-}
-
-/// Makes one video of several recordings, in this order.
-pub(crate) fn join(paths: Vec<PathBuf>) {
-    let Some(first) = paths.first().cloned() else { return };
-    let Some(making) = begin(&mut lock(&EDITOR)) else { return };
-    changed();
-    thread("recorder-save", move || {
-        let made = (|| {
-            let readers: Vec<Reader> =
-                paths.iter().map(|path| Reader::open(path)).collect::<Result<_, _>>()?;
-            let whole = |of| Part { of, kept: 0..of.pictures.samples.end(), seen: None };
-            let parts: Vec<Part<'_>> = readers.iter().map(whole).collect();
-            let name = first.file_stem().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-            make(&parts, &first, Place::Beside(tr!("ScreenRecordings", "%1 (joined)", name)), &making)
-        })();
-        ended(made, None);
-    });
-}
-
-enum Place {
-    /// Where the recording was, which goes to the trash. If it can't, it's put
-    /// beside it with this name.
-    Instead(String),
-    /// In the same folder, with a name like this.
-    Beside(String),
-}
-
-/// The video that was made.
-struct Made {
-    path: PathBuf,
-    /// The recording it should have replaced is still there.
-    both: bool,
-}
-
-/// Bytes a video of these parts takes, about.
-fn size(parts: &[Part<'_>]) -> u64 {
-    let of = |part: &Part<'_>| {
-        let samples = &part.of.pictures.samples;
-        let sound = part.of.sound.as_ref();
-        let sound: u64 = sound.map_or(0, |s| s.samples.iter().map(|sample| u64::from(sample.size)).sum());
-        let all = samples.iter().map(|sample| u64::from(sample.size)).sum::<u64>() + sound;
-        (all as f64 * secs(part.kept.end - part.kept.start) / secs(samples.end().max(1))) as u64
-    };
-    parts.iter().map(of).sum()
-}
-
-fn make(parts: &[Part<'_>], from: &Path, place: Place, making: &Making) -> Result<Made, Failed> {
-    let folder = from.parent().unwrap_or(Path::new("."));
-    if desk::free(folder).is_some_and(|free| free < size(parts) + SPARE) {
-        return Err(io::Error::from(io::ErrorKind::StorageFull).into());
-    }
-    let name = from.file_name().unwrap_or_default().to_string_lossy();
-    // Hidden until it's whole.
-    let hidden = folder.join(format!(".{name}{SAVING}"));
-    if !crate::sys::fmp4::read::is_in_use(&hidden) {
-        let _ = fs::remove_file(&hidden);
-    }
-    let going = |done: f32| {
-        let done = (done * 1000.0) as u32;
-        if making.done.swap(done, Ordering::Relaxed) / 10 != done / 10 {
-            changed();
-        }
-        !making.stop.load(Ordering::Relaxed)
-    };
-    save(parts, &hidden, &HERE, &going)?;
-    put(&hidden, from, place).inspect_err(|_| {
-        let _ = fs::remove_file(&hidden);
-    })
-}
-
-/// Puts the finished video where it belongs.
-fn put(hidden: &Path, from: &Path, place: Place) -> Result<Made, Failed> {
-    let mut both = false;
-    let name = match place {
-        Place::Beside(name) => name,
-        Place::Instead(name) => {
-            let when = fs::metadata(from).and_then(|meta| meta.modified()).ok();
-            match crate::sys::shell::to_trash(from) {
-                Ok(()) => {
-                    // It stays where it was in the list.
-                    if let Some(when) = when {
-                        let file = fs::File::options().write(true).open(hidden);
-                        let _ = file.and_then(|file| file.set_modified(when));
-                    }
-                    if move_file(hidden, from).is_ok() {
-                        return Ok(Made { path: from.to_path_buf(), both });
-                    }
-                }
-                Err(error) => {
-                    tracing::warn!(%error, "can't move the old recording to the trash");
-                    both = true;
-                }
-            }
-            name
-        }
-    };
-    let folder = from.parent().unwrap_or(Path::new("."));
-    loop {
-        let path = crate::photos::free_path(folder, &format!("{}.mp4", name.replace('/', "-")));
-        match move_file(hidden, &path) {
-            Ok(()) => return Ok(Made { path, both }),
-            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
-            Err(error) => return Err(error.into()),
-        }
-    }
-}
-
-/// `replaced` is the recording that should have been.
-fn ended(made: Result<Made, Failed>, replaced: Option<&Path>) {
-    let said = match &made {
-        Ok(Made { both: true, .. }) => {
-            Some(tr!("ScreenRecordings", "The recording couldn't go to the trash, so both are there."))
-        }
-        Ok(made) if replaced.is_none() => {
-            let name = made.path.file_name().unwrap_or_default().to_string_lossy();
-            Some(tr!("ScreenRecordings", "Saved as %1", name))
-        }
-        Ok(_) => None,
-        Err(Failed::Stopped) => None,
-        Err(Failed::Unlike) => {
-            Some(tr!("ScreenRecordings", "Only recordings of the same size can be joined."))
-        }
-        Err(Failed::File(error)) if error.kind() == io::ErrorKind::StorageFull => {
-            Some(tr!("ScreenRecordings", "There isn't enough room on the disk."))
-        }
-        Err(error) => {
-            tracing::warn!(%error, "can't make a video of recordings");
-            Some(tr!("ScreenRecordings", "The video couldn't be made. The recording is as it was."))
-        }
-    };
-    {
-        let mut editor = lock(&EDITOR);
-        editor.making = None;
-        editor.said = said;
-        // It isn't what's in the file any more.
-        if let (Ok(_), Some(replaced)) = (&made, replaced)
-            && editor.open.as_ref().is_some_and(|open| open.path == replaced)
-            && let Some(open) = editor.open.take()
-        {
-            open.closed.store(true, Ordering::Relaxed);
-        }
-    }
-    changed();
-    library::look();
-}
-
 /// The open recording has another name now.
 pub(crate) fn renamed(from: &Path, to: &Path) {
     with_open(|open| {
@@ -648,35 +463,19 @@ pub(crate) fn renamed(from: &Path, to: &Path) {
             open.path = to.to_path_buf();
         }
     });
-    changed();
+    if let Some(making) = &lock(&EDITOR).making {
+        making.renamed(from, to);
+    }
+    super::renamed(from, to);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::recorder::fakes::write_recording;
 
     #[test]
     fn a_time_that_is_none_does_no_harm() {
         assert_eq!((ticks(-3.0), ticks(f64::NAN)), (0, 0));
         assert_eq!(ticks(f64::INFINITY), u64::MAX);
-    }
-
-    #[test]
-    fn a_new_video_never_replaces_another_one() {
-        let folder = tempfile::tempdir().expect("a folder");
-        let at = |name: &str| folder.path().join(name);
-        fs::write(at("Demo (trimmed).mp4"), "another").expect("written");
-        fs::write(at(".hidden"), "new").expect("written");
-        write_recording(&at("Demo.mp4"), 60, true);
-        let made = put(&at(".hidden"), &at("Demo.mp4"), Place::Beside("Demo (trimmed)".into())).expect("put");
-        assert_eq!((made.path, made.both), (at("Demo (trimmed) (2).mp4"), false));
-        assert!(at("Demo.mp4").exists());
-        assert_eq!(fs::read(at("Demo (trimmed).mp4")).expect("there"), b"another");
-
-        let reader = Reader::open(&at("Demo.mp4")).expect("opened");
-        let whole = size(&[Part { of: &reader, kept: 0..ticks(2.0), seen: None }]);
-        let half = size(&[Part { of: &reader, kept: ticks(1.0)..ticks(2.0), seen: None }]);
-        assert!(whole > 60 * 7 && (whole / 2).abs_diff(half) <= 1, "{whole} {half}");
     }
 }

@@ -30,6 +30,8 @@ pub mod notifications;
 #[allow(unsafe_code)]
 pub mod pairing;
 #[allow(unsafe_code)]
+pub mod panel;
+#[allow(unsafe_code)]
 pub mod phone_mic;
 #[allow(unsafe_code)]
 pub mod photo_backup;

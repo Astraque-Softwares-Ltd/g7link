@@ -90,11 +90,13 @@ impl From<io::Error> for Failed {
     }
 }
 
-/// Writes `parts` to `to`, which mustn't exist yet. `going` hears how far it
-/// is, from 0 to 1, and says whether to go on.
+/// Writes `parts` to `to`, which mustn't exist yet. `note` is kept in it if
+/// it's zoomed in. `going` hears how far it is, from 0 to 1, and says whether
+/// to go on.
 pub(crate) fn save(
     parts: &[Part<'_>],
     to: &Path,
+    note: &[u8],
     tools: &Tools<'_>,
     going: &dyn Fn(f32) -> bool,
 ) -> Result<Finished, Failed> {
@@ -108,10 +110,10 @@ pub(crate) fn save(
             && part.of.pictures.sets == first.pictures.sets
     };
     let copy = parts.iter().all(alike);
-    let mut result = write(parts, to, tools, going, copy);
+    let mut result = write(parts, to, note, tools, going, copy);
     if copy && matches!(result, Err(Failed::OtherSets)) {
         tracing::info!("this PC's encoder isn't the recording's: all of it is encoded again");
-        result = write(parts, to, tools, going, false);
+        result = write(parts, to, note, tools, going, false);
     }
     result
 }
@@ -119,11 +121,12 @@ pub(crate) fn save(
 fn write(
     parts: &[Part<'_>],
     to: &Path,
+    note: &[u8],
     tools: &Tools<'_>,
     going: &dyn Fn(f32) -> bool,
     copy: bool,
 ) -> Result<Finished, Failed> {
-    let mut output = Output::create(parts, to, tools, going, copy)?;
+    let mut output = Output::create(parts, to, note, tools, going, copy)?;
     let done = parts.iter().try_for_each(|part| output.add(part));
     match done {
         Ok(()) => Ok(output.writer.finish(output.base)?),
@@ -195,12 +198,12 @@ fn pictures(part: &Part<'_>) -> Range<usize> {
     samples.at(kept.start)..samples.at(kept.end - 1) + 1
 }
 
-/// What was noted while the parts were recorded. Once a video is zoomed in it
-/// says nothing about its pictures any more.
-fn sights(parts: &[Part<'_>]) -> Vec<u8> {
+/// What was noted while the parts were recorded. Once a video is zoomed in that
+/// says nothing about its pictures any more, and `note` takes its place.
+fn sights(parts: &[Part<'_>], note: &[u8]) -> Vec<u8> {
     let millis = |ticks: u64| u32::try_from(scale(ticks, 1000, VIDEO_TIMESCALE)).unwrap_or(u32::MAX);
     if parts.iter().any(|part| part.seen.is_some_and(|seen| !seen.is_still())) {
-        return Vec::new();
+        return note.to_vec();
     }
     let mut all = Track { knows_clicks: true, ..Track::default() };
     let mut from = 0u32;
@@ -218,6 +221,7 @@ impl<'a> Output<'a> {
     fn create(
         parts: &[Part<'_>],
         to: &Path,
+        note: &[u8],
         tools: &'a Tools<'a>,
         going: &'a dyn Fn(f32) -> bool,
         copy: bool,
@@ -227,7 +231,7 @@ impl<'a> Output<'a> {
         let sound = parts.iter().find_map(|part| part.of.sound.as_ref()).map(|sound| sound.track);
         let mut writer = HybridWriter::create(to, track, sound)?;
         writer.keep_about(first.pictures.about.clone());
-        writer.keep_sights(sights(parts));
+        writer.keep_sights(sights(parts, note));
         writer.hurry();
         let length = parts.iter().map(|part| part.kept.end - part.kept.start).sum();
         let sound = sound.map(|track| SoundOut { track, next: 0, silence: None });

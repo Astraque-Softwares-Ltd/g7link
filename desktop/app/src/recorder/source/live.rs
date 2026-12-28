@@ -13,7 +13,10 @@ use crate::{
     pc_mirror::{monotonic_us, portal::Negotiated},
     recorder::{
         canvas::Canvas,
+        floating,
         hand::{Clicking, Pointing},
+        pen::Ground,
+        veil::{Seen, Veil},
     },
     sys::{
         launcher_clicks::Watch,
@@ -77,19 +80,21 @@ impl Drop for Session {
 }
 
 impl Live {
-    /// `clicking` is what's done with clicks, should they be known.
+    /// `clicking` is what's done with clicks, should they be known. The
+    /// recorder's controls are in the pictures if it `shows_all`.
     pub(super) fn start(
         session: Negotiated,
-        stream: PictureStream,
+        (stream, first): (PictureStream, Still),
         clicking: Clicking,
-        first: Still,
         part: Option<Area>,
+        shows_all: bool,
         (width, height): (u32, u32),
         fps: u32,
     ) -> Result<Self, String> {
         let session = Session(session);
         let canvas = Canvas::new(width, height);
-        let drawing = Drawing { part, canvas, nv12: Vec::new(), area: None };
+        let veil = shows_all.then(|| Veil::new(session.0.place.map(|area| Ground { area, pixels: false })));
+        let drawing = Drawing { part, canvas, veil, nv12: Vec::new(), area: None };
         let tells = stream.tells_pointer();
         let reader = Reader::start(move |stop, slot| read(stream, first, drawing, fps, stop, slot))?;
         // Only a pointer that's known can say where it was.
@@ -122,6 +127,7 @@ impl Source for Live {
 struct Drawing {
     part: Option<Area>,
     canvas: Canvas,
+    veil: Option<Veil>,
     nv12: Vec<u8>,
     /// Where that part was in the last picture.
     area: Option<Area>,
@@ -130,10 +136,14 @@ struct Drawing {
 impl Drawing {
     fn draw(&mut self, picture: &Picture<'_>, slot: &Slot) {
         let began = Instant::now();
+        if self.veil.as_mut().is_some_and(|veil| veil.lift(picture) == Seen::Hidden) {
+            return;
+        }
+        let mended = self.veil.as_ref().and_then(Veil::mended);
         // The screen may have another size by now, without this part.
         let area =
             self.part.map_or(Some(picture.shown), |part| picture.shown.part(part).within(picture.shown));
-        if area.is_some_and(|area| self.canvas.draw(picture, area, &mut self.nv12)) {
+        if area.is_some_and(|area| self.canvas.draw_mended(picture, mended, area, &mut self.nv12)) {
             self.area = area;
             let took_us = began.elapsed().as_micros() as u64;
             let nv12 = std::mem::take(&mut self.nv12);
@@ -145,8 +155,11 @@ impl Drawing {
         if let Some(area) = self.area
             && let Some(point) = stream.pointer()
         {
+            let (at_us, place) = (monotonic_us(), point.as_ref().map(|point| point.at));
+            let on = place.and_then(|at| self.veil.as_ref()?.is_on_controls(at));
+            floating::pointer_seen(at_us, place, on);
             let now = point.and_then(|point| Pointing::on(&self.canvas, area, &point));
-            if slot.mouse.points(monotonic_us(), now) {
+            if slot.mouse.points(at_us, now) {
                 slot.nudge();
             }
         }

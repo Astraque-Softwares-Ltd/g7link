@@ -606,6 +606,9 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "Recording · %1"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Resume"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Resume recording"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Saved in Videos, zoomed in where you clicked"), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Saved in Videos. It couldn't be zoomed in."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Saved in Videos. There isn't enough room on the disk to zoom in."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Screen recording"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Screen recording saved in Videos"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Show in folder"), // desktop/app/src/recorder/notify.rs
@@ -626,20 +629,21 @@ static const char *const g7link_rust_strings[] = {
     QT_TRANSLATE_NOOP("Recorder", "This account isn't allowed to use the camera."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "This desktop doesn't let apps record the screen. On Wayland it needs PipeWire and a desktop portal."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "Unlock this PC to record its screen."), // desktop/app/src/recorder/notify.rs
+    QT_TRANSLATE_NOOP("Recorder", "Zooming in where you clicked. It will be in Videos in a moment."), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "about %1 minutes"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recorder", "about a minute"), // desktop/app/src/recorder/notify.rs
     QT_TRANSLATE_NOOP("Recordings", "Recording from %1 saved"), // desktop/app/src/recordings.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (joined)"), // desktop/app/src/recorder/editor.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (trimmed)"), // desktop/app/src/recorder/editor.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (zoomed)"), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (joined)"), // desktop/app/src/recorder/editor/making.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (trimmed)"), // desktop/app/src/recorder/editor/making.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "%1 (zoomed)"), // desktop/app/src/recorder/editor/making.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "A file can't have this name."), // desktop/app/src/bridge/takes.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "It couldn't be renamed."), // desktop/app/src/bridge/takes.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "Only recordings of the same size can be joined."), // desktop/app/src/recorder/editor.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "Saved as %1"), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "Only recordings of the same size can be joined."), // desktop/app/src/recorder/editor/making.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "Saved as %1"), // desktop/app/src/recorder/editor/making.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "Something has to stay in the video."), // desktop/app/src/recorder/editor.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "The recording couldn't go to the trash, so both are there."), // desktop/app/src/recorder/editor.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "The video couldn't be made. The recording is as it was."), // desktop/app/src/recorder/editor.rs
-    QT_TRANSLATE_NOOP("ScreenRecordings", "There isn't enough room on the disk."), // desktop/app/src/recorder/editor.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "The recording couldn't go to the trash, so both are there."), // desktop/app/src/recorder/editor/making.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "The video couldn't be made. The recording is as it was."), // desktop/app/src/recorder/editor/making.rs
+    QT_TRANSLATE_NOOP("ScreenRecordings", "There isn't enough room on the disk."), // desktop/app/src/recorder/editor/making.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "There's a file with this name already."), // desktop/app/src/bridge/takes.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "There's no room for a zoom here."), // desktop/app/src/recorder/editor.rs
     QT_TRANSLATE_NOOP("ScreenRecordings", "There's nothing to zoom in on in this recording."), // desktop/app/src/recorder/editor.rs

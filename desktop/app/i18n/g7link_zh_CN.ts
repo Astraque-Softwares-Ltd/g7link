@@ -8371,6 +8371,26 @@ What it needs
         <source>Draw on the screen</source>
         <translation>在屏幕上绘制</translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="632"/>
+        <source>Zooming in where you clicked. It will be in Videos in a moment.</source>
+        <translation>正在放大你点击的位置，稍后即可在“视频”文件夹中查看。</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="609"/>
+        <source>Saved in Videos, zoomed in where you clicked</source>
+        <translation>已保存到“视频”文件夹，并放大了你点击的位置</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="611"/>
+        <source>Saved in Videos. There isn&apos;t enough room on the disk to zoom in.</source>
+        <translation>已保存到“视频”文件夹。磁盘空间不足，无法放大。</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="610"/>
+        <source>Saved in Videos. It couldn&apos;t be zoomed in.</source>
+        <translation>已保存到“视频”文件夹。无法放大。</translation>
+    </message>
 </context>
 <context>
     <name>RecorderBar</name>
@@ -8426,6 +8446,79 @@ What it needs
     </message>
     <message>
         <location filename="../qml/RecorderBar.qml" line="132"/>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderFloat</name>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="19"/>
+        <source>Stop and save</source>
+        <translation>停止并保存</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="20"/>
+        <source>Resume</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="21"/>
+        <source>Pause</source>
+        <translation>暂停</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Click again to start over</source>
+        <translation>再次点击以重新开始</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Start over</source>
+        <translation>重新开始</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Click again to delete</source>
+        <translation>再次点击以删除</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="26"/>
+        <source>Draw on the screen</source>
+        <translation>在屏幕上绘制</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone on</source>
+        <translation>麦克风已开启</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone off</source>
+        <translation>麦克风已关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="30"/>
+        <source>Only the camera</source>
+        <translation>仅摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Hide the camera</source>
+        <translation>隐藏摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Show the camera</source>
+        <translation>显示摄像头</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="34"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
@@ -9026,6 +9119,31 @@ What it needs
         <location filename="../qml/RecorderWindow.qml" line="725"/>
         <source>Escape ends drawing</source>
         <translation>按 Escape 结束绘制</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="580"/>
+        <source>Auto-zoom</source>
+        <translation>自动放大</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="581"/>
+        <source>Where you click</source>
+        <translation>点击的位置</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="784"/>
+        <source>Floating controls</source>
+        <translation>悬浮控制条</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="785"/>
+        <source>Never in the video</source>
+        <translation>不会出现在视频中</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="838"/>
+        <source>Zooming in where you clicked… %1%</source>
+        <translation>正在放大你点击的位置… %1%</translation>
     </message>
 </context>
 <context>

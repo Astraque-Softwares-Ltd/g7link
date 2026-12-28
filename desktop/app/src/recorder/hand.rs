@@ -13,6 +13,7 @@ use crate::sys::{
 
 use super::{
     canvas::{Canvas, resized},
+    floating,
     sound::lock,
     timeline::Timeline,
     zoom::witness::Witness,
@@ -111,6 +112,8 @@ impl Feed {
     /// Whether a button is `down` now, and whether one was pressed since the
     /// last time.
     pub(crate) fn presses(&self, at_us: u64, down: bool, pressed: bool) -> bool {
+        // Stopping it, or a pause, is nothing to show or to zoom in on.
+        let (down, pressed) = if floating::is_pointed(at_us) { (false, false) } else { (down, pressed) };
         let mut told = lock(&self.0);
         let news = pressed || told.down != down;
         if news {

@@ -39,6 +39,8 @@ Window {
     readonly property bool usesMicrophone: setup.microphone === true && setup.hasMicrophone === true && !silent
     readonly property bool listening: visible && choosing && !arming && usesMicrophone && setup.microphoneOff !== true
     property bool discarding: false
+    // The video is made anew, with its zooms.
+    readonly property bool zooming: typeof ended.zooming === "number"
     // It comes once it's known what goes in it, so that it doesn't grow in
     // front of the user, but soon in any case.
     property bool shown: setup.known === true
@@ -541,68 +543,54 @@ Window {
                             onToggled: (on) => Recorder.setMicrophone(on)
                         }
                     }
-                    ActionRow {
+                    SwitchRow {
                         objectName: "pcSoundRow"
                         enabled: !win.silent
                         opacity: enabled ? 1 : 0.55
-                        width: parent.width
                         iconPath: Icons.speaker
                         tint: Theme.tintTeal
                         title: qsTr("PC sound")
                         meta: win.silent ? qsTr("Not available") : ""
-                        activeFocusOnTab: false
-                        onClicked: Recorder.setPcSound(!win.setup.pcSound)
-                        Toggle {
-                            label: qsTr("PC sound")
-                            checked: win.setup.pcSound === true && !win.silent
-                            onToggled: (on) => Recorder.setPcSound(on)
-                        }
+                        on: win.setup.pcSound === true && !win.silent
+                        onSwitched: (on) => Recorder.setPcSound(on)
                     }
-                    ActionRow {
+                    SwitchRow {
                         objectName: "pointerRow"
                         visible: room.shows("pointer", room.what)
-                        width: parent.width
                         iconPath: Icons.mouse
                         tint: Theme.tintGreen
                         title: qsTr("Pointer")
-                        activeFocusOnTab: false
-                        onClicked: Recorder.setPointer(!win.setup.pointer)
-                        Toggle {
-                            label: qsTr("Pointer")
-                            checked: win.setup.pointer === true
-                            onToggled: (on) => Recorder.setPointer(on)
-                        }
+                        on: win.setup.pointer === true
+                        onSwitched: (on) => Recorder.setPointer(on)
                     }
-                    ActionRow {
+                    SwitchRow {
                         objectName: "clicksRow"
                         visible: room.shows("clicks", room.what)
-                        width: parent.width
                         iconPath: Icons.gesture
                         tint: Theme.tintAmber
                         title: qsTr("Show clicks")
-                        activeFocusOnTab: false
-                        onClicked: Recorder.setClicks(!win.setup.clicks)
-                        Toggle {
-                            label: qsTr("Show clicks")
-                            checked: win.setup.clicks === true
-                            onToggled: (on) => Recorder.setClicks(on)
-                        }
+                        on: win.setup.clicks === true
+                        onSwitched: (on) => Recorder.setClicks(on)
                     }
-                    ActionRow {
+                    SwitchRow {
+                        objectName: "zoomRow"
+                        visible: room.shows("zoom", room.what)
+                        iconPath: Icons.zoomIn
+                        tint: Theme.tintBlue
+                        title: qsTr("Auto-zoom")
+                        meta: qsTr("Where you click")
+                        on: win.setup.autoZoom === true
+                        onSwitched: (on) => Recorder.setAutoZoom(on)
+                    }
+                    SwitchRow {
                         objectName: "quietRow"
                         visible: room.shows("quiet", room.what)
-                        width: parent.width
                         iconPath: Icons.bellOff
                         tint: Theme.tintPink
                         title: qsTr("Hide notifications")
                         meta: qsTr("While recording")
-                        activeFocusOnTab: false
-                        onClicked: Recorder.setQuiet(!win.setup.quiet)
-                        Toggle {
-                            label: qsTr("Hide notifications")
-                            checked: win.setup.quiet === true
-                            onToggled: (on) => Recorder.setQuiet(on)
-                        }
+                        on: win.setup.quiet === true
+                        onSwitched: (on) => Recorder.setQuiet(on)
                     }
 
                     Item {
@@ -789,6 +777,15 @@ Window {
                             objectName: "notesWhilePaused"
                             width: parent.width
                         }
+                        SwitchRow {
+                            objectName: "barRow"
+                            iconPath: Icons.toggles
+                            tint: Theme.tintLavender
+                            title: qsTr("Floating controls")
+                            meta: qsTr("Never in the video")
+                            on: Recorder.barWanted
+                            onSwitched: (on) => Recorder.setBar(on)
+                        }
                         ActionRow {
                             objectName: "restart"
                             width: parent.width
@@ -837,7 +834,9 @@ Window {
                             width: parent.width
                             role: "bodySmall"
                             muted: true
-                            text: qsTr("%1 · %2 · saved in Videos").arg(win.time(win.ended.seconds || 0))
+                            objectName: "savedMeta"
+                            text: win.zooming ? qsTr("Zooming in where you clicked… %1%").arg(win.ended.zooming)
+                                : qsTr("%1 · %2 · saved in Videos").arg(win.time(win.ended.seconds || 0))
                                       .arg(win.fileSize(win.ended.bytes || 0))
                         }
                         Txt {
@@ -861,6 +860,8 @@ Window {
                             width: (parent.width - parent.spacing) / 2
                             focus: true
                             iconPath: Icons.play
+                            // What's in Videos until then has no zooms yet.
+                            enabled: !win.zooming
                             text: qsTr("Play")
                             onClicked: Recorder.playSaved()
                         }
@@ -940,6 +941,19 @@ Window {
             label: qsTr("Speaker notes")
             checked: Recorder.notesOpen
             onToggled: Recorder.notesOpen = !Recorder.notesOpen
+        }
+    }
+    component SwitchRow: ActionRow {
+        id: switchRow
+        property bool on: false
+        signal switched(bool on)
+        width: parent ? parent.width : 0
+        activeFocusOnTab: false
+        onClicked: switched(!on)
+        Toggle {
+            label: switchRow.title
+            checked: switchRow.on
+            onToggled: (on) => switchRow.switched(on)
         }
     }
     component MenuRow: ActionRow {

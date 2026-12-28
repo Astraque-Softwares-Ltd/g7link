@@ -4,6 +4,26 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Added
+
+- **Controls at the edge of the screen while you record**: Stop, the time,
+  Pause, Start over, Delete, Draw, the microphone and the camera. They stay in
+  front of everything, and drag to any edge of the screen. **They're never in
+  the video.** Where a desktop shows windows in a way that they can't be taken
+  out of the picture, they're only there beside what you record, or not at all.
+  Pause a recording to find the switch that turns them off.
+- **The video in Videos is zoomed in by itself.** After "Stop and save" the
+  zooms are made at once, and a notification says when they're done. You can
+  still open the recording in Screen Recordings to change them, or take them
+  all out again: the picture without them is kept for 30 days. Auto-zoom in the
+  recorder's window turns this off.
+
+### Changed
+
+- The Auto-zoom switch beside a recording that's open is only for that recording.
+
 ## 0.1.44 (2026-12-28)
 
 ### Added

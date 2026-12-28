@@ -5,6 +5,9 @@
 //! Qt Quick draws the UI. Windows are created when opened and destroyed when
 //! closed; the app keeps running in the tray (docs/PLAN.md §5).
 
+// What QML gets of the recorder is one long `json!`.
+#![recursion_limit = "256"]
+
 mod adb_pairing;
 mod agents;
 mod atomic_file;

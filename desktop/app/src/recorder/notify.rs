@@ -19,6 +19,7 @@ use crate::{
 use super::{
     control::{Refusal, View, Why},
     desk::Notes,
+    edit::save::Failed,
     session::Phase,
     source::What,
     stage::Shown,
@@ -190,8 +191,12 @@ pub(super) fn no_room_text() -> String {
     tr!("Recorder", "There isn't enough free space in Videos to record.")
 }
 
-fn saved_toast(path: &Path, body: String) {
+fn saved_toast(path: &Path, body: String, done: bool) {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let actions = vec![
+        (crate::transfers::ACTION_OPEN.into(), tr!("Recorder", "Open")),
+        (crate::transfers::ACTION_SHOW.into(), tr!("Recorder", "Show in folder")),
+    ];
     toast::show(Toast {
         device: crate::transfers::TOAST_GROUP.into(),
         key: path.to_string_lossy().into_owned(),
@@ -200,12 +205,9 @@ fn saved_toast(path: &Path, body: String) {
         attribution: "G7 Link".into(),
         icon: None,
         image: None,
-        actions: vec![
-            (crate::transfers::ACTION_OPEN.into(), tr!("Recorder", "Open")),
-            (crate::transfers::ACTION_SHOW.into(), tr!("Recorder", "Show in folder")),
-        ],
+        actions: if done { actions } else { Vec::new() },
         reply: None,
-        silent: false,
+        silent: !done,
         progress: None,
         call: false,
     });
@@ -232,17 +234,47 @@ pub(super) fn notes_text(notes: Notes) -> Option<String> {
     Some(tr!("Recorder", "This PC couldn't keep up, so parts of it have only %1 frames a second.", slowest))
 }
 
+/// It isn't there any more, or has another name.
+pub(super) fn gone(path: &Path) {
+    toast::remove(crate::transfers::TOAST_GROUP, &path.to_string_lossy());
+}
+
+/// The recording is there, and changes once more.
+pub(super) fn zooming(path: &Path) {
+    saved_toast(
+        path,
+        tr!("Recorder", "Zooming in where you clicked. It will be in Videos in a moment."),
+        false,
+    );
+}
+
 /// `note` is what the user should know about it.
-pub(super) fn saved(file: &Finished, what: What, note: Option<String>) {
+pub(super) fn saved(path: &Path, what: What, zoomed: bool, note: Option<String>) {
     let body = note.unwrap_or_else(|| match what {
         What::Camera => tr!("Recorder", "Camera recording saved in Videos"),
+        _ if zoomed => tr!("Recorder", "Saved in Videos, zoomed in where you clicked"),
         _ => tr!("Recorder", "Screen recording saved in Videos"),
     });
-    saved_toast(&file.path, body);
+    saved_toast(path, body, true);
+}
+
+/// Why a recording isn't zoomed in. `None` when the user chose so.
+pub(super) fn unzoomed_text(failed: &Failed) -> Option<String> {
+    match failed {
+        Failed::Stopped => None,
+        Failed::File(error) if error.kind() == std::io::ErrorKind::StorageFull => {
+            Some(tr!("Recorder", "Saved in Videos. There isn't enough room on the disk to zoom in."))
+        }
+        _ => Some(tr!("Recorder", "Saved in Videos. It couldn't be zoomed in.")),
+    }
 }
 
 pub(super) fn recovered(file: &Finished) {
-    saved_toast(&file.path, tr!("Recorder", "G7 Link closed while recording. The recording is recovered."));
+    saved_toast(
+        &file.path,
+        tr!("Recorder", "G7 Link closed while recording. The recording is recovered."),
+        true,
+    );
 }
 
 pub(super) fn unfinished() {

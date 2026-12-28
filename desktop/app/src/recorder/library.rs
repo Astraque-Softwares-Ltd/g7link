@@ -4,11 +4,12 @@
 //! folder is listed or touched.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs, io,
     os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     sync::Mutex,
+    time::SystemTime,
 };
 
 use serde::{Deserialize, Serialize};
@@ -21,7 +22,11 @@ use crate::{
     },
 };
 
-use super::{changed, data_dir, desk, lock, small};
+use super::{
+    changed, data_dir, desk, lock,
+    original::{self, Id, Note},
+    small,
+};
 
 const SEEN: &str = "recorder-seen.json";
 /// Files looked at in the folder. Whoever has more keeps them elsewhere.
@@ -40,6 +45,9 @@ struct Seen {
     changed: i64,
     /// `None` for one that isn't ours.
     ours: Option<Ours>,
+    /// The recording it was made from, if it's zoomed in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    original: Option<Id>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -63,6 +71,7 @@ pub(crate) struct Entry {
     pub(crate) sound: bool,
     /// A picture of it, once there is one.
     pub(crate) cover: Option<PathBuf>,
+    original: Option<Id>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -126,6 +135,8 @@ fn look_now(folder: &Path, data: &Path, covers: Option<&Path>) {
     {
         tracing::warn!(%error, "can't keep what was seen of the recordings");
     }
+    let wanted: HashSet<Id> = seen.iter().filter_map(|seen| seen.original.clone()).collect();
+    original::tidy(folder, &wanted, SystemTime::now());
     let mut entries: Vec<Entry> = seen.iter().filter_map(|seen| entry(folder, seen, covers)).collect();
     entries.sort_by(|a, b| b.changed.cmp(&a.changed).then_with(|| b.path.cmp(&a.path)));
     show(entries.clone());
@@ -161,6 +172,7 @@ fn entry(folder: &Path, seen: &Seen, covers: Option<&Path>) -> Option<Entry> {
         width: ours.width,
         height: ours.height,
         sound: ours.sound,
+        original: seen.original.clone(),
     })
 }
 
@@ -194,13 +206,15 @@ fn scan(folder: &Path, before: &[Seen]) -> Vec<Seen> {
             Err(error) if error.kind() != io::ErrorKind::InvalidData => continue,
             Err(_) => None,
         };
+        let original = brief.as_ref().and_then(|brief| Note::from_bytes(&brief.sights));
+        let original = original.map(|note| note.original);
         let ours = brief.map(|brief| Ours {
             millis: brief.duration.as_millis() as u64,
             width: brief.width,
             height: brief.height,
             sound: brief.sound,
         });
-        seen.push(Seen { name, bytes, changed, ours });
+        seen.push(Seen { name, bytes, changed, ours, original });
     }
     seen.sort_by(|a, b| a.name.cmp(&b.name));
     seen
@@ -288,9 +302,16 @@ pub(crate) fn discard(paths: &[PathBuf]) -> bool {
             continue;
         }
         if let Some(library) = &mut *lock(&LIBRARY) {
-            library.entries.retain(|entry| entry.path != *path);
+            let gone = library.entries.extract_if(.., |entry| entry.path == *path);
+            let originals: Vec<Id> = gone.filter_map(|entry| entry.original).collect();
+            // A copy of it may still be there.
+            let is_wanted = |id: &Id| library.entries.iter().any(|entry| entry.original.as_ref() == Some(id));
+            for id in originals.iter().filter(|id| !is_wanted(id)) {
+                original::forget(path.parent().unwrap_or(Path::new(".")), id);
+            }
         }
     }
+    super::editor::discarded(paths);
     changed();
     look();
     all
@@ -366,6 +387,7 @@ mod tests {
             height: 1,
             sound: false,
             cover: None,
+            original: None,
         };
         let cover = cover_path(covers.path(), &entry.path, 5, 7);
         assert_ne!(cover, cover_path(covers.path(), &entry.path, 5, 8));

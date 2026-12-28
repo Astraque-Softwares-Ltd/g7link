@@ -30,6 +30,7 @@ pub(crate) mod editor;
 mod facts;
 #[cfg(test)]
 mod fakes;
+pub(crate) mod floating;
 mod hand;
 pub(crate) mod library;
 mod listen;
@@ -38,6 +39,7 @@ mod mix;
 pub(crate) mod notes;
 mod notify;
 mod options;
+mod original;
 mod pace;
 mod pen;
 mod playback;
@@ -50,7 +52,9 @@ mod source;
 mod stage;
 mod take;
 mod timeline;
+mod veil;
 pub(crate) mod zoom;
+mod zoomed;
 
 pub(crate) use choose::{Answer, LEAST, Offer, Question, Spot};
 pub(crate) use control::View;
@@ -79,6 +83,9 @@ pub(crate) enum Ended {
         bytes: u64,
         /// Why it ended, when the user didn't end it.
         why: Option<String>,
+        /// It's being zoomed in where it was clicked, and this far, in
+        /// hundredths.
+        zooming: Option<u8>,
     },
     /// There's no recording, and this is why.
     Failed(String),
@@ -280,6 +287,7 @@ pub fn init() {
             tracing::info!(secs = file.duration.as_secs(), "recovered an interrupted screen recording");
             notify::recovered(&file);
         }
+        zoomed::resume();
     };
     if let Err(error) = std::thread::Builder::new().name("recorder-recover".into()).spawn(recover) {
         tracing::warn!(%error, "can't look for interrupted recordings");
@@ -318,6 +326,7 @@ pub(crate) fn start() {
 }
 
 fn finish(outcome: Outcome, what: What, notes: desk::Notes) {
+    let mut saved = None;
     let ended = match outcome {
         Outcome::Saved { file, why } => {
             tracing::info!(
@@ -327,8 +336,15 @@ fn finish(outcome: Outcome, what: What, notes: desk::Notes) {
                 "saved a screen recording"
             );
             let why = notify::why_text(&why, what).or_else(|| notify::notes_text(notes));
-            notify::saved(&file, what, why.clone());
-            Ended::Saved { path: file.path, duration: file.duration, bytes: file.bytes, why }
+            let ended = Ended::Saved {
+                path: file.path.clone(),
+                duration: file.duration,
+                bytes: file.bytes,
+                why: why.clone(),
+                zooming: None,
+            };
+            saved = Some((file.path, why));
+            ended
         }
         Outcome::Nothing => Ended::Nothing,
         Outcome::Refused(error) => {
@@ -350,6 +366,19 @@ fn finish(outcome: Outcome, what: What, notes: desk::Notes) {
         *state = State { ended, asked: state.asked, called: state.called, facts, ..State::default() };
     });
     facts::look();
+    if let Some((path, why)) = saved {
+        zoomed::start(zoomed::Made { path, what, why });
+    }
+}
+
+/// The last recording has another name now.
+fn renamed(from: &Path, to: &Path) {
+    if let Some(State { ended: Ended::Saved { path, .. }, .. }) = &mut *lock(&STATE)
+        && path == from
+    {
+        *path = to.to_path_buf();
+    }
+    changed();
 }
 
 fn send(command: Command) {
@@ -478,6 +507,13 @@ pub(crate) fn seen() {
 
 /// Saves a recording that's running, when the app quits.
 pub fn shutdown() {
+    zoomed::leave();
+    floating::close();
+    save_running();
+    zoomed::wait();
+}
+
+fn save_running() {
     let thread = {
         let mut running = lock(&RUNNING);
         let Some(running) = running.as_mut() else { return };
@@ -514,17 +550,21 @@ mod tests {
             include_str!("recorder/desk.rs"),
             include_str!("recorder/devices.rs"),
             include_str!("recorder/facts.rs"),
+            include_str!("recorder/floating.rs"),
             include_str!("recorder/hand.rs"),
             include_str!("recorder/listen.rs"),
             include_str!("recorder/mix.rs"),
             include_str!("recorder/notify.rs"),
             include_str!("recorder/options.rs"),
+            include_str!("recorder/original.rs"),
             include_str!("recorder/pace.rs"),
             include_str!("recorder/preview.rs"),
             include_str!("recorder/quality.rs"),
             include_str!("recorder/session.rs"),
             include_str!("recorder/sound.rs"),
             include_str!("recorder/source.rs"),
+            include_str!("recorder/veil.rs"),
+            include_str!("recorder/zoomed.rs"),
             include_str!("recorder/source/filmed.rs"),
             include_str!("recorder/source/live.rs"),
             include_str!("recorder/source/piped.rs"),
@@ -550,6 +590,7 @@ mod tests {
             include_str!("linux/x11_screen.rs"),
             include_str!("linux/x11_screen/api.rs"),
             include_str!("linux/x11_screen/buttons.rs"),
+            include_str!("linux/x11_screen/panel.rs"),
         ];
         for source in sources {
             let code = source.split("#[cfg(test)]\nmod tests").next().unwrap_or_default();

@@ -117,7 +117,7 @@ fn save_leaving_out(
         fps: &|_| 30,
         silence: &|_| Ok(vec![0; 4]),
     };
-    save(parts, to, &tools, going)
+    save(parts, to, b"a note", &tools, going)
 }
 
 /// Each picture's time, its number, and whether it was copied.
@@ -273,7 +273,7 @@ fn one_thats_stopped_or_fails_leaves_nothing() {
         fps: &|_| 30,
         silence: &|_| Err("none here".into()),
     };
-    assert!(matches!(save(&[kept()], &to, &tools, &|_| true), Err(Failed::Coding(_))));
+    assert!(matches!(save(&[kept()], &to, &[], &tools, &|_| true), Err(Failed::Coding(_))));
     assert!(!to.exists());
     std::fs::write(&to, "somebody's").expect("written");
     let taken = save_with(&[kept()], &to, false, &|_| true);
@@ -364,5 +364,5 @@ fn what_was_noted_goes_along_until_it_is_zoomed() {
     let seen = zoomed(second..2 * second, 4 * second);
     let part = Part { seen: Some(&seen), ..made.part(0, 0..4 * second) };
     save_with(&[part], &to, false, &|_| true).expect("saved");
-    assert!(Reader::open(&to).expect("read back").pictures.sights.is_empty());
+    assert_eq!(Reader::open(&to).expect("read back").pictures.sights, b"a note");
 }

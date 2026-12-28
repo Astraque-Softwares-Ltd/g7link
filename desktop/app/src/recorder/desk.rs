@@ -20,7 +20,7 @@ use super::{
     camera::{On, look},
     choose::Picker,
     control::{Desk, Opened, Outcome, Over, Refusal, View},
-    lock,
+    floating, lock,
     locked::Lock,
     options::{self, Measured, Options},
     quality::{Encoders, Recipe, Shape, chosen, pick, settle},
@@ -224,8 +224,15 @@ impl Desk for Here {
         // The one that's held already, unless something else is recorded now.
         let camera = self.options.wish().map(|wish| look(&wish, self.options.mirrored));
         self.camera = None;
+        if self.options.bar {
+            floating::prepare();
+        }
         let over = self.over(camera.as_ref())?;
         let screen = self.screen(camera)?;
+        if self.options.bar {
+            // The user may have taken a while to choose it.
+            floating::prepare();
+        }
         let (width, height) = screen.size();
         self.screen = (width, height);
         let Options { what, side, fps, level, format, pc_sound, microphone, .. } = self.options;
@@ -252,7 +259,8 @@ impl Desk for Here {
         };
         let bitrate = video + if ears.is_some() { SOUND_BITRATE } else { 0 };
         let (apart, ground, pen) = (screen.is_apart(what), screen.ground(), screen.pen(what));
-        let source = screen.start(shape.width, shape.height, shape.fps).map_err(PcCaptureError::Failed)?;
+        let source =
+            screen.start((shape.width, shape.height), shape.fps, apart).map_err(PcCaptureError::Failed)?;
         let recipe = Recipe { shape, bitrate: video };
         let encoder = move || {
             screen_encoder(recipe, move |name| {

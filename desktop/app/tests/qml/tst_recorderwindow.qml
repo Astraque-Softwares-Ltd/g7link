@@ -339,6 +339,12 @@ Item {
             mouseClick(item("notesWhilePaused"), 60, 18)
             verify(Recorder.notesOpen)
             Recorder.notesOpen = false
+            mouseClick(item("barRow"), 60, 18)
+            compare(Recorder.last(), ["setBar", false])
+            Recorder.barWanted = false
+            mouseClick(item("barRow"), 60, 18)
+            compare(Recorder.last(), ["setBar", true])
+            Recorder.barWanted = true
             mouseClick(item("restart"), 60, 18)
             compare(Recorder.last(), ["restart"])
             // Deleting takes a second click.
@@ -375,6 +381,23 @@ Item {
             mouseClick(item("cutSaved"))
             verify(Recorder.asks.some((a) => a[0] === "cutSaved"))
             tryCompare(closedSpy, "count", 1)
+        }
+
+        function test_a_video_is_played_once_it_has_its_zooms() {
+            open()
+            const ended = (zooming) => JSON.stringify({ name: "Screen recording.mp4", seconds: 134, bytes: 48200000, zooming: zooming })
+            Recorder.ended = ended(0)
+            settle()
+            compare(item("savedMeta").text, "Zooming in where you clicked… 0%")
+            verify(!item("play").enabled)
+            Recorder.ended = ended(64)
+            compare(item("savedMeta").text, "Zooming in where you clicked… 64%")
+            checkTexts()
+            shoot("zooming")
+            Recorder.ended = ended(null)
+            compare(item("savedMeta").text, "2:14 · 48 MB · saved in Videos".replace("2:14", win.time(134)))
+            mouseClick(item("play"))
+            compare(Recorder.last(), ["playSaved"])
         }
 
         function test_enter_does_the_main_thing() {
@@ -470,9 +493,9 @@ Item {
         function test_it_is_as_tall_for_a_screen_as_for_a_camera() {
             const camera = [{ id: "a", name: "Test Camera", width: 1280, height: 720, chosen: true }]
             const kinds = ["screen", "window", "area", "camera"]
-            const everything = { can: kinds, cameras: camera, canQuiet: true, canClick: ["screen", "area"], hasHevc: true }
+            const everything = { can: kinds, cameras: camera, canQuiet: true, canClick: ["screen", "area"], canZoom: true, hasHevc: true }
             const picture = { width: 1280, height: 720 }
-            for (const extra of [{}, { asks: false }, { canQuiet: false, canClick: [] }, { cameras: [], can: kinds.slice(0, 3) }]) {
+            for (const extra of [{}, { asks: false }, { canQuiet: false, canClick: [], canZoom: false }, { cameras: [], can: kinds.slice(0, 3) }]) {
                 const all = (what) => setup(Object.assign({}, everything, extra, { what: what }, what === "camera" ? { stage: picture } : {}))
                 Recorder.setup = all("screen")
                 win = createTemporaryObject(windowComponent, root)
@@ -559,6 +582,21 @@ Item {
             verify(!item("clicksRow").visible)
             Recorder.setup = setup({ canClick: ["screen", "area"], pointer: false })
             verify(!item("clicksRow").visible, "there's no pointer that clicks")
+        }
+
+        function test_it_zooms_by_itself_where_clicks_are_known() {
+            open()
+            verify(!item("zoomRow").visible, "nobody knows of the clicks here")
+            open({ canZoom: true, autoZoom: true })
+            verify(item("zoomRow").visible)
+            checkTexts()
+            shoot("zoom")
+            mouseClick(item("zoomRow"), 60, 18)
+            compare(Recorder.last(), ["setAutoZoom", false])
+            Recorder.setup = setup({ canZoom: true, what: "window" })
+            verify(item("zoomRow").visible)
+            Recorder.setup = setup({ canZoom: true, pointer: false })
+            verify(!item("zoomRow").visible)
         }
 
         function test_notifications_can_be_hidden_where_they_would_be_seen() {

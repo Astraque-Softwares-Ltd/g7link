@@ -610,6 +610,7 @@ fn a_recording_is_known_by_what_is_kept_with_it() {
         width: 64,
         height: 64,
         sound: true,
+        sights: b"what was seen".to_vec(),
     };
     assert_eq!(read::look(&ours).unwrap(), Some(brief));
     let pictures = Reader::open(&ours).unwrap().pictures;

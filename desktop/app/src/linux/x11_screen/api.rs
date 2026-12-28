@@ -2,10 +2,7 @@
 //! The parts of Xlib and its extensions that reading the screen needs, found
 //! when they're needed. Only Xlib itself has to be there.
 
-use std::{
-    ffi::{CStr, c_char, c_int, c_long, c_uchar, c_uint, c_ulong, c_void},
-    sync::OnceLock,
-};
+use std::ffi::{CStr, c_char, c_int, c_long, c_uchar, c_uint, c_ulong, c_void};
 
 use crate::sys::x11_layout::{self, XImage, XWindowAttributes};
 
@@ -114,7 +111,7 @@ macro_rules! library {
 
         impl $api {
             pub(super) fn get() -> Option<&'static Self> {
-                static API: OnceLock<Option<$api>> = OnceLock::new();
+                static API: std::sync::OnceLock<Option<$api>> = std::sync::OnceLock::new();
                 API.get_or_init(|| {
                     // SAFETY: opening a library by name and looking its symbols
                     // up; each has the type its header gives it.
@@ -132,9 +129,11 @@ macro_rules! library {
     };
 }
 
+pub(super) use library;
+
 /// # Safety
 /// `T` must be a pointer to a function of the type `name` has.
-unsafe fn symbol<T: Copy>(library: *mut c_void, name: &CStr) -> Option<T> {
+pub(super) unsafe fn symbol<T: Copy>(library: *mut c_void, name: &CStr) -> Option<T> {
     const { assert!(size_of::<T>() == size_of::<*mut c_void>()) };
     // SAFETY: the library stays open, and `T` is as large as a pointer.
     unsafe {

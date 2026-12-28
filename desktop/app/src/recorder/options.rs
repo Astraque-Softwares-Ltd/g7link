@@ -20,6 +20,7 @@ use crate::{
 
 use super::{
     camera::Wish,
+    floating::Dock,
     pen::COLORS,
     quality::{Format, Level, Shape},
     source::{Part, What},
@@ -88,8 +89,12 @@ pub(crate) struct Options {
     pub(crate) pointer: bool,
     /// Shows where it's clicked.
     pub(crate) clicks: bool,
-    /// Recordings are shown zoomed in where it was clicked.
+    /// Recordings are zoomed in where it was clicked.
     pub(crate) auto_zoom: bool,
+    /// The controls stay in front while something is recorded.
+    pub(crate) bar: bool,
+    /// The edge of the screen they're at, and how far along it, from 0 to 1.
+    pub(crate) bar_at: Dock,
     /// Notifications are hidden while they'd be in the video.
     pub(crate) quiet: bool,
     /// The camera over what's recorded.
@@ -126,6 +131,8 @@ impl Default for Options {
             pointer: true,
             clicks: false,
             auto_zoom: true,
+            bar: true,
+            bar_at: Dock::default(),
             quiet: true,
             camera: false,
             camera_device: None,

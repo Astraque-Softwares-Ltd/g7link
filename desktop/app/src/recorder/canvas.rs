@@ -127,9 +127,64 @@ pub(crate) struct Canvas {
     enlarge: bool,
 }
 
+/// Rows of a picture that are drawn instead of its own.
+#[derive(Debug, Default)]
+pub(crate) struct Mended {
+    rows: std::ops::Range<usize>,
+    /// How long each is, from the left of the picture.
+    length: usize,
+    bytes: Vec<u8>,
+}
+
+impl Mended {
+    pub(crate) fn clear(&mut self) {
+        self.rows = 0..0;
+        self.bytes.clear();
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.rows.is_empty()
+    }
+
+    /// Has these rows as well, as they are in the picture.
+    pub(crate) fn take(&mut self, picture: &Picture<'_>, rows: std::ops::Range<usize>) {
+        let all = match self.is_empty() {
+            true => rows,
+            false => self.rows.start.min(rows.start)..self.rows.end.max(rows.end),
+        };
+        let (before, kept) = (std::mem::replace(&mut self.rows, all), std::mem::take(&mut self.bytes));
+        self.length = (picture.shown.x + picture.shown.width) as usize * 4;
+        self.bytes.reserve(self.rows.len() * self.length);
+        for row in self.rows.clone() {
+            let from = match before.contains(&row) {
+                true => &kept[(row - before.start) * self.length..],
+                false => &picture.bytes[row * picture.stride..],
+            };
+            self.bytes.extend_from_slice(&from[..self.length]);
+        }
+    }
+
+    pub(crate) fn row(&mut self, row: usize) -> &mut [u8] {
+        &mut self.bytes[(row - self.rows.start) * self.length..][..self.length]
+    }
+
+    #[cfg(test)]
+    pub(crate) fn rows(&self) -> std::ops::Range<usize> {
+        self.rows.clone()
+    }
+
+    fn of(&self, row: usize) -> Option<&[u8]> {
+        let index = self.rows.contains(&row).then(|| row - self.rows.start)?;
+        self.bytes.get(index * self.length..(index + 1) * self.length)
+    }
+}
+
 /// One area of a picture, as the threads see it.
 struct Job<'a> {
     bytes: &'a [u8],
+    /// Where the area begins in the picture, and what's drawn instead of it.
+    corner: (usize, usize),
+    mended: Option<&'a Mended>,
     stride: usize,
     used: (usize, usize),
     place: Place,
@@ -159,6 +214,17 @@ impl Canvas {
 
     /// Draws `area` of a picture into `nv12`. False if it isn't all there.
     pub(crate) fn draw(&mut self, picture: &Picture<'_>, area: Area, nv12: &mut Vec<u8>) -> bool {
+        self.draw_mended(picture, None, area, nv12)
+    }
+
+    /// The same, with these rows instead of its own.
+    pub(crate) fn draw_mended(
+        &mut self,
+        picture: &Picture<'_>,
+        mended: Option<&Mended>,
+        area: Area,
+        nv12: &mut Vec<u8>,
+    ) -> bool {
         if !picture.holds(area) || self.width < 2 || self.height < 2 {
             return false;
         }
@@ -172,7 +238,9 @@ impl Canvas {
         self.benches.resize_with(threads.max(self.benches.len()), Bench::default);
         let offset = area.y as usize * picture.stride + area.x as usize * 4;
         let (across, down) = (&self.across, &self.down);
-        let job = Job { bytes: &picture.bytes[offset..], stride: picture.stride, used, place, across, down };
+        let corner = (area.x as usize * 4, area.y as usize);
+        let bytes = &picture.bytes[offset..];
+        let job = Job { bytes, corner, mended, stride: picture.stride, used, place, across, down };
         let draw = match picture.order {
             Order::Bgrx => draw_rows::<2, 1, 0>,
             Order::Rgbx => draw_rows::<0, 1, 2>,
@@ -279,7 +347,11 @@ impl Job<'_> {
     /// Row `y` of the picture at the size it's drawn at: where it already
     /// is if nothing changes, or else made in `made`.
     fn row<'a>(&'a self, y: usize, sums: &mut Vec<u16>, made: &'a mut Vec<u8>) -> &'a [u8] {
-        let source = |y: usize| &self.bytes[y * self.stride..][..self.used.0 * 4];
+        let source = |y: usize| {
+            let mended = self.mended.and_then(|mended| mended.of(self.corner.1 + y));
+            let row = mended.map_or_else(|| &self.bytes[y * self.stride..], |row| &row[self.corner.0..]);
+            &row[..self.used.0 * 4]
+        };
         if self.used == (self.place.width, self.place.height) {
             return source(y);
         }

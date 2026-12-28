@@ -8377,6 +8377,26 @@ Voraussetzungen
         <source>Draw on the screen</source>
         <translation>Auf dem Bildschirm zeichnen</translation>
     </message>
+    <message>
+        <location filename="../rust_strings.h" line="632"/>
+        <source>Zooming in where you clicked. It will be in Videos in a moment.</source>
+        <translation>Zoomt heran, wo du geklickt hast. Gleich ist sie in Videos.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="609"/>
+        <source>Saved in Videos, zoomed in where you clicked</source>
+        <translation>In Videos gespeichert, herangezoomt, wo du geklickt hast</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="611"/>
+        <source>Saved in Videos. There isn&apos;t enough room on the disk to zoom in.</source>
+        <translation>In Videos gespeichert. Zum Heranzoomen ist nicht genug Platz auf dem Datenträger.</translation>
+    </message>
+    <message>
+        <location filename="../rust_strings.h" line="610"/>
+        <source>Saved in Videos. It couldn&apos;t be zoomed in.</source>
+        <translation>In Videos gespeichert. Das Heranzoomen hat nicht geklappt.</translation>
+    </message>
 </context>
 <context>
     <name>RecorderBar</name>
@@ -8432,6 +8452,79 @@ Voraussetzungen
     </message>
     <message>
         <location filename="../qml/RecorderBar.qml" line="132"/>
+        <source>More</source>
+        <translation>Mehr</translation>
+    </message>
+</context>
+<context>
+    <name>RecorderFloat</name>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="19"/>
+        <source>Stop and save</source>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="20"/>
+        <source>Resume</source>
+        <translation>Fortsetzen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="21"/>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Click again to start over</source>
+        <translation>Zum Neubeginnen erneut klicken</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="22"/>
+        <source>Start over</source>
+        <translation>Neu beginnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Click again to delete</source>
+        <translation>Zum Löschen erneut klicken</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="24"/>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="26"/>
+        <source>Draw on the screen</source>
+        <translation>Auf dem Bildschirm zeichnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone on</source>
+        <translation>Mikrofon ein</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="27"/>
+        <source>Microphone off</source>
+        <translation>Mikrofon aus</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="30"/>
+        <source>Only the camera</source>
+        <translation>Nur die Kamera</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Hide the camera</source>
+        <translation>Kamera ausblenden</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="31"/>
+        <source>Show the camera</source>
+        <translation>Kamera zeigen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderFloat.qml" line="34"/>
         <source>More</source>
         <translation>Mehr</translation>
     </message>
@@ -9032,6 +9125,31 @@ Voraussetzungen
         <location filename="../qml/RecorderWindow.qml" line="725"/>
         <source>Escape ends drawing</source>
         <translation>Escape beendet das Zeichnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="580"/>
+        <source>Auto-zoom</source>
+        <translation>Automatischer Zoom</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="581"/>
+        <source>Where you click</source>
+        <translation>Wo du klickst</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="784"/>
+        <source>Floating controls</source>
+        <translation>Schwebende Steuerung</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="785"/>
+        <source>Never in the video</source>
+        <translation>Nie im Video</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecorderWindow.qml" line="838"/>
+        <source>Zooming in where you clicked… %1%</source>
+        <translation>Zoomt heran, wo du geklickt hast… %1 %</translation>
     </message>
 </context>
 <context>

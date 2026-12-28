@@ -140,9 +140,16 @@ QtObject {
         active: Recorder.phase === "countdown"
         source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderCountdown.qml" : ""
     }
-    // Controls that stay, where they can't get into the video.
+    // Controls that stay, at the edge of the screen. Where a desktop has no
+    // place for them there's a window, if that can't get into the video.
+    readonly property bool recorderControls: Recorder.barWanted && Recorder.pen.length === 0
+        && (Recorder.phase === "recording" || (Recorder.phase === "paused" && !app.recorderWanted))
+    readonly property Loader recorderFloat: Loader {
+        active: app.recorderControls
+        sourceComponent: RecorderFloat {}
+    }
     readonly property Loader recorderBar: Loader {
-        active: Recorder.apart && (Recorder.phase === "recording" || (Recorder.phase === "paused" && !app.recorderWanted))
+        active: app.recorderControls && Recorder.barMissing && Recorder.apart
         source: active ? "qrc:/qt/qml/app/g7link/qml/RecorderBar.qml" : ""
     }
     readonly property Loader recorderPen: Loader {

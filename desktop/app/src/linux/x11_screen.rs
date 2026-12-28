@@ -11,6 +11,7 @@ use std::{
 
 mod api;
 mod buttons;
+pub(crate) mod panel;
 
 use api::{Composite, Display, Fixes, Randr, Shm, ShmInfo, Xid, Xlib};
 use buttons::Buttons;
@@ -302,8 +303,10 @@ fn without(window: Area, shadow: [c_ulong; 4]) -> Option<Area> {
 
 impl Drop for Connection {
     fn drop(&mut self) {
-        // SAFETY: everything made with it is gone.
-        unsafe { (self.xlib.close_display)(self.display) };
+        if !self.display.is_null() {
+            // SAFETY: everything made with it is gone.
+            unsafe { (self.xlib.close_display)(self.display) };
+        }
     }
 }
 

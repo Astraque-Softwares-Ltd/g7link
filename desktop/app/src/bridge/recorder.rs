@@ -2,9 +2,12 @@
 //! `Recorder`: QML singleton for the screen recorder's window. The choices for
 //! the next recording, what a running one is doing, and how the last one ended.
 
-use std::pin::Pin;
+use std::{
+    pin::Pin,
+    sync::{Mutex, PoisonError},
+};
 
-use cxx_qt::Threading;
+use cxx_qt::{CxxQtThread, Threading};
 use cxx_qt_lib::QString;
 use serde_json::json;
 
@@ -17,7 +20,7 @@ use crate::{
     sys::picture::{Area, Still},
 };
 
-use super::native::ffi;
+use super::{native::ffi, panel::BRUSH};
 
 /// The view of the picture a question is about.
 const STILL: &str = "recorder-still";
@@ -70,6 +73,10 @@ pub mod qobject {
         #[qproperty(bool, notes_open, cxx_name = "notesOpen")]
         // What's wrong with the recording that runs, in words.
         #[qproperty(QString, trouble)]
+        // The controls at the edge of the screen are wanted, and there's no way
+        // to have them on this desktop.
+        #[qproperty(bool, bar_wanted, cxx_name = "barWanted")]
+        #[qproperty(bool, bar_missing, cxx_name = "barMissing")]
         #[qproperty(QString, setup)]
         #[qproperty(QString, ended)]
         #[qproperty(QString, question)]
@@ -78,6 +85,13 @@ pub mod qobject {
 
     impl cxx_qt::Threading for Recorder {}
     impl cxx_qt::Initialize for Recorder {}
+
+    unsafe extern "RustQt" {
+        // One of the controls was clicked.
+        #[qsignal]
+        #[cxx_name = "barClicked"]
+        fn bar_clicked(self: Pin<&mut Recorder>, act: QString);
+    }
 
     unsafe extern "RustQt" {
         #[qinvokable]
@@ -200,6 +214,20 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "setClicks"]
         fn set_clicks(self: &Recorder, on: bool);
+        // Zooms finished recordings in where the mouse was clicked.
+        #[qinvokable]
+        #[cxx_name = "setAutoZoom"]
+        fn set_auto_zoom(self: &Recorder, on: bool);
+        #[qinvokable]
+        #[cxx_name = "setBar"]
+        fn set_bar(self: &Recorder, on: bool);
+        // RecorderFloat says what's on it.
+        #[qinvokable]
+        #[cxx_name = "showBar"]
+        fn show_bar(self: &Recorder, bar: &QString);
+        #[qinvokable]
+        #[cxx_name = "hideBar"]
+        fn hide_bar(self: &Recorder);
         // Hides notifications while they'd be in the video.
         #[qinvokable]
         #[cxx_name = "setQuiet"]
@@ -255,14 +283,28 @@ pub struct RecorderRust {
     pen: QString,
     notes_open: bool,
     trouble: QString,
+    bar_wanted: bool,
+    bar_missing: bool,
     setup: QString,
     ended: QString,
     question: QString,
 }
 
+/// Whom the controls tell that they were clicked.
+static CLICKED: Mutex<Option<CxxQtThread<qobject::Recorder>>> = Mutex::new(None);
+
+fn clicked(act: &str) {
+    let act = QString::from(act);
+    if let Some(recorder) = &*CLICKED.lock().unwrap_or_else(PoisonError::into_inner) {
+        // It may be gone while the app quits.
+        let _ = recorder.queue(move |recorder| recorder.bar_clicked(act));
+    }
+}
+
 impl cxx_qt::Initialize for qobject::Recorder {
     fn initialize(mut self: Pin<&mut Self>) {
         self.as_mut().refresh();
+        *CLICKED.lock().unwrap_or_else(PoisonError::into_inner) = Some(self.qt_thread());
         super::subscribe(self.qt_thread(), Changes::RECORDER, Self::refresh);
     }
 }
@@ -352,8 +394,10 @@ fn setup(options: &Options, facts: &Facts, size: (u32, u32), trouble: Option<Str
         "notesSize": options.notes_size,
         "notesSpeed": options.notes_speed,
         "clicks": options.clicks,
+        "autoZoom": options.auto_zoom,
         "canClick": facts.clicks.iter().map(|what| what.name()).collect::<Vec<_>>(),
         "quiet": options.quiet,
+        "canZoom": facts.zooms,
         "canQuiet": facts.quiet,
         "countdown": options.countdown,
         "countdowns": COUNTDOWNS,
@@ -420,9 +464,11 @@ fn ended(ended: &Ended) -> String {
     match ended {
         Ended::Nothing => String::new(),
         Ended::Failed(text) => json!({ "failed": text }).to_string(),
-        Ended::Saved { path, duration, bytes, why } => {
+        Ended::Saved { path, duration, bytes, why, zooming } => {
             let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            json!({ "name": name, "seconds": duration.as_secs(), "bytes": bytes, "why": why }).to_string()
+            let seconds = duration.as_secs();
+            json!({ "name": name, "seconds": seconds, "bytes": bytes, "why": why, "zooming": zooming })
+                .to_string()
         }
     }
 }
@@ -471,6 +517,8 @@ impl qobject::Recorder {
         }
         self.as_mut().set_pen(QString::from(&pen(view.drawing.as_ref(), options.pen)));
         self.as_mut().set_trouble(QString::from(&recorder::trouble().unwrap_or_default()));
+        self.as_mut().set_bar_wanted(options.bar);
+        self.as_mut().set_bar_missing(recorder::floating::is_missing());
         self.as_mut().set_phase(QString::from(phase));
         self.as_mut().set_asked(state.asked);
         self.as_mut().set_called(state.called);
@@ -656,6 +704,22 @@ impl qobject::Recorder {
 
     pub fn set_clicks(&self, on: bool) {
         recorder::change_options(|o| o.clicks = on);
+    }
+
+    pub fn set_auto_zoom(&self, on: bool) {
+        recorder::change_options(|o| o.auto_zoom = on);
+    }
+
+    pub fn set_bar(&self, on: bool) {
+        recorder::change_options(|o| o.bar = on);
+    }
+
+    pub fn show_bar(&self, bar: &QString) {
+        recorder::floating::show(&String::from(bar), BRUSH, clicked);
+    }
+
+    pub fn hide_bar(&self) {
+        recorder::floating::hide();
     }
 
     pub fn set_quiet(&self, on: bool) {

@@ -37,6 +37,8 @@ pub(crate) struct Facts {
     pub(crate) automatic: Option<Shape>,
     /// What can show where the mouse is clicked.
     pub(crate) clicks: Vec<What>,
+    /// Recordings can zoom in by themselves.
+    pub(crate) zooms: bool,
     /// Notifications can be hidden meanwhile.
     pub(crate) quiet: bool,
     /// This PC can make HEVC as well.
@@ -89,6 +91,7 @@ fn find(screen: (u32, u32)) -> Facts {
         microphones: Microphones::find(),
         cameras,
         clicks: source::can_show_clicks(),
+        zooms: source::can_zoom(),
         quiet: crate::sys::quiet::possible(),
         hevc: quality::has_hevc(),
         asks: source::asks_for_screen(),

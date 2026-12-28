@@ -21,6 +21,9 @@ QtObject {
     property string written: ""
     property bool keeps: true
     property string trouble: ""
+    property bool barWanted: true
+    property bool barMissing: false
+    signal barClicked(string act)
     property real loud: 0
     property string setup: "{}"
     property string ended: ""
@@ -75,6 +78,10 @@ QtObject {
     function showBehind() { note("showBehind", []) }
     function setClicks(on) { note("setClicks", [on]) }
     function setQuiet(on) { note("setQuiet", [on]) }
+    function setAutoZoom(on) { note("setAutoZoom", [on]) }
+    function setBar(on) { note("setBar", [on]) }
+    function showBar(bar) { note("showBar", [bar]) }
+    function hideBar() { note("hideBar", []) }
     function setCountdown(seconds) { note("setCountdown", [seconds]) }
     function setSide(side) { note("setSide", [side]) }
     function setRate(fps) { note("setRate", [fps]) }
