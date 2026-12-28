@@ -18,7 +18,7 @@ Approved 2026-11-13.
 |---|---|---|---|
 | `quick` | 120 ms | 90 ms | hover, press, color and selection changes, tooltips |
 | `small` | 200 ms | 140 ms | chips, banners, toasts, menus, popovers, list rows coming and going |
-| `large` | 260 ms | 180 ms | pages, tabs, sheets, expand and collapse, keys coming back after the keyboard |
+| `large` | 260 ms | 180 ms | sheets, expand and collapse, keys coming back after the keyboard; on the desktop also pages and tabs |
 
 Things leave faster than they arrive.
 
@@ -33,7 +33,7 @@ Curves, as cubic Béziers (Compose `CubicBezierEasing`, QML `Easing.BezierSpline
 Distances:
 
 - Elements rise 8 dp/px as they enter.
-- Pages slide a tenth of their width, toward the side they come from.
+- Pages slide a tenth of their width, toward the side they come from (desktop).
 - Popovers, menus and sheets scale from 0.96.
 - Pages never scale.
 
@@ -45,7 +45,7 @@ and the Shelf's flick.
 **These get motion:**
 
 - Transient UI coming and going.
-- Moving between pages, tabs and views.
+- Moving between pages, tabs and views, on the desktop.
 - Expanding and collapsing.
 - A control's hover, press and selected states.
 - Lists that change rarely: Home's notices, the notification feed, transfers.
@@ -53,6 +53,8 @@ and the Shelf's flick.
 
 **These are always instant:**
 
+- On the phone, moving between screens and tabs, and picking a tab: the next one is there in the
+  same frame, and a tap draws nothing behind the tab (`G7Screens`, 2026-12-28).
 - What input drives directly: the pointer, the touchpad, typing, scrolling, the text cursor, and a
   drag while the finger is down.
 - Search results replacing as you type, and the launcher's keyboard selection. The glass glide

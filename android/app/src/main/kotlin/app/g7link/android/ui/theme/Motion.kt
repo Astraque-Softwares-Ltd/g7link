@@ -9,7 +9,6 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -20,9 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -34,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
@@ -75,9 +73,6 @@ object G7Motion {
     /** How far an element rises as it enters. */
     val RISE = 8.dp
 
-    /** Pages slide this share of their width. */
-    const val PAGE_SLIDE = 0.1f
-
     /** Popovers, menus and sheets grow from this scale. */
     const val POP_SCALE = 0.96f
 
@@ -94,27 +89,16 @@ object G7Motion {
         spring(SPRING_DAMPING, Spring.StiffnessMediumLow, visibilityThreshold)
 }
 
-/** Pages and tab content: they slide a tenth of their width on a spring, and fade. */
-fun <S> AnimatedContentTransitionScope<S>.g7Page(forward: Boolean, reducedMotion: Boolean): ContentTransform {
-    if (reducedMotion) return EnterTransition.None togetherWith ExitTransition.None
-    val slide = G7Motion.follow(IntOffset.VisibilityThreshold)
-    val sign = if (forward) 1 else -1
-    return (
-        slideInHorizontally(slide) { (it * G7Motion.PAGE_SLIDE).toInt() * sign } +
-            fadeIn(G7Motion.enter(G7Motion.LARGE_IN))
-        ) togetherWith (
-        slideOutHorizontally(slide) { -(it * G7Motion.PAGE_SLIDE).toInt() * sign } +
-            fadeOut(G7Motion.exit(G7Motion.LARGE_OUT))
-        )
-}
-
-/** A change of page with no direction to it: a crossfade. */
-fun <S> AnimatedContentTransitionScope<S>.g7Crossfade(reducedMotion: Boolean): ContentTransform =
-    if (reducedMotion) {
-        EnterTransition.None togetherWith ExitTransition.None
-    } else {
-        fadeIn(G7Motion.enter(G7Motion.LARGE_IN)) togetherWith fadeOut(G7Motion.exit(G7Motion.LARGE_OUT))
+/**
+ * One screen, tab or step after another, at once: only [shown] is there, from the frame it changes
+ * in, so nothing slides, fades or lies over what comes next.
+ */
+@Composable
+fun <S> G7Screens(shown: S, modifier: Modifier = Modifier, content: @Composable (S) -> Unit) {
+    Box(modifier) {
+        key(shown) { content(shown) }
     }
+}
 
 /** A small element arriving: it fades in and rises [G7Motion.RISE]. */
 @Composable

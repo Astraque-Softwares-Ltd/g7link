@@ -77,7 +77,7 @@ import app.g7link.android.ui.theme.G7Row
 import app.g7link.android.ui.theme.G7Tabs
 import app.g7link.android.ui.theme.LocalReducedMotion
 import app.g7link.android.ui.theme.g7Appear
-import app.g7link.android.ui.theme.g7Page
+import app.g7link.android.ui.theme.G7Screens
 import app.g7link.android.ui.theme.g7Swap
 import app.g7link.android.ui.theme.g7Tints
 import kotlinx.coroutines.delay
@@ -310,14 +310,12 @@ fun RemoteScreen(
             }
         }
 
-        AnimatedContent(
-            targetState = mode,
-            transitionSpec = { g7Page(forward = targetState.ordinal >= initialState.ordinal, reducedMotion) },
-            modifier = Modifier
+        G7Screens(
+            mode,
+            Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .then(if (isFullScreen) Modifier else Modifier.padding(horizontal = 16.dp)),
-            label = "RemoteModeTransition",
         ) { currentMode ->
             when (currentMode) {
                 RemoteMode.Touchpad -> TouchpadView(

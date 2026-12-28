@@ -3,7 +3,6 @@ package app.g7link.android.ui
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,8 +117,7 @@ import app.g7link.android.ui.settings.RelaySettingsDialog
 import app.g7link.android.ui.settings.SettingsScreen
 import app.g7link.android.ui.theme.Appearance
 import app.g7link.android.ui.theme.LocalReducedMotion
-import app.g7link.android.ui.theme.g7Page
-import app.g7link.android.ui.theme.g7Crossfade
+import app.g7link.android.ui.theme.G7Screens
 import app.g7link.android.ui.walkthrough.WelcomeScreen
 import app.g7link.android.ui.walkthrough.WalkthroughStep
 import app.g7link.android.ui.walkthrough.resolveStartupWalkthrough
@@ -378,18 +376,7 @@ internal fun App(
     }
 
     val reducedMotion = LocalReducedMotion.current
-    AnimatedContent(
-        targetState = currentRoute,
-        transitionSpec = {
-            val instant = reducedMotion || initialState is ScreenRoute.Starting
-            when {
-                targetState !is ScreenRoute.Main && initialState is ScreenRoute.Main -> g7Page(forward = true, instant)
-                targetState is ScreenRoute.Main && initialState !is ScreenRoute.Main -> g7Page(forward = false, instant)
-                else -> g7Crossfade(instant)
-            }
-        },
-        label = "screen_route",
-    ) { route ->
+    G7Screens(currentRoute) { route ->
         when (route) {
             ScreenRoute.Starting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (reducedMotion) {
@@ -427,7 +414,7 @@ internal fun App(
                 PairingScreen(state, actions, cancellable = pairing || state.devices.isNotEmpty()) { pairing = false }
             }
             is ScreenRoute.Webcam -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { webcamPcId = null }
                 Scaffold(
                     snackbarHost = { SnackbarHost(snackbar) },
@@ -449,7 +436,7 @@ internal fun App(
                 }
             }
             is ScreenRoute.Recorder -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { recordPcId = null }
                 Scaffold(
                     snackbarHost = { SnackbarHost(snackbar) },
@@ -464,7 +451,7 @@ internal fun App(
                 }
             }
             is ScreenRoute.Deck -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { deckPcId = null }
                 Scaffold(
                     snackbarHost = { SnackbarHost(snackbar) },
@@ -478,7 +465,7 @@ internal fun App(
                 }
             }
             is ScreenRoute.Desk -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { deskPcId = null }
                 app.g7link.android.ui.desk.DeskScreen(
                     device = dev,
@@ -506,7 +493,7 @@ internal fun App(
                 )
             }
             is ScreenRoute.Agents -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { agentsPcId = null }
                 Scaffold(
                     snackbarHost = { SnackbarHost(snackbar) },
@@ -522,7 +509,7 @@ internal fun App(
                 }
             }
             is ScreenRoute.AgentSession -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { agentSessionId = null }
                 Scaffold(
                     snackbarHost = { SnackbarHost(snackbar) },
@@ -542,7 +529,7 @@ internal fun App(
                 }
             }
             is ScreenRoute.AgentThread -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { agentThreadId = null }
                 Scaffold(
                     snackbarHost = { SnackbarHost(snackbar) },
@@ -557,7 +544,7 @@ internal fun App(
                 }
             }
             is ScreenRoute.Remote -> {
-                val dev = state.device(route.pcId) ?: return@AnimatedContent
+                val dev = state.device(route.pcId) ?: return@G7Screens
                 BackHandler { remotePcId = null }
                 val sensitivity by preferences.touchpadSensitivity.collectAsStateWithLifecycle()
                 val touchpadHaptics by preferences.touchpadHaptics.collectAsStateWithLifecycle()
@@ -617,16 +604,11 @@ internal fun App(
                         val startWithoutAsking by app.g7link.android.service.PcAutoStart.pcs(context).collectAsStateWithLifecycle()
                         val saveableStateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
 
-                        // Tabs slide in from the side of the tab you picked.
-                        AnimatedContent(
-                            targetState = tab,
-                            transitionSpec = {
-                                g7Page(forward = targetState.ordinal > initialState.ordinal, reducedMotion)
-                            },
-                            modifier = Modifier
+                        G7Screens(
+                            tab,
+                            Modifier
                                 .fillMaxSize()
                                 .padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()),
-                            label = "main_tab",
                         ) { shownTab ->
                             when (shownTab) {
                                 Tab.Home -> saveableStateHolder.SaveableStateProvider("tab_home") {

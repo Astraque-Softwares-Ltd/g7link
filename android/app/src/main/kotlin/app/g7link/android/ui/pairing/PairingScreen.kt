@@ -13,7 +13,6 @@ import app.g7link.android.ui.theme.G7Row
 import app.g7link.android.ui.theme.G7RowAction
 import app.g7link.android.ui.theme.G7StatusDot
 import app.g7link.android.ui.theme.g7Tints
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +59,7 @@ import app.g7link.android.core.PairingState
 import app.g7link.android.ui.theme.LocalAppFonts
 import app.g7link.android.ui.theme.LocalG7Look
 import app.g7link.android.ui.theme.LocalReducedMotion
-import app.g7link.android.ui.theme.g7Crossfade
+import app.g7link.android.ui.theme.G7Screens
 import app.g7link.core.DiscoveredDevice
 import app.g7link.core.PairingFailure
 import kotlinx.coroutines.delay
@@ -110,7 +109,6 @@ fun PairingScreen(
             },
         )
     }
-    val reducedMotion = LocalReducedMotion.current
     DisposableEffect(Unit) {
         actions.visible(true)
         onDispose { actions.visible(false) }
@@ -143,12 +141,7 @@ fun PairingScreen(
             },
         )
 
-        AnimatedContent(
-            targetState = pairing to showing,
-            transitionSpec = { g7Crossfade(reducedMotion) },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            label = "pairing",
-        ) { (current, showCode) ->
+        G7Screens(pairing to showing, Modifier.weight(1f).fillMaxWidth()) { (current, showCode) ->
             when (current) {
                 PairingState.Idle -> if (showCode) {
                     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {

@@ -2,6 +2,7 @@
 package app.g7link.android.ui.theme
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -15,21 +16,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -41,17 +40,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.g7link.android.R
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import kotlinx.coroutines.launch
 
 /** The G7 mark in the accent color, with nothing behind it. */
 @Composable
@@ -259,7 +252,7 @@ fun G7Header(
     }
 }
 
-/** Text tabs: the picked one sits on the selection fill. */
+/** Text tabs: the picked one sits on the selection fill, from the moment it's tapped. */
 @Composable
 fun <T> G7Tabs(
     options: List<Pair<T, String>>,
@@ -268,77 +261,29 @@ fun <T> G7Tabs(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val reducedMotion = LocalReducedMotion.current
-    val selectedIndex = options.indexOfFirst { it.first == selected }
-    // Where each tab sits (left, width), written as they're placed: the indicator slides between them.
-    val spans = remember(options.size) { FloatArray(options.size * 2) }
-    var placed by remember { mutableIntStateOf(0) }
-    val indicatorLeft = remember { Animatable(0f) }
-    val indicatorWidth = remember { Animatable(0f) }
-    LaunchedEffect(selectedIndex, placed) {
-        if (selectedIndex < 0 || placed == 0) return@LaunchedEffect
-        val left = spans[selectedIndex * 2]
-        val width = spans[selectedIndex * 2 + 1]
-        if (reducedMotion || indicatorWidth.value == 0f) {
-            indicatorLeft.snapTo(left)
-            indicatorWidth.snapTo(width)
-        } else {
-            launch { indicatorLeft.animateTo(left, G7Motion.follow()) }
-            indicatorWidth.animateTo(width, G7Motion.follow())
-        }
-    }
-    val fill = scheme.primary.copy(alpha = 0.18f)
-    val edge = scheme.primary
+    val shape = RoundedCornerShape(8.dp)
     Row(
-        modifier = modifier
-            .horizontalScroll(rememberScrollState())
-            .drawWithCache {
-                val radius = 8.dp.toPx()
-                val edgeWidth = 1.dp.toPx()
-                val stroke = Stroke(width = edgeWidth)
-                onDrawBehind {
-                    val width = indicatorWidth.value
-                    if (selectedIndex >= 0 && width > 0f) {
-                        val left = indicatorLeft.value
-                        drawRoundRect(fill, Offset(left, 0f), Size(width, size.height), CornerRadius(radius))
-                        val inset = edgeWidth / 2f
-                        drawRoundRect(
-                            edge,
-                            Offset(left + inset, inset),
-                            Size(width - edgeWidth, size.height - edgeWidth),
-                            CornerRadius(radius - inset),
-                            style = stroke,
-                        )
-                    }
-                }
-            },
+        modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        val labelIdle = scheme.onSurfaceVariant
-        val labelSelected = scheme.primary
-        options.forEachIndexed { index, (value, label) ->
+        options.forEach { (value, label) ->
             val isSelected = value == selected
-            val selectedShown = g7StateFraction(isSelected)
-            BasicText(
+            Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
-                color = { lerp(labelIdle, labelSelected, selectedShown.value) },
+                color = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier
-                    .onPlaced { coordinates ->
-                        val left = coordinates.positionInParent().x
-                        val width = coordinates.size.width.toFloat()
-                        if (index * 2 + 1 < spans.size &&
-                            (spans[index * 2] != left || spans[index * 2 + 1] != width)
-                        ) {
-                            spans[index * 2] = left
-                            spans[index * 2 + 1] = width
-                            placed++
-                        }
-                    }
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Tab) { onSelect(value) }
-                    .semantics { this.selected = isSelected; role = Role.Tab }
+                    .then(
+                        if (isSelected) {
+                            Modifier
+                                .background(scheme.primary.copy(alpha = 0.18f), shape)
+                                .border(1.dp, scheme.primary, shape)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .selectable(isSelected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(value) }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }

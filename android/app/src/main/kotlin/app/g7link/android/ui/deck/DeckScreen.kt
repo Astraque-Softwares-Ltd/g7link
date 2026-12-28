@@ -183,7 +183,6 @@ fun DeckScreen(
         }
     }
 
-    val reducedMotion = LocalReducedMotion.current
     val layout = remember(device.deckLayout, context) {
         device.deckLayout?.let { localizedDefaults(it, context) } ?: fallbackDefaultLayout(context)
     }
@@ -248,9 +247,7 @@ fun DeckScreen(
                 options = pages.indices.map { it to pages[it].name },
                 selected = pagerState.currentPage,
                 onSelect = { index ->
-                    scope.launch {
-                        if (reducedMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index)
-                    }
+                    scope.launch { pagerState.scrollToPage(index) }
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
