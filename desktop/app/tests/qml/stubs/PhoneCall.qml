@@ -12,7 +12,15 @@ QtObject {
     property bool controls: false
     property string caller: ""
     property string number: ""
+    property string logStatus: "ready"
+    property string contactsStatus: "ready"
+    property bool moreLog: false
+    property bool loadingOlder: false
+    property bool canDial: true
+    property bool dialing: false
     function answer() {}
     function end() {}
     function setMute(on) {}
+    function refresh() {}
+    function loadOlder() {}
 }

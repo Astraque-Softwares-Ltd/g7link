@@ -894,6 +894,8 @@ Window {
                     }
                 }
             }
+
+            TouchpadGlide { view: list }
         }
     }
 

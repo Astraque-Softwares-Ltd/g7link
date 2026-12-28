@@ -196,6 +196,7 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: list.shownCalls
+            reuseItems: true
             onAtYEndChanged: if (atYEnd && PhoneCall.moreLog && count > 0) PhoneCall.loadOlder()
             delegate: CallRow {
                 required property var modelData
@@ -276,6 +277,7 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: list.shownContacts
+            reuseItems: true
             delegate: ContactRow {
                 required property var modelData
                 required property int index

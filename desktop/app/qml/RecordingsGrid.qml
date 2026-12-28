@@ -106,6 +106,8 @@ FocusScope {
             else
                 event.accepted = false
         }
+
+        TouchpadGlide { view: view }
     }
 
     Component {

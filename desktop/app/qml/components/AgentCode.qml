@@ -156,6 +156,8 @@ Item {
                 font.pixelSize: Theme.typography.code.size
                 Component.onCompleted: longView.widest = Math.max(longView.widest, implicitWidth)
             }
+
+            TouchpadGlide { view: longView }
         }
         G7ScrollBar {
             flickable: longView

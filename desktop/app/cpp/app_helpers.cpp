@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "app_helpers.h"
 #include "qt_main_thread.h"
+#include "touchpad_scroll.h"
 #include "video_view.h"
 
 #include <QtCore/QCoreApplication>
@@ -481,6 +482,7 @@ std::unique_ptr<QGuiApplication> create_qt_app()
     auto app = std::unique_ptr<QGuiApplication>(new QApplication(s_argc, s_argv_list.data()));
     // On Wayland this is the app id, which is how the dock finds our icon and name.
     QGuiApplication::setDesktopFileName(QStringLiteral("g7link"));
+    app->installEventFilter(new TouchpadScroll(app.get()));
     QObject::connect(app.get(), &QCoreApplication::aboutToQuit, app.get(), []() {
         qtEventLoopRunning().store(false, std::memory_order_release);
     });

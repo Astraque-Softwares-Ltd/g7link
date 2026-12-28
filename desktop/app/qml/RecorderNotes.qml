@@ -187,6 +187,8 @@ Window {
                     text: qsTr("Write what you want to say. Only you see it: it never gets into the video.")
                 }
             }
+
+            TouchpadGlide { view: page }
         }
         G7ScrollBar { id: bar; flickable: page; anchors.top: page.top; anchors.bottom: page.bottom; anchors.right: parent.right; anchors.rightMargin: 4 }
 

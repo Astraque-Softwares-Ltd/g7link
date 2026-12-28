@@ -664,6 +664,8 @@ Item {
                 }
             }
         }
+
+        TouchpadGlide { view: scroll }
     }
     G7ScrollBar {
         flickable: scroll

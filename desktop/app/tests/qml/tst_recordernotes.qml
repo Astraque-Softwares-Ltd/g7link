@@ -46,7 +46,10 @@ Item {
             Recorder.ground = ""
             Recorder.keeps = true
             Recorder.notesOpen = false
-            win = null
+            // What it still saves as it goes isn't the next test's.
+            if (win)
+                win.destroy()
+            tryVerify(() => !win)
         }
         function kept() { return Recorder.asks.filter((a) => a[0] === "keepNotes").map((a) => a[1]) }
 

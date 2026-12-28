@@ -87,6 +87,8 @@ Column {
                 height: 17
                 verticalAlignment: Text.AlignVCenter
             }
+
+            TouchpadGlide { view: lineList }
         }
     }
     Item {

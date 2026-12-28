@@ -535,6 +535,7 @@ fn main() {
             "cpp/native_window.h",
             "cpp/native_window.cpp",
             "cpp/panel_paint.cpp",
+            "cpp/touchpad_scroll.cpp",
             "cpp/video_view.h",
             "cpp/video_view.cpp",
         ])
@@ -579,6 +580,8 @@ fn main() {
     println!("cargo:rerun-if-changed=cpp/native_window.cpp");
     println!("cargo:rerun-if-changed=cpp/panel_paint.h");
     println!("cargo:rerun-if-changed=cpp/panel_paint.cpp");
+    println!("cargo:rerun-if-changed=cpp/touchpad_scroll.h");
+    println!("cargo:rerun-if-changed=cpp/touchpad_scroll.cpp");
     println!("cargo:rerun-if-changed=cpp/video_view.h");
     println!("cargo:rerun-if-changed=cpp/video_view.cpp");
 }
