@@ -33,7 +33,7 @@ To install only the app, end the command with `sh -s -- --no-extras` instead of 
 
 You can also download a package from the GitHub Releases page yourself: `g7link_<version>_amd64.deb`, `g7link-<version>-1.x86_64.rpm`, `G7Link-<version>-x86_64.AppImage`, or `G7Link-<version>-linux-x86_64.tar.gz` (run its `install.sh`). The AppImage adds itself to your app menu the first time it runs. **Connection Doctor** in G7 Link's **Settings › Connection & About** finds anything still missing for the webcam, input or firewall and says how to fix it.
 
-Each kind of install updates itself the same way it was installed.
+Each kind of install updates itself the same way it was installed: G7 Link looks for a new version when you open its window and twice a day, and says **Update available** at the bottom of the sidebar. You can also look yourself, with **Check for updates** in the G7 menu or in **Settings › Connection & About**. On Debian, Ubuntu and what's based on them, the package also adds G7 Link's own apt source, so `sudo apt update && sudo apt upgrade` brings new versions too; delete `/etc/apt/sources.list.d/g7link.sources` if you'd rather not, and it stays deleted. If you install the new version that way, or with the command above, while G7 Link is open, the sidebar says **Relaunch to update** instead: one click closes the old version and opens the new one.
 
 ### On Android
 

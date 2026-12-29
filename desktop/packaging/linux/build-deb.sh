@@ -99,6 +99,14 @@ fi
 install -D -m 0644 "${REPO_ROOT}/LICENSE" "${PKG_ROOT}/usr/share/doc/g7link/LICENSE"
 install -D -m 0644 "${REPO_ROOT}/TRADEMARKS.md" "${PKG_ROOT}/usr/share/doc/g7link/TRADEMARKS.md"
 
+# With the apt source's public key, the package adds that source when it's installed,
+# so apt upgrade brings new versions (postinst below).
+APT_KEY="${APT_KEY:-${SCRIPT_DIR}/g7link-archive-keyring.asc}"
+APT_URI="${APT_URI:-https://github.com/Astraque-Softwares-Ltd/g7link/releases/}"
+if [[ -f "${APT_KEY}" ]]; then
+    install -D -m 0644 "${APT_KEY}" "${PKG_ROOT}/usr/share/keyrings/g7link-archive-keyring.asc"
+fi
+
 QT_DEPENDS=""
 bundle_private_qt_if_needed() {
     local qmake_bin="${QMAKE:-}"
@@ -223,9 +231,33 @@ Description: Connect your Android phone and Linux PC over LAN
  mirroring, file transfer, screen/camera/audio streaming, and SMS/calls.
 EOF
 
-cat > "${PKG_ROOT}/DEBIAN/postinst" <<'EOF'
+# The source is added once, by the first version that has its key. Whoever deletes or
+# turns it off keeps it that way through later versions; removing the package removes it.
+cat > "${PKG_ROOT}/DEBIAN/postinst" <<EOF
 #!/bin/sh
 set -e
+key=/usr/share/keyrings/g7link-archive-keyring.asc
+source=/etc/apt/sources.list.d/g7link.sources
+added=/var/lib/g7link/apt-source-added
+if [ "\$1" = configure ] && [ -f "\$key" ] && [ -d /etc/apt/sources.list.d ] && [ ! -e "\$added" ]; then
+    if ! grep -rqsF "${APT_URI}" /etc/apt/sources.list /etc/apt/sources.list.d; then
+        cat > "\$source.new" <<'SOURCE'
+# G7 Link's new versions, with apt upgrade. Delete this file to stop that;
+# it isn't added again.
+Types: deb
+URIs: ${APT_URI}
+Suites: latest/download/
+Architectures: ${DEB_ARCH}
+Signed-By: /usr/share/keyrings/g7link-archive-keyring.asc
+SOURCE
+        chmod 0644 "\$source.new"
+        mv "\$source.new" "\$source"
+    fi
+    mkdir -p /var/lib/g7link
+    : > "\$added"
+fi
+EOF
+cat >> "${PKG_ROOT}/DEBIAN/postinst" <<'EOF'
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database -q /usr/share/applications || true
 fi
@@ -239,6 +271,10 @@ chmod 0755 "${PKG_ROOT}/DEBIAN/postinst"
 cat > "${PKG_ROOT}/DEBIAN/postrm" <<'EOF'
 #!/bin/sh
 set -e
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    rm -f /etc/apt/sources.list.d/g7link.sources /var/lib/g7link/apt-source-added
+    rmdir /var/lib/g7link 2>/dev/null || true
+fi
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database -q /usr/share/applications || true
 fi

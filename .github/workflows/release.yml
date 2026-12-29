@@ -65,6 +65,20 @@ jobs:
             Cargo.toml
             CHANGELOG.md
             .github/scripts
+            desktop/packaging/linux
+      # Published, the release is the apt source the .deb adds: `Packages` and
+      # `InRelease` are found at the latest release's address (write-apt-index.py).
+      - name: Make it an apt source
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          key=source/desktop/packaging/linux/g7link-archive-keyring.asc
+          if [ ! -f "$key" ]; then echo "No apt key in the package yet: no apt source."; exit 0; fi
+          # The package points apt at this release: without its index, apt update would fail.
+          if [ -z "$APT_SIGNING_KEY" ]; then echo "::error::APT_SIGNING_KEY isn't set"; exit 1; fi
+          python3 source/.github/scripts/write-apt-index.py "$GITHUB_REF_NAME" files apt
+          bash source/.github/scripts/sign-apt-index.sh apt "$key"
+          mv apt/Packages apt/InRelease files/
       - name: Draft it
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,5 +95,7 @@ jobs:
           awk -v v="${GITHUB_REF_NAME#v}" '$1=="##" && $2==v {f=1; next} f && /^## / {exit} f' \
             ../source/CHANGELOG.md | awk -f ../source/.github/scripts/unwrap-notes.awk > notes.md || true
           if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
-          gh release create "${{ github.ref_name }}" *.deb *.rpm *.AppImage *.tar.gz *.apk install.sh SHA256SUMS.txt \
+          apt=()
+          if [ -f InRelease ]; then apt=(Packages InRelease); fi
+          gh release create "${{ github.ref_name }}" *.deb *.rpm *.AppImage *.tar.gz *.apk install.sh SHA256SUMS.txt "${apt[@]}" \
             --repo "${{ github.repository }}" --draft "${notes[@]}" --title "$title"

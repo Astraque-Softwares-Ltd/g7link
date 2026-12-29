@@ -234,9 +234,12 @@ jobs:
       - name: Check the scripts
         run: |
           shellcheck -s sh desktop/packaging/linux/install.sh
-          shellcheck desktop/packaging/linux/build-rpm.sh desktop/packaging/linux/test-install.sh
+          shellcheck desktop/packaging/linux/build-rpm.sh desktop/packaging/linux/test-install.sh \
+            desktop/packaging/linux/test-apt.sh .github/scripts/sign-apt-index.sh
       - name: Install and remove each package with install.sh
         run: desktop/packaging/linux/test-install.sh
+      - name: Upgrade the .deb through its apt source
+        run: desktop/packaging/linux/test-apt.sh
 
   android:
     name: Android app

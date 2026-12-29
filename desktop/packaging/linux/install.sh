@@ -321,6 +321,9 @@ install_app() {
             admin env DEBIAN_FRONTEND=noninteractive apt-get update || note "Couldn't refresh the package lists; trying with what's there."
             admin env DEBIAN_FRONTEND=noninteractive apt-get install -y "$WORK/$ASSET" \
                 || fail "apt couldn't install the package." "The messages above say why."
+            if [ -f /etc/apt/sources.list.d/g7link.sources ]; then
+                say "New versions come with apt upgrade, too."
+            fi
             ;;
         rpm)
             if has dnf; then

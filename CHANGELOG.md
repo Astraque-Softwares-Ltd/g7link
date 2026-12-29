@@ -6,15 +6,30 @@ change things that need a step from you, and its notes say so.
 
 ## Unreleased
 
+### Added
+
+- **"Relaunch to update" on the PC.** Install a new version while G7 Link is open,
+  with apt or the install command, and this button takes the place of "Update
+  available" in the sidebar. A click closes the old version and
+  opens the new one, and asks first when that would end a recording, a call or a
+  transfer.
+- **New versions come with `sudo apt upgrade`** on Debian, Ubuntu and what's based
+  on them. The package adds G7 Link's own apt source, signed. Delete
+  `/etc/apt/sources.list.d/g7link.sources` if you'd rather not; it stays deleted.
+
 ### Changed
 
 - **The phone looks for updates each time you open the app**, so the icon on Home
   is there when an update is. It used to look once a day, unless a PC told it.
+- **The PC looks for updates each time you open the window** too, and "Check for
+  updates" is now also in the G7 menu.
 
 ### Fixed
 
 - **An update that was found stays on screen** while the phone looks for a newer
   one, and when it can't be reached.
+- **G7 Link opens again after it updates itself** on Debian, Ubuntu, Fedora and
+  openSUSE. It could close and stay closed.
 
 ## 0.1.47 (2026-12-29)
 
