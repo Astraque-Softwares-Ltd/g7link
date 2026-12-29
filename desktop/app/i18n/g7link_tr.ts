@@ -6147,6 +6147,16 @@ Neler gerekir
         <source>Update to %1</source>
         <translation>%1 sürümüne güncelle</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="540"/>
+        <source>Relaunch to update</source>
+        <translation>Yeniden aç ve güncelle</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="545"/>
+        <source>Check for updates</source>
+        <translation>Güncellemeleri denetle</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -9677,6 +9687,21 @@ Neler gerekir
         <source>Features guide</source>
         <translation>Özellik rehberi</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>Yeniden aç ve güncelle</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="82"/>
+        <source>When you open G7 Link, and every couple of hours</source>
+        <translation>G7 Link&apos;i açtığında ve birkaç saatte bir</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="83"/>
+        <source>When you open G7 Link, and twice a day</source>
+        <translation>G7 Link&apos;i açtığında ve günde iki kez</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -11095,6 +11120,11 @@ Neler gerekir
         <location filename="../qml/pages/SettingsPage.qml" line="1203"/>
         <source>80% (Protect battery)</source>
         <translation>%80 (Pili koru)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>Yeniden aç ve güncelle</translation>
     </message>
 </context>
 <context>
@@ -12746,11 +12776,6 @@ Neler gerekir
         <translation>Güncellendi</translation>
     </message>
     <message>
-        <location filename="../qml/components/UpdateRow.qml" line="40"/>
-        <source>Update</source>
-        <translation>Güncelle</translation>
-    </message>
-    <message>
         <location filename="../qml/components/UpdateRow.qml" line="43"/>
         <source>Updating %1</source>
         <translation>Güncelleniyor, %1</translation>
@@ -12764,6 +12789,16 @@ Neler gerekir
         <location filename="../qml/components/UpdateRow.qml" line="45"/>
         <source>Update to %1</source>
         <translation>%1 sürümüne güncelle</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="56"/>
+        <source>Update available</source>
+        <translation>Güncelleme var</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="46"/>
+        <source>Relaunch to update</source>
+        <translation>Yeniden aç ve güncelle</translation>
     </message>
 </context>
 <context>
@@ -12837,6 +12872,36 @@ Neler gerekir
         <location filename="../qml/components/UpdateSheet.qml" line="238"/>
         <source>Update</source>
         <translation>Güncelle</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="20"/>
+        <source>Relaunching ends your screen recording and saves it.</source>
+        <translation>Yeniden açmak ekran kaydını bitirir ve kaydeder.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="21"/>
+        <source>Relaunching takes your call off this PC.</source>
+        <translation>Yeniden açmak aramanı bu bilgisayardan alır.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="22"/>
+        <source>Relaunching interrupts the files on their way.</source>
+        <translation>Yeniden açmak süren dosya aktarımlarını keser.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Installed. You&apos;re still using %1.</source>
+        <translation>Yüklendi. Hâlâ %1 sürümünü kullanıyorsun.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="176"/>
+        <source>G7 Link closes for a moment and opens again.</source>
+        <translation>G7 Link kısa süre kapanıp yeniden açılır.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="253"/>
+        <source>Relaunch</source>
+        <translation>Yeniden aç</translation>
     </message>
 </context>
 <context>

@@ -48,6 +48,7 @@ TestCase {
                     { page: "settings", icon: Icons.settings, tint: Theme.surfaceContentVariant, name: "Settings" }
                 ]
                 onUpdateRequested: sheet.show()
+                onRelaunchRequested: sheet.relaunch()
             }
             UpdateSheet { id: sheet; anchors.fill: parent }
         }
@@ -63,6 +64,9 @@ TestCase {
         AppController.updateStatus = ""
         AppController.updateCalls = []
         Agents.navHidden = false
+        Recorder.phase = "idle"
+        PhoneCall.active = false
+        TransferList.active = 0
         Preferences.colorMode = "dark"
     }
     function found(changes) {
@@ -227,6 +231,63 @@ TestCase {
         verify(item.sheet.opened)
     }
 
+    function test_once_installed_a_button_relaunches_at_once() {
+        const item = made()
+        found()
+        compare(row(item).step, "found")
+        verify(!findChild(row(item), "relaunch").visible)
+        // apt has installed it meanwhile.
+        found({ installed: true })
+        compare(row(item).step, "ready")
+        const button = findChild(row(item), "relaunch")
+        verify(button.visible)
+        compare(button.text, "Relaunch to update")
+        verify(row(item).y + row(item).height <= item.sidebar.height)
+        shot("update-relaunch")
+        click(button)
+        compare(AppController.updateCalls, ["install"])
+        verify(!item.sheet.opened, "nothing to ask")
+        AppController.updateBusy = true
+        verify(!button.enabled, "once is enough")
+        compare(row(item).step, "ready")
+    }
+
+    function test_asks_before_a_relaunch_that_stops_something_data() {
+        return [
+            { tag: "recording", start: () => { Recorder.phase = "recording" }, says: "screen recording" },
+            { tag: "call", start: () => { PhoneCall.active = true }, says: "call" },
+            { tag: "files", start: () => { TransferList.active = 2 }, says: "files" }
+        ]
+    }
+    function test_asks_before_a_relaunch_that_stops_something(data) {
+        const item = made()
+        found({ installed: true })
+        data.start()
+        click(findChild(row(item), "relaunch"))
+        verify(item.sheet.opened)
+        compare(AppController.updateCalls, [])
+        compare(findChild(item.sheet, "detail").text, "Installed. You're still using 0.1.44.")
+        verify(findChild(item.sheet, "note").text.indexOf(data.says) > 0, findChild(item.sheet, "note").text)
+        compare(findChild(item.sheet, "act").text, "Relaunch")
+        shot("update-relaunch-" + data.tag)
+        click(findChild(item.sheet, "later"))
+        verify(!item.sheet.opened)
+        compare(AppController.updateCalls, [])
+        click(findChild(row(item), "relaunch"))
+        click(findChild(item.sheet, "act"))
+        compare(AppController.updateCalls, ["install"])
+    }
+
+    function test_a_narrow_window_relaunches_from_the_glyph() {
+        const item = made(true)
+        found({ installed: true })
+        verify(!findChild(row(item), "relaunch").visible)
+        verify(findChild(row(item), "dot").visible)
+        shot("update-relaunch-narrow")
+        click(row(item))
+        compare(AppController.updateCalls, ["install"])
+    }
+
     function test_light() {
         Preferences.colorMode = "light"
         const item = made()
@@ -235,5 +296,7 @@ TestCase {
         shot("update-light")
         item.sheet.close()
         shot("update-row-light")
+        found({ installed: true })
+        shot("update-relaunch-light")
     }
 }

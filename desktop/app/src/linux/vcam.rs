@@ -245,7 +245,7 @@ pub fn unregister_module() -> Result<(), String> {
 /// Launches `g7link-desktop <arg>` under `pkexec` and invokes `on_done` when it exits.
 pub fn run_elevated(arg: &'static str, on_done: impl FnOnce(bool) + Send + 'static) {
     thread::spawn(move || {
-        let Ok(exe) = std::env::current_exe() else {
+        let Ok(exe) = crate::own_exe::path() else {
             on_done(false);
             return;
         };

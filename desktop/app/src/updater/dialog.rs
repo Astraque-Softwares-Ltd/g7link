@@ -39,18 +39,21 @@ struct Offer<'a> {
     size: String,
     /// Installing it asks for the administrator's password.
     password: bool,
+    /// It's installed already: only the relaunch is left.
+    installed: bool,
     news: &'a [news::Line],
     notes: &'a str,
 }
 
-/// The update found, as JSON for the dialog.
-pub fn offer_json(update: &Update) -> String {
+/// The update to offer, as JSON for the dialog.
+pub fn offer_json(update: &Update, installed: bool) -> String {
     json(&Offer {
         title: update.title(),
         short: crate::version::nightly_build(&update.version)
             .map_or_else(|| update.version.clone(), |n| tr!("Updater", "Nightly %1", n)),
         size: whole_megabytes(update.size),
-        password: releases::asks_password(&update.installer_name),
+        password: !installed && releases::asks_password(&update.installer_name),
+        installed,
         news: &update.news,
         notes: &update.notes_url,
     })
@@ -99,18 +102,23 @@ mod tests {
             sums_url: None,
             sha256: None,
         };
-        let offer: serde_json::Value = serde_json::from_str(&offer_json(&update)).unwrap();
+        let offer: serde_json::Value = serde_json::from_str(&offer_json(&update, false)).unwrap();
         assert_eq!(offer["short"], "9.0.0");
         assert_eq!(offer["size"], "65 MB");
         assert_eq!(offer["password"], true);
+        assert_eq!(offer["installed"], false);
         assert_eq!(offer["news"][0]["kind"], "fixed");
         assert_eq!(offer["news"][0]["text"], "Shortcuts work");
+
+        let offer: serde_json::Value = serde_json::from_str(&offer_json(&update, true)).unwrap();
+        assert_eq!(offer["installed"], true);
+        assert_eq!(offer["password"], false, "a relaunch needs none");
 
         update.version = "9.0.0-nightly.7".into();
         update.name = Some("Amber Clover".into());
         update.size = 0;
         update.installer_name = "G7Link-9.0.0-nightly.7-x86_64.AppImage".into();
-        let offer: serde_json::Value = serde_json::from_str(&offer_json(&update)).unwrap();
+        let offer: serde_json::Value = serde_json::from_str(&offer_json(&update, false)).unwrap();
         assert_eq!(offer["title"], "Nightly 7 (Amber Clover)");
         assert_eq!(offer["short"], "Nightly 7", "the row has no room for its name");
         assert_eq!(offer["size"], "");

@@ -11,7 +11,8 @@
 //! user can write. A privileged install copies it somewhere only root can
 //! write and checks it again there before installing. Once it's in place the
 //! app starts a small relauncher and quits; the relauncher opens the new
-//! version.
+//! version. A newer version installed any other way (apt, the install script)
+//! is noticed too ([`on_disk`]), and only needs the relaunch.
 
 use std::{
     path::Path,
@@ -25,6 +26,7 @@ use std::{
 use crate::{
     core_host,
     i18n::tr,
+    own_exe,
     state::Changes,
     sys::{autostart, toast},
     version::{self, Channel, is_newer},
@@ -33,6 +35,7 @@ use crate::{
 mod dialog;
 mod install;
 pub(crate) mod news;
+mod on_disk;
 mod releases;
 #[cfg(test)]
 mod tests;
@@ -47,9 +50,11 @@ const FIRST_CHECK: Duration = Duration::from_secs(30);
 /// hours. A check is a conditional GET, a few hundred bytes when unchanged.
 const NIGHTLY_EVERY: Duration = Duration::from_secs(2 * 3600);
 const STABLE_EVERY: Duration = Duration::from_secs(12 * 3600);
-/// A check asked for early (a phone heard of a new build, the channel
-/// changed) waits at least this long after the last one.
+/// A check asked for early (the window was opened, a phone heard of a new
+/// build, the channel changed) waits at least this long after the last one.
 const MIN_BETWEEN: Duration = Duration::from_secs(5 * 60);
+/// How often the installed program's file is looked at (one `stat`).
+const LOOK_EVERY: Duration = Duration::from_secs(60);
 /// The toast "device" for update notices.
 pub const TOAST_GROUP: &str = "update";
 pub const ACTION_OPEN: &str = "open";
@@ -98,9 +103,29 @@ fn found() -> MutexGuard<'static, Option<Update>> {
     FOUND.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// The update found, if any.
-pub fn available() -> Option<Update> {
-    found().clone()
+/// The update to offer, if any, and whether it's installed already: then only
+/// a relaunch is left, so it goes before a build that's still to be downloaded.
+pub fn offered() -> Option<(Update, bool)> {
+    let found = found().clone();
+    match on_disk::newer() {
+        Some(version) => Some((installed(version, found), true)),
+        None => found.map(|update| (update, false)),
+    }
+}
+
+/// The installed `version` as an update, with what's known of it when it's the one found.
+fn installed(version: String, found: Option<Update>) -> Update {
+    found.filter(|update| update.version == version).unwrap_or_else(|| Update {
+        name: None,
+        notes_url: format!("https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v{version}"),
+        news: Vec::new(),
+        size: 0,
+        installer_url: String::new(),
+        installer_name: String::new(),
+        sums_url: None,
+        sha256: None,
+        version,
+    })
 }
 
 /// The channel this install follows: from Settings, where it's kept from the
@@ -120,7 +145,8 @@ pub fn set_channel(channel: Channel) {
     }
 }
 
-/// Checks soon (at most every [`MIN_BETWEEN`]), not waiting for the next turn.
+/// Looks at what's installed at once, and checks for an update soon (at most
+/// every [`MIN_BETWEEN`]), not waiting for the next turn.
 pub fn check_soon() {
     let (soon, wake) = &SOON;
     *soon.lock().unwrap_or_else(|e| e.into_inner()) = true;
@@ -152,37 +178,46 @@ pub fn set_auto(on: bool) {
 /// Whether this copy updates itself (an installed one, not a build run
 /// from its folder).
 pub fn can_update() -> bool {
-    std::env::current_exe().is_ok_and(|exe| autostart::is_installed(&exe))
+    own_exe::path().is_ok_and(|exe| autostart::is_installed(&exe))
 }
 
 /// Checks soon after startup, then on the channel's schedule ([`check_every`])
 /// or sooner when asked ([`check_soon`]), while automatic checks are on.
+/// Whether a newer version is installed already is looked at either way.
 pub fn start() {
     if !can_update() {
         return;
     }
+    on_disk::start();
     let spawned = std::thread::Builder::new().name("updates".into()).spawn(|| {
-        std::thread::sleep(FIRST_CHECK);
+        let mut last = None;
+        let mut next = Instant::now() + FIRST_CHECK;
         loop {
-            let checked = Instant::now();
-            if AUTO.load(Ordering::Relaxed) {
-                check_now(false);
+            if on_disk::look() {
+                core_host::host().hub.update(|_| Changes::UPDATE);
             }
-            let next_check = checked + check_every();
-            while let Some(left) = next_check.checked_duration_since(Instant::now()) {
-                if wait_for_soon(left) {
-                    // Asked early: check now, or once the minimum gap is over.
-                    if let Some(wait) = (checked + MIN_BETWEEN).checked_duration_since(Instant::now()) {
-                        std::thread::sleep(wait);
-                    }
-                    break;
+            if Instant::now() >= next {
+                let checked = Instant::now();
+                if AUTO.load(Ordering::Relaxed) {
+                    check_now(false);
                 }
+                last = Some(checked);
+                next = checked + check_every();
+            }
+            if wait_for_soon(next.saturating_duration_since(Instant::now()).min(LOOK_EVERY)) {
+                next = sooner(next, last);
             }
         }
     });
     if let Err(e) = spawned {
         tracing::warn!(error = %e, "won't check for updates");
     }
+}
+
+/// When to check after being asked to early: once the gap since the `last` check
+/// is over. The first check after startup keeps its time.
+fn sooner(next: Instant, last: Option<Instant>) -> Instant {
+    last.map_or(next, |last| next.min(last + MIN_BETWEEN))
 }
 
 /// Checks now (blocking). `told`: the user asked, so say "up to date" too.

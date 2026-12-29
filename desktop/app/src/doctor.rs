@@ -583,7 +583,7 @@ fn ago(seconds: i64) -> String {
 pub fn fix(id: &str) -> bool {
     match id {
         "firewall" => {
-            let Ok(exe) = std::env::current_exe() else {
+            let Ok(exe) = crate::own_exe::path() else {
                 return desktop_checks::open_firewall_settings();
             };
             let fixed = match desktop_checks::fix_firewall(&exe) {

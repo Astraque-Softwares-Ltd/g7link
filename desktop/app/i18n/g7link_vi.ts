@@ -6120,6 +6120,16 @@ Nó cần gì
         <source>Update to %1</source>
         <translation>Cập nhật lên %1</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="540"/>
+        <source>Relaunch to update</source>
+        <translation>Mở lại để cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="545"/>
+        <source>Check for updates</source>
+        <translation>Kiểm tra cập nhật</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -9646,6 +9656,21 @@ Nó cần gì
         <source>Features guide</source>
         <translation>Hướng dẫn tính năng</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>Mở lại để cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="82"/>
+        <source>When you open G7 Link, and every couple of hours</source>
+        <translation>Khi bạn mở G7 Link và vài giờ một lần</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="83"/>
+        <source>When you open G7 Link, and twice a day</source>
+        <translation>Khi bạn mở G7 Link và hai lần mỗi ngày</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -11052,6 +11077,11 @@ Nó cần gì
         <location filename="../../qml/pages/SettingsPage.qml" line="1203"/>
         <source>80% (Protect battery)</source>
         <translation>80% (Bảo vệ pin)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>Mở lại để cập nhật</translation>
     </message>
 </context>
 <context>
@@ -12691,11 +12721,6 @@ Nó cần gì
         <translation>Đã cập nhật</translation>
     </message>
     <message>
-        <location filename="../qml/components/UpdateRow.qml" line="40"/>
-        <source>Update</source>
-        <translation>Cập nhật</translation>
-    </message>
-    <message>
         <location filename="../qml/components/UpdateRow.qml" line="43"/>
         <source>Updating %1</source>
         <translation>Đang cập nhật, %1</translation>
@@ -12709,6 +12734,16 @@ Nó cần gì
         <location filename="../qml/components/UpdateRow.qml" line="45"/>
         <source>Update to %1</source>
         <translation>Cập nhật lên %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="56"/>
+        <source>Update available</source>
+        <translation>Có bản cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="46"/>
+        <source>Relaunch to update</source>
+        <translation>Mở lại để cập nhật</translation>
     </message>
 </context>
 <context>
@@ -12782,6 +12817,36 @@ Nó cần gì
         <location filename="../qml/components/UpdateSheet.qml" line="238"/>
         <source>Update</source>
         <translation>Cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="20"/>
+        <source>Relaunching ends your screen recording and saves it.</source>
+        <translation>Mở lại sẽ kết thúc và lưu bản ghi màn hình của bạn.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="21"/>
+        <source>Relaunching takes your call off this PC.</source>
+        <translation>Mở lại sẽ đưa cuộc gọi ra khỏi máy tính này.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="22"/>
+        <source>Relaunching interrupts the files on their way.</source>
+        <translation>Mở lại sẽ làm gián đoạn các tệp đang truyền.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Installed. You&apos;re still using %1.</source>
+        <translation>Đã cài đặt. Bạn vẫn đang dùng %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="176"/>
+        <source>G7 Link closes for a moment and opens again.</source>
+        <translation>G7 Link đóng lại một chút rồi mở lại.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="253"/>
+        <source>Relaunch</source>
+        <translation>Mở lại</translation>
     </message>
 </context>
 <context>

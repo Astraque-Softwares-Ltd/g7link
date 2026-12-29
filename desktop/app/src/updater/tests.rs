@@ -2,8 +2,8 @@
 
 use super::{
     install::{
-        PRIVILEGED_DEB_INSTALL_SCRIPT, PRIVILEGED_RPM_INSTALL_SCRIPT, listed_hash, spawn_relauncher,
-        staging_dir,
+        PRIVILEGED_DEB_INSTALL_SCRIPT, PRIVILEGED_RPM_INSTALL_SCRIPT, RELAUNCH_SCRIPT, listed_hash,
+        spawn_relauncher, staging_dir,
     },
     releases::{
         Asset, LinuxInstallKind, Release, newer_release, newer_release_for, newer_release_linux_kind,
@@ -94,9 +94,47 @@ fn a_release_found_without_a_feed_says_whats_new_and_how_large_it_is() {
 #[test]
 fn the_relauncher_refuses_paths_and_versions_that_could_break_its_quotes() {
     let odd = Path::new("/opt/it's/g7link-desktop");
-    assert!(spawn_relauncher(odd, "0.2.0", false).is_err());
+    assert!(spawn_relauncher(odd, "0.2.0").is_err());
     let fine = Path::new("/opt/g7link/g7link-desktop");
-    assert!(spawn_relauncher(fine, "0.2.0'; rm -rf x; '", false).is_err());
+    assert!(spawn_relauncher(fine, "0.2.0'; rm -rf x; '").is_err());
+}
+
+#[test]
+fn the_new_version_starts_only_once_the_old_one_has_ended() {
+    let dir = tempfile::tempdir().unwrap();
+    let opened = dir.path().join("opened by it's new version");
+    let mut old = std::process::Command::new("sleep").arg("30").spawn().unwrap();
+    let mut relauncher = std::process::Command::new("sh")
+        .args(["-c", RELAUNCH_SCRIPT, "sh", &old.id().to_string(), "touch"])
+        .arg(&opened)
+        .spawn()
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(700));
+    assert!(!opened.exists(), "the old version still runs");
+    old.kill().unwrap();
+    old.wait().unwrap();
+    assert!(relauncher.wait().unwrap().success());
+    assert!(opened.exists());
+}
+
+#[test]
+fn asked_early_it_checks_once_the_gap_is_over() {
+    let start = Instant::now();
+    let next = start + STABLE_EVERY;
+    assert_eq!(sooner(next, Some(start)), start + MIN_BETWEEN);
+    assert_eq!(sooner(start + Duration::from_secs(10), Some(start)), start + Duration::from_secs(10));
+    assert_eq!(sooner(start + FIRST_CHECK, None), start + FIRST_CHECK, "the start isn't held up");
+}
+
+#[test]
+fn an_installed_update_keeps_what_the_feed_said_of_it() {
+    let mut r = release("v9.0.0");
+    r.body = Some("### Fixed\n\n- **Shortcuts work.** They didn't.\n".into());
+    let found = newer_release_for(r, "0.0.1", "-x86_64.AppImage").unwrap();
+    assert_eq!(installed("9.0.0".into(), Some(found.clone())), found);
+    let other = installed("9.0.1".into(), Some(found));
+    assert_eq!((other.version.as_str(), other.news.len()), ("9.0.1", 0), "that's another version's news");
+    assert!(other.notes_url.ends_with("/tag/v9.0.1"));
 }
 
 #[test]

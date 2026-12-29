@@ -6151,6 +6151,16 @@ What it needs
         <source>Update to %1</source>
         <translation>更新到 %1</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="540"/>
+        <source>Relaunch to update</source>
+        <translation>重新打开以更新</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="545"/>
+        <source>Check for updates</source>
+        <translation>检查更新</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -9681,6 +9691,21 @@ What it needs
         <source>Features guide</source>
         <translation>功能指南</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>重新打开以更新</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="82"/>
+        <source>When you open G7 Link, and every couple of hours</source>
+        <translation>打开 G7 Link 时，以及每隔几小时</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="83"/>
+        <source>When you open G7 Link, and twice a day</source>
+        <translation>打开 G7 Link 时，以及每天两次</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -11099,6 +11124,11 @@ What it needs
         <location filename="../qml/pages/SettingsPage.qml" line="1203"/>
         <source>80% (Protect battery)</source>
         <translation>80%（电池保护）</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>重新打开以更新</translation>
     </message>
 </context>
 <context>
@@ -12754,11 +12784,6 @@ What it needs
         <translation>已更新</translation>
     </message>
     <message>
-        <location filename="../qml/components/UpdateRow.qml" line="40"/>
-        <source>Update</source>
-        <translation>更新</translation>
-    </message>
-    <message>
         <location filename="../qml/components/UpdateRow.qml" line="43"/>
         <source>Updating %1</source>
         <translation>正在更新，%1</translation>
@@ -12772,6 +12797,16 @@ What it needs
         <location filename="../qml/components/UpdateRow.qml" line="45"/>
         <source>Update to %1</source>
         <translation>更新到 %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="56"/>
+        <source>Update available</source>
+        <translation>有可用更新</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="46"/>
+        <source>Relaunch to update</source>
+        <translation>重新打开以更新</translation>
     </message>
 </context>
 <context>
@@ -12845,6 +12880,36 @@ What it needs
         <location filename="../qml/components/UpdateSheet.qml" line="238"/>
         <source>Update</source>
         <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="20"/>
+        <source>Relaunching ends your screen recording and saves it.</source>
+        <translation>重新打开会结束并保存你的屏幕录制。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="21"/>
+        <source>Relaunching takes your call off this PC.</source>
+        <translation>重新打开会让通话离开这台电脑。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="22"/>
+        <source>Relaunching interrupts the files on their way.</source>
+        <translation>重新打开会中断正在传输的文件。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Installed. You&apos;re still using %1.</source>
+        <translation>已安装。你仍在使用 %1。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="176"/>
+        <source>G7 Link closes for a moment and opens again.</source>
+        <translation>G7 Link 会短暂关闭，然后重新打开。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="253"/>
+        <source>Relaunch</source>
+        <translation>重新打开</translation>
     </message>
 </context>
 <context>

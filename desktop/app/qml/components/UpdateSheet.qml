@@ -4,17 +4,22 @@ import QtQuick
 import app.g7link
 
 // An update: its version, how large it is and what's new, with Update or
-// Later; then its download; and in the new version, what came with it.
+// Later; then its download; Relaunch once it's installed; and in the new version,
+// what came with it.
 Sheet {
     id: sheet
     cardWidth: 420
 
-    // "found", "loading" or "done".
+    // "found", "loading", "ready" (installed, to relaunch into) or "done".
     property string step: "found"
     // The version it's about: `AppController.updateDetails` or, once it's
     // installed, `updated`. Kept while the dialog closes.
     property var about: ({})
     readonly property var news: about.news || []
+    // What a relaunch would stop now, or "".
+    readonly property string stops: Recorder.phase !== "idle" ? qsTr("Relaunching ends your screen recording and saves it.")
+        : PhoneCall.active ? qsTr("Relaunching takes your call off this PC.")
+        : TransferList.active > 0 ? qsTr("Relaunching interrupts the files on their way.") : ""
 
     function read(json) {
         try {
@@ -29,7 +34,8 @@ Sheet {
         const installed = read(AppController.updated)
         if (offer.title) {
             about = offer
-            step = AppController.updateBusy && AppController.updateStatus.length > 0 ? "loading" : "found"
+            step = AppController.updateBusy && AppController.updateStatus.length > 0 ? "loading"
+                : offer.installed ? "ready" : "found"
         } else if (installed.version) {
             about = installed
             step = "done"
@@ -41,6 +47,13 @@ Sheet {
     function show() {
         if (refresh())
             open()
+    }
+    // Relaunches into the version installed, after asking when that stops something.
+    function relaunch() {
+        if (stops.length > 0)
+            show()
+        else
+            AppController.installUpdate()
     }
 
     onOpenedChanged: if (!opened && step === "done") AppController.seenUpdated()
@@ -93,6 +106,7 @@ Sheet {
                     objectName: "detail"
                     width: parent.width
                     text: sheet.step === "done" ? qsTr("You had %1").arg(sheet.about.from || "")
+                        : sheet.step === "ready" ? qsTr("Installed. You're still using %1.").arg(AppController.version)
                         : [qsTr("You have %1").arg(AppController.version), sheet.about.size || ""]
                             .filter(part => part.length > 0).join(" · ")
                     role: "bodySmall"
@@ -155,10 +169,11 @@ Sheet {
                 id: note
                 objectName: "note"
                 readonly property bool problem: AppController.updateProblem.length > 0
-                visible: sheet.step === "found"
+                visible: sheet.step === "found" || sheet.step === "ready"
                 width: parent.width
                 anchors.verticalCenter: parent.verticalCenter
                 text: problem ? AppController.updateProblem
+                    : sheet.step === "ready" ? (sheet.stops || qsTr("G7 Link closes for a moment and opens again."))
                     : sheet.about.password ? qsTr("It asks for your password, then G7 Link reopens by itself.")
                     : qsTr("G7 Link reopens by itself when it's done.")
                 role: "bodySmall"
@@ -225,7 +240,7 @@ Sheet {
                 spacing: 6
                 Button {
                     objectName: "later"
-                    visible: sheet.step === "found"
+                    visible: sheet.step === "found" || sheet.step === "ready"
                     variant: "text"
                     text: qsTr("Later")
                     onClicked: sheet.close()
@@ -233,11 +248,11 @@ Sheet {
                 Button {
                     objectName: "act"
                     variant: sheet.step === "loading" ? "tonal" : "fill"
-                    enabled: sheet.step !== "found" || !AppController.updateBusy
+                    enabled: (sheet.step !== "found" && sheet.step !== "ready") || !AppController.updateBusy
                     text: sheet.step === "loading" ? qsTr("Hide") : sheet.step === "done" ? qsTr("Done")
-                        : note.problem ? qsTr("Try again") : qsTr("Update")
+                        : note.problem ? qsTr("Try again") : sheet.step === "ready" ? qsTr("Relaunch") : qsTr("Update")
                     onClicked: {
-                        if (sheet.step === "found")
+                        if (sheet.step === "found" || sheet.step === "ready")
                             AppController.installUpdate()
                         else
                             sheet.close()

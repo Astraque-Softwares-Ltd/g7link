@@ -13,7 +13,7 @@ static MANAGED: AtomicBool = AtomicBool::new(false);
 /// Whether the app starts at login, given what the user chose (if
 /// anything).
 pub fn effective(choice: Option<bool>) -> bool {
-    choice.unwrap_or_else(|| std::env::current_exe().is_ok_and(|exe| autostart::is_installed(&exe)))
+    choice.unwrap_or_else(|| crate::own_exe::path().is_ok_and(|exe| autostart::is_installed(&exe)))
 }
 
 /// Brings the autostart entry in line with the setting, from now on.
@@ -27,7 +27,7 @@ pub fn apply(on: bool) {
     if !MANAGED.load(Ordering::Relaxed) {
         return;
     }
-    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(exe) = crate::own_exe::path() else { return };
     if let Err(e) = autostart::set(on, &exe) {
         tracing::warn!(error = %e, "can't change starting at login");
     }
@@ -35,7 +35,7 @@ pub fn apply(on: bool) {
 
 /// Removes the entry (when uninstalling).
 pub fn remove() {
-    if let Ok(exe) = std::env::current_exe()
+    if let Ok(exe) = crate::own_exe::path()
         && let Err(e) = autostart::set(false, &exe)
     {
         tracing::warn!(error = %e, "can't stop starting at login");

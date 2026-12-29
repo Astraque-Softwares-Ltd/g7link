@@ -9,6 +9,7 @@ use serde::Deserialize;
 use super::{LATEST, Update, channel, news};
 use crate::{
     feed::{self, RELEASE_DOWNLOADS},
+    own_exe,
     sys::http,
     version::{Channel, is_newer},
 };
@@ -151,7 +152,7 @@ pub(super) fn asks_password(installer: &str) -> bool {
 
 /// Whether this copy is where only root can write.
 pub(super) fn in_system_folder() -> bool {
-    std::env::current_exe().is_ok_and(|exe| {
+    own_exe::path().is_ok_and(|exe| {
         let resolved = std::fs::canonicalize(&exe).unwrap_or(exe);
         resolved.starts_with("/opt/") || resolved.starts_with("/usr/")
     })
@@ -161,7 +162,7 @@ fn detect_linux_install_kind() -> LinuxInstallKind {
     if std::env::var_os("APPIMAGE").is_some() {
         return LinuxInstallKind::AppImage;
     }
-    if let Ok(exe) = std::env::current_exe() {
+    if let Ok(exe) = own_exe::path() {
         let resolved = std::fs::canonicalize(&exe).unwrap_or(exe);
         if resolved.starts_with("/opt/g7link")
             || resolved.parent().and_then(|p| p.file_name()).is_some_and(|n| n == "g7link-app")

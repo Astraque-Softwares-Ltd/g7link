@@ -47,7 +47,7 @@ pub fn register(custom_data_dir: Option<&Path>) {
     if custom_data_dir.is_some() {
         return;
     }
-    let Ok(exe) = std::env::current_exe() else {
+    let Ok(exe) = crate::own_exe::path() else {
         return;
     };
     // An AppImage puts itself in the app menu this way, by its own path.

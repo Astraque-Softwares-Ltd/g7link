@@ -14,6 +14,7 @@ Item {
 
     signal pagePicked(string page)
     signal updateRequested()
+    signal relaunchRequested()
 
     readonly property real fullWidth: sidebar.windowWidth < 1000 ? 52 : Theme.sidebarWidth
     readonly property bool hidden: sidebar.page === "agents" && Agents.navHidden
@@ -102,6 +103,7 @@ Item {
         anchors.bottomMargin: x
         iconsOnly: sidebar.iconsOnly
         onClicked: sidebar.updateRequested()
+        onRelaunchRequested: sidebar.relaunchRequested()
     }
     Rectangle {
         anchors.right: parent.right

@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-use super::{UPDATED_ARG, Update, available, releases::in_system_folder};
+use super::releases::in_system_folder;
+use super::{UPDATED_ARG, Update, offered, on_disk};
 use crate::{i18n::tr, sys::http};
 
 const MAX_INSTALLER: u64 = 400 * 1024 * 1024;
@@ -21,10 +22,14 @@ pub(super) fn listed_hash(sums: &str, name: &str) -> Option<String> {
 
 /// Installs the update found: downloads it (reporting `progress(done,
 /// total)`, then `downloaded()`), and installs it, asking for administrator
-/// rights when the install needs them. Blocking. Returns what went wrong, in
-/// words for the user. On success the app is about to quit for the new version.
+/// rights when the install needs them. One that's installed already only needs
+/// the relaunch. Blocking. Returns what went wrong, in words for the user. On
+/// success the app is about to quit for the new version.
 pub fn install(progress: impl FnMut(u64, u64), downloaded: impl FnOnce()) -> Result<(), String> {
-    let update = available().ok_or("There's no update to install.")?;
+    let (update, installed) = offered().ok_or("There's no update to install.")?;
+    if installed {
+        return relaunch(&update.version);
+    }
     let staged = stage(&update, progress).map_err(|e| {
         tracing::warn!(error = %e, "update download failed");
         e.for_user()
@@ -157,21 +162,27 @@ pub fn stage(update: &Update, progress: impl FnMut(u64, u64)) -> Result<PathBuf,
     Ok(path)
 }
 
-/// Opens `exe` again in a moment, once this copy has quit: shown, or in the
-/// tray unless `shown`. Refuses paths and versions that look unusual.
-pub(super) fn spawn_relauncher(exe: &Path, version: &str, shown: bool) -> Result<(), String> {
+/// Waits for process `$1` to end (at most 30 s), then becomes the rest. While
+/// the old version runs, a new one would only pass its launch on to it.
+pub(super) const RELAUNCH_SCRIPT: &str = "\
+i=0\n\
+while kill -0 \"$1\" 2>/dev/null && [ \"$i\" -lt 120 ]; do sleep 0.25; i=$((i+1)); done\n\
+shift\n\
+exec \"$@\"\n";
+
+/// Opens `exe` again, with its window, once this copy has quit. Refuses paths and
+/// versions that look unusual.
+pub(super) fn spawn_relauncher(exe: &Path, version: &str) -> Result<(), String> {
     let exe =
         exe.to_str().filter(|e| !e.contains('\'') && !e.contains('\n')).ok_or("unusual install path")?;
     if !version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-')) {
         return Err("unusual version".into());
     }
-    let mut cmd = std::process::Command::new("sh");
-    cmd.arg("-c").arg("sleep 2 && exec \"$@\"").arg("sh").arg(exe);
-    if !shown {
-        cmd.arg("--minimized");
-    }
-    cmd.arg(UPDATED_ARG);
-    cmd.stdin(std::process::Stdio::null())
+    std::process::Command::new("sh")
+        .args(["-c", RELAUNCH_SCRIPT, "sh"])
+        .arg(std::process::id().to_string())
+        .args([exe, UPDATED_ARG])
+        .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
@@ -220,14 +231,19 @@ tar -C \"$dir\" -xzf \"$dst\"\n\
 set -- \"$dir\"/G7Link-*/install.sh\n\
 [ -x \"$1\" ] && \"$1\"\n";
 
-/// Starts the new version once this one has quit. If that can't be arranged
-/// the app stays open (it would otherwise just disappear) and says the update
-/// is in place.
-fn relaunch_after_install(exe: &Path, version: &str) -> Result<(), String> {
-    spawn_relauncher(exe, version, true).map_err(|e| {
+/// Quits, and starts the new version, now installed, in its place. If that can't
+/// be arranged the app stays open (it would otherwise just disappear) and says the
+/// update is in place.
+fn relaunch(version: &str) -> Result<(), String> {
+    let started =
+        on_disk::file().map_err(|e| e.to_string()).and_then(|file| spawn_relauncher(&file, version));
+    if let Err(e) = started {
         tracing::warn!(error = e, "installed, but can't start the new version");
-        tr!("Updater", "The update is installed. Restart G7 Link to use it.")
-    })
+        return Err(tr!("Updater", "The update is installed. Restart G7 Link to use it."));
+    }
+    tracing::info!(version, "relaunching into the new version");
+    crate::bridge::app::request_quit();
+    Ok(())
 }
 
 fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
@@ -256,9 +272,7 @@ fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
         std::fs::set_permissions(&new_path, std::fs::Permissions::from_mode(0o755))
             .map_err(|e| failed(e.to_string()))?;
         std::fs::rename(&new_path, &appimage_path).map_err(|e| failed(e.to_string()))?;
-        spawn_relauncher(&appimage_path, &update.version, true)?;
-        crate::bridge::app::request_quit();
-        return Ok(());
+        return relaunch(&update.version);
     }
 
     if staged_name.ends_with(".deb") {
@@ -271,11 +285,7 @@ fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
         if code != 0 {
             return Err(failed(format!("privileged .deb install exited with status {code}")));
         }
-        if let Ok(exe) = std::env::current_exe() {
-            relaunch_after_install(&exe, &update.version)?;
-        }
-        crate::bridge::app::request_quit();
-        return Ok(());
+        return relaunch(&update.version);
     }
 
     if staged_name.ends_with(".rpm") {
@@ -288,15 +298,10 @@ fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
         if code != 0 {
             return Err(failed(format!("privileged .rpm install exited with status {code}")));
         }
-        if let Ok(exe) = std::env::current_exe() {
-            relaunch_after_install(&exe, &update.version)?;
-        }
-        crate::bridge::app::request_quit();
-        return Ok(());
+        return relaunch(&update.version);
     }
 
     if staged_name.ends_with(".tar.gz") {
-        let exe = std::env::current_exe().ok();
         if in_system_folder() {
             let staged_str = staged.to_string_lossy();
             let code = crate::sys::elevated::run_elevated(
@@ -332,11 +337,7 @@ fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
                 return Err(failed(format!("user .tar.gz install exited with status {status}")));
             }
         }
-        if let Some(exe) = exe {
-            relaunch_after_install(&exe, &update.version)?;
-        }
-        crate::bridge::app::request_quit();
-        return Ok(());
+        return relaunch(&update.version);
     }
 
     if crate::sys::shell::open_url(&update.notes_url).is_err() {

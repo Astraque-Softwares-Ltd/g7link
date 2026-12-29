@@ -28,6 +28,8 @@ QtObject {
     property string version: "0.1.44"
     property bool canUpdate: true
     property string updateVersion: ""
+    property bool updateInstalled: false
+    function lookForUpdate() {}
     property string updateDetails: ""
     property string updated: ""
     property string updateProblem: ""

@@ -6135,6 +6135,16 @@ O que precisa
         <source>Update to %1</source>
         <translation>Atualizar para %1</translation>
     </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="540"/>
+        <source>Relaunch to update</source>
+        <translation>Reabrir para atualizar</translation>
+    </message>
+    <message>
+        <location filename="../qml/MainWindow.qml" line="545"/>
+        <source>Check for updates</source>
+        <translation>Verificar atualizações</translation>
+    </message>
 </context>
 <context>
     <name>Media</name>
@@ -9664,6 +9674,21 @@ O que precisa
         <source>Features guide</source>
         <translation>Guia de recursos</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>Reabrir para atualizar</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="82"/>
+        <source>When you open G7 Link, and every couple of hours</source>
+        <translation>Ao abrir o G7 Link e a cada duas horas</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/settings/SettingsAbout.qml" line="83"/>
+        <source>When you open G7 Link, and twice a day</source>
+        <translation>Ao abrir o G7 Link e duas vezes por dia</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -11074,6 +11099,11 @@ O que precisa
         <location filename="../qml/pages/SettingsPage.qml" line="1203"/>
         <source>80% (Protect battery)</source>
         <translation>80% (Proteção da bateria)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="58"/>
+        <source>Relaunch to update</source>
+        <translation>Reabrir para atualizar</translation>
     </message>
 </context>
 <context>
@@ -12713,11 +12743,6 @@ O que precisa
         <translation>Atualizado</translation>
     </message>
     <message>
-        <location filename="../qml/components/UpdateRow.qml" line="40"/>
-        <source>Update</source>
-        <translation>Atualizar</translation>
-    </message>
-    <message>
         <location filename="../qml/components/UpdateRow.qml" line="43"/>
         <source>Updating %1</source>
         <translation>Atualizando, %1</translation>
@@ -12731,6 +12756,16 @@ O que precisa
         <location filename="../qml/components/UpdateRow.qml" line="45"/>
         <source>Update to %1</source>
         <translation>Atualizar para %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="56"/>
+        <source>Update available</source>
+        <translation>Há uma atualização</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateRow.qml" line="46"/>
+        <source>Relaunch to update</source>
+        <translation>Reabrir para atualizar</translation>
     </message>
 </context>
 <context>
@@ -12804,6 +12839,36 @@ O que precisa
         <location filename="../qml/components/UpdateSheet.qml" line="238"/>
         <source>Update</source>
         <translation>Atualizar</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="20"/>
+        <source>Relaunching ends your screen recording and saves it.</source>
+        <translation>Reabrir encerra e salva a gravação da tela.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="21"/>
+        <source>Relaunching takes your call off this PC.</source>
+        <translation>Reabrir tira a chamada deste PC.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="22"/>
+        <source>Relaunching interrupts the files on their way.</source>
+        <translation>Reabrir interrompe os arquivos em transferência.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="109"/>
+        <source>Installed. You&apos;re still using %1.</source>
+        <translation>Instalado. Você ainda está usando a %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="176"/>
+        <source>G7 Link closes for a moment and opens again.</source>
+        <translation>O G7 Link fecha por um instante e abre de novo.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UpdateSheet.qml" line="253"/>
+        <source>Relaunch</source>
+        <translation>Reabrir</translation>
     </message>
 </context>
 <context>

@@ -95,7 +95,7 @@ fn sync() {
     }
     let spawned = std::thread::Builder::new().name("send-to".into()).spawn(|| {
         let _one = lock(&UPDATING);
-        let (Some(dir), Ok(exe)) = (shortcut::send_to_dir(), std::env::current_exe()) else { return };
+        let (Some(dir), Ok(exe)) = (shortcut::send_to_dir(), crate::own_exe::path()) else { return };
         loop {
             let next = lock(&DESIRED).clone();
             let Some(desired) = next else { return };
@@ -119,7 +119,7 @@ fn sync() {
 
 /// Removes this app's shortcuts (when uninstalling).
 pub fn remove_all() -> io::Result<()> {
-    let res = match (shortcut::send_to_dir(), std::env::current_exe()) {
+    let res = match (shortcut::send_to_dir(), crate::own_exe::path()) {
         (Some(dir), Ok(exe)) => reconcile(&dir, &[], &exe),
         _ => Ok(()),
     };

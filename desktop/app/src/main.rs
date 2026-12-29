@@ -44,6 +44,7 @@ mod mirror;
 mod notification_store;
 mod notifications;
 mod obs;
+mod own_exe;
 mod pc_audio_stream;
 mod pc_capture;
 mod pc_mirror;

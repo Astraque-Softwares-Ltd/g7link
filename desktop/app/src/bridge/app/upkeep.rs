@@ -21,7 +21,10 @@ fn install_update_in_background() {
         object.as_mut().set_update_busy(true);
         object.as_mut().set_update_progress(-1.0);
         object.as_mut().set_update_problem(QString::default());
-        object.as_mut().set_update_status(QString::from(&tr!("App", "Downloading the update…")));
+        // Installed already, it only relaunches: there's nothing to follow.
+        if !object.update_installed {
+            object.as_mut().set_update_status(QString::from(&tr!("App", "Downloading the update…")));
+        }
         let qt = object.qt_thread();
         std::thread::spawn(move || {
             let progress_qt = qt.clone();
@@ -136,12 +139,26 @@ impl qobject::AppController {
         crate::updater::seen();
     }
 
-    /// The update found, and what came with this version if it's new here.
+    /// The window is in front: what's installed is looked at now, and an update
+    /// looked for if that wasn't just done.
+    pub fn look_for_update(&self) {
+        crate::updater::check_soon();
+    }
+
+    /// The update to offer, and what came with this version if it's new here.
     pub(super) fn refresh_update(mut self: Pin<&mut Self>) {
-        let found = crate::updater::available();
+        let offered = crate::updater::offered();
         // Its name for people: "0.1.5", or "Nightly 7 (Amber Clover)".
-        let version = found.as_ref().map(|u| u.title()).unwrap_or_default();
-        let offer = found.as_ref().map(crate::updater::offer_json).unwrap_or_default();
+        let version = offered.as_ref().map(|(update, _)| update.title()).unwrap_or_default();
+        let installed = offered.as_ref().is_some_and(|(_, installed)| *installed);
+        let offer = offered
+            .map(|(update, installed)| crate::updater::offer_json(&update, installed))
+            .unwrap_or_default();
+        // Why the updater couldn't install it no longer matters.
+        if installed && !self.update_installed {
+            self.as_mut().set_update_problem(QString::default());
+        }
+        self.as_mut().set_update_installed(installed);
         self.as_mut().set_update_details(QString::from(&offer));
         self.as_mut().set_update_version(QString::from(&version));
         self.set_updated(QString::from(&crate::updater::updated_json().unwrap_or_default()));

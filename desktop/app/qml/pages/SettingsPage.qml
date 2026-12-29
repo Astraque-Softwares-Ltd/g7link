@@ -55,10 +55,12 @@ Item {
                         run: () => page.askUnpair(page.selectedDeviceId, page.selectedDeviceName) })
         list.push({ label: qsTr("Pair a phone"), icon: Icons.plus, tint: Theme.accent, run: () => page.pairRequested() })
         if (AppController.canUpdate)
-            list.push({ label: AppController.updateVersion.length > 0 ? qsTr("Update to %1").arg(AppController.updateVersion)
+            list.push({ label: AppController.updateInstalled ? qsTr("Relaunch to update")
+                             : AppController.updateVersion.length > 0 ? qsTr("Update to %1").arg(AppController.updateVersion)
                                                                         : qsTr("Check for updates"),
                         icon: Icons.refresh, tint: Theme.tintGreen, enabled: !AppController.updateBusy,
-                        run: () => AppController.updateVersion.length > 0 ? AppController.installUpdate()
+                        run: () => AppController.updateInstalled ? AppController.updateRequested()
+                             : AppController.updateVersion.length > 0 ? AppController.installUpdate()
                                                                          : AppController.checkForUpdates() })
         list.push({ label: qsTr("Connection Doctor"), icon: Icons.doctor, tint: Theme.tintBlue, run: () => AppController.runDoctor() })
         list.push({ label: qsTr("Open logs"), icon: Icons.folder, tint: Theme.tintAmber,

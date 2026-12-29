@@ -55,10 +55,12 @@ Column {
                         variant: AppController.updateVersion.length > 0 ? "fill" : "tonal"
                         iconPath: Icons.refresh
                         enabled: !AppController.updateBusy
-                        text: AppController.updateVersion.length > 0
+                        text: AppController.updateInstalled ? qsTr("Relaunch to update")
+                              : AppController.updateVersion.length > 0
                               ? qsTr("Update to %1").arg(AppController.updateVersion)
                               : qsTr("Check for updates")
-                        onClicked: AppController.updateVersion.length > 0
+                        onClicked: AppController.updateInstalled ? AppController.updateRequested()
+                                   : AppController.updateVersion.length > 0
                                    ? AppController.installUpdate() : AppController.checkForUpdates()
                     }
                     Button {
@@ -77,8 +79,8 @@ Column {
                 iconPath: Icons.refresh
                 title: qsTr("Check for updates")
                 description: Preferences.updateChannel === "nightly"
-                             ? qsTr("Every couple of hours")
-                             : qsTr("Twice a day")
+                             ? qsTr("When you open G7 Link, and every couple of hours")
+                             : qsTr("When you open G7 Link, and twice a day")
                 Toggle {
                     label: qsTr("Check for updates")
                     checked: Preferences.autoUpdate

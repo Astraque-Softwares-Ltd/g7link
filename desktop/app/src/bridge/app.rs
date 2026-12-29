@@ -105,7 +105,9 @@ pub mod qobject {
         #[qproperty(bool, can_update)]
         /// A newer version that's available ("" when none).
         #[qproperty(QString, update_version)]
-        /// That version for its dialog, as JSON: { title, short, size, password,
+        /// It's installed already, and starts once G7 Link relaunches.
+        #[qproperty(bool, update_installed)]
+        /// That version for its dialog, as JSON: { title, short, size, password, installed,
         /// news: [{ kind: "added" | "changed" | "fixed", text }], notes } ("" when none).
         #[qproperty(QString, update_details)]
         /// This version, just installed, as JSON: { version, from, news, notes }
@@ -428,7 +430,12 @@ pub mod qobject {
         /// Checks for an update now and says what it found.
         #[qinvokable]
         fn check_for_updates(self: Pin<&mut AppController>);
-        /// Downloads and installs the update found.
+        /// Looks quietly whether there's an update, or one was just installed (the
+        /// window came to the front).
+        #[qinvokable]
+        fn look_for_update(self: &AppController);
+        /// Downloads and installs the update found, or relaunches into the one
+        /// that's installed.
         #[qinvokable]
         fn install_update(self: Pin<&mut AppController>);
         /// What came with this version was seen: `updated` empties.
@@ -557,6 +564,7 @@ pub struct AppControllerRust {
     doctor_busy: bool,
     can_update: bool,
     update_version: QString,
+    update_installed: bool,
     update_details: QString,
     updated: QString,
     update_problem: QString,

@@ -412,6 +412,7 @@ NativeWindow {
         function onActiveChanged() {
             if (window.active) {
                 AppController.refreshToastsEnabled()
+                AppController.lookForUpdate()
                 if (!window.activeFocusItem && window.contentItem)
                     window.contentItem.forceActiveFocus()
             }
@@ -535,9 +536,14 @@ NativeWindow {
         return list
     }
     // The update has its row in the sidebar, which Agents can hide.
-    readonly property var g7MenuActions: (AppController.updateVersion.length > 0 ? [
+    readonly property var g7MenuActions: (AppController.updateInstalled ? [
+        { label: qsTr("Relaunch to update"), icon: Icons.refresh, tint: Theme.accent, run: () => window.relaunchToUpdate() }
+    ] : AppController.updateVersion.length > 0 ? [
         { label: qsTr("Update to %1").arg(AppController.updateVersion), icon: Icons.download, tint: Theme.accent,
           run: () => window.showUpdate() }
+    ] : AppController.canUpdate ? [
+        { label: qsTr("Check for updates"), icon: Icons.refresh, tint: Theme.tintGreen, enabled: !AppController.updateBusy,
+          run: () => AppController.checkForUpdates() }
     ] : []).concat([
         { label: qsTr("Guide"), icon: Icons.book, tint: Theme.tintBlue, run: () => { window.page = "guide" } },
         { label: qsTr("Pair a phone"), icon: Icons.plus, tint: Theme.accent, run: () => window.openPairing() },
@@ -595,6 +601,7 @@ NativeWindow {
         windowWidth: window.width
         onPagePicked: (page) => { window.page = page }
         onUpdateRequested: window.showUpdate()
+        onRelaunchRequested: window.relaunchToUpdate()
     }
 
     // ---- Pages ----
@@ -797,6 +804,10 @@ NativeWindow {
     function showUpdate() {
         updateLoader.active = true
         updateLoader.item.show()
+    }
+    function relaunchToUpdate() {
+        updateLoader.active = true
+        updateLoader.item.relaunch()
     }
     Connections {
         target: AppController
