@@ -1,66 +1,66 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.1.45",
+  "version": "0.1.46",
   "name": "Pollen",
-  "published": "2026-12-28T19:16:38Z",
-  "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.45",
+  "published": "2026-12-29T05:25:27Z",
+  "notes": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/tag/v0.1.46",
   "news": [
     {
-      "kind": "added",
-      "text": "Controls at the edge of the screen while you record"
-    },
-    {
-      "kind": "added",
-      "text": "The video in Videos is zoomed in by itself"
+      "kind": "changed",
+      "text": "On the phone, screens and tabs switch at once"
     },
     {
       "kind": "changed",
-      "text": "Updates are a quiet row at the bottom of the sidebar"
+      "text": "The phone's tab that's open has a solid icon"
     },
     {
       "kind": "changed",
-      "text": "On the phone, an update is a small icon beside the PC's name"
+      "text": "Auto-zoom goes back to the whole screen before it zooms in somewhere else"
     },
     {
-      "kind": "changed",
-      "text": "The Auto-zoom switch beside a recording that's open is only for that recording"
+      "kind": "fixed",
+      "text": "Loading earlier messages of an agent moves nothing"
+    },
+    {
+      "kind": "fixed",
+      "text": "Scrolling with a touchpad in the PC app"
     }
   ],
   "files": [
     {
-      "name": "G7Link-0.1.45-android.apk",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/G7Link-0.1.45-android.apk",
-      "sha256": "2d0d3f9669c006aa55afa66ac65d33e9fe91efe80419f6d3c0dbd0a6293b7242",
+      "name": "G7Link-0.1.46-android.apk",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.46/G7Link-0.1.46-android.apk",
+      "sha256": "4ede69b47e3fdc0fdd6d3abc7e2b6cb1ff6d74f27ffbc9df44434e1bfbf691be",
       "size": 72020993
     },
     {
-      "name": "G7Link-0.1.45-linux-x86_64.tar.gz",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/G7Link-0.1.45-linux-x86_64.tar.gz",
-      "sha256": "485c943b56f855e003fa1e8acb7160b993a8dbc1c6b60d0fdd9bfc6463cdbe8f",
-      "size": 88885714
+      "name": "G7Link-0.1.46-linux-x86_64.tar.gz",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.46/G7Link-0.1.46-linux-x86_64.tar.gz",
+      "sha256": "5b8470ed8f14b8c973f0c775f5a1b1f302b22f8da6ede491c8a8daad07fec367",
+      "size": 88909278
     },
     {
-      "name": "G7Link-0.1.45-x86_64.AppImage",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/G7Link-0.1.45-x86_64.AppImage",
-      "sha256": "56a488b67e9b4ee601da4f0d0d0980ef3bc4f63584add2d010dad55c17f12a60",
-      "size": 80271864
+      "name": "G7Link-0.1.46-x86_64.AppImage",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.46/G7Link-0.1.46-x86_64.AppImage",
+      "sha256": "2d6c6f60ced89232312390a688b023cce259f4c4a63140efe3d50eb6e91ca09c",
+      "size": 80308728
     },
     {
-      "name": "g7link-0.1.45-1.x86_64.rpm",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/g7link-0.1.45-1.x86_64.rpm",
-      "sha256": "36a80131e5a3b139c71c3c1fb2c5a2c23e8411924efdae16ed0d832789169449",
-      "size": 88350511
+      "name": "g7link-0.1.46-1.x86_64.rpm",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.46/g7link-0.1.46-1.x86_64.rpm",
+      "sha256": "4e9a238cb5f9886acb217c4069a3a2b75a2bcad9ab8ab18997d14bda4b1e4c8a",
+      "size": 88368646
     },
     {
-      "name": "g7link_0.1.45_amd64.deb",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/g7link_0.1.45_amd64.deb",
-      "sha256": "c9850afb98912a6865e89618b325ac1abe1ea577499fde6230246e9f6221ad66",
-      "size": 65424344
+      "name": "g7link_0.1.46_amd64.deb",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.46/g7link_0.1.46_amd64.deb",
+      "sha256": "780947bd69619665520df4223421a2858a129c32003e2d28f16ce4807499369d",
+      "size": 65428062
     },
     {
       "name": "install.sh",
-      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.45/install.sh",
+      "url": "https://github.com/Astraque-Softwares-Ltd/g7link/releases/download/v0.1.46/install.sh",
       "sha256": "a3915dd688402ad74bde17202aba2568ed4270de67b8cd37dd1a1080393e766a",
       "size": 27361
     }
