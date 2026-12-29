@@ -92,6 +92,29 @@ class AppUpdaterTest {
     }
 
     @Test
+    fun aLookWhenTheAppOpensShowsAnUpdateAndKeepsWhatWaits() {
+        fun update(version: String) = AppUpdater.Update(version, "", "", "", null)
+        val new = update("0.1.6")
+        for (state in listOf(AppUpdater.State.Idle, AppUpdater.State.UpToDate, AppUpdater.State.Failed(null, AppUpdater.Reason.Offline))) {
+            assertEquals(AppUpdater.State.Available(new), AppUpdater.looked(state, new))
+            assertEquals(AppUpdater.State.UpToDate, AppUpdater.looked(state, null))
+        }
+        val shown = AppUpdater.State.Available(update("0.1.5"))
+        assertEquals("the same one again changes nothing", shown, AppUpdater.looked(shown, update("0.1.5")))
+        assertEquals(AppUpdater.State.Available(new), AppUpdater.looked(shown, new))
+        assertEquals("taken back", AppUpdater.State.UpToDate, AppUpdater.looked(shown, null))
+        val waiting = listOf(
+            AppUpdater.State.NeedsPermission(update("0.1.5")),
+            AppUpdater.State.Failed(update("0.1.5"), AppUpdater.Reason.Install),
+        )
+        for (state in waiting) {
+            assertEquals(state, AppUpdater.looked(state, update("0.1.5")))
+            assertEquals(state, AppUpdater.looked(state, null))
+            assertEquals(AppUpdater.State.Available(new), AppUpdater.looked(state, new))
+        }
+    }
+
+    @Test
     fun theChannelComesFromTheVersion() {
         assertEquals(AppUpdater.Channel.Nightly, AppUpdater.channelOf("0.1.5-nightly.3"))
         assertEquals(AppUpdater.Channel.Stable, AppUpdater.channelOf("0.1.5"))

@@ -193,7 +193,7 @@ class MainActivity : ComponentActivity() {
         if (app.updater.enabled) {
             // Back from allowing installs: the update the user started carries on.
             app.updater.onAppResumed()
-            lifecycleScope.launch { app.updater.updateIfDue() }
+            lifecycleScope.launch { app.updater.onOpened() }
         }
     }
 

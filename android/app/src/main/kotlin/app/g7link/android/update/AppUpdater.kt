@@ -52,7 +52,7 @@ import java.security.MessageDigest
  * differently).
  *
  * A paired PC checks on a schedule and tells the phone when a build is out
- * ([onHint]), so the phone rarely needs to check on its own.
+ * ([onHint]); the phone looks too, each time the app is opened ([onOpened]).
  *
  * Downloads resume where they stopped: across a dropped or changed network
  * (it waits for one to come back), and across restarts of the app.
@@ -163,6 +163,7 @@ class AppUpdater(context: Context) {
     @Volatile var onFeedSeen: ((channel: String, version: String) -> Unit)? = null
 
     private var lastHintCheck = 0L
+    private var lastLook = 0L
 
     /**
      * A paired device heard of `version` on `channel`: if it's for this install's
@@ -191,6 +192,27 @@ class AppUpdater(context: Context) {
         installIfAutomatic()
     }
 
+    /**
+     * The app came to the front: looks for an update, so Home shows it. Nothing
+     * else changes on screen, and only the daily check goes on to install by
+     * itself: an install closes the app that was just opened.
+     */
+    suspend fun onOpened() {
+        if (!enabled || isBusy()) return
+        if (isDue()) return update()
+        val now = SystemClock.elapsedRealtime()
+        if (lastLook != 0L && now - lastLook < LOOK_EVERY_MS) return
+        lastLook = now
+        val before = _state.value
+        val found = withContext(Dispatchers.IO) { runCatching { latest() } }
+            .onFailure { Log.i(TAG, "couldn't look for updates", it) }
+            .getOrElse {
+                lastLook = 0
+                return
+            }
+        _state.update { if (it == before) looked(it, found) else it }
+    }
+
     /** Checks now and, with automatic updates on, installs what it finds. */
     private suspend fun update() {
         if (!enabled || isBusy()) return
@@ -203,29 +225,33 @@ class AppUpdater(context: Context) {
         if (_autoInstall.value && canInstall()) install(available, automatic = true)
     }
 
-    /**
-     * Checks when due: daily on Stable, every six hours on Nightly (call when the
-     * app comes to the front). A paired PC's hints ([onHint]) come sooner.
-     */
-    suspend fun checkIfDue() {
-        val last = prefs.getLong(LAST_CHECK, 0)
+    /** Checks when due. A paired PC's hints ([onHint]) come sooner. */
+    private suspend fun checkIfDue() {
+        if (isDue()) check()
+    }
+
+    /** Daily on Stable, every six hours on Nightly. */
+    private fun isDue(): Boolean {
         val every = if (_channel.value == Channel.Nightly) NIGHTLY_CHECK_EVERY_MS else CHECK_EVERY_MS
-        if (System.currentTimeMillis() - last < every) return
-        check()
+        return System.currentTimeMillis() - prefs.getLong(LAST_CHECK, 0) >= every
     }
 
     /** Checks now; returns whether an update is available. Leaves an install in progress alone. */
     suspend fun check(): Boolean {
         if (!enabled || isBusy()) return _state.value is State.Available
-        _state.value = State.Checking
+        // An update that's offered stays while this looks for a newer one.
+        val during = _state.value as? State.Available ?: State.Checking
+        _state.value = during
         val found = withContext(Dispatchers.IO) {
             runCatching { latest() }.onFailure { Log.i(TAG, "couldn't check for updates", it) }
         }
         prefs.edit { putLong(LAST_CHECK, System.currentTimeMillis()) }
-        _state.value = found.fold(
+        val after = found.fold(
             onSuccess = { update -> update?.let { State.Available(it) } ?: State.UpToDate },
-            onFailure = { State.Failed(null, Reason.Offline) },
+            onFailure = { during as? State.Available ?: State.Failed(null, Reason.Offline) },
         )
+        // Update may have been tapped meanwhile.
+        _state.update { if (it == during) after else it }
         return _state.value is State.Available
     }
 
@@ -648,6 +674,19 @@ class AppUpdater(context: Context) {
     }
 
     companion object {
+        /**
+         * [state] after a look in the background [found] an update, or none: an
+         * update that failed or waits to be allowed says so until there's a newer one.
+         */
+        internal fun looked(state: State, found: Update?): State {
+            val held = (state as? State.Failed)?.update ?: (state as? State.NeedsPermission)?.update
+            return when {
+                held != null && (found == null || !isNewer(found.version, held.version)) -> state
+                found != null -> State.Available(found)
+                else -> State.UpToDate
+            }
+        }
+
         private const val TAG = "AppUpdater"
         private const val LATEST = "https://api.github.com/repos/Astraque-Softwares-Ltd/g7link/releases/latest"
 
@@ -674,6 +713,9 @@ class AppUpdater(context: Context) {
 
         /** Hints from paired devices start a check at most this often. */
         private const val HINT_EVERY_MS = 10L * 60 * 1000
+
+        /** GitHub serves the same copy of a feed for five minutes. */
+        private const val LOOK_EVERY_MS = 5L * 60 * 1000
         private const val MAX_APK = 300L * 1024 * 1024
         private const val MAX_ATTEMPTS = 6
         private const val NETWORK_WAIT_MS = 2L * 60 * 1000

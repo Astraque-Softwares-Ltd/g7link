@@ -4,6 +4,18 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Changed
+
+- **The phone looks for updates each time you open the app**, so the icon on Home
+  is there when an update is. It used to look once a day, unless a PC told it.
+
+### Fixed
+
+- **An update that was found stays on screen** while the phone looks for a newer
+  one, and when it can't be reached.
+
 ## 0.1.47 (2026-12-29)
 
 ### Changed
