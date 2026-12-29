@@ -55,6 +55,7 @@ const QML: &[&str] = &[
     "qml/components/AgentImageStrip.qml",
     "qml/components/AgentImport.qml",
     "qml/components/AgentJobOutput.qml",
+    "qml/components/AgentLeftOutLine.qml",
     "qml/components/AgentLiveLine.qml",
     "qml/components/AgentMark.qml",
     "qml/components/AgentMarkLine.qml",
@@ -265,7 +266,6 @@ const QML_SINGLETONS: &[&str] = &[
     "qml/G7Glyphs.qml",
     "qml/components/AgentPalette.qml",
     "qml/components/AgentGitGlyphs.qml",
-    "qml/components/AgentLeftOutLine.qml",
     "qml/components/AgentProjects.qml",
     "qml/components/AgentMarks.qml",
     "qml/components/AgentMotion.qml",
@@ -504,6 +504,14 @@ fn check_every_qml_file_is_listed(dir: &Path) {
         } else if path.extension().is_some_and(|e| e == "qml") {
             let listed = QML.iter().chain(QML_SINGLETONS).any(|f| Path::new(f) == path);
             assert!(listed, "{} isn't in build.rs's QML list", path.display());
+            // Listed as the wrong one of the two, it keeps the window from opening.
+            let source = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+            assert_eq!(
+                source.lines().any(|l| l.trim() == "pragma Singleton"),
+                QML_SINGLETONS.iter().any(|f| Path::new(f) == path),
+                "{}: `pragma Singleton` and build.rs's QML_SINGLETONS don't agree",
+                path.display()
+            );
         }
     }
 }
