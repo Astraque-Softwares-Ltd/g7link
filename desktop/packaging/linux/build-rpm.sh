@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds a Fedora/openSUSE .rpm package for G7 Link Desktop from the .deb
-# that build-deb.sh made, so both install exactly the same files:
+# that build-deb.sh made, so both install the same files:
 #   dist/g7link-<version>-1.<arch>.rpm
 # Needs rpmbuild (the `rpm` package on Debian and Ubuntu) and dpkg-deb.
 
@@ -39,6 +39,8 @@ trap 'rm -rf "${STAGE_DIR}"' EXIT
 TREE="${STAGE_DIR}/tree"
 mkdir -p "${TREE}" "${STAGE_DIR}/rpmbuild"/{BUILD,RPMS,SOURCES,SPECS,SRPMS,BUILDROOT}
 dpkg-deb -x "${DEB}" "${TREE}"
+# The key of the source the .deb adds for apt: nothing for dnf or zypper.
+rm -rf "${TREE}/usr/share/keyrings"
 
 # What the program and its bundled libraries need from the system, as
 # shared-library names any RPM distribution resolves, minus the ones that
