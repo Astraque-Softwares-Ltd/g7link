@@ -10,12 +10,13 @@ if [ -n "${QT_ROOT_DIR:-}" ]; then
     qt_cflags="-I${QT_ROOT_DIR}/include"
     qt_libs="-L${QT_ROOT_DIR}/lib -Wl,-rpath,${QT_ROOT_DIR}/lib"
     for module in ${modules}; do
-        qt_cflags="${qt_cflags} -I${QT_ROOT_DIR}/include/Qt${module}"
+        # pkg-config names the modules too: Qt Test leaves out what is for windows without it.
+        qt_cflags="${qt_cflags} -I${QT_ROOT_DIR}/include/Qt${module} -DQT_${module^^}_LIB"
         qt_libs="${qt_libs} -lQt6${module}"
     done
     moc="${QT_ROOT_DIR}/libexec/moc"
 else
-    # shellcheck disable=SC2086
+    # shellcheck disable=SC2046,SC2086
     set -- $(printf 'Qt6%s ' ${modules})
     qt_cflags="$(pkg-config --cflags "$@")"
     qt_libs="$(pkg-config --libs "$@")"
