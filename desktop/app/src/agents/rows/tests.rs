@@ -342,7 +342,14 @@ fn changes_notices_and_actions_have_their_roles() {
     );
     let changes = model_row(
         &row(
-            RowKind::Changes { files: Vec::new(), adds: 3, dels: 1, more: 0, recorded: true },
+            RowKind::Changes {
+                files: Vec::new(),
+                adds: 3,
+                dels: 1,
+                more: 0,
+                recorded: true,
+                left: Vec::new(),
+            },
             Acts::default(),
         ),
         Extra::default(),

@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::agent_asks::AgentAsk;
+use super::agent_left_out::{self, AgentLeftOut};
 use super::agent_text::{
     clean_item_ref, clean_line, clean_opt, clean_tool_path, fits_opt, fits_word, is_agent_item_id, known_word,
 };
@@ -378,12 +379,11 @@ impl AgentItem {
     }
 }
 
-/// Sorts `items` by `seq` and keeps the newest [`agent::MAX_ITEMS`]; whether
-/// any went. Their size is no limit: a page larger than a frame comes in
+/// Sorts `items` by `seq` and keeps the newest `most`; whether any went. Their size is no limit: a page larger than a frame comes in
 /// parts (`docs/protocol/v1.md` §4.4).
-pub(super) fn keep_newest_items(items: &mut Vec<AgentItem>) -> bool {
+pub(super) fn keep_newest_items(items: &mut Vec<AgentItem>, most: usize) -> bool {
     items.sort_by_key(|i| i.seq);
-    let drop = items.len().saturating_sub(agent::MAX_ITEMS);
+    let drop = items.len().saturating_sub(most);
     items.drain(..drop);
     drop > 0
 }
@@ -402,6 +402,11 @@ pub struct AgentItems {
     /// [`agent::CONTROL`] only.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub questions: Vec<AgentQuestion>,
+    /// Steps this page leaves out, by `seq` and apart, in the first part
+    /// only; none is among `items`. Empty unless it was asked for whole
+    /// exchanges.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub left_out: Vec<AgentLeftOut>,
 }
 
 impl std::fmt::Debug for AgentItems {
@@ -412,6 +417,7 @@ impl std::fmt::Debug for AgentItems {
             .field("more_before", &self.more_before)
             .field("asks", &self.asks.len())
             .field("questions", &self.questions.len())
+            .field("left_out", &self.left_out.len())
             .finish()
     }
 }
@@ -419,21 +425,25 @@ impl std::fmt::Debug for AgentItems {
 impl AgentItems {
     pub fn is_valid(&self) -> bool {
         self.thread.is_valid()
-            && self.items.len() <= agent::MAX_ITEMS
+            && self.items.len() <= agent::MAX_PAGE_ITEMS
             && self.items.iter().all(AgentItem::is_valid)
             && self.asks.len() <= agent::MAX_ASKS
             && self.asks.iter().all(AgentAsk::is_valid)
             && self.questions.len() <= agent::MAX_PAGE_QUESTIONS
             && self.questions.iter().all(AgentQuestion::is_valid)
+            && agent_left_out::are_valid(&self.left_out)
     }
 
     /// The page within its limits: bad items and asks left out, then the
-    /// oldest items past [`agent::MAX_ITEMS`] (`more_before` is then set).
+    /// oldest items past [`agent::MAX_PAGE_ITEMS`] (`more_before` is then set).
     /// `None` when the thread is bad.
     pub fn sanitized(mut self) -> Option<Self> {
         self.thread = self.thread.sanitized()?;
         self.items = self.items.into_iter().filter_map(AgentItem::sanitized).collect();
-        self.more_before |= keep_newest_items(&mut self.items);
+        let cut = keep_newest_items(&mut self.items, agent::MAX_PAGE_ITEMS);
+        self.more_before |= cut;
+        let from = self.items.first().filter(|_| cut).map(|i| i.seq);
+        self.left_out = agent_left_out::sanitized(self.left_out, from);
         self.asks = self.asks.into_iter().filter_map(AgentAsk::sanitized).collect();
         self.asks.truncate(agent::MAX_ASKS);
         self.questions = self.questions.into_iter().filter_map(AgentQuestion::sanitized).collect();

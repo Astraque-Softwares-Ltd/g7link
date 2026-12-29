@@ -184,6 +184,7 @@ fuzz_target!(|data: &[u8]| {
         marks: &marks,
         open,
         turns: &turns,
+        left_out: &[],
     };
     let mut timeline = Timeline::new();
     let rows = timeline.rows(&items, &ctx);

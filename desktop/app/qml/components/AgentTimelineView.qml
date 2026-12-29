@@ -79,8 +79,8 @@ ListView {
     }
 
     // What the reader sees, noted before rows change: { front, atEnd, rows }, each
-    // row { key, before (the key above it), y (in the view) }. Rows that come in
-    // above it (Load earlier) or fold then leave it where it is, at once.
+    // row { key, before (the key above it), depth, y (in the view) }. Rows that come
+    // in above it (Load earlier) or fold then leave it where it is, at once.
     property var place: null
     function notePlace() {
         place = null
@@ -91,8 +91,21 @@ ListView {
             row = indexAt(width / 2, contentY + y)
         const rows = []
         for (let item = itemAtIndex(row); row >= 0 && item && item.y < contentY + height; item = itemAtIndex(++row))
-            rows.push({ key: AgentTimeline.keyAt(row), before: AgentTimeline.keyAt(row - 1), y: item.y - contentY })
+            rows.push({ key: AgentTimeline.keyAt(row), before: AgentTimeline.keyAt(row - 1), depth: item.depth ?? 0, y: item.y - contentY })
         place = { front: AgentTimeline.keyAt(0), atEnd: atYEnd, rows: rows }
+    }
+    // "Show earlier steps" brought some in above the ones under it: those stay
+    // where they are, not what's above them. In a fold that just opened there
+    // are none yet, and its steps go down from it.
+    function firstBelowSteps(rows) {
+        for (let i = 1; i < rows.length; ++i) {
+            const line = rows[i - 1]
+            const row = AgentTimeline.rowOfKey(rows[i].key)
+            if (line.key.startsWith("l:") && rows[i].depth >= line.depth && row >= 0
+                    && AgentTimeline.keyAt(row - 1) !== line.key)
+                return i
+        }
+        return 0
     }
     function keepPlace() {
         const was = place
@@ -107,7 +120,7 @@ ListView {
         // By a row that still has the same one above it, else by any that's left.
         let held = null
         let index = -1
-        for (const seen of was.rows) {
+        for (const seen of was.rows.slice(firstBelowSteps(was.rows))) {
             const row = AgentTimeline.rowOfKey(seen.key)
             if (row < 0)
                 continue
@@ -761,6 +774,10 @@ ListView {
         DelegateChoice {
             roleValue: "fold"
             delegate: AgentFoldLine {}
+        }
+        DelegateChoice {
+            roleValue: "left_out"
+            delegate: AgentLeftOutLine {}
         }
         DelegateChoice {
             roleValue: "changes"

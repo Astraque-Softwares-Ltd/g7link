@@ -41,8 +41,8 @@ pub use output::output_lines;
 pub use snippet::{SnippetPart, snippet};
 pub use speak::speakable;
 pub use timeline::{
-    Act, Acts, Checkpoint, CheckpointWhy, Ctx, DetailOf, FileStat, ItemIn, ItemKind, LiveLabel, Mark,
-    MarkKind, NoteKind, NoticeKind, Phase, PlanState, QuestionIn, QuestionState, Row, RowKind, RowStatus,
-    ThreadState, Timeline, ToolClass, ToolIn, ToolStatus, TurnFileIn, TurnFileStatus, TurnIn, Via,
-    changed_files,
+    Act, Acts, Checkpoint, CheckpointWhy, Ctx, DetailOf, FileStat, ItemIn, ItemKind, LeftOut, LiveLabel,
+    Mark, MarkKind, NoteKind, NoticeKind, Phase, PlanState, QuestionIn, QuestionState, Row, RowKind,
+    RowStatus, ThreadState, Timeline, ToolClass, ToolIn, ToolStatus, TurnFileIn, TurnFileStatus, TurnIn, Via,
+    changed_files, meet, shorten, trim, turn_starts,
 };

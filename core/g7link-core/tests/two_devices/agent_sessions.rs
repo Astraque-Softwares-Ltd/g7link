@@ -182,6 +182,16 @@ async fn a_phone_lists_follows_and_continues_a_session() {
         .unwrap();
     assert_eq!(page.session.id, FOLLOWED_SESSION);
     assert_eq!(page.items.iter().map(|i| i.seq).collect::<Vec<_>>(), [0, 5 << 6], "seqs from the file");
+    assert!(page.left_out.is_empty());
+    let whole =
+        with_timeout("read", phone.node.agent_session_read_whole(pc_id, FOLLOWED_SESSION.into(), None))
+            .await
+            .unwrap();
+    assert_eq!((whole.items.len(), whole.left_out.len()), (2, 1));
+    let left = &whole.left_out[0];
+    assert_eq!((left.from, left.to, left.steps), (1 << 6, 4 << 6, 300));
+    assert!(left.files.iter().any(|f| f.path == "src/login.rs"));
+    assert!(left.files.iter().all(|f| !f.path.contains("/home")), "a path of the PC never leaves it");
     assert!(pc.platform.agent_requests.lock().unwrap().iter().any(|(from, r)| *from == phone_id
         && *r == g7link_core::AgentRequest::SessionWatch { session: Some(FOLLOWED_SESSION.into()) }));
 

@@ -7,6 +7,7 @@ use crate::agent_enums::{
     AgentAskKind, AgentItemKind, AgentItemPhase, AgentMode, AgentThreadState, AgentToolClass,
     AgentToolReview, AgentToolStatus,
 };
+use crate::agent_rows::AgentLeftOut;
 use crate::{
     AgentContext, AgentForkedFrom, AgentGitWorktree, AgentImage, AgentItemQuestion, AgentMcp, AgentNotice,
     AgentPlanState, AgentPort, AgentQuestion, AgentQueued, AgentReadonly, AgentRunBrief, AgentUndo, AgentVia,
@@ -423,6 +424,10 @@ pub struct AgentPage {
     /// Added with `agent.control`.
     #[uniffi(default = [])]
     pub questions: Vec<AgentQuestion>,
+    /// The steps this page leaves out (`agent_read_whole`), in order; none
+    /// is among `items`.
+    #[uniffi(default = [])]
+    pub left_out: Vec<AgentLeftOut>,
 }
 
 impl AgentPage {
@@ -433,6 +438,7 @@ impl AgentPage {
             more_before: p.more_before,
             asks: p.asks.into_iter().filter_map(AgentAsk::from_core).collect(),
             questions: p.questions.into_iter().map(Into::into).collect(),
+            left_out: p.left_out.into_iter().map(Into::into).collect(),
         })
     }
 }

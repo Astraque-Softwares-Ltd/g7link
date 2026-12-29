@@ -139,9 +139,14 @@ pub struct AgentRead {
     /// Items before this `seq`; the newest without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub before: Option<u64>,
-    /// Default and most: [`agent::MAX_ITEMS`].
+    /// Default [`agent::MAX_ITEMS`], most [`agent::MAX_PAGE_ITEMS`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u32>,
+    /// Whole exchanges instead of `limit` items: your messages and the
+    /// answers, the steps between them left out (`left_out`). A PC that
+    /// doesn't know it sends `limit` items.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub whole: bool,
 }
 
 impl AgentRead {
@@ -149,9 +154,9 @@ impl AgentRead {
         is_valid_agent_id(&self.thread) && self.limit != Some(0)
     }
 
-    /// How many items to send: `limit`, at most [`agent::MAX_ITEMS`].
+    /// How many items to send: `limit`, at most [`agent::MAX_PAGE_ITEMS`].
     pub fn limit(&self) -> u32 {
-        self.limit.unwrap_or(agent::MAX_ITEMS as u32).clamp(1, agent::MAX_ITEMS as u32)
+        self.limit.unwrap_or(agent::MAX_ITEMS as u32).clamp(1, agent::MAX_PAGE_ITEMS as u32)
     }
 }
 

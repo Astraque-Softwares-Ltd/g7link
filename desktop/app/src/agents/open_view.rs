@@ -14,7 +14,7 @@ use g7_agents::api::{
 };
 use g7_agents_render::{self as render, GuardEvent};
 
-use super::{DELTA_EVERY, ModelRow, OPEN_ITEMS, ROW_TEXT, RowOp, control, history};
+use super::{DELTA_EVERY, ModelRow, ROW_TEXT, RowOp, control, history};
 
 // ---- The open view (pure) ----
 
@@ -229,13 +229,6 @@ pub(crate) fn place(entries: &[Arc<Entry>], entry: &Entry) -> Place {
     }
 }
 
-/// Items to drop from the front after inserting at `at` (`len` items
-/// before): only an item added at the end pushes the oldest out, so reading
-/// earlier items keeps them until the next new one.
-pub(crate) fn overflow(len: usize, at: usize) -> usize {
-    if at == len { (len + 1).saturating_sub(OPEN_ITEMS) } else { 0 }
-}
-
 /// Adds the part of `text`, which starts at byte `offset` of the item's
 /// text, that the item doesn't have yet; true when it added some.
 pub(crate) fn append(entry: &mut Entry, offset: usize, text: &str) -> bool {
@@ -323,6 +316,13 @@ pub(super) struct OpenView {
     pub(super) kind: OpenKind,
     pub(super) id: String,
     pub(super) entries: Vec<Arc<Entry>>,
+    /// The steps between them that weren't read, in order: they're behind
+    /// closed folds, or before the newest ones of the turn that runs.
+    pub(super) left_out: Vec<render::LeftOut>,
+    /// Those of them being read (their `from`).
+    pub(super) reading: Vec<u64>,
+    /// An item was added at the end since the view was last made to fit.
+    pub(super) grew: bool,
     pub(super) asks: Vec<Approval>,
     /// Marks for requests answered while it was open.
     pub(super) resolved: Vec<render::Mark>,
@@ -450,6 +450,9 @@ impl OpenView {
             kind,
             id,
             entries: Vec::new(),
+            left_out: Vec::new(),
+            reading: Vec::new(),
+            grew: false,
             asks: Vec::new(),
             resolved: Vec::new(),
             more: false,
@@ -491,8 +494,13 @@ impl OpenView {
         self.kind == kind && self.id == id
     }
 
-    /// Applies an item; true when it changed something.
+    /// Applies an item; true when it changed something. One that was left
+    /// out is read when it's opened.
     pub(super) fn apply(&mut self, entry: Entry) -> bool {
+        !self.is_left_out(entry.item.seq) && self.insert(entry)
+    }
+
+    pub(super) fn insert(&mut self, entry: Entry) -> bool {
         match place(&self.entries, &entry) {
             Place::Stale => false,
             Place::Replace(i) => {
@@ -500,12 +508,8 @@ impl OpenView {
                 true
             }
             Place::Insert(i) => {
-                let drop = overflow(self.entries.len(), i);
+                self.grew |= i == self.entries.len();
                 self.entries.insert(i, Arc::new(entry));
-                if drop > 0 {
-                    self.entries.drain(..drop);
-                    self.more = true;
-                }
                 true
             }
         }
@@ -530,6 +534,7 @@ impl OpenView {
                     DeltaOutcome::Ignored
                 }
             }
+            Err(_) if self.is_left_out(seq) => DeltaOutcome::Ignored,
             Err(_) if offset == 0 => {
                 let mut entry =
                     Entry::from_item(&Item::new(seq, item_id, api::ItemKind::Assistant, now_ms()));

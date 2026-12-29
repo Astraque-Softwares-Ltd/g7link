@@ -265,6 +265,7 @@ const QML_SINGLETONS: &[&str] = &[
     "qml/G7Glyphs.qml",
     "qml/components/AgentPalette.qml",
     "qml/components/AgentGitGlyphs.qml",
+    "qml/components/AgentLeftOutLine.qml",
     "qml/components/AgentProjects.qml",
     "qml/components/AgentMarks.qml",
     "qml/components/AgentMotion.qml",

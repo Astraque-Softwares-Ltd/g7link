@@ -185,7 +185,7 @@ async fn answer_envelope(shared: &Arc<Shared>, peer: DeviceId, env: &Envelope) -
         types::AGENT_READ => {
             let Some(read) = decode::<AgentRead>(env, AgentRead::is_valid) else { return bad().into() };
             let limit = read.limit();
-            AgentRequest::Read { thread: read.thread, before: read.before, limit }
+            AgentRequest::Read { thread: read.thread, before: read.before, limit, whole: read.whole }
         }
         types::AGENT_ANSWER => {
             let Some(answer) = decode::<AgentAnswer>(env, AgentAnswer::is_valid) else { return bad().into() };
@@ -217,7 +217,7 @@ async fn answer_envelope(shared: &Arc<Shared>, peer: DeviceId, env: &Envelope) -
                 return bad().into();
             };
             let limit = read.limit();
-            AgentRequest::SessionRead { session: read.session, before: read.before, limit }
+            AgentRequest::SessionRead { session: read.session, before: read.before, limit, whole: read.whole }
         }
         types::AGENT_SESSION_WATCH => {
             let Some(watch) = decode::<AgentSessionWatch>(env, AgentSessionWatch::is_valid) else {

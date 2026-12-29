@@ -4,6 +4,30 @@ All notable changes to G7 Link. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## Unreleased
+
+### Changed
+
+- **A chat with an agent opens with its last ten exchanges**, on the phone and on
+  the PC: what you wrote and what was answered, not the end of one long answer.
+- **Older messages load as you scroll up**, before you reach the top. What you're
+  reading stays where it is, and "Earlier" is still there to tap.
+
+### Fixed
+
+- **Your own messages show in chats from the Claude desktop app.** The app puts a
+  note of its own in front of each one, and G7 Link left out the whole message
+  because of it, so such a chat was one endless answer. What you send while Claude
+  is working now shows too, and so do text you pasted and a message that's only a
+  picture. The summary Claude makes of a long chat no longer passes for a message
+  of yours.
+- **"Earlier" brings in messages.** It used to load 50 of an agent's steps, and a
+  long answer has more than that, all of them folded behind "Worked for …": the
+  time changed and nothing else did. The steps are now left out until you open
+  that line, and very long ones come in parts, with "Show earlier steps".
+- **Earlier messages stay once they're loaded.** In a chat with many steps, the
+  phone and the PC let go of them again right away.
+
 ## 0.1.46 (2026-12-29)
 
 ### Changed

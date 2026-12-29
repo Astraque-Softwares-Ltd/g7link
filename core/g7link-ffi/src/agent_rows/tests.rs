@@ -81,12 +81,13 @@ fn a_finished_turn_folds_behind_its_answer_as_the_render_crate_says() {
             open,
             vec![],
             vec![],
+            vec![],
         )
     };
     let closed = rows(vec![]);
     assert_eq!(keys(&closed), ["i:i1", "f:1", "b:i4:0", "b:i4:1", "c:1"]);
     match &closed[1].kind {
-        AgentRowKind::Fold { worked_ms, hidden, open } => {
+        AgentRowKind::Fold { worked_ms, hidden, open, .. } => {
             assert_eq!((*worked_ms, *open), (8_000, false));
             assert!(*hidden >= 1);
         }
@@ -136,6 +137,7 @@ fn a_finished_turn_folds_behind_its_answer_as_the_render_crate_says() {
             marks: &[],
             open: &["f:1".to_owned(), "g:i2".to_owned()],
             turns: &[],
+            left_out: &[],
         },
     );
     assert_eq!(open, direct.into_iter().map(AgentRow::from).collect::<Vec<_>>());
@@ -151,6 +153,7 @@ fn text_still_arriving_shows_as_an_open_block_and_the_live_line_waits_for_it() {
         AgentThreadState::Working,
         1_000,
         3_000,
+        vec![],
         vec![],
         vec![],
         vec![],
@@ -174,6 +177,7 @@ fn text_still_arriving_shows_as_an_open_block_and_the_live_line_waits_for_it() {
         AgentThreadState::Working,
         1_000,
         3_000,
+        vec![],
         vec![],
         vec![],
         vec![],
@@ -203,8 +207,18 @@ fn text_still_arriving_shows_as_an_open_block_and_the_live_line_waits_for_it() {
         ..item(2, AgentItemKind::Tool, "")
     });
     let marks = vec![AgentMark { item_id: "i2".into(), kind: AgentMarkKind::Waiting, by: String::new() }];
-    let rows =
-        timeline.rows(items, vec![], AgentThreadState::Waiting, 1_000, 3_000, marks, vec![], vec![], vec![]);
+    let rows = timeline.rows(
+        items,
+        vec![],
+        AgentThreadState::Waiting,
+        1_000,
+        3_000,
+        marks,
+        vec![],
+        vec![],
+        vec![],
+        vec![],
+    );
     assert_eq!(keys(&rows), ["i:i1", "i:i2", "m:i2"]);
     assert!(matches!(rows[1].kind, AgentRowKind::Tool { status: AgentRowStatus::Asking, .. }));
     assert!(matches!(rows[2].kind, AgentRowKind::Mark { kind: AgentMarkKind::Waiting, .. }));
@@ -229,6 +243,7 @@ fn a_step_the_pcs_rule_allowed_says_so_rather_than_where() {
         10_000,
         allowed_on_pc,
         open,
+        vec![],
         vec![],
         vec![],
     );
@@ -257,6 +272,7 @@ fn a_step_the_agents_reviewer_approved_says_so_while_it_shows() {
             10_000,
             vec![],
             open,
+            vec![],
             vec![],
             vec![],
         );
@@ -311,6 +327,7 @@ fn plans_questions_and_steered_messages_have_rows_of_their_own() {
         vec![],
         vec![],
         vec![],
+        vec![],
     );
     assert!(rows.iter().all(|r| r.item_id != "i2"), "the plan file makes no row: {rows:?}");
     assert!(rows.iter().any(|r| matches!(r.kind, AgentRowKind::User { via: Some(AgentVia::Steer), .. })));
@@ -333,6 +350,7 @@ fn plans_questions_and_steered_messages_have_rows_of_their_own() {
         AgentThreadState::Done,
         1_000,
         9_000,
+        vec![],
         vec![],
         vec![],
         vec![],
@@ -372,6 +390,7 @@ fn a_reasoning_item_without_text_makes_no_row_of_its_own() {
         AgentThreadState::Working,
         1_000,
         3_000,
+        vec![],
         vec![],
         vec![],
         vec![],
@@ -441,6 +460,7 @@ fn rows_cross_the_boundary_intact_and_never_print_text() {
         vec!["f:1".into(), "g:i2".into(), "i:i2".into(), "i:i3".into(), "c:1:0".into()],
         vec![],
         vec![],
+        vec![],
     );
     assert!(rows.len() > 10, "{rows:?}");
     assert!(
@@ -486,7 +506,14 @@ fn acts_restore_point_notes_and_diff_notes_reach_the_app() {
             restore: AgentAct::NotGit,
         })
     );
-    let recorded = render::RowKind::Changes { files: Vec::new(), adds: 3, dels: 1, more: 0, recorded: true };
+    let recorded = render::RowKind::Changes {
+        files: Vec::new(),
+        adds: 3,
+        dels: 1,
+        more: 0,
+        recorded: true,
+        left: Vec::new(),
+    };
     assert!(matches!(
         row(recorded, render::Acts::default()).kind,
         AgentRowKind::Changes { recorded: true, .. }
@@ -558,6 +585,7 @@ fn a_turns_restore_point_and_verdicts_reach_its_rows() {
         vec![],
         vec![turn.clone()],
         vec![files],
+        vec![],
     );
     assert!(
         rows.iter().any(|r| matches!(r.kind, AgentRowKind::Changes { recorded: true, adds: 2, dels: 1, .. }))
@@ -581,6 +609,7 @@ fn a_turns_restore_point_and_verdicts_reach_its_rows() {
         vec![],
         vec![],
         vec![missing],
+        vec![],
         vec![],
     );
     assert!(rows.iter().any(|r| matches!(
@@ -788,6 +817,7 @@ fn rows_cost() {
                     vec![],
                     turns,
                     vec![],
+                    vec![],
                 );
                 let made_in = at.elapsed();
 
@@ -844,4 +874,36 @@ fn a_summary_is_read_aloud_without_its_code() {
     assert_eq!(agent_speakable(summary.into(), 200), "Done. Fixed the retry in queue.rs.");
     assert_eq!(agent_speakable("One. Two three.".into(), 10), "One.");
     assert_eq!(agent_speakable(String::new(), 200), "");
+}
+
+#[test]
+fn a_long_turn_is_shown_without_its_steps_until_they_are_read() {
+    let mut items = vec![item(1, AgentItemKind::User, "Fix them all.")];
+    items.extend((2..=301).map(|seq| AgentItem {
+        tool: finished_turn()[1].tool.clone(),
+        ..item(seq, AgentItemKind::Tool, "")
+    }));
+    items.push(item(302, AgentItemKind::Assistant, "All fixed."));
+    items.push(AgentItem { turn: 2, ..item(303, AgentItemKind::User, "Thanks") });
+    let short = agent_items_shorten(items.clone(), vec![], AgentThreadState::Working, 40, vec![]);
+    assert_eq!(short.drop, (2..=301).collect::<Vec<u64>>());
+    assert_eq!((short.left_out.len(), short.left_out[0].steps), (1, 300));
+    let held: Vec<AgentItem> = items.iter().filter(|i| !short.drop.contains(&i.seq)).cloned().collect();
+    let rows = AgentTimeline::new().rows(
+        held.clone(),
+        vec![],
+        AgentThreadState::Done,
+        0,
+        0,
+        vec![],
+        vec!["f:1".into()],
+        vec![],
+        vec![],
+        short.left_out.clone(),
+    );
+    assert!(matches!(&rows[1].kind, AgentRowKind::Fold { left, .. } if *left == [2]));
+    assert_eq!((rows[2].kind.clone(), rows[2].seq), (AgentRowKind::LeftOut { from: 2, steps: 300 }, 301));
+    // The page read again changes nothing of it.
+    let met = agent_items_meet(held, short.left_out.clone(), short.left_out.clone(), 1);
+    assert_eq!(met, AgentKept { drop: vec![], left_out: short.left_out });
 }

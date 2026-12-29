@@ -21,6 +21,9 @@ use crate::core_host;
 pub(super) struct Snapshot {
     pub(super) generation: u64,
     pub(super) entries: Vec<Arc<Entry>>,
+    pub(super) left_out: Vec<render::LeftOut>,
+    /// Runs of them being read.
+    pub(super) reading: Vec<u64>,
     pub(super) state: render::ThreadState,
     pub(super) since_ms: u64,
     pub(super) marks: Vec<render::Mark>,
@@ -33,7 +36,7 @@ pub(super) struct Snapshot {
     pub(super) left: Vec<(String, String)>,
 }
 
-fn thread_state(state: State) -> render::ThreadState {
+pub(super) fn thread_state(state: State) -> render::ThreadState {
     match state {
         State::Working => render::ThreadState::Working,
         State::Waiting => render::ThreadState::Waiting,
@@ -45,7 +48,7 @@ fn thread_state(state: State) -> render::ThreadState {
 
 /// A session as a thread's state: what it does now, for the live line and
 /// the folds.
-fn session_state(state: SessionState) -> render::ThreadState {
+pub(super) fn session_state(state: SessionState) -> render::ThreadState {
     match state {
         SessionState::Working => render::ThreadState::Working,
         SessionState::NeedsYou | SessionState::NeedsYouGuess => render::ThreadState::Waiting,
@@ -53,9 +56,9 @@ fn session_state(state: SessionState) -> render::ThreadState {
     }
 }
 
-pub(super) fn snapshot(s: &BridgeState) -> Option<Snapshot> {
-    let open = s.open.as_ref()?;
-    let (state, since_ms) = match open.kind {
+/// What the open thread or session does, and since when.
+fn state_of(s: &BridgeState, open: &OpenView) -> (render::ThreadState, u64) {
+    match open.kind {
         OpenKind::Thread => s
             .threads
             .get(&open.id)
@@ -66,13 +69,20 @@ pub(super) fn snapshot(s: &BridgeState) -> Option<Snapshot> {
             .find(|x| x.id == open.id)
             .map_or((render::ThreadState::Done, 0), |x| (session_state(x.state), x.state_since_ms)),
         OpenKind::Preview => (render::ThreadState::Done, 0),
-    };
+    }
+}
+
+pub(super) fn snapshot(s: &BridgeState) -> Option<Snapshot> {
+    let open = s.open.as_ref()?;
+    let (state, since_ms) = state_of(s, open);
     let now = now_ms();
     let undo = open.kind == OpenKind::Thread
         && s.threads.get(&open.id).and_then(|t| t.undo).is_some_and(|u| u.until_ms > now);
     Some(Snapshot {
         generation: open.generation,
         entries: open.entries.clone(),
+        left_out: open.left_out.clone(),
+        reading: open.reading.clone(),
         state,
         since_ms,
         marks: open.marks(),
@@ -143,6 +153,7 @@ impl Render {
             marks: &snap.marks,
             open: &snap.open,
             turns: &turns,
+            left_out: &snap.left_out,
         };
         let rows = self.timeline.rows(&items, &ctx);
         // Undo goes on the newest rewind's notice, while the thread can undo it.
@@ -181,6 +192,7 @@ impl Render {
                 in_plan,
                 images: entry.map_or(0, |e| u8::try_from(e.item.images.len()).unwrap_or(u8::MAX)),
                 undo: snap.undo && undo_key.as_deref() == Some(row.key.as_str()),
+                loading: matches!(row.kind, render::RowKind::LeftOut { from, .. } if snap.reading.contains(&from)),
             };
             let left = (!snap.left.is_empty() && undo_key.as_deref() == Some(row.key.as_str()))
                 .then(|| rows::left_row(&row.item_id, row.turn, row.depth, &snap.left));
@@ -269,7 +281,15 @@ fn render_until_settled(bridge: &Bridge) {
     }
     let _running = Running(bridge);
     loop {
-        let snap = snapshot(&bridge.lock());
+        let snap = {
+            let mut s = bridge.lock();
+            if let Some(state) = s.open.as_ref().map(|open| state_of(&s, open).0)
+                && let Some(open) = s.open.as_mut()
+            {
+                open.fit(state);
+            }
+            snapshot(&s)
+        };
         if let Some(snap) = snap {
             render_once(bridge, &snap);
         }

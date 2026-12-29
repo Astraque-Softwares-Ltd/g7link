@@ -61,10 +61,11 @@ impl From<render::RowKind> for AgentRowKind {
                 Self::Group { summary: summary.into(), count, failed, open }
             }
             K::Thought { preview, count, has_text, open } => Self::Thought { preview, count, has_text, open },
-            K::Fold { worked_ms, hidden, open } => {
-                Self::Fold { worked_ms: signed_ms(worked_ms), hidden, open }
+            K::Fold { worked_ms, hidden, open, left } => {
+                Self::Fold { worked_ms: signed_ms(worked_ms), hidden, open, left }
             }
-            K::Changes { files, adds, dels, more, recorded } => Self::Changes {
+            K::LeftOut { from, steps } => Self::LeftOut { from, steps },
+            K::Changes { files, adds, dels, more, recorded, left } => Self::Changes {
                 files: files
                     .into_iter()
                     .map(|f| AgentFileStat { path: f.path, adds: f.adds, dels: f.dels, open: f.open })
@@ -73,6 +74,7 @@ impl From<render::RowKind> for AgentRowKind {
                 dels,
                 more,
                 recorded,
+                left,
             },
             K::ChangesNote { note, why, count } => Self::ChangesNote {
                 note: match note {

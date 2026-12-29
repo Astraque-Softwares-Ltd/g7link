@@ -1660,6 +1660,7 @@
     <string name="agents_summary_two">%1$s y %2$s</string>
     <string name="agents_thought">Pensó</string>
     <string name="agents_worked">Trabajó durante %1$s</string>
+    <string name="agents_steps_earlier">Mostrar pasos anteriores</string>
     <string name="agents_dur_seconds">%1$d s</string>
     <string name="agents_dur_minutes">%1$d min %2$02d s</string>
     <string name="agents_dur_hours">%1$d h %2$02d min</string>

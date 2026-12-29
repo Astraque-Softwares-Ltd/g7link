@@ -207,7 +207,7 @@ impl AgentFoundItems {
     /// Bad items left out, then the oldest past [`history::MAX_PREVIEW_ITEMS`].
     pub fn sanitized(mut self) -> Self {
         self.items = self.items.into_iter().filter_map(AgentItem::sanitized_in_session).collect();
-        keep_newest_items(&mut self.items);
+        keep_newest_items(&mut self.items, agent::MAX_ITEMS);
         self.items.truncate(history::MAX_PREVIEW_ITEMS);
         self
     }

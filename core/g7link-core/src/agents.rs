@@ -47,12 +47,12 @@ pub use g7link_protocol::messages::{
     AgentDraftChanged, AgentDraftReply, AgentDraftRequest, AgentDraftSaved, AgentDraftSet, AgentEvent,
     AgentExportMeta, AgentExportRequest, AgentFileHit, AgentFiles, AgentFilesRequest, AgentImage,
     AgentImageMeta, AgentImageThumb, AgentImageThumbMeta, AgentImplement, AgentItem, AgentItemQuestion,
-    AgentItems, AgentLimit, AgentMcp, AgentModel, AgentPlanStep, AgentQuestion, AgentQuestionAnswer,
-    AgentQuestionAsk, AgentQuestionOption, AgentQuestionReply, AgentQuestioned, AgentQueueChange,
-    AgentQueued, AgentRead, AgentSend, AgentSession, AgentSessionContinue, AgentSessionEvent,
-    AgentSessionItem, AgentSessionItems, AgentSessionLimit, AgentSessionRead, AgentSessionWatch,
-    AgentSessions, AgentStart, AgentThread, AgentThreads, AgentTool, AgentToolReview, AgentWatch, agent,
-    clean_deny_message, is_valid_agent_id,
+    AgentItems, AgentLeftFile, AgentLeftOut, AgentLimit, AgentMcp, AgentModel, AgentPlanStep, AgentQuestion,
+    AgentQuestionAnswer, AgentQuestionAsk, AgentQuestionOption, AgentQuestionReply, AgentQuestioned,
+    AgentQueueChange, AgentQueued, AgentRead, AgentSend, AgentSession, AgentSessionContinue,
+    AgentSessionEvent, AgentSessionItem, AgentSessionItems, AgentSessionLimit, AgentSessionRead,
+    AgentSessionWatch, AgentSessions, AgentStart, AgentThread, AgentThreads, AgentTool, AgentToolReview,
+    AgentWatch, agent, clean_deny_message, is_valid_agent_id,
 };
 use g7link_protocol::{DeviceId, Envelope, messages::types};
 

@@ -111,10 +111,12 @@ pub(crate) enum Role {
     ActRewind,
     ActEdit,
     ActRestore,
+    /// The steps a `left_out` row stands for are being read.
+    Loading,
 }
 
 impl Role {
-    pub(crate) const ALL: [Role; 62] = [
+    pub(crate) const ALL: [Role; 63] = [
         Role::Key,
         Role::Kind,
         Role::View,
@@ -177,6 +179,7 @@ impl Role {
         Role::ActRewind,
         Role::ActEdit,
         Role::ActRestore,
+        Role::Loading,
     ];
 
     pub(crate) fn index(self) -> usize {
@@ -247,6 +250,7 @@ impl Role {
             Role::ActRewind => "actRewind",
             Role::ActEdit => "actEdit",
             Role::ActRestore => "actRestore",
+            Role::Loading => "loading",
         }
     }
 
@@ -281,7 +285,8 @@ impl Role {
             | Role::Truncated
             | Role::Wrapped
             | Role::Recorded
-            | Role::Undo => RoleValue::Flag(false),
+            | Role::Undo
+            | Role::Loading => RoleValue::Flag(false),
             _ => RoleValue::Text(String::new()),
         }
     }

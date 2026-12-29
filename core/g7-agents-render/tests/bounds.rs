@@ -50,7 +50,7 @@ fn tool<'a>(class: ToolClass, detail: &'a str, path: &'a str) -> ToolIn<'a> {
 }
 
 fn ctx(state: ThreadState) -> Ctx<'static> {
-    Ctx { state, state_since_ms: 0, now_ms: 0, marks: &[], open: &[], turns: &[] }
+    Ctx { state, state_since_ms: 0, now_ms: 0, marks: &[], open: &[], turns: &[], left_out: &[] }
 }
 
 #[test]
@@ -389,6 +389,7 @@ fn plan_card(lines: usize, open: bool) -> (u16, u16) {
             marks: &[],
             open: &keys,
             turns: &[],
+            left_out: &[],
         },
     );
     match rows[0].kind {

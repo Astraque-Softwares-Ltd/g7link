@@ -408,6 +408,8 @@ async fn serve<R: Relay>(
         }
         s.open.as_mut().map(|open| {
             open.entries.clear();
+            open.left_out.clear();
+            open.reading.clear();
             open.asks.clear();
             open.resolved.clear();
             open.questions.clear();

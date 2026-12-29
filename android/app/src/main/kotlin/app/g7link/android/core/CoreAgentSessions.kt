@@ -11,9 +11,11 @@ import app.g7link.android.notifications.AgentNotifications
 import app.g7link.android.ui.agents.AgentCall
 import app.g7link.android.ui.agents.AgentFailure
 import app.g7link.android.ui.agents.AgentsModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // ---- Sessions started on a PC outside G7 (docs/protocol/agents.md §3) ----
 
@@ -61,12 +63,14 @@ internal fun Core.agentSessionsRefused(pcId: String, failure: AgentFailure) {
     }
 }
 
-/** The newest page of a session, or the one before [before]; the open session takes it. */
+/** A session's newest exchanges, or those before [before], as [agentRead] reads a thread's; the open session takes them. */
 suspend fun Core.agentSessionRead(pcId: String, sessionId: String, before: ULong?): AgentCall<AgentSessionPage> {
-    val result = agentCall { it.agentSessionRead(pcId, sessionId, before, AgentsModel.PAGE.toUInt()) }
+    val result = agentCall { it.agentSessionReadWhole(pcId, sessionId, before) }
     when (result) {
-        is AgentCall.Ok -> updateAgents(pcId) {
-            if (before == null) AgentsModel.withSessionPage(it, result.value) else AgentsModel.withOlderSessionPage(it, result.value)
+        is AgentCall.Ok -> withContext(Dispatchers.Default) {
+            updateAgents(pcId) {
+                if (before == null) AgentsModel.withSessionPage(it, result.value) else AgentsModel.withOlderSessionPage(it, result.value, before)
+            }
         }
         // Turned off on the PC while followed.
         is AgentCall.Failed -> if (result.failure == AgentFailure.DENIED) agentSessionsRefused(pcId, result.failure)

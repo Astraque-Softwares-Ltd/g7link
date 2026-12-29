@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::agent;
 use super::agent_items::{AgentItem, keep_newest_items};
+use super::agent_left_out::{self, AgentLeftOut};
 use super::agent_text::{clean_line, clean_opt, fits_opt, is_agent_word, is_valid_agent_id};
 
 // ---- Agents: sessions started on the PC (docs/protocol/agents.md §3) ----
@@ -199,9 +200,14 @@ pub struct AgentSessionRead {
     /// Items before this `seq`; the newest without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub before: Option<u64>,
-    /// Default and most: [`agent::MAX_ITEMS`].
+    /// Default [`agent::MAX_ITEMS`], most [`agent::MAX_PAGE_ITEMS`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u32>,
+    /// Whole exchanges instead of `limit` items: your messages and the
+    /// answers, the steps between them left out (`left_out`). A PC that
+    /// doesn't know it sends `limit` items.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub whole: bool,
 }
 
 impl AgentSessionRead {
@@ -209,9 +215,9 @@ impl AgentSessionRead {
         is_valid_agent_id(&self.session) && self.limit != Some(0)
     }
 
-    /// How many items to send: `limit`, at most [`agent::MAX_ITEMS`].
+    /// How many items to send: `limit`, at most [`agent::MAX_PAGE_ITEMS`].
     pub fn limit(&self) -> u32 {
-        self.limit.unwrap_or(agent::MAX_ITEMS as u32).clamp(1, agent::MAX_ITEMS as u32)
+        self.limit.unwrap_or(agent::MAX_ITEMS as u32).clamp(1, agent::MAX_PAGE_ITEMS as u32)
     }
 }
 
@@ -224,6 +230,9 @@ pub struct AgentSessionItems {
     pub items: Vec<AgentItem>,
     #[serde(default)]
     pub more_before: bool,
+    /// As [`AgentItems::left_out`](super::AgentItems::left_out).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub left_out: Vec<AgentLeftOut>,
 }
 
 impl std::fmt::Debug for AgentSessionItems {
@@ -232,6 +241,7 @@ impl std::fmt::Debug for AgentSessionItems {
             .field("session", &self.session)
             .field("items", &self.items.len())
             .field("more_before", &self.more_before)
+            .field("left_out", &self.left_out.len())
             .finish()
     }
 }
@@ -239,17 +249,21 @@ impl std::fmt::Debug for AgentSessionItems {
 impl AgentSessionItems {
     pub fn is_valid(&self) -> bool {
         self.session.is_valid()
-            && self.items.len() <= agent::MAX_ITEMS
+            && self.items.len() <= agent::MAX_PAGE_ITEMS
             && self.items.iter().all(AgentItem::is_valid_in_session)
+            && agent_left_out::are_valid(&self.left_out)
     }
 
     /// The page within its limits: bad items left out, then the oldest past
-    /// [`agent::MAX_ITEMS`] (`more_before` is then set). `None` when the
+    /// [`agent::MAX_PAGE_ITEMS`] (`more_before` is then set). `None` when the
     /// session is bad.
     pub fn sanitized(mut self) -> Option<Self> {
         self.session = self.session.sanitized()?;
         self.items = self.items.into_iter().filter_map(AgentItem::sanitized_in_session).collect();
-        self.more_before |= keep_newest_items(&mut self.items);
+        let cut = keep_newest_items(&mut self.items, agent::MAX_PAGE_ITEMS);
+        self.more_before |= cut;
+        let from = self.items.first().filter(|_| cut).map(|i| i.seq);
+        self.left_out = agent_left_out::sanitized(self.left_out, from);
         Some(self)
     }
 }

@@ -26,6 +26,8 @@ pub(crate) struct Extra {
     pub images: u8,
     /// A notice that carries Undo (the newest rewind's, while it can be undone).
     pub undo: bool,
+    /// Steps left out that are being read.
+    pub loading: bool,
 }
 
 fn act_word(act: Act) -> &'static str {
@@ -298,12 +300,16 @@ pub(crate) fn model_row(row: &Row, extra: Extra, source: &str, palette: &CodePal
             m.set_flag(Role::HasText, *has_text);
             m.set_flag(Role::IsOpen, *open);
         }
-        RowKind::Fold { worked_ms, hidden, open } => {
+        RowKind::Fold { worked_ms, hidden, open, left: _ } => {
             m.set_real(Role::WorkedMs, *worked_ms);
             m.set_int(Role::Hidden, *hidden);
             m.set_flag(Role::IsOpen, *open);
         }
-        RowKind::Changes { files, adds, dels, more, recorded } => {
+        RowKind::LeftOut { steps, from: _ } => {
+            m.set_int(Role::Count, *steps);
+            m.set_flag(Role::Loading, extra.loading);
+        }
+        RowKind::Changes { files, adds, dels, more, recorded, left: _ } => {
             let files: Vec<Value> = files
                 .iter()
                 .map(|f| json!({ "path": f.path, "adds": f.adds, "dels": f.dels, "open": f.open }))

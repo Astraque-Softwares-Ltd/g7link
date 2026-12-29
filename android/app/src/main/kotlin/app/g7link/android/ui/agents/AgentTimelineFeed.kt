@@ -124,6 +124,7 @@ class FfiRows : AutoCloseable {
             input.open,
             input.turns,
             input.turnFiles,
+            input.leftOut,
         )
     }.getOrNull()
 

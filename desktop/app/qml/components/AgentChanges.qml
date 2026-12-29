@@ -8,6 +8,7 @@ import app.g7link
 // otherwise each file opens to that turn's edits of it.
 Item {
     id: changes
+    required property string key
     required property int depth
     required property int turn
     required property string files
@@ -115,7 +116,7 @@ Item {
                     id: file
                     required property var modelData
                     required property int index
-                    readonly property string fileKey: "c:" + changes.turn + ":" + index
+                    readonly property string fileKey: changes.key + ":" + index
                     width: column.width
                     height: 26
                     function activate() {

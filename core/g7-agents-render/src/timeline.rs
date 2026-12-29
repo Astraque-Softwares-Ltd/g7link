@@ -10,6 +10,7 @@
 mod emit;
 mod input;
 mod rows;
+mod shorten;
 mod view;
 
 use std::collections::{HashMap, HashSet};
@@ -32,6 +33,7 @@ pub use input::{
     QuestionState, ThreadState, ToolClass, ToolIn, ToolStatus, TurnFileIn, TurnFileStatus, TurnIn, Via,
 };
 pub use rows::{Act, Acts, DetailOf, FileStat, LiveLabel, NoteKind, NoticeKind, Row, RowKind, RowStatus};
+pub use shorten::{LeftOut, meet, shorten, trim, turn_starts};
 
 // ── Changed files ──────────────────────────────────────────────────────────
 
@@ -313,6 +315,7 @@ impl Timeline {
 }
 
 impl Unit {
+    /// Its first item; past them all for steps that were left out.
     fn first(&self) -> usize {
         match self {
             Unit::User(i)
@@ -321,6 +324,7 @@ impl Unit {
             | Unit::Tool(i)
             | Unit::Plan(i)
             | Unit::Question(i) => *i,
+            Unit::LeftOut(_) => usize::MAX,
             Unit::Thought(ids) => ids.first().copied().unwrap_or_default(),
         }
     }

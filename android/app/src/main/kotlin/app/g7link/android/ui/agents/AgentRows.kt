@@ -103,6 +103,8 @@ internal class RowsContext(
     val undoing: Boolean = false,
     /** The agent's name ("Approved by Codex's reviewer"); blank: the thread's agent id. */
     val agentName: String = "",
+    /** The runs of steps being read, as the rows were made. */
+    val reading: Set<ULong> = emptySet(),
 )
 
 /** What a tap on a row does. */
@@ -177,7 +179,10 @@ internal fun AgentRowsList(
             actions
         } else {
             actions.withToggle { key ->
-                motion = motion.tapped(key, RowsMotion.openIn(currentRows, key), SystemClock.uptimeMillis())
+                // Steps go in above the ones shown, which stay where they are.
+                if (!StepsBehind.of(currentRows, key).itself) {
+                    motion = motion.tapped(key, RowsMotion.openIn(currentRows, key), SystemClock.uptimeMillis())
+                }
                 actions.toggle(key)
             }
         }
@@ -205,10 +210,12 @@ internal fun AgentRowsList(
         follow = true
         unseen = false
     }
-    val units = remember(rows) { AgentPlanCards.units(rows) }
-    val keys = remember(units) { units.map { it.key } }
+    val allUnits = remember(rows) { AgentPlanCards.units(rows) }
+    val units = comingIn(allUnits, whole = follow || (scrollTo != null && scrolledTo != scrollTo))
+    val keys = remember(units) { ListKeys.of(units) }
     KeepPlace(listState, keys, earlier.shown)
-    FillList(listState, keys, earlier, onLoadEarlier)
+    LoadNearTop(listState, earlier, onLoadEarlier)
+    var steps by remember { mutableStateOf(emptySet<ULong>()) }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress to listState.canScrollForward }
             .collect { (scrolling, more) ->
@@ -227,8 +234,10 @@ internal fun AgentRowsList(
         withFrameNanos { }
         toLatest(!reduced)
     }
-    LaunchedEffect(rows, scrollTo) {
-        val newest = keys.lastOrNull()
+    LaunchedEffect(rows, scrollTo, context.reading) {
+        val newest = keys.all.lastOrNull()
+        val stepsCame = steps.isNotEmpty() && steps != context.reading
+        steps = context.reading
         val tapped = motion.key?.let { key ->
             motion.landed(RowsMotion.openIn(rows, key), SystemClock.uptimeMillis(), coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f)
         }
@@ -246,7 +255,7 @@ internal fun AgentRowsList(
                 return@LaunchedEffect
             }
         }
-        if (tapped != null) {
+        if (tapped != null || stepsCame) {
             // The tapped row stays under the finger: no going to the end for what it opened.
             follow = false
             landed++
@@ -353,6 +362,7 @@ private fun kindName(kind: AgentRowKind): String = when (kind) {
     is AgentRowKind.Group -> "group"
     is AgentRowKind.Thought -> "thought"
     is AgentRowKind.Fold -> "fold"
+    is AgentRowKind.LeftOut -> "left_out"
     is AgentRowKind.Changes -> "changes"
     is AgentRowKind.ChangesNote -> "changes_note"
     is AgentRowKind.Mark -> "mark"
@@ -428,6 +438,7 @@ private fun AgentRowView(row: AgentRow, context: RowsContext, actions: RowAction
         is AgentRowKind.Group -> GroupRow(row, kind, actions)
         is AgentRowKind.Thought -> ThoughtRow(row, kind, actions)
         is AgentRowKind.Fold -> FoldRow(row, kind, actions)
+        is AgentRowKind.LeftOut -> LeftOutRow(row, kind.from in context.reading, actions)
         is AgentRowKind.Changes -> ChangesRow(row, kind, actions)
         is AgentRowKind.ChangesNote -> ChangesNoteRow(kind)
         is AgentRowKind.Mark -> MarkRow(kind, actions, context)

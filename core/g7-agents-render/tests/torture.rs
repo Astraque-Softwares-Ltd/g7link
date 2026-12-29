@@ -11,7 +11,7 @@ use g7_agents_render::{
     ItemKind, Link, Mark, MarkKind, NoteKind, NoticeKind, Phase, PlanState, QuestionIn, QuestionState, Row,
     RowKind, Span, ThreadState, Timeline, ToolClass, ToolIn, ToolStatus, TurnFileIn, TurnFileStatus, TurnIn,
     Via, apply, diff, guess, highlight, languages, live_thought_line, markdown, mentions, output_lines,
-    snippet, speakable, summary, tool_label, trigger,
+    shorten, snippet, speakable, summary, tool_label, trigger, trim,
 };
 
 /// Inputs per run, sized to finish well inside 20 s in a debug build
@@ -641,7 +641,9 @@ fn random_timeline(rng: &mut Rng, texts: &[String], ids: &[String]) {
         marks: &marks,
         open: &open,
         turns: &turns,
+        left_out: &[],
     };
+    check_shortened(rng, &items, &ctx);
     let mut timeline = Timeline::new();
     let rows = timeline.rows(&items, &ctx);
     check_rows(&rows, "timeline");
@@ -652,6 +654,30 @@ fn random_timeline(rng: &mut Rng, texts: &[String], ids: &[String]) {
     let tools: Vec<ToolIn<'_>> = items.iter().filter_map(|i| i.tool).collect();
     let s = summary(&tools);
     assert!(s.second.is_none() || s.first.count > 0, "summary order");
+}
+
+/// Any items shortened, with some of the steps read again: every one is
+/// kept or told of, and the rows stay within the rules.
+fn check_shortened(rng: &mut Rng, items: &[ItemIn<'_>], ctx: &Ctx<'_>) {
+    let state = rng.chance(50).then_some(ctx.state);
+    let (keep, left) = shorten(items, state, rng.below(12), ctx.open);
+    assert_eq!(keep.len(), items.len(), "shorten: one word per item");
+    assert!(left.windows(2).all(|w| w[0].to < w[1].from), "shorten: runs in order, apart");
+    let mut held: Vec<ItemIn<'_>> = Vec::new();
+    for (item, keep) in items.iter().zip(&keep) {
+        let told = left.iter().any(|l| l.has(item.seq));
+        assert!(!(*keep && told), "shorten: kept and left out");
+        if *keep || rng.chance(20) {
+            held.push(*item);
+        }
+    }
+    let ctx = Ctx { left_out: &left, ..*ctx };
+    let rows = Timeline::new().rows(&held, &ctx);
+    check_rows(&rows, "shortened");
+    let (keep, again) = trim(&held, &left, state, rng.below(12), &[]);
+    assert_eq!(keep.len(), held.len(), "trim: one word per item");
+    assert!(again.windows(2).all(|w| w[0].to < w[1].from), "trim: runs in order, apart");
+    assert!(again.len() <= left.len() + held.len(), "trim: no runs from nothing");
 }
 
 #[test]
@@ -792,6 +818,7 @@ fn run(seed: u64, inputs: usize, code: bool) {
                 marks: &[],
                 open: &[],
                 turns: &[],
+                left_out: &[],
             },
         );
         let blocks: Vec<&Block> = rows

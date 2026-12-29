@@ -138,8 +138,8 @@ impl G7LinkNode {
         self.run(async move { Ok(node.agent_cancel(id, thread).await?) }).await
     }
 
-    /// A page of a thread: the newest `limit` items (at most 50), or the
-    /// ones before `before` (a `seq`).
+    /// A page of a thread: the newest `limit` items (at most 200; older PCs
+    /// send 50), or the ones before `before` (a `seq`).
     pub async fn agent_read(
         &self,
         id: String,
@@ -150,6 +150,23 @@ impl G7LinkNode {
         let id = parse_id(&id)?;
         let node = self.node.clone();
         let page = self.run(async move { node.agent_read(id, thread, before, limit).await }).await?;
+        AgentPage::from_core(page)
+            .ok_or_else(|| G7LinkError::Internal { reason: "unknown thread state".into() })
+    }
+
+    /// A thread's newest exchanges, or the ones before `before` (a `seq`):
+    /// your messages and the answers. The steps between them are left out
+    /// (`AgentPage.left_out`) until `agent_read` reads them. A PC before
+    /// 0.1.47 sends its newest 50 items, steps and all, with nothing left out.
+    pub async fn agent_read_whole(
+        &self,
+        id: String,
+        thread: String,
+        before: Option<u64>,
+    ) -> Result<AgentPage> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        let page = self.run(async move { node.agent_read_whole(id, thread, before).await }).await?;
         AgentPage::from_core(page)
             .ok_or_else(|| G7LinkError::Internal { reason: "unknown thread state".into() })
     }
@@ -192,8 +209,8 @@ impl G7LinkNode {
         Ok(sessions.into_iter().filter_map(AgentSession::from_core).collect())
     }
 
-    /// A page of a session: the newest `limit` items (at most 50), or the
-    /// ones before `before` (a `seq`).
+    /// A page of a session: the newest `limit` items (at most 200; older PCs
+    /// send 50), or the ones before `before` (a `seq`).
     pub async fn agent_session_read(
         &self,
         id: String,
@@ -204,6 +221,21 @@ impl G7LinkNode {
         let id = parse_id(&id)?;
         let node = self.node.clone();
         let page = self.run(async move { node.agent_session_read(id, session, before, limit).await }).await?;
+        AgentSessionPage::from_core(page)
+            .ok_or_else(|| G7LinkError::Internal { reason: "unknown session state".into() })
+    }
+
+    /// A session's newest exchanges, or the ones before `before`, as
+    /// `agent_read_whole`.
+    pub async fn agent_session_read_whole(
+        &self,
+        id: String,
+        session: String,
+        before: Option<u64>,
+    ) -> Result<AgentSessionPage> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        let page = self.run(async move { node.agent_session_read_whole(id, session, before).await }).await?;
         AgentSessionPage::from_core(page)
             .ok_or_else(|| G7LinkError::Internal { reason: "unknown session state".into() })
     }

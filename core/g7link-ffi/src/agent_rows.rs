@@ -18,6 +18,7 @@ macro_rules! quiet_debug {
 }
 
 mod diff;
+mod left_out;
 mod markdown;
 mod rows;
 mod rows_from_render;
@@ -30,6 +31,7 @@ mod typing_guard;
 pub use diff::{
     AgentDiffDoc, AgentDiffFile, AgentDiffKind, AgentDiffMark, AgentDiffNote, AgentDiffRow, agent_diff,
 };
+pub use left_out::{AgentKept, AgentLeftFile, AgentLeftOut, agent_items_meet, agent_items_shorten};
 pub use markdown::{
     AgentAlertKind, AgentAlign, AgentBlock, AgentBlockKind, AgentCell, AgentCodeLine, AgentLink, AgentMarker,
     AgentSpan, AgentStyle, AgentTable, AgentTok, AgentTokClass, agent_speakable,

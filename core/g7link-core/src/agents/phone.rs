@@ -380,18 +380,24 @@ pub(crate) async fn read(
     thread: String,
     before: Option<u64>,
     limit: u32,
+    whole: bool,
 ) -> Result<AgentItems> {
-    let body = AgentRead { thread, before, limit: Some(limit.clamp(1, agent::MAX_ITEMS as u32)) };
+    let limit = Some(limit.clamp(1, agent::MAX_PAGE_ITEMS as u32));
+    let body = AgentRead { thread, before, limit, whole };
     if !body.is_valid() {
         return Err(invalid("agent.read"));
     }
     let opened = body.before.is_none();
+    // Steps read to be looked at aren't saved: the page left them out.
+    let saved = whole || opened;
     let items: AgentItems = request_paged(shared, peer, Envelope::new(types::AGENT_READ, &body)?).await?;
     if !items.is_valid() {
         return Err(invalid("agent.items reply"));
     }
     let items = items.sanitized().ok_or_else(|| invalid("agent.items reply"))?;
-    crate::agent_history::page_arrived(shared, peer, &items, opened).await;
+    if saved {
+        crate::agent_history::page_arrived(shared, peer, &items, opened).await;
+    }
     Ok(items)
 }
 
@@ -484,8 +490,10 @@ pub(crate) async fn session_read(
     session: String,
     before: Option<u64>,
     limit: u32,
+    whole: bool,
 ) -> Result<AgentSessionItems> {
-    let body = AgentSessionRead { session, before, limit: Some(limit.clamp(1, agent::MAX_ITEMS as u32)) };
+    let limit = Some(limit.clamp(1, agent::MAX_PAGE_ITEMS as u32));
+    let body = AgentSessionRead { session, before, limit, whole };
     if !body.is_valid() {
         return Err(invalid("agent.session.read"));
     }

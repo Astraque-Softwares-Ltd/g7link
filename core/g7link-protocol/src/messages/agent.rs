@@ -81,9 +81,16 @@ pub const MAX_MODES: usize = 8;
 pub const MAX_WORD_BYTES: usize = 32;
 /// Threads in the `agent.threads` answer.
 pub const MAX_THREADS: usize = 50;
-/// Items in an `agent.read` answer, and the default and most it asks for.
-/// A page larger than a frame comes in parts (`docs/protocol/v1.md` §4.4).
+/// Items an `agent.read` answer has when it doesn't say how many.
 pub const MAX_ITEMS: usize = 50;
+/// Items in an `agent.read` answer, and the most it asks for. A page larger
+/// than a frame comes in parts (`docs/protocol/v1.md` §4.4).
+pub const MAX_PAGE_ITEMS: usize = 200;
+/// Runs of steps a page leaves out ([`AgentLeftOut`](super::AgentLeftOut)).
+pub const MAX_LEFT_OUT: usize = 200;
+/// Files one run names, and all runs of a page.
+pub const MAX_LEFT_FILES: usize = 100;
+pub const MAX_LEFT_FILES_IN_PAGE: usize = 400;
 /// Asks in one `agent.read` answer.
 pub const MAX_ASKS: usize = 16;
 /// Questions in one `agent.read` answer (a thread has at most 2 waiting).

@@ -4,8 +4,8 @@ use super::*;
 use crate::{
     Envelope, MAX_FRAME_LEN,
     messages::{
-        AgentAsk, AgentQuestion, AgentThread, ContactNumber, PhotoThumb, agent_export, agent_image, input,
-        media_art, media_sound, media_watch, mic, mirror, storage, webcam,
+        AgentAsk, AgentLeftOut, AgentQuestion, AgentThread, ContactNumber, PhotoThumb, agent_export,
+        agent_image, input, media_art, media_sound, media_watch, mic, mirror, storage, webcam,
     },
 };
 
@@ -398,13 +398,15 @@ fn an_agent_page_keeps_its_thread_and_sends_its_asks_once() {
         more_before: true,
         asks: vec![AgentAsk { token: "k1".into(), ..Default::default() }],
         questions: vec![AgentQuestion { token: "q1".into(), ..Default::default() }],
+        left_out: vec![AgentLeftOut { from: 1, to: 9, steps: 9, ..Default::default() }],
     };
     let parts = page.clone().split(32 * 1024);
     assert!(parts.len() > 2);
     assert!(parts.iter().all(|p| p.thread == thread && p.more_before));
     assert_eq!(parts[0].asks.len(), 1);
     assert_eq!(parts[0].questions.len(), 1);
-    assert!(parts[1..].iter().all(|p| p.asks.is_empty() && p.questions.is_empty()));
+    assert_eq!(parts[0].left_out.len(), 1);
+    assert!(parts[1..].iter().all(|p| p.asks.is_empty() && p.questions.is_empty() && p.left_out.is_empty()));
     round_trip(page, 32 * 1024);
 
     let session = AgentSessionItems {
@@ -418,6 +420,7 @@ fn an_agent_page_keeps_its_thread_and_sends_its_asks_once() {
             })
             .collect(),
         more_before: false,
+        left_out: vec![AgentLeftOut { from: 1, to: 9, steps: 9, ..Default::default() }],
     };
     assert!(round_trip(session, 32 * 1024).1 > 2);
 }
@@ -441,7 +444,12 @@ fn every_paged_rpc_has_a_paged_body() {
         split_once(AgentThreads::default()),
         split_once(AgentItems::default()),
         split_once(AgentSessions::default()),
-        split_once(AgentSessionItems { session: session("s1"), items: Vec::new(), more_before: false }),
+        split_once(AgentSessionItems {
+            session: session("s1"),
+            items: Vec::new(),
+            more_before: false,
+            left_out: Vec::new(),
+        }),
         split_once(AgentFiles::default()),
         split_once(AgentCommands::default()),
         split_once(AgentTurns::default()),

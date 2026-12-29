@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The page's JSON for threads, sessions, steps, changes and requests.
 
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 
 use g7_agents::api::{self, AgentInfo, Approval, Mode, OriginKind, Session, SessionState, State, ThreadInfo};
 use g7_agents_render as render;
@@ -144,17 +147,22 @@ pub(super) fn steps_json(entries: &[Arc<Entry>]) -> Value {
 }
 
 /// The files the open view's finished edits changed, with lines added and
-/// removed, by path.
-pub(super) fn changes_json(entries: &[Arc<Entry>]) -> Value {
-    let items: Vec<render::ItemIn<'_>> = entries.iter().filter_map(|e| e.item_in()).collect();
+/// removed, by path; `left_out` says it for the steps that weren't read.
+pub(super) fn changes_json(entries: &[Arc<Entry>], left_out: &[render::LeftOut]) -> Value {
+    let items: Vec<render::ItemIn<'_>> = entries
+        .iter()
+        .filter(|e| !left_out.iter().any(|l| l.has(e.item.seq)))
+        .filter_map(|e| e.item_in())
+        .collect();
     let (files, _, _, _) = render::changed_files(&items);
-    Value::Array(
-        files
-            .into_iter()
-            .filter(|f| !f.path.is_empty())
-            .map(|f| json!({ "path": f.path, "added": f.adds, "removed": f.dels }))
-            .collect(),
-    )
+    let mut changed: BTreeMap<&str, (u32, u32)> = BTreeMap::new();
+    for f in files.iter().chain(left_out.iter().flat_map(|l| &l.files)).filter(|f| !f.path.is_empty()) {
+        let (added, removed) = changed.entry(&f.path).or_default();
+        *added = added.saturating_add(f.adds);
+        *removed = removed.saturating_add(f.dels);
+    }
+    let row = |(path, (added, removed))| json!({ "path": path, "added": added, "removed": removed });
+    Value::Array(changed.into_iter().map(row).collect())
 }
 
 /// Diff rows the request dock shows; it scrolls inside.

@@ -492,7 +492,6 @@ paged!(StorageEntries, StorageEntry, entries, flag: more, flag: incomplete);
 paged!(PhoneApps, PhoneApp, apps);
 paged!(AgentThreads, AgentThread, threads);
 paged!(AgentSessions, AgentSession, sessions);
-paged!(AgentSessionItems, AgentItem, items, keep: session, flag: more_before);
 paged!(AgentFiles, AgentFileHit, files, flag: more);
 paged!(AgentCommands, AgentCommand, commands);
 paged!(AgentTurns, AgentTurn, turns);
@@ -515,8 +514,8 @@ impl Paged for AgentItems {
         self.items = items;
     }
 
-    /// The thread and `more_before` repeat; the asks and questions go in the
-    /// first part only.
+    /// The thread and `more_before` repeat; the asks, the questions and
+    /// what's left out go in the first part only.
     fn continued(&self, items: Vec<AgentItem>) -> Self {
         AgentItems {
             thread: self.thread.clone(),
@@ -524,6 +523,7 @@ impl Paged for AgentItems {
             more_before: self.more_before,
             asks: Vec::new(),
             questions: Vec::new(),
+            left_out: Vec::new(),
         }
     }
 
@@ -531,6 +531,35 @@ impl Paged for AgentItems {
         self.items.extend(more.items);
         self.asks.extend(more.asks);
         self.questions.extend(more.questions);
+        self.left_out.extend(more.left_out);
+        self.more_before |= more.more_before;
+    }
+}
+
+impl Paged for AgentSessionItems {
+    type Item = AgentItem;
+
+    fn take_items(&mut self) -> Vec<AgentItem> {
+        std::mem::take(&mut self.items)
+    }
+
+    fn set_items(&mut self, items: Vec<AgentItem>) {
+        self.items = items;
+    }
+
+    /// As [`AgentItems`]'s.
+    fn continued(&self, items: Vec<AgentItem>) -> Self {
+        AgentSessionItems {
+            session: self.session.clone(),
+            items,
+            more_before: self.more_before,
+            left_out: Vec::new(),
+        }
+    }
+
+    fn append(&mut self, more: Self) {
+        self.items.extend(more.items);
+        self.left_out.extend(more.left_out);
         self.more_before |= more.more_before;
     }
 }

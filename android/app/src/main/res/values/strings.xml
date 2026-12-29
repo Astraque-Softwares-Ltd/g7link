@@ -1667,6 +1667,7 @@
     <string name="agents_summary_two">%1$s and %2$s</string>
     <string name="agents_thought">Thought</string>
     <string name="agents_worked">Worked for %1$s</string>
+    <string name="agents_steps_earlier">Show earlier steps</string>
     <string name="agents_dur_seconds">%1$ds</string>
     <string name="agents_dur_minutes">%1$dm %2$02ds</string>
     <string name="agents_dur_hours">%1$dh %2$02dm</string>

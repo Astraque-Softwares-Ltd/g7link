@@ -297,7 +297,7 @@ class AgentsModelTest {
         assertEquals(AgentThreadState.WAITING, state.thread("t1")!!.state)
 
         // An older page goes in front.
-        state = AgentsModel.withOlder(state, page(thread(state = AgentThreadState.WAITING), listOf(item(1u), item(2u))))
+        state = AgentsModel.withOlder(state, page(thread(state = AgentThreadState.WAITING), listOf(item(1u), item(2u))), before = 2uL)
         assertEquals(listOf(1uL, 2uL, 3uL), state.open!!.items.map { it.seq })
         assertFalse(state.open!!.moreBefore)
     }
@@ -306,7 +306,7 @@ class AgentsModelTest {
     fun `the newest page read again leaves the earlier ones that were loaded`() {
         val open = AgentsModel.opened(AgentsState(), "t1")
         var state = AgentsModel.withPage(open, page(thread(), listOf(item(3u), item(4u)), moreBefore = true))
-        state = AgentsModel.withOlder(state, page(thread(), listOf(item(1u), item(2u))))
+        state = AgentsModel.withOlder(state, page(thread(), listOf(item(1u), item(2u))), before = 3uL)
         state = AgentsModel.withPage(state, page(thread(), listOf(item(4u), item(5u)), moreBefore = true))
         assertEquals(listOf(1uL, 2uL, 3uL, 4uL, 5uL), state.open!!.items.map { it.seq })
         assertFalse("they reach the first one", state.open!!.moreBefore)
@@ -496,7 +496,7 @@ class AgentsModelTest {
     fun `an older session page goes in front`() {
         var state = AgentsModel.sessionOpened(AgentsState(), idA)
         state = AgentsModel.withSessionPage(state, AgentSessionPage(session(idA), listOf(item(640u)), moreBefore = true))
-        state = AgentsModel.withOlderSessionPage(state, AgentSessionPage(session(idA), listOf(item(64u), item(640u)), moreBefore = false))
+        state = AgentsModel.withOlderSessionPage(state, AgentSessionPage(session(idA), listOf(item(64u), item(640u)), moreBefore = false), before = 640uL)
         assertEquals(listOf(64uL, 640uL), state.openSession!!.items.map { it.seq })
         assertFalse(state.openSession!!.moreBefore)
     }

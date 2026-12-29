@@ -35,10 +35,12 @@ AgentTimelineView {
     // There was more to load: its line's room stays, so what's under it does too.
     property bool hadEarlier: Agents.more
 
-    // A page that doesn't fill the view: the one before it comes too, or the
-    // rows on screen would have to move down once it does. Once for each first row.
+    // Near the top, what's before it comes in by itself, above the reader; and
+    // so it does for a page that doesn't fill the view, or the rows on screen
+    // would have to move down once it does. Once for each first row.
     property string filledFrom: ""
-    readonly property bool roomLeft: count > 0 && Agents.more && !Agents.loading && contentHeight < height
+    readonly property bool nearTop: !follow && contentY - originY < height
+    readonly property bool roomLeft: count > 0 && Agents.more && !Agents.loading && (nearTop || contentHeight < height)
     onRoomLeftChanged: Qt.callLater(fill)
     onCountChanged: Qt.callLater(fill)
     function fill() {

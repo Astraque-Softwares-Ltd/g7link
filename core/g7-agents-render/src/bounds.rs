@@ -33,14 +33,18 @@ pub const MAX_DIFF_ROWS: usize = 5_000;
 pub const MAX_DIFF_LINE_UNITS: usize = 2_000;
 /// Lines longer than this get no word marks.
 pub const WORD_DIFF_MAX_UNITS: usize = 500;
-/// Items a timeline reads (the newest ones).
-pub const MAX_ITEMS_IN: usize = 2_000;
+/// Items a timeline reads (the newest ones). More than either app holds, or
+/// the older messages a reader asked for would be held and never shown.
+pub const MAX_ITEMS_IN: usize = 10_000;
 /// Rows a timeline returns (the newest ones).
 pub const MAX_ROWS_OUT: usize = 20_000;
 /// Fewer finished tools in a run than this make no group.
 pub const GROUP_MIN: usize = 2;
 /// Files a changes row lists by name.
 pub const MAX_CHANGED_FILES: usize = 20;
+/// Files named for the steps left out of a turn in one run; the rest are
+/// counted.
+pub const MAX_LEFT_FILES: usize = 100;
 /// A tool label's object, in UTF-16 units.
 pub const LABEL_UNITS: usize = 160;
 /// A thought preview and the live line's thought, in UTF-16 units.

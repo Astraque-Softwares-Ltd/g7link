@@ -58,7 +58,7 @@ RPC agent/threads   t = "agent.threads"   b = {}                                
 RPC agent/start     t = "agent.start"     b = AgentStart                            → ok AgentThread
 RPC agent/send      t = "agent.send"      b = { thread: text, text: text }          → ok
 RPC agent/cancel    t = "agent.cancel"    b = { thread: text }                      → ok
-RPC agent/read      t = "agent.read"      b = { thread: text, before?: uint, limit?: uint }   → ok AgentItems   paged
+RPC agent/read      t = "agent.read"      b = { thread: text, before?: uint, limit?: uint, whole?: bool }   → ok AgentItems   paged
 RPC agent/watch     t = "agent.watch"     b = { thread?: text }                     → ok
 RPC agent/answer    t = "agent.answer"    b = { token: text, decision: text, scope?: text, message?: text }   → ok
 ```
@@ -91,9 +91,16 @@ AgentItem = {
   turn?: uint, phase?: text, end?: uint,      // §2.4
   group?: text, deny_of?: text,               // §2.4
 }
-AgentItems = { thread: AgentThread, items: [AgentItem], more_before: bool, asks: [AgentAsk] }
+AgentItems = { thread: AgentThread, items: [AgentItem], more_before: bool, asks: [AgentAsk],
+               left_out?: [AgentLeftOut] }
                                               // paged: `thread` and `more_before` in every part,
-                                              // `asks` (and §5's `questions`) in the first only
+                                              // `asks`, `left_out` (and §5's `questions`) in the first only
+AgentLeftOut = {                              // steps of one turn, in a row, that the page leaves out
+  from: uint, to: uint,                       // the `seq`s of the first and the last one
+  turn?: uint, steps: uint, start: uint, end: uint,   // how many; when they began and ended, Unix ms
+  files?: [{ path: text, adds: uint, dels: uint }],   // what their edits changed; paths as `tool.path`
+  more?: uint, adds?: uint, dels?: uint,      // files not named, and the lines changed in them
+}
 AgentAsk = {
   token: text, thread: text, thread_title: text, agent: text,   // agent: its id
   kind: text,                                 // "command" | "edit" | "other"
@@ -146,9 +153,20 @@ words), or another word from the agent.
   only for that thread. `state`, `done` and `removed` events and every
   `agent.ask` go to each connected phone with the toggle on, for every thread,
   whoever started it. A watch ends with the session.
-- `agent.read` returns the newest `limit` items (default and most: 50), or the
-  ones before `before`. A phone reads after it starts watching and whenever a
-  `delta`'s `offset` or an `item`'s `seq` shows a gap.
+- `agent.read` returns the newest `limit` items (50 unless it says, at most
+  200), or the ones before `before`. A phone reads after it starts watching and
+  whenever a `delta`'s `offset` or an `item`'s `seq` shows a gap.
+- With `whole`, a page is made of whole exchanges instead: some ten messages of
+  the user's with their answers, starting at one of those messages (or within
+  an answer that's longer than the PC reads for one page). The steps
+  an answer folds away are left out and told in `left_out`, as are all but the
+  newest of a turn that isn't finished, so a page isn't used up by the steps of
+  one long answer. The next page is asked for with `before` as the lowest `seq`
+  of the items and `left_out`. A phone reads the steps of a run when the user
+  opens what they're behind, without `whole`: `before` one past `to`, and on
+  from the oldest it got until it has `from`. An update to a step it hasn't
+  read is ignored. A PC that doesn't know `whole` sends `limit` items and no
+  `left_out`.
 - `agent.answer`: `decision` is `"allow"` or `"deny"`. `scope` is reserved;
   the PC answers `DENIED` to anything but `"once"`. A token is single use;
   the first answer from any device wins and every device then gets
@@ -180,7 +198,7 @@ words), or another word from the agent.
 | `phase`, tool `class` | 1 to 32 |
 | `agent.answer` / `agent.asked` `message` | 1 to 2000 / 2000 |
 | delta `text` | 4096; at most 10 `delta` events a second to one phone (later text is joined) |
-| `agent.read` answer | at most 50 items and 16 asks; the oldest items past 50 are left out. However large, it comes in parts ([protocol v1](v1.md) §4.4) |
+| `agent.read` answer | at most 200 items and 16 asks; the oldest items past 200 go. `left_out`: at most 200 runs, 100 files a run and 400 a page. However large, it comes in parts ([protocol v1](v1.md) §4.4) |
 | `agent.catalog` | 8 agents, 64 folders; 8 modes an agent, one mode per agent a folder |
 
 A receiver drops a message that breaks a limit (a request is answered
@@ -301,8 +319,8 @@ t = "agent.session"        b = { session?: AgentSession, removed?: text }   PC �
 t = "agent.session.item"   b = { session: text, item: AgentItem }           PC → phone, agent lane
 
 RPC agent/sessions           t = "agent.sessions"           b = {}                     → ok { sessions: [AgentSession] }   paged; at most 50
-RPC agent/session.read       t = "agent.session.read"       b = { session: text, before?: uint, limit?: uint }
-                                                                                       → ok { session: AgentSession, items: [AgentItem], more_before: bool }   paged
+RPC agent/session.read       t = "agent.session.read"       b = { session: text, before?: uint, limit?: uint, whole?: bool }
+                                                                                       → ok { session: AgentSession, items: [AgentItem], more_before: bool, left_out?: [AgentLeftOut] }   paged
 RPC agent/session.watch      t = "agent.session.watch"      b = { session?: text }     → ok
 RPC agent/session.continue   t = "agent.session.continue"   b = { session: text }      → ok AgentThread
 ```
@@ -346,8 +364,8 @@ AgentSession = {
   when either toggle goes off, and when the session is removed. A PC may
   refuse a watch with `BUSY` when it already serves as many watching phones as
   it can (G7 Link desktop: two).
-- `agent.session.read` returns the newest `limit` items (default and most:
-  50) or those before `before`. A session's item `seq` comes from its place in
+- `agent.session.read` returns the newest `limit` items or those before
+  `before`, or whole exchanges, as `agent.read` does (§2.1). A session's item `seq` comes from its place in
   the session's file: it grows, may be 0, and isn't consecutive, so a phone
   never looks for gaps; it reads again after it starts watching and after
   reconnecting. Items are added or updated (a tool step finishing) as whole
@@ -364,7 +382,7 @@ AgentSession = {
   app), `folder` (not in an agent folder) or `agent` (the agent can't run).
 
 Limits: `step` 120 bytes, `waiting_for` 80, the rest as §2.2; ids 1 to 40
-`[a-z0-9]`; the `agent.session.read` answer as `agent.read`'s (50 items, the
+`[a-z0-9]`; the `agent.session.read` answer as `agent.read`'s (200 items, the
 oldest left out, in parts when large); `folder` never contains `/` or `\` (a PC cuts a path
 to its last component). Errors as §2.3; `NOT_FOUND` for a session that isn't
 listed.

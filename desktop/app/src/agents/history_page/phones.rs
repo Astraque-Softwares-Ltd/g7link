@@ -142,6 +142,7 @@ pub(in crate::agents) async fn phone(
                 more_before: false,
                 asks: Vec::new(),
                 questions: Vec::new(),
+                left_out: Vec::new(),
             })
         }
         AgentRequest::Import { ids } => {

@@ -3,6 +3,7 @@
 
 use g7link_core as core;
 
+use crate::agent_rows::AgentLeftOut;
 use crate::agent_thread_records::AgentItem;
 use crate::ms;
 
@@ -167,6 +168,9 @@ pub struct AgentSessionPage {
     pub session: AgentSession,
     pub items: Vec<AgentItem>,
     pub more_before: bool,
+    /// As `AgentPage.left_out`.
+    #[uniffi(default = [])]
+    pub left_out: Vec<AgentLeftOut>,
 }
 
 impl AgentSessionPage {
@@ -175,6 +179,7 @@ impl AgentSessionPage {
             session: AgentSession::from_core(p.session)?,
             items: p.items.into_iter().filter_map(AgentItem::from_core).collect(),
             more_before: p.more_before,
+            left_out: p.left_out.into_iter().map(Into::into).collect(),
         })
     }
 }

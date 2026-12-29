@@ -103,8 +103,10 @@ pub enum AgentRequest {
     ImageThumb { id: String, max: u32 },
     /// `agent.cancel`: interrupt the running turn.
     Cancel { thread: String },
-    /// `agent.read`: the newest `limit` items, or the ones before `before`.
-    Read { thread: String, before: Option<u64>, limit: u32 },
+    /// `agent.read`: the newest `limit` items, or the ones before `before`;
+    /// `whole`: the newest exchanges, with the steps in them left out
+    /// (`AgentItems::left_out`).
+    Read { thread: String, before: Option<u64>, limit: u32, whole: bool },
     /// `agent.answer`, for this time only. `message`: what the user said
     /// when denying (never with `allow`), cleaned, 1 to
     /// [`agent::MAX_DENY_MESSAGE_BYTES`]; only while this PC offers
@@ -113,8 +115,8 @@ pub enum AgentRequest {
     /// `agent.sessions`: sessions started on this PC outside G7 Link, at
     /// most [`agent::MAX_SESSIONS`], in the host's order.
     Sessions,
-    /// `agent.session.read`: the newest `limit` items, or the ones before `before`.
-    SessionRead { session: String, before: Option<u64>, limit: u32 },
+    /// `agent.session.read`: as [`Read`](Self::Read), of a session.
+    SessionRead { session: String, before: Option<u64>, limit: u32, whole: bool },
     /// `agent.session.watch`: the session whose items the phone shows now
     /// (`None`: none). The core keeps the watch too; it also sends `None`
     /// when the connection ends or a toggle goes off.
@@ -348,8 +350,9 @@ impl std::fmt::Debug for AgentRequest {
                 f.debug_struct("ImageThumb").field("max", max).finish_non_exhaustive()
             }
             Self::Cancel { thread } => f.debug_struct("Cancel").field("thread", thread).finish(),
-            Self::Read { thread, before, limit } => f
+            Self::Read { thread, before, limit, whole } => f
                 .debug_struct("Read")
+                .field("whole", whole)
                 .field("thread", thread)
                 .field("before", before)
                 .field("limit", limit)
@@ -360,8 +363,9 @@ impl std::fmt::Debug for AgentRequest {
                 .field("message_bytes", &message.as_ref().map(String::len))
                 .finish_non_exhaustive(),
             Self::Sessions => f.write_str("Sessions"),
-            Self::SessionRead { session, before, limit } => f
+            Self::SessionRead { session, before, limit, whole } => f
                 .debug_struct("SessionRead")
+                .field("whole", whole)
                 .field("session", session)
                 .field("before", before)
                 .field("limit", limit)

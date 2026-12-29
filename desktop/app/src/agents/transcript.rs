@@ -10,16 +10,6 @@ use super::{
 };
 use crate::{core_host, i18n::tr};
 
-/// Opens or closes a row of the open view.
-pub fn toggle(key: String) {
-    {
-        let mut s = lock();
-        let Some(open) = s.open.as_mut() else { return };
-        open.toggle(&key);
-    }
-    rerender();
-}
-
 /// Wraps a code block's long lines, or stops.
 pub fn toggle_wrap(key: String) {
     {

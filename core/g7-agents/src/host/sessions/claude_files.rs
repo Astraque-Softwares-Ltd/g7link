@@ -38,6 +38,51 @@ const SYNTHETIC_MODEL: &str = "<synthetic>";
 /// The whole text of the answer Claude writes, on resume, for a turn that
 /// got none.
 const NO_RESPONSE: &str = "No response requested.";
+/// Shown for a message that's only an image, as Claude writes one.
+const IMAGE: &str = "[Image]";
+/// Around text the user pasted, with an id before the `>`.
+const PASTE_MARKS: [&str; 2] = ["<pasted_content", "</pasted_content"];
+
+/// The user's own words in `content`, which `origin` sent: its texts without
+/// what Claude's apps put around them, or [`IMAGE`]. `None` when it's none of
+/// the user's.
+fn typed(content: &Value, origin: Option<&Value>) -> Option<String> {
+    let by = origin.and_then(|o| str_of(o, "kind"));
+    if matches!(by, Some("task-notification" | "peer")) {
+        return None;
+    }
+    let human = by == Some("human");
+    let blocks = content.as_array().map(Vec::as_slice).unwrap_or_default();
+    let texts = blocks.iter().filter(|b| str_of(b, "type") == Some("text")).filter_map(|b| str_of(b, "text"));
+    let words: Vec<String> =
+        content.as_str().into_iter().chain(texts).filter_map(|t| own_words(t, human)).collect();
+    if words.is_empty() {
+        let image = human && blocks.iter().any(|b| str_of(b, "type") == Some("image"));
+        return image.then(|| IMAGE.to_owned());
+    }
+    Some(words.join("\n"))
+}
+
+/// `text` without the reminders before it and the marks around what was
+/// pasted; `None` when nothing is left, or only a wrapper.
+fn own_words(text: &str, human: bool) -> Option<String> {
+    let mut words = text;
+    while let Some(reminder) = words.trim_start().strip_prefix("<system-reminder>") {
+        words = reminder.split_once("</system-reminder>")?.1.trim_start();
+    }
+    let mut out = String::with_capacity(words.len());
+    while let Some((before, mark)) =
+        PASTE_MARKS.iter().filter_map(|m| words.split_once(m)).min_by_key(|(b, _)| b.len())
+    {
+        let Some((_, after)) = mark.split_once('>').filter(|(id, _)| id.len() < 64) else { break };
+        out.push_str(before);
+        words = after;
+    }
+    out.push_str(words);
+    // The app's own tags have a hyphen (`<command-name>`); HTML the user wrote about has none.
+    let tag = |t: &str| t.trim_start().split(['>', ' ']).next().is_some_and(|tag| tag.contains('-'));
+    (!out.trim().is_empty() && !(is_wrapper(&out) && (!human || tag(&out)))).then_some(out)
+}
 
 /// The last conversational line seen.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -149,12 +194,13 @@ impl ClaudeTail {
             }
             return Vec::new();
         }
-        if !matches!(kind, "user" | "assistant" | "system") {
+        if !matches!(kind, "user" | "assistant" | "system" | "attachment") {
             return Vec::new();
         }
-        if v.get("isSidechain").and_then(Value::as_bool) == Some(true)
-            || v.get("isMeta").and_then(Value::as_bool) == Some(true)
-        {
+        // A sub-agent's lines, notes nobody typed, and the summary Claude
+        // goes on from after it compacted the chat.
+        let is = |flag: &str| v.get(flag).and_then(Value::as_bool) == Some(true);
+        if is("isSidechain") || is("isMeta") || is("isCompactSummary") {
             return Vec::new();
         }
         let ts = str_of(v, "timestamp").and_then(parse_rfc3339_ms).unwrap_or(mtime_ms);
@@ -167,6 +213,7 @@ impl ClaudeTail {
         let items = match kind {
             "user" => self.user(v, offset, ts),
             "assistant" => self.assistant(v, offset, ts),
+            "attachment" => self.queued(v, offset, ts).into_iter().collect(),
             _ => {
                 self.system(v);
                 Vec::new()
@@ -181,26 +228,10 @@ impl ClaudeTail {
     fn user(&mut self, v: &Value, offset: u64, ts: u64) -> Vec<Item> {
         let mut out = Vec::new();
         let content = v.get("message").and_then(|m| m.get("content"));
-        let text = match content {
-            Some(Value::String(s)) => Some(s.clone()),
-            Some(Value::Array(blocks)) => {
-                let parts: Vec<&str> = blocks
-                    .iter()
-                    .filter(|b| str_of(b, "type") == Some("text"))
-                    .filter_map(|b| str_of(b, "text"))
-                    .collect();
-                (!parts.is_empty()).then(|| parts.join("\n"))
-            }
-            _ => None,
-        };
+        let text = content.and_then(|c| typed(c, v.get("origin")));
         let stopped = text.as_deref().is_some_and(|t| INTERRUPT_MARKERS.contains(&t));
-        if let Some(text) = text.filter(|t| !stopped && !t.trim().is_empty() && !is_wrapper(t)) {
-            if self.first_user_text.is_none() {
-                self.first_user_text = Some(text.clone());
-                self.entrypoint = str_of(v, "entrypoint").map(|e| api::cut(e, MAX_ENTRYPOINT).to_owned());
-            }
-            let uuid = str_of(v, "uuid").unwrap_or("line");
-            out.push(text_item(block_seq(offset, 0), &format!("u-{uuid}"), ItemKind::User, &text, ts));
+        if let Some(text) = text.filter(|_| !stopped) {
+            out.push(self.message(v, &text, offset, ts));
             self.last = Last::User;
         }
         let rejected =
@@ -241,6 +272,27 @@ impl ClaudeTail {
             out.extend(self.stop_turn());
         }
         out
+    }
+
+    /// A message the user sent, on line `v`.
+    fn message(&mut self, v: &Value, text: &str, offset: u64, ts: u64) -> Item {
+        if self.first_user_text.is_none() {
+            self.first_user_text = Some(text.to_owned());
+            self.entrypoint = str_of(v, "entrypoint").map(|e| api::cut(e, MAX_ENTRYPOINT).to_owned());
+        }
+        let uuid = str_of(v, "uuid").unwrap_or("line");
+        text_item(block_seq(offset, 0), &format!("u-{uuid}"), ItemKind::User, text, ts)
+    }
+
+    /// What the user sent while Claude worked: it reaches Claude between two
+    /// steps, as an attachment.
+    fn queued(&mut self, v: &Value, offset: u64, ts: u64) -> Option<Item> {
+        let sent = v.get("attachment").filter(|a| str_of(a, "type") == Some("queued_command"))?;
+        if str_of(sent, "commandMode") != Some("prompt") {
+            return None;
+        }
+        let text = typed(sent.get("prompt")?, sent.get("origin"))?;
+        Some(self.message(v, &text, offset, ts))
     }
 
     /// Ends the turn unanswered; returns the steps it left running, closed
@@ -628,6 +680,69 @@ mod tests {
         assert!(made[0].truncated && text.len() <= api::MAX_ITEM_TEXT);
         assert_eq!(made[0].seq, 300 << 6);
         assert_eq!(made[0].ts_ms, 1, "no timestamp: the file's time");
+    }
+
+    #[test]
+    fn messages_from_the_claude_app_are_the_users_words() {
+        let mut tail = ClaudeTail::new(Some(PathBuf::from("/w")));
+        let mut said = |v: Value| {
+            let made = tail.feed_value(&v, 100, 1);
+            assert!(made.iter().all(|i| i.kind == ItemKind::User));
+            made.into_iter().map(|i| (i.id, i.text.unwrap())).collect::<Vec<_>>()
+        };
+        let user = |content: Value| {
+            serde_json::json!({ "type": "user", "uuid": "u1", "origin": { "kind": "human" },
+                "message": { "role": "user", "content": content } })
+        };
+        let text = |t: &str| serde_json::json!({ "type": "text", "text": t });
+        let note = "<system-reminder>\nLinked sessions now\n</system-reminder>";
+        let shown = |t: &str| vec![("u-u1".to_owned(), t.to_owned())];
+        // The app puts its notes in a block of their own,
+        assert_eq!(said(user([text(note), text("Push both")].into())), shown("Push both"));
+        assert_eq!(said(user([text(note), text("One"), text(note), text("Two")].into())), shown("One\nTwo"));
+        // or right before the words.
+        assert_eq!(said(user(format!("{note}\n\n{note}\nBuild it").into())), shown("Build it"));
+        assert_eq!(
+            said(user("Why does <system-reminder> show?".into())),
+            shown("Why does <system-reminder> show?")
+        );
+        for nothing in [
+            note.to_owned(),
+            format!("{note}\n "),
+            "<system-reminder>cut off".into(),
+            format!("{note}<command-name>/clear</command-name>"),
+        ] {
+            assert_eq!(said(user([text(&nothing)].into())), []);
+        }
+        // What was pasted is shown without its marks, HTML as it was written.
+        let paste = "Why?\n<pasted_content id=\"a1\">\nerror: x < y > z\n</pasted_content id=\"a1\">\nThanks";
+        assert_eq!(said(user(paste.into())), shown("Why?\n\nerror: x < y > z\n\nThanks"));
+        assert_eq!(said(user("<pasted_content id=\"b\">log</pasted_content>".into())), shown("log"));
+        assert_eq!(said(user("<div> isn't closed".into())), shown("<div> isn't closed"));
+        assert_eq!(said(user("<bash-input>ls</bash-input>".into())), []);
+        let image = serde_json::json!({ "type": "image", "source": {} });
+        assert_eq!(said(user([text(note), image.clone()].into())), shown("[Image]"));
+        // Sent while Claude worked.
+        let queued = |mode: &str, origin: Value, prompt: Value| {
+            serde_json::json!({ "type": "attachment", "uuid": "u1", "attachment": {
+                "type": "queued_command", "commandMode": mode, "origin": origin, "prompt": prompt } })
+        };
+        let human = serde_json::json!({ "kind": "human" });
+        assert_eq!(said(queued("prompt", human.clone(), "Also this".into())), shown("Also this"));
+        assert_eq!(said(queued("prompt", Value::Null, "Also this".into())), shown("Also this"));
+        assert_eq!(said(queued("prompt", human, [image, text("Look")].into())), shown("Look"));
+        // Not by the user: a task that ended, another session, the summary of a compacted chat.
+        let task = serde_json::json!({ "kind": "task-notification" });
+        assert_eq!(said(queued("task-notification", task, "<task-notification>".into())), []);
+        assert_eq!(said(queued("prompt", serde_json::json!({ "kind": "peer" }), "Hello".into())), []);
+        assert_eq!(
+            said(serde_json::json!({ "type": "attachment", "attachment": { "type": "environment" } })),
+            []
+        );
+        let mut summary = user("This session is being continued from a previous conversation".into());
+        summary["isCompactSummary"] = true.into();
+        assert_eq!(said(summary), []);
+        assert_eq!(tail.title().as_deref(), Some("Push both"));
     }
 
     #[test]

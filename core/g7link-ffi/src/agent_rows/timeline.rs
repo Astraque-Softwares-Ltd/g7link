@@ -8,6 +8,7 @@ use std::{
 
 use g7_agents_render as render;
 
+use super::left_out::{AgentLeftOut, render_left};
 use super::rows::{AgentCheckpointWhy, AgentMark, AgentMarkKind, AgentRow, AgentStreaming};
 use super::rows_from_render::{item_kind, revision, thread_state, tool_status, via};
 use super::unix_ms;
@@ -53,8 +54,9 @@ impl AgentTimeline {
     /// (`agent_turns`, `Event.AgentTurn`), for each turn's `Changes` and the
     /// messages' `acts`; empty from a PC without them. `turn_files`: the
     /// first files of the turns whose `agent_diff_files` were read.
+    /// `left_out`: the steps `items` doesn't have (`AgentPage.left_out`).
     #[allow(clippy::too_many_arguments)]
-    #[uniffi::method(default(turns = [], turn_files = []))]
+    #[uniffi::method(default(turns = [], turn_files = [], left_out = []))]
     pub fn rows(
         &self,
         items: Vec<AgentItem>,
@@ -66,7 +68,9 @@ impl AgentTimeline {
         open: Vec<String>,
         turns: Vec<AgentTurn>,
         turn_files: Vec<AgentTurnPaths>,
+        left_out: Vec<AgentLeftOut>,
     ) -> Vec<AgentRow> {
+        let left_out = render_left(&left_out);
         let inputs = inputs(&items, &streaming);
         let marks = marks_for(&items, marks);
         let paths: Vec<(u32, Vec<render::TurnFileIn<'_>>)> =
@@ -79,6 +83,7 @@ impl AgentTimeline {
             marks: &marks,
             open: &open,
             turns: &turns,
+            left_out: &left_out,
         };
         let rows = self.timeline.lock().unwrap_or_else(|e| e.into_inner()).rows(&inputs, &ctx);
         rows.into_iter().map(Into::into).collect()

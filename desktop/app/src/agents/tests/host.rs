@@ -163,7 +163,7 @@ async fn until(what: &str, done: impl Fn() -> bool) {
 }
 
 /// A private folder with a fake host's socket in it.
-fn host_dir() -> (tempfile::TempDir, std::path::PathBuf) {
+pub(super) fn host_dir() -> (tempfile::TempDir, std::path::PathBuf) {
     use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     // The client only trusts a socket in a folder no one else can enter.

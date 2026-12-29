@@ -42,6 +42,7 @@ mod composer;
 mod connection;
 mod control;
 mod events;
+mod exchanges;
 mod handoff;
 mod history;
 mod history_page;
@@ -93,6 +94,10 @@ use connection::{Relay, connected_client, device_name, run, watch_hello};
 #[cfg(test)]
 use connection::{Want, follow, hello};
 use events::{guard_followup, relay_event, upsert_session};
+pub(crate) use exchanges::toggle;
+use exchanges::wire_left_out;
+#[cfg(test)]
+use exchanges::{Gather, OPEN_ITEMS, Page};
 pub(crate) use history_page::{
     diff_close, diff_open, diff_scope, diff_select, diff_step, diff_uncommitted, edit_from_here, fork_turn,
     import_agent, import_cancel, import_clear, import_close, import_more, import_open, import_pick,
@@ -103,9 +108,9 @@ pub(crate) use history_page::{
 use images::{add_image, drop_image_on_host, finish_adding, image_failed, image_room, read_thumb};
 pub(crate) use images::{add_images, paste_from_menu, paste_image, remove_image};
 pub(crate) use open_view::UiUpdate;
-use open_view::{DeltaGate, DeltaOutcome, Entry, OpenKind, OpenView, Popup, now_ms, toggle_key};
 #[cfg(test)]
-use open_view::{append, overflow};
+use open_view::append;
+use open_view::{DeltaGate, DeltaOutcome, Entry, OpenKind, OpenView, Popup, now_ms, toggle_key};
 pub(crate) use opening::{
     add_folder_and_continue, close, continue_session, delete_thread, load_earlier, open_in_terminal,
     open_session, open_thread,
@@ -145,7 +150,7 @@ use timeline::{Snapshot, snapshot};
 use transcript::export_path;
 pub(crate) use transcript::{
     copy, copy_markdown, copy_text, drop_export, export_markdown, link, open_link, save_export,
-    set_code_colors, toggle, toggle_wrap,
+    set_code_colors, toggle_wrap,
 };
 pub(crate) use view::{
     View, folder_prompt_answer, offers_control, offers_move, offers_places, says_why, view,
@@ -173,10 +178,8 @@ const REQUEST_LIMIT: Duration = Duration::from_secs(12);
 const KNOWN_THREADS: usize = 200;
 /// Threads the page lists.
 const LISTED_THREADS: usize = 100;
-/// Items read at a time for the page.
-const READ_PAGE: u32 = 50;
-/// Items the open view keeps; older ones are read again with "Load earlier".
-pub(crate) const OPEN_ITEMS: usize = 400;
+/// Items read from the host at a time: the most it gives.
+const READ_PAGE: u32 = 200;
 /// An item's text, detail and output are cut to this many bytes.
 pub(crate) const ROW_TEXT: usize = 16_384;
 /// Updates waiting for the timeline model; past this they make way for one `Reset`.

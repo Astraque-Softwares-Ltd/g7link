@@ -165,7 +165,7 @@ pub(crate) fn view() -> View {
         ask: ask.to_string(),
         asks_waiting,
         steps: steps_json(open.map_or(&[][..], |o| &o.entries)).to_string(),
-        changes: changes_json(open.map_or(&[][..], |o| &o.entries)).to_string(),
+        changes: open.map_or_else(|| json!([]), |o| changes_json(&o.entries, &o.left_out)).to_string(),
         more: open.is_some_and(|o| o.more),
         loading: open.is_some_and(|o| o.loading),
         busy: s.busy > 0,
@@ -205,11 +205,7 @@ pub(crate) fn view() -> View {
         diff: s.diff.as_ref().map_or_else(|| json!({}), history::Diff::json).to_string(),
         rewind: rewind_json(&s).to_string(),
         focus: open
-            .and_then(|o| {
-                let seq = o.focus?;
-                let item = o.entries.iter().find(|e| e.item.seq == seq)?;
-                Some(json!({ "gen": o.generation, "n": o.focus_n, "item": item.item.id }))
-            })
+            .and_then(|o| Some(json!({ "gen": o.generation, "n": o.focus_n, "item": focused(o)?.item.id })))
             .unwrap_or_else(|| json!({}))
             .to_string(),
         git: source::git_json(&s).to_string(),
@@ -218,6 +214,17 @@ pub(crate) fn view() -> View {
         runs: scripts::runs_json(&s).to_string(),
         pr_detail: review::json(&s).to_string(),
     }
+}
+
+/// The message a search hit is about; a hit among steps left out shows the
+/// answer they led to.
+pub(super) fn focused(open: &OpenView) -> Option<&Arc<Entry>> {
+    let seq = open.focus?;
+    let run = open.left_out.iter().find(|l| l.has(seq) && open.is_left_out(seq));
+    open.entries.iter().find(|e| match run {
+        Some(run) => e.item.seq > run.to,
+        None => e.item.seq == seq,
+    })
 }
 
 /// The rewind dialog, with its thread's agent and folder.

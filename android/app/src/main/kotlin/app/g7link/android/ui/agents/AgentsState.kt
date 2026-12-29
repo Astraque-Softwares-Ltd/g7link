@@ -10,6 +10,7 @@ import app.g7link.core.AgentImportProgress
 import app.g7link.core.AgentInfo
 import app.g7link.core.AgentItem
 import app.g7link.core.AgentItemKind
+import app.g7link.core.AgentLeftOut
 import app.g7link.core.AgentMark
 import app.g7link.core.AgentSession
 import app.g7link.core.AgentStreaming
@@ -173,11 +174,19 @@ data class OpenThread(
     val turnFiles: Map<UInt, List<AgentTurnFile>> = emptyMap(),
     /** The items shown are what this phone saved then; the PC hasn't sent its page since. */
     val savedMs: Long? = null,
+    /** Steps left out between the items until they're opened, and the runs of them being read ([Transcript]). */
+    val leftOut: List<AgentLeftOut> = emptyList(),
+    val reading: Set<ULong> = emptySet(),
 ) {
+    val transcript: Transcript get() = Transcript(items, leftOut, moreBefore, reading)
+
+    fun with(held: Transcript): OpenThread =
+        copy(items = held.items, leftOut = held.leftOut, moreBefore = held.moreBefore, reading = held.reading)
+
     /** The highest `seq` seen, finished or streaming; 0 before any. */
     val lastSeq: ULong
         get() {
-            val item = items.maxOfOrNull { it.seq } ?: 0uL
+            val item = maxOf(items.maxOfOrNull { it.seq } ?: 0uL, leftOut.lastOrNull()?.to ?: 0uL)
             val stream = streaming.values.maxOfOrNull { it.seq } ?: 0uL
             return maxOf(item, stream)
         }
@@ -197,7 +206,15 @@ data class OpenSession(
     val loaded: Boolean = false,
     /** It left the PC's list while open (it became a thread, its file went, or it aged out). */
     val removed: Boolean = false,
-)
+    /** As [OpenThread.leftOut] and [OpenThread.reading]. */
+    val leftOut: List<AgentLeftOut> = emptyList(),
+    val reading: Set<ULong> = emptySet(),
+) {
+    val transcript: Transcript get() = Transcript(items, leftOut, moreBefore, reading)
+
+    fun with(held: Transcript): OpenSession =
+        copy(items = held.items, leftOut = held.leftOut, moreBefore = held.moreBefore, reading = held.reading)
+}
 
 /**
  * A thread's requests are answered one at a time: [shown] in full, "[position]
@@ -236,7 +253,13 @@ data class TimelineInput(
     val turnFiles: List<AgentTurnPaths> = emptyList(),
     /** Bumped when time alone changes the rows (a restore point still pending a second after its turn). */
     val tick: Long = 0L,
-)
+    /** The steps left out between the items, and the runs of them being read. */
+    val leftOut: List<AgentLeftOut> = emptyList(),
+    val reading: Set<ULong> = emptySet(),
+) {
+    /** Where what the rows are made from starts. */
+    val oldest: ULong? get() = Transcript.oldestOf(items, leftOut)
+}
 
 /**
  * Home's one Agents line under the row's title (the user's wish: Home stays

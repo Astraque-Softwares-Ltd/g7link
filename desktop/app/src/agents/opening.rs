@@ -3,10 +3,7 @@
 //! one: delete it, continue it, open it in a terminal.
 
 use g7_agents::{
-    api::{
-        self, AgentId, ErrorCode, Origin, SessionContinueParams, SessionReadParams, SessionSource,
-        ThreadInfo, ThreadReadParams,
-    },
+    api::{self, AgentId, ErrorCode, Origin, SessionContinueParams, SessionSource, ThreadInfo},
     client::Client,
 };
 
@@ -82,7 +79,7 @@ pub(super) fn open_at(kind: OpenKind, id: String, focus: Option<u64>) {
     }
 }
 
-/// Reads the open view's newest items (and watches a session's).
+/// Reads the open view's newest exchanges (and watches a session's).
 pub(super) async fn load(client: Client, generation: u64, kind: OpenKind, id: String, unwatch: bool) {
     let read = match kind {
         OpenKind::Thread => {
@@ -92,15 +89,13 @@ pub(super) async fn load(client: Client, generation: u64, kind: OpenKind, id: St
             if lock().control {
                 core_host::spawn(read_draft(client.clone(), generation, id.clone()));
             }
-            let params =
-                ThreadReadParams { thread_id: id.clone(), limit: Some(READ_PAGE), ..Default::default() };
-            let read = client.thread_read(params).await;
+            let read = exchanges::thread(&client, &id, None).await;
             if read.is_ok() && lock().undo {
                 core_host::spawn(history_page::read_turns(client.clone(), generation, id.clone()));
             }
-            read.map(|page| {
-                bridge().remember(&page.thread);
-                (page.items, page.more_before, page.pending, Some(page.questions))
+            read.map(|(head, page)| {
+                bridge().remember(&head.thread);
+                (page, head.pending, Some(head.questions))
             })
         }
         OpenKind::Preview => {
@@ -110,7 +105,7 @@ pub(super) async fn load(client: Client, generation: u64, kind: OpenKind, id: St
             client
                 .session_preview(id.clone(), Some(api::MAX_PREVIEW_LIMIT))
                 .await
-                .map(|items| (items, false, Vec::new(), None))
+                .map(|items| (exchanges::Page { items, ..Default::default() }, Vec::new(), None))
         }
         OpenKind::Session => {
             if let Err(e) = client.session_watch(Some(id.clone())).await
@@ -121,12 +116,9 @@ pub(super) async fn load(client: Client, generation: u64, kind: OpenKind, id: St
                     "Too many sessions are being followed. New lines show when you open it again."
                 ));
             }
-            let params =
-                SessionReadParams { session_id: id.clone(), before_seq: None, limit: Some(READ_PAGE) };
-            let read = client.session_read(params).await;
-            read.map(|page| {
-                upsert_session(&mut lock().sessions, page.session);
-                (page.items, page.more_before, Vec::new(), None)
+            exchanges::session(&client, &id, None).await.map(|(head, page)| {
+                upsert_session(&mut lock().sessions, head.session);
+                (page, Vec::new(), None)
             })
         }
     };
@@ -137,7 +129,7 @@ pub(super) async fn load(client: Client, generation: u64, kind: OpenKind, id: St
         }
         // The host's list is the whole truth: questions asked before this PC
         // connected appear, and ones that ended meanwhile go.
-        if let Ok((_, _, _, Some(questions))) = &read {
+        if let Ok((_, _, Some(questions))) = &read {
             if questions.is_empty() {
                 s.questions.remove(&id);
             } else {
@@ -147,11 +139,8 @@ pub(super) async fn load(client: Client, generation: u64, kind: OpenKind, id: St
         let Some(open) = s.open.as_mut() else { return };
         open.loading = false;
         match read {
-            Ok((items, more, asks, questions)) => {
-                for item in &items {
-                    open.apply(Entry::from_item(item));
-                }
-                open.more |= more;
+            Ok((page, asks, questions)) => {
+                open.take_newest(page);
                 open.asks = asks;
                 if let Some(questions) = questions {
                     open.questions = questions;
@@ -207,13 +196,13 @@ pub fn close() {
     });
 }
 
-/// Reads the 50 items before the oldest one shown.
+/// Reads the exchanges before the oldest one shown.
 pub fn load_earlier() {
     let (generation, kind, id, before, client) = {
         let mut s = lock();
         let client = s.client.clone();
         let Some(open) = s.open.as_mut().filter(|o| o.more && !o.loading) else { return };
-        let Some(before) = open.entries.first().map(|e| e.item.seq) else { return };
+        let Some(before) = open.oldest() else { return };
         open.loading = true;
         (open.generation, open.kind, open.id.clone(), before, client)
     };
@@ -221,31 +210,20 @@ pub fn load_earlier() {
     let Some(client) = client else { return };
     core_host::spawn(async move {
         let read = match kind {
-            OpenKind::Thread => {
-                let params = ThreadReadParams {
-                    thread_id: id,
-                    before_seq: Some(before),
-                    limit: Some(READ_PAGE),
-                    ..Default::default()
-                };
-                client.thread_read(params).await.map(|page| (page.items, page.more_before))
-            }
-            OpenKind::Session => {
-                let params =
-                    SessionReadParams { session_id: id, before_seq: Some(before), limit: Some(READ_PAGE) };
-                client.session_read(params).await.map(|page| (page.items, page.more_before))
-            }
+            OpenKind::Thread => exchanges::thread(&client, &id, Some(before)).await.map(|(_, page)| page),
+            OpenKind::Session => exchanges::session(&client, &id, Some(before)).await.map(|(_, page)| page),
             // A preview is read whole at once.
-            OpenKind::Preview => Ok((Vec::new(), false)),
+            OpenKind::Preview => Ok(exchanges::Page::default()),
         };
         {
             let mut s = lock();
             let Some(open) = s.open.as_mut().filter(|o| o.generation == generation) else { return };
             open.loading = false;
-            if let Ok((items, more)) = read {
-                open.more = more;
-                for item in &items {
-                    open.apply(Entry::from_item(item));
+            match read {
+                Ok(page) => open.take_older(before, page),
+                Err(e) => {
+                    drop(s);
+                    crate::bridge::app::show_message(request_error(&e, Request::Read));
                 }
             }
         }

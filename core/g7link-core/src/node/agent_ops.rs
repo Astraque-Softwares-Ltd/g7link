@@ -6,6 +6,9 @@ use g7link_protocol::DeviceId;
 use super::Node;
 use crate::Result;
 
+/// Items a PC that can't send whole exchanges sends in their place.
+const OLDER_PAGE: u32 = 50;
+
 impl Node {
     // ---- Agents (docs/protocol/agents.md) ----
 
@@ -86,8 +89,8 @@ impl Node {
         crate::agents::cancel(&self.shared, peer, thread).await
     }
 
-    /// Phone: a page of a thread's items, the newest `limit` (at most 50) or
-    /// the ones before `before`.
+    /// Phone: a page of a thread's items, the newest `limit` (at most 200) or
+    /// the ones before `before`. Older PCs send at most 50.
     pub async fn agent_read(
         &self,
         peer: DeviceId,
@@ -95,7 +98,20 @@ impl Node {
         before: Option<u64>,
         limit: u32,
     ) -> Result<crate::AgentItems> {
-        crate::agents::read(&self.shared, peer, thread, before, limit).await
+        crate::agents::read(&self.shared, peer, thread, before, limit, false).await
+    }
+
+    /// Phone: a thread's newest exchanges, or the ones before `before`: your
+    /// messages and the answers, with the steps between them left out
+    /// (`left_out`; [`agent_read`](Self::agent_read) reads those). A PC
+    /// before 0.1.47 sends its newest 50 items instead.
+    pub async fn agent_read_whole(
+        &self,
+        peer: DeviceId,
+        thread: String,
+        before: Option<u64>,
+    ) -> Result<crate::AgentItems> {
+        crate::agents::read(&self.shared, peer, thread, before, OLDER_PAGE, true).await
     }
 
     /// Phone: the one thread whose text this phone shows (`None`: none).
@@ -141,7 +157,7 @@ impl Node {
         crate::agents::sessions(&self.shared, peer).await
     }
 
-    /// Phone: a page of a session's items, the newest `limit` (at most 50) or
+    /// Phone: a page of a session's items, the newest `limit` (at most 200) or
     /// the ones before `before`. Their `seq`s grow but aren't consecutive.
     pub async fn agent_session_read(
         &self,
@@ -150,7 +166,18 @@ impl Node {
         before: Option<u64>,
         limit: u32,
     ) -> Result<crate::AgentSessionItems> {
-        crate::agents::session_read(&self.shared, peer, session, before, limit).await
+        crate::agents::session_read(&self.shared, peer, session, before, limit, false).await
+    }
+
+    /// Phone: a session's newest exchanges, or the ones before `before`, as
+    /// [`agent_read_whole`](Self::agent_read_whole).
+    pub async fn agent_session_read_whole(
+        &self,
+        peer: DeviceId,
+        session: String,
+        before: Option<u64>,
+    ) -> Result<crate::AgentSessionItems> {
+        crate::agents::session_read(&self.shared, peer, session, before, OLDER_PAGE, true).await
     }
 
     /// Phone: the one session whose items this phone shows (`None`: none).

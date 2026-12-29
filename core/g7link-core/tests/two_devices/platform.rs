@@ -141,6 +141,19 @@ impl RecordingPlatform {
     }
 }
 
+/// 300 steps a page leaves out, one of them of a file whose path never
+/// leaves the PC.
+fn left_out(from: u64, to: u64) -> g7link_core::AgentLeftOut {
+    let file = |path: &str| g7link_core::AgentLeftFile { path: path.into(), adds: 2, dels: 1 };
+    g7link_core::AgentLeftOut {
+        from,
+        to,
+        steps: 300,
+        files: vec![file("/home/me/.ssh/config"), file("src/login.rs")],
+        ..Default::default()
+    }
+}
+
 impl Platform for RecordingPlatform {
     fn start_ringing(&self) {
         self.rings.lock().unwrap().push(true);
@@ -717,13 +730,14 @@ impl Platform for RecordingPlatform {
                 }
             }
             AgentRequest::Sessions => Ok(AgentReply::Sessions(self.agent_sessions.lock().unwrap().clone())),
-            AgentRequest::SessionRead { session, .. } => {
+            AgentRequest::SessionRead { session, whole, .. } => {
                 let found = self.agent_sessions.lock().unwrap().iter().find(|s| s.id == session).cloned();
                 let session = found.ok_or(AgentFailure::NotFound)?;
                 Ok(AgentReply::SessionItems(g7link_core::AgentSessionItems {
                     session,
                     items: vec![agent_text_at(0, "Hello"), agent_text_at(5 << 6, "Working on it.")],
                     more_before: false,
+                    left_out: whole.then(|| left_out(1 << 6, 4 << 6)).into_iter().collect(),
                 }))
             }
             AgentRequest::SessionWatch { .. } => Ok(AgentReply::Ok),

@@ -172,6 +172,7 @@ impl CtxJ {
             marks: &self.marks,
             open: &self.open,
             turns,
+            left_out: &[],
         }
     }
 }

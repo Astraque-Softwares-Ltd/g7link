@@ -98,12 +98,18 @@ suspend fun Core.agentSend(
 suspend fun Core.agentCancel(pcId: String, threadId: String): AgentCall<Unit> =
     agentCall { it.agentCancel(pcId, threadId) }
 
-/** The newest page of a thread, or the one before [before]; the open transcript takes it. */
+/**
+ * A thread's newest exchanges, or those before [before], without the steps
+ * folded behind their answers; the open transcript takes them.
+ */
 suspend fun Core.agentRead(pcId: String, threadId: String, before: ULong?): AgentCall<AgentPage> {
-    val result = agentCall { it.agentRead(pcId, threadId, before, AgentsModel.PAGE.toUInt()) }
+    val result = agentCall { it.agentReadWhole(pcId, threadId, before) }
     if (result is AgentCall.Ok) {
-        updateAgents(pcId) {
-            if (before == null) AgentsModel.withPage(it, result.value) else AgentsModel.withOlder(it, result.value)
+        // A long thread's pages take a while to join.
+        withContext(Dispatchers.Default) {
+            updateAgents(pcId) {
+                if (before == null) AgentsModel.withPage(it, result.value) else AgentsModel.withOlder(it, result.value, before)
+            }
         }
     }
     return result

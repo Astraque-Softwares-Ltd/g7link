@@ -40,7 +40,8 @@ fn agent_session_bodies_round_trip() {
     round_trip(types::AGENT_SESSION, &removed);
     assert!(!AgentSessionEvent::default().is_valid(), "one of the two");
     assert!(!AgentSessionEvent { session: Some(session.clone()), removed: Some("x".into()) }.is_valid());
-    let read = AgentSessionRead { session: session.id.clone(), before: Some(64 << 6), limit: Some(20) };
+    let read =
+        AgentSessionRead { session: session.id.clone(), before: Some(64 << 6), limit: Some(20), whole: true };
     assert!(read.is_valid());
     round_trip(types::AGENT_SESSION_READ, &read);
     // A session's first item starts at byte 0 of its file: seq 0.
@@ -48,6 +49,7 @@ fn agent_session_bodies_round_trip() {
         session: session.clone(),
         items: vec![agent_item(0, "First"), agent_item(1 << 6, "Second")],
         more_before: false,
+        left_out: Vec::new(),
     };
     assert!(items.is_valid());
     round_trip(types::OK, &items);
@@ -177,16 +179,22 @@ fn agent_sessions_keep_their_limits_and_never_carry_a_path() {
     let big = "z".repeat(10_000);
     let page = AgentSessionItems {
         session: agent_session("s1"),
-        items: (0..60).map(|i| agent_item(i << 6, &big)).collect(),
+        items: (0..210).map(|i| agent_item(i << 6, &big)).collect(),
         more_before: false,
+        left_out: Vec::new(),
     }
     .sanitized()
     .unwrap();
     assert!(page.is_valid() && page.more_before);
-    assert_eq!(page.items.last().unwrap().seq, 59 << 6);
-    assert_eq!(page.items.len(), agent::MAX_ITEMS);
-    assert!(!AgentSessionRead { session: "s1".into(), before: None, limit: Some(0) }.is_valid());
-    assert_eq!(AgentSessionRead { session: "s1".into(), before: None, limit: Some(500) }.limit(), 50);
+    assert_eq!(page.items.last().unwrap().seq, 209 << 6);
+    assert_eq!(page.items.len(), agent::MAX_PAGE_ITEMS);
+    assert!(
+        !AgentSessionRead { session: "s1".into(), before: None, limit: Some(0), whole: false }.is_valid()
+    );
+    assert_eq!(
+        AgentSessionRead { session: "s1".into(), before: None, limit: Some(500), whole: false }.limit(),
+        200
+    );
 }
 
 #[test]

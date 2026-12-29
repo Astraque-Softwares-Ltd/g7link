@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::rows::NoticeKind;
+use super::shorten::LeftOut;
 
 // ── Input ──────────────────────────────────────────────────────────────────
 
@@ -257,6 +258,10 @@ pub struct Ctx<'a> {
     /// without them. A turn missing here shows its changes from its tool
     /// items, as before, and offers no actions.
     pub turns: &'a [TurnIn<'a>],
+    /// Steps that were left out of the items (`shorten`, `trim`), as they
+    /// said it then: those read since are both here and among the items,
+    /// the newest of each run first.
+    pub left_out: &'a [LeftOut],
 }
 
 /// What the timeline needs of a turn: `TurnInfo` as the host sends it, and

@@ -28,15 +28,11 @@ object AgentsModel {
     /** The most questions a PC can make the phone keep. */
     private const val MAX_QUESTIONS = 64
 
-    /** Items read per page, and the most the phone keeps for the open thread. */
-    const val PAGE = 50
-    internal const val MAX_ITEMS = 1000
     internal const val MAX_RESOLVED = 50
     private const val MAX_THREADS = 200
 
-    /** The most sessions a PC lists (§3), and the most items kept for the followed one. */
+    /** The most sessions a PC lists (§3). */
     private const val MAX_SESSIONS = 50
-    internal const val MAX_SESSION_ITEMS = 400
 
     /** Streaming text stops growing past this; the finished item replaces it anyway. */
     internal const val MAX_STREAM_CHARS = 20_000
@@ -196,8 +192,7 @@ object AgentsModel {
         val kept = turns.mapTo(HashSet()) { it.turn }
         return AgentsUpdate(
             state.copy(
-                open = open.copy(
-                    items = open.items.filterNot { it.seq in range },
+                open = open.with(open.transcript.without(range)).copy(
                     streaming = open.streaming.filterValues { it.seq !in range },
                     resolved = open.resolved.filter { it.afterSeq < fromSeq },
                     turns = turns,
@@ -232,9 +227,9 @@ object AgentsModel {
         val open = known.open?.takeIf { it.threadId == threadId } ?: return known
         if (open.loaded && open.savedMs == null) return known
         val savedMs = saved.savedMs ?: return known
-        val items = saved.items.distinctBy { it.seq }.sortedBy { it.seq }.let { if (it.size > MAX_ITEMS) it.takeLast(MAX_ITEMS) else it }
-        if (items.isEmpty()) return known
-        return known.copy(open = open.copy(items = items, loaded = true, savedMs = savedMs, moreBefore = false))
+        val held = Transcript.of(saved.items, saved.leftOut, moreBefore = false)
+        if (held.items.isEmpty()) return known
+        return known.copy(open = open.with(held).copy(loaded = true, savedMs = savedMs))
     }
 
     /** Marks shown at once on [ids] (the PC's answer replaces them, a refusal puts [before] back). */
@@ -399,29 +394,18 @@ object AgentsModel {
         if (state.openSession?.sessionId == sessionId) state.copy(openSession = null) else state
 
     /** The newest page of a session (on open, on coming back, on reconnecting). */
-    fun withSessionPage(state: AgentsState, page: AgentSessionPage): AgentsState {
+    fun withSessionPage(state: AgentsState, page: AgentSessionPage, rules: TranscriptRules = FfiTranscriptRules): AgentsState {
         val next = withSession(state, page.session)
         val open = next.openSession?.takeIf { it.sessionId == page.session.id } ?: return next
-        val read = page.items.distinctBy { it.seq }.sortedBy { it.seq }
-        val older = if (page.moreBefore) stillBefore(read, open.items) else emptyList()
-        val items = older + read
-        val more = if (older.isEmpty()) page.moreBefore else open.moreBefore
-        val kept = if (items.size > MAX_SESSION_ITEMS) items.takeLast(MAX_SESSION_ITEMS) else items
-        return next.copy(
-            openSession = open.copy(items = kept, moreBefore = more || kept.size < items.size, loaded = true, removed = false),
-        )
+        val held = open.transcript.newest(Transcript.of(page.items, page.leftOut, page.moreBefore), rules)
+        return next.copy(openSession = open.with(held).copy(loaded = true, removed = false))
     }
 
-    /** An older page of a session, read with `before`: goes in front of what's shown. */
-    fun withOlderSessionPage(state: AgentsState, page: AgentSessionPage): AgentsState {
+    /** An older page of a session, read before [before]: goes in front of what's shown. */
+    fun withOlderSessionPage(state: AgentsState, page: AgentSessionPage, before: ULong): AgentsState {
         val next = withSession(state, page.session)
         val open = next.openSession?.takeIf { it.sessionId == page.session.id } ?: return next
-        val first = open.items.firstOrNull()?.seq ?: ULong.MAX_VALUE
-        val older = page.items.filter { it.seq < first }.distinctBy { it.seq }.sortedBy { it.seq }
-        val items = older + open.items
-        // The newest are kept when there are too many; the oldest can be read again.
-        val kept = if (items.size > MAX_SESSION_ITEMS) items.takeLast(MAX_SESSION_ITEMS) else items
-        return next.copy(openSession = open.copy(items = kept, moreBefore = page.moreBefore || kept.size < items.size))
+        return next.copy(openSession = open.with(open.transcript.older(before, Transcript.of(page.items, page.leftOut, page.moreBefore))))
     }
 
     /**
@@ -470,16 +454,15 @@ object AgentsModel {
         if (state.open?.threadId == threadId) state.copy(open = null) else state
 
     /** The newest page of a thread (on open, on coming back, and after a gap). */
-    fun withPage(state: AgentsState, page: AgentPage): AgentsState {
+    fun withPage(state: AgentsState, page: AgentPage, rules: TranscriptRules = FfiTranscriptRules): AgentsState {
         val threadId = page.thread.id
         val withAsks = withAsksOf(withThread(state, page.thread), threadId, page.asks)
         val next = withQuestionsOf(withAsks, threadId, page.questions.map(AgentControlFfi::question))
         val open = next.open?.takeIf { it.threadId == threadId } ?: return next
-        val read = page.items.distinctBy { it.seq }.sortedBy { it.seq }
         // What this phone saved doesn't say whether there's more before it.
-        val older = if (page.moreBefore && open.savedMs == null) stillBefore(read, open.items) else emptyList()
-        val whole = older + read
-        val items = if (whole.size > MAX_ITEMS) whole.takeLast(MAX_ITEMS) else whole
+        val shown = if (open.savedMs == null) open.transcript else Transcript()
+        val held = shown.newest(Transcript.of(page.items, page.leftOut, page.moreBefore), rules)
+        val items = held.items
         val pageIds = items.mapTo(HashSet()) { it.id }
         val newest = items.lastOrNull()?.seq ?: 0uL
         // Text still streaming past the page's end is an assistant message in progress: keep it.
@@ -496,10 +479,8 @@ object AgentsModel {
             }
         }
         return next.copy(
-            open = open.copy(
-                items = items,
+            open = open.with(held).copy(
                 streaming = streaming,
-                moreBefore = (if (older.isEmpty()) page.moreBefore else open.moreBefore) || items.size < whole.size,
                 loaded = true,
                 resolved = open.resolved.filter { it.afterSeq >= (items.firstOrNull()?.seq ?: 0uL) },
                 savedMs = null,
@@ -507,19 +488,31 @@ object AgentsModel {
         )
     }
 
-    /** An older page, read with `before`: goes in front of what's shown. */
-    fun withOlder(state: AgentsState, page: AgentPage): AgentsState {
+    /** An older page, read before [before]: goes in front of what's shown. */
+    fun withOlder(state: AgentsState, page: AgentPage, before: ULong): AgentsState {
         val threadId = page.thread.id
         val next = withThread(state, page.thread)
         val open = next.open?.takeIf { it.threadId == threadId } ?: return next
-        val first = open.items.firstOrNull()?.seq ?: ULong.MAX_VALUE
-        val older = page.items.filter { it.seq < first }.distinctBy { it.seq }.sortedBy { it.seq }
-        val items = older + open.items
-        // The newest are kept when there are too many; the oldest can be read again.
-        val kept = if (items.size > MAX_ITEMS) items.takeLast(MAX_ITEMS) else items
-        return next.copy(
-            open = open.copy(items = kept, moreBefore = page.moreBefore || kept.size < items.size),
-        )
+        return next.copy(open = open.with(open.transcript.older(before, Transcript.of(page.items, page.leftOut, page.moreBefore))))
+    }
+
+    /** The open thread's (or [session]'s) transcript, when it's [id]'s. */
+    fun transcript(state: AgentsState, id: String, session: Boolean): Transcript? =
+        if (session) {
+            state.openSession?.takeIf { it.sessionId == id }?.transcript
+        } else {
+            state.open?.takeIf { it.threadId == id }?.transcript
+        }
+
+    /** [change]s that transcript, if it's still open. */
+    fun withTranscript(state: AgentsState, id: String, session: Boolean, change: (Transcript) -> Transcript): AgentsState {
+        val held = transcript(state, id, session) ?: return state
+        val next = change(held)
+        return when {
+            next === held -> state
+            session -> state.copy(openSession = state.openSession?.with(next))
+            else -> state.copy(open = state.open?.with(next))
+        }
     }
 
     /** This phone sent an answer for [token]. */

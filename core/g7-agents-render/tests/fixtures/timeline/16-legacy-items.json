@@ -11,10 +11,10 @@
   "note": "Items stored before turns and phases: turns counted at each user message, a settled turn's last message is its answer.",
   "rows": [
     {"depth":0,"item_id":"u1","key":"i:u1","kind":"user","seq":1,"text":"List the files","turn":1},
-    {"depth":0,"hidden":1,"item_id":"u1","key":"f:1","kind":"fold","seq":1,"turn":1,"worked_ms":200},
+    {"depth":0,"hidden":1,"item_id":"u1","key":"f:i:u1","kind":"fold","seq":1,"turn":1,"worked_ms":200},
     {"block":{"kind":"paragraph","text":"There are three files."},"depth":0,"index":0,"item_id":"a1","key":"b:a1:0","kind":"block","last":true,"seq":3,"turn":1},
     {"depth":0,"item_id":"u2","key":"i:u2","kind":"user","seq":4,"text":"Now count lines","turn":2},
-    {"depth":0,"hidden":1,"item_id":"u2","key":"f:2","kind":"fold","seq":4,"turn":2,"worked_ms":200},
+    {"depth":0,"hidden":1,"item_id":"u2","key":"f:i:u2","kind":"fold","seq":4,"turn":2,"worked_ms":200},
     {"block":{"kind":"paragraph","text":"120 lines in all."},"depth":0,"index":0,"item_id":"a2","key":"b:a2:0","kind":"block","last":true,"seq":6,"turn":2}
   ]
 }

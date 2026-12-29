@@ -108,11 +108,11 @@ pub use agents::{
     AgentAsk, AgentAsked, AgentCatalog, AgentCatalogAgent, AgentCatalogFolder, AgentCommand, AgentConfigure,
     AgentContext, AgentDraft, AgentDraftSaved, AgentDraftSet, AgentEvent, AgentExport, AgentFailure,
     AgentFileHit, AgentFiles, AgentFilesRequest, AgentImage, AgentItem, AgentItemQuestion, AgentItems,
-    AgentLimit, AgentMcp, AgentModel, AgentPlanStep, AgentQuestion, AgentQuestionAnswer, AgentQuestionAsk,
-    AgentQuestionOption, AgentQuestionReply, AgentQuestioned, AgentQueueChange, AgentQueued, AgentReply,
-    AgentRequest, AgentSend, AgentSession, AgentSessionItems, AgentSessionLimit, AgentStart, AgentThread,
-    AgentTool, AgentToolReview, QueueAction, SESSIONS_TOGGLE as AGENT_SESSIONS_TOGGLE,
-    TOGGLE as AGENTS_TOGGLE, agent, is_valid_agent_id,
+    AgentLeftFile, AgentLeftOut, AgentLimit, AgentMcp, AgentModel, AgentPlanStep, AgentQuestion,
+    AgentQuestionAnswer, AgentQuestionAsk, AgentQuestionOption, AgentQuestionReply, AgentQuestioned,
+    AgentQueueChange, AgentQueued, AgentReply, AgentRequest, AgentSend, AgentSession, AgentSessionItems,
+    AgentSessionLimit, AgentStart, AgentThread, AgentTool, AgentToolReview, QueueAction,
+    SESSIONS_TOGGLE as AGENT_SESSIONS_TOGGLE, TOGGLE as AGENTS_TOGGLE, agent, is_valid_agent_id,
 };
 pub use ble_link::{
     BLE_LINK_CAPABILITY, BLE_LINK_TOGGLE, BLE_REMOTE_CAPABILITY, BleEndpoint,

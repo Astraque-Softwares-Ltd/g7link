@@ -124,6 +124,25 @@ impl Platform for HostPlatform {
                 threads.sort_by(|a, b| a.id.cmp(&b.id));
                 AgentReply::Threads(threads)
             }
+            AgentRequest::Read { thread, whole: true, .. } => AgentReply::Items(g7link_core::AgentItems {
+                thread: known(&thread)?,
+                items: vec![item(1, "Hello"), item(500, "Done.")],
+                left_out: vec![g7link_core::AgentLeftOut {
+                    from: 2,
+                    to: 499,
+                    steps: 498,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }),
+            AgentRequest::Read { thread, before: Some(before), limit, .. } => {
+                AgentReply::Items(g7link_core::AgentItems {
+                    thread: known(&thread)?,
+                    items: (before.saturating_sub(limit.into())..before).map(|s| item(s, "A step")).collect(),
+                    more_before: true,
+                    ..Default::default()
+                })
+            }
             AgentRequest::Read { thread, .. } => AgentReply::Items(g7link_core::AgentItems {
                 thread: known(&thread)?,
                 items: vec![item(1, "Hello"), item(2, "Done.")],
@@ -645,6 +664,21 @@ async fn saved_threads_read_back_after_a_restart_with_the_pc_gone() {
     assert_eq!(items.value.items.iter().map(|i| i.seq).collect::<Vec<_>>(), [1, 2]);
     assert_eq!(items.value.thread.map(|t| t.id), Some(THREAD.to_owned()));
     assert!(phone.node.agent_cache_bytes().await.unwrap() > 0);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_thread_is_read_and_saved_without_the_steps_of_its_answers() {
+    let (pc, phone) = pair(false).await;
+    let pc_id = pc.node.device_id();
+    let page = phone.node.agent_read_whole(pc_id, THREAD.into(), None).await.unwrap();
+    assert_eq!(page.items.iter().map(|i| i.seq).collect::<Vec<_>>(), [1, 500]);
+    assert_eq!((page.left_out[0].from, page.left_out[0].to, page.left_out[0].steps), (2, 499, 498));
+    // The steps, once they're opened, 200 at a time; the saved thread stays as it was.
+    let steps = phone.node.agent_read(pc_id, THREAD.into(), Some(500), 200).await.unwrap();
+    assert_eq!((steps.items.len(), steps.items[0].seq, steps.left_out.len()), (200, 300, 0));
+    let saved = phone.node.agent_cached_items(pc_id, THREAD.into()).await.unwrap().value;
+    assert_eq!(saved.items.iter().map(|i| i.seq).collect::<Vec<_>>(), [1, 500]);
+    assert_eq!(saved.left_out, page.left_out);
 }
 
 #[tokio::test(flavor = "multi_thread")]

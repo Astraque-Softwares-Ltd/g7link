@@ -14,7 +14,9 @@ use g7link_core as core;
 
 use crate::{
     AgentItem, AgentItemKind, AgentSessionSource, AgentThread, AgentThreadState, G7LinkError, G7LinkNode,
-    Result, agent_rows::AgentCheckpointWhy, ms, parse_id,
+    Result,
+    agent_rows::{AgentCheckpointWhy, AgentLeftOut},
+    ms, parse_id,
 };
 
 /// `Debug` for a record that prints only the fields named.
@@ -658,6 +660,9 @@ pub struct AgentCachedItems {
     pub thread: Option<AgentThread>,
     pub items: Vec<AgentItem>,
     pub saved_ms: Option<i64>,
+    /// As `AgentPage.left_out`.
+    #[uniffi(default = [])]
+    pub left_out: Vec<AgentLeftOut>,
 }
 
 /// One unwrapped id of a PC.
@@ -883,6 +888,7 @@ impl G7LinkNode {
             thread: cached.value.thread.and_then(AgentThread::from_core),
             items: cached.value.items.into_iter().filter_map(AgentItem::from_core).collect(),
             saved_ms: cached.saved_ms.map(ms),
+            left_out: cached.value.left_out.into_iter().map(Into::into).collect(),
         })
     }
 

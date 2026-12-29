@@ -63,7 +63,7 @@ fn assistant<'a>(text: &'a str, streaming: bool, rev: u32) -> [ItemIn<'a>; 2] {
 }
 
 fn ctx(state: ThreadState) -> Ctx<'static> {
-    Ctx { state, state_since_ms: 0, now_ms: 0, marks: &[], open: &[], turns: &[] }
+    Ctx { state, state_since_ms: 0, now_ms: 0, marks: &[], open: &[], turns: &[], left_out: &[] }
 }
 
 fn blocks(rows: &[Row]) -> Vec<Block> {

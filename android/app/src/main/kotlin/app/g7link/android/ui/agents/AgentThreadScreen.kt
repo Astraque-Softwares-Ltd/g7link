@@ -44,6 +44,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.OpenTranscript
 import app.g7link.android.core.agentAnswer
 import app.g7link.android.core.agentBeside
 import app.g7link.android.core.agentCancel
@@ -206,6 +207,8 @@ fun AgentThreadScreen(
 
     // ---- The rows (contract §P6.1): made off the main thread whenever their input changes ----
     var openKeys by rememberSaveable(threadId, stateSaver = OPEN_KEYS) { mutableStateOf(emptySet<String>()) }
+    val transcript = remember(device.id, threadId) { OpenTranscript(device.id, threadId) }
+    val reader = remember(transcript) { TranscriptReader(core, transcript, scope) }
     val ffiRows = remember(threadId) { FfiRows() }
     DisposableEffect(ffiRows) { onDispose { ffiRows.close() } }
     val feed = remember(ffiRows) { RowsFeed(threadId, ffiRows::make) }
@@ -243,7 +246,6 @@ fun AgentThreadScreen(
     var draft by rememberSaveable(threadId) { mutableStateOf(shared?.text.orEmpty()) }
     var draftFor by rememberSaveable(threadId) { mutableStateOf<String?>(null) }
     var sending by remember(threadId) { mutableStateOf(false) }
-    var loadingEarlier by remember(threadId) { mutableStateOf(false) }
     var sharing by remember(threadId) { mutableStateOf(false) }
     var full by remember(threadId) { mutableStateOf<FullView?>(null) }
     var link by remember(threadId) { mutableStateOf<PendingLink?>(null) }
@@ -725,16 +727,6 @@ fun AgentThreadScreen(
         composerFocused = on
         guardChanged()
     }
-    val loadEarlier: () -> Unit = {
-        val first = open?.items?.firstOrNull()?.seq
-        if (first != null && !loadingEarlier) {
-            loadingEarlier = true
-            scope.launch {
-                core.agentRead(device.id, threadId, first)
-                loadingEarlier = false
-            }
-        }
-    }
     val share: () -> Unit = {
         val title = thread?.title.orEmpty()
         if (!sharing) {
@@ -762,10 +754,11 @@ fun AgentThreadScreen(
     val draftKey = AgentDrafts.key(threadId)
     // ---- "Continue on <PC>" (contract §V8.5): the draft goes first, then the PC opens the thread where this screen is ----
     val listState = rememberLazyListState()
+    KeepShort(core, transcript, open?.items?.size ?: 0, input?.state, openKeys, listState)
     val handOver: () -> Unit = handOver@{
         if (handingOver || offline) return@handOver
         handingOver = true
-        val seq = firstSeqShown(listState, rows, earlier = open?.let { it.moreBefore && it.items.isNotEmpty() } == true)
+        val seq = firstSeqShown(listState, rows)
         scope.launch {
             if (drafting && AgentDrafts.mayWrite(drafts, questionWaiting)) {
                 val text = draft.take(AgentDrafts.MAX_BYTES)
@@ -839,7 +832,7 @@ fun AgentThreadScreen(
         var pages = 0
         while (pages++ < JUMP_PAGES) {
             val shown = core.agents.value[device.id]?.open?.takeIf { it.threadId == threadId } ?: break
-            val first = shown.items.firstOrNull()?.seq ?: break
+            val first = shown.transcript.oldest ?: break
             if (first <= target || !shown.moreBefore) break
             if (core.agentRead(device.id, threadId, first) is AgentCall.Failed) break
         }
@@ -944,9 +937,10 @@ fun AgentThreadScreen(
     }
 
     val undoLatest by rememberUpdatedState(undo)
+    val rowsLatest by rememberUpdatedState(rows)
     val actions = remember(copy, focus) {
         RowActions(
-            toggle = { key -> openKeys = if (key in openKeys) openKeys - key else openKeys + key },
+            toggle = { key -> reader.toggle(rowsLatest, key, key in openKeys) { turn -> openKeys = turn(openKeys) } },
             link = { span, text ->
                 // A link whose text is its target opens at once; any other shows where it goes first.
                 val shown = span.style.link == AgentLink.SHOWN
@@ -1298,7 +1292,7 @@ fun AgentThreadScreen(
                         }
                         AgentRowsList(
                             rows = rows,
-                            context = remember(itemsById, folder, newestPlan, running, implementing, thumbs, thread, now, lit, undoing, agentName) {
+                            context = remember(itemsById, folder, newestPlan, running, implementing, thumbs, thread, now, lit, undoing, agentName, made?.input?.reading) {
                                 RowsContext(
                                     itemsById,
                                     folder,
@@ -1312,11 +1306,12 @@ fun AgentThreadScreen(
                                     highlightSeq = lit,
                                     undoing = undoing,
                                     agentName = agentName,
+                                    reading = made?.input?.reading.orEmpty(),
                                 )
                             },
                             actions = actions,
-                            earlier = EarlierState.of(open.items.firstOrNull()?.seq, made?.input?.items?.firstOrNull()?.seq, open.moreBefore && !offline, loadingEarlier),
-                            onLoadEarlier = loadEarlier,
+                            earlier = EarlierState.of(open.transcript.oldest, made?.input?.oldest, open.moreBefore && !offline, reader.loadingEarlier),
+                            onLoadEarlier = reader.loadEarlier,
                             listState = listState,
                             modifier = Modifier.weight(1f),
                             footer = if (end == null && heldRows == null) {
@@ -1652,14 +1647,10 @@ fun AgentThreadScreen(
     }
 }
 
-/**
- * The first message on screen, for "Continue on <PC>" (contract §V8.5): the
- * PC opens the thread there. [earlier]: the "Earlier" row is the list's first.
- */
-private fun firstSeqShown(listState: LazyListState, rows: List<AgentRow>, earlier: Boolean): ULong? {
-    val units = AgentPlanCards.units(rows)
-    val at = listState.firstVisibleItemIndex - if (earlier) 1 else 0
-    val unit = units.getOrNull(at.coerceAtLeast(0)) ?: return null
+/** The first message on screen, for "Continue on <PC>" (contract §V8.5): the PC opens the thread there. */
+private fun firstSeqShown(listState: LazyListState, rows: List<AgentRow>): ULong? {
+    val units = AgentPlanCards.units(rows).associateBy<RowUnit, Any> { it.key }
+    val unit = listState.layoutInfo.visibleItemsInfo.firstNotNullOfOrNull { units[it.key] } ?: return null
     val seq = when (unit) {
         is RowUnit.One -> unit.row.seq
         is RowUnit.Plan -> unit.head.seq

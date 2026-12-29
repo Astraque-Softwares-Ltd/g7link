@@ -60,19 +60,32 @@ fn items_stay_in_order_and_newer_revisions_win() {
 #[test]
 fn a_long_transcript_keeps_the_newest_items() {
     let mut view = OpenView::new(1, OpenKind::Thread, "t".into());
-    for seq in 1..=(OPEN_ITEMS as u64 + 10) {
-        view.apply(entry(&text_item(seq, 0, "x")));
+    let message = |seq: u64| {
+        let mut said = text_item(seq, 0, "x");
+        said.kind = ItemKind::User;
+        said
+    };
+    let last = OPEN_ITEMS as u64 + 200;
+    for seq in 101..=last {
+        view.apply(entry(&message(seq)));
     }
-    assert_eq!(view.entries.len(), OPEN_ITEMS);
-    assert_eq!(view.entries[0].item.seq, 11);
+    view.fit(render::ThreadState::Done);
+    assert_eq!((view.entries.len(), view.entries[0].item.seq), (OPEN_ITEMS + 100, 101), "not for each one");
+    view.apply(entry(&message(last + 1)));
+    view.fit(render::ThreadState::Done);
+    assert_eq!((view.entries.len(), view.entries[0].item.seq), (OPEN_ITEMS, 202));
     assert!(view.more);
-    // Earlier items read again stay until the next new one.
-    view.apply(entry(&text_item(5, 0, "x")));
-    assert_eq!((view.entries.len(), view.entries[0].item.seq), (OPEN_ITEMS + 1, 5));
-    view.apply(entry(&text_item(OPEN_ITEMS as u64 + 11, 0, "x")));
-    assert_eq!(view.entries.len(), OPEN_ITEMS);
-    assert_eq!(overflow(3, 1), 0);
-    assert_eq!(overflow(OPEN_ITEMS, OPEN_ITEMS), 1);
+    // Earlier ones read again stay: only what's added at the end pushes them out.
+    for seq in 1..=201 {
+        view.apply(entry(&message(seq)));
+    }
+    view.fit(render::ThreadState::Done);
+    assert_eq!(view.entries.len(), OPEN_ITEMS + 201);
+    // Nor do any go while they're being read.
+    view.reading_at = Some(1);
+    view.apply(entry(&message(last + 2)));
+    view.fit(render::ThreadState::Done);
+    assert_eq!(view.entries[0].item.seq, 1);
 }
 
 #[test]
@@ -141,7 +154,7 @@ fn steps_and_changes_come_from_the_finished_edits() {
     .iter()
     .map(|i| Arc::new(entry(i)))
     .collect();
-    let changes = changes_json(&entries);
+    let changes = changes_json(&entries, &[]);
     let find = |path: &str| changes.as_array().unwrap().iter().find(|c| c["path"] == path).cloned();
     assert_eq!(find("src/hold.rs"), Some(json!({ "path": "src/hold.rs", "added": 3, "removed": 1 })));
     assert_eq!(find("a.rs"), Some(json!({ "path": "a.rs", "added": 1, "removed": 1 })));
@@ -152,10 +165,12 @@ fn steps_and_changes_come_from_the_finished_edits() {
     assert_eq!(steps[3]["title"], "Write src/hold.rs");
 }
 
-fn snap(view: &OpenView, state: render::ThreadState) -> Snapshot {
+pub(super) fn snap(view: &OpenView, state: render::ThreadState) -> Snapshot {
     Snapshot {
         generation: view.generation,
         entries: view.entries.clone(),
+        left_out: view.left_out.clone(),
+        reading: view.reading.clone(),
         state,
         since_ms: 1,
         marks: view.marks(),

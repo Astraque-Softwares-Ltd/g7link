@@ -148,6 +148,8 @@ fun AgentsModel.timelineInput(state: AgentsState, threadId: String, openKeys: Se
         questions = state.questionsFor(threadId),
         turns = open.turns,
         turnFiles = open.turnFiles.entries.sortedBy { it.key }.map { (turn, files) -> AgentTurnPaths(turn, files) },
+        leftOut = open.leftOut,
+        reading = open.reading,
     )
 }
 
@@ -167,6 +169,8 @@ fun AgentsModel.sessionTimelineInput(open: OpenSession, session: AgentSession, o
         stateSinceMs = session.sinceMs ?: 0L,
         marks = emptyList(),
         open = openKeys.sorted(),
+        leftOut = open.leftOut,
+        reading = open.reading,
     )
 }
 

@@ -151,6 +151,7 @@ internal data class RowsMotion(
             is AgentRowKind.Question -> kind.open
             is AgentRowKind.User, is AgentRowKind.Block, is AgentRowKind.Detail, is AgentRowKind.Changes,
             is AgentRowKind.ChangesNote, is AgentRowKind.Mark, is AgentRowKind.Notice, is AgentRowKind.Live,
+            is AgentRowKind.LeftOut,
             -> null
         }
     }

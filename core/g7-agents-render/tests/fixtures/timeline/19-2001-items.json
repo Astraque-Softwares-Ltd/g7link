@@ -2003,8 +2003,9 @@
     {"id":"t1998","kind":"tool","seq":2000,"tool":{"class":"command","status":"ok"}},
     {"id":"t1999","kind":"tool","seq":2001,"tool":{"class":"command","status":"ok"}}
   ],
-  "note": "2,001 items: only the newest 2,000 are read (the user's message drops out); one group of 2,000.",
+  "note": "2,001 items: all of them are read, the user's message too; one group of 2,000.",
   "rows": [
+    {"depth":0,"item_id":"u0","key":"i:u0","kind":"user","seq":1,"text":"Run all checks","turn":1},
     {"count":2000,"depth":0,"item_id":"t0","key":"g:t0","kind":"group","seq":2,"summary":{"first":{"class":"command","count":2000}},"turn":1},
     {"depth":0,"item_id":"","key":"live","kind":"live","label":"thinking","seq":0,"since_ms":0,"turn":1}
   ]

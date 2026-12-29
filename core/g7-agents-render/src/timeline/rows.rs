@@ -13,7 +13,10 @@ use crate::markdown::{Block, is_false, is_zero};
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Row {
-    /// Stable while the row exists; clients diff by it.
+    /// Stable while the row exists; clients diff by it. A turn's own rows
+    /// are named by its number, or by its first item where the items don't
+    /// say it (`f:3`, `f:i:<id>`): counting turns would name them anew each
+    /// time earlier ones come in.
     pub key: String,
     #[serde(flatten)]
     pub kind: RowKind,
@@ -154,13 +157,24 @@ pub enum RowKind {
         hidden: u16,
         #[serde(default, skip_serializing_if = "is_false")]
         open: bool,
+        /// Its steps that were left out, by their `LeftOut::from`: read
+        /// before it opens.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        left: Vec<u64>,
     },
+    /// Steps that were left out, where they belong: in a turn that hasn't
+    /// folded, in an open fold, or under a changed file they edited (key
+    /// `l:<from>`, and `:<index>` under a file). The row's `seq` is the last
+    /// one's. Opening it reads the newest of them.
+    #[serde(rename = "left_out")]
+    LeftOut { from: u64, steps: u32 },
     /// What a turn changed: `files` named (at most `MAX_CHANGED_FILES`)
     /// and `more` not, with the lines added and removed over all of them.
     /// `recorded`: from the turn's restore point, in the host's order, and
     /// it opens the diff (`turn.files`); else (no git, a turn from before
     /// restore points, no word from the host) from the turn's edit tools,
-    /// by path, and a file opens the edits under it (key `c:<turn>:<index>`).
+    /// by path, and a file opens the edits under it (the row's key and
+    /// `:<index>`).
     Changes {
         files: Vec<FileStat>,
         adds: u32,
@@ -169,8 +183,12 @@ pub enum RowKind {
         more: u16,
         #[serde(default, skip_serializing_if = "is_false")]
         recorded: bool,
+        /// Steps left out that changed some of them, by their
+        /// `LeftOut::from`: read before a file opens.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        left: Vec<u64>,
     },
-    /// One line in place of, or under, a turn's `Changes` (key `n:<turn>`).
+    /// One line in place of, or under, a turn's `Changes`.
     #[serde(rename = "changes_note")]
     ChangesNote {
         note: NoteKind,
@@ -238,6 +256,7 @@ impl RowKind {
             RowKind::Group { .. } => "group",
             RowKind::Thought { .. } => "thought",
             RowKind::Fold { .. } => "fold",
+            RowKind::LeftOut { .. } => "left_out",
             RowKind::Changes { .. } => "changes",
             RowKind::ChangesNote { .. } => "changes_note",
             RowKind::Mark { .. } => "mark",
@@ -322,7 +341,7 @@ pub struct FileStat {
     pub path: String,
     pub adds: u32,
     pub dels: u32,
-    /// Its key `c:<turn>:<index>` is open: its edits follow the row.
+    /// Its key, the row's and `:<index>`, is open: its edits follow the row.
     #[serde(default, skip_serializing_if = "is_false")]
     pub open: bool,
 }

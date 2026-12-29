@@ -11,6 +11,7 @@ use super::input::{
     ToolStatus, TurnIn, Via, is_shown_tool,
 };
 use super::rows::{Act, Acts, LiveLabel, Row, RowKind, RowStatus};
+use super::shorten::LeftOut;
 use crate::bounds::{MAX_DEPTH, clean, is_stripped_char, sat16};
 use crate::label::live_thought_line;
 use crate::markdown::Hints;
@@ -44,6 +45,17 @@ pub(super) enum Unit {
     Tool(usize),
     Plan(usize),
     Question(usize),
+    /// Steps left out: an index into [`View::left`].
+    LeftOut(usize),
+}
+
+/// Steps left out of a turn, and what's left of them to read.
+pub(super) struct Left<'c> {
+    pub(super) of: &'c LeftOut,
+    pub(super) steps: u32,
+    /// The last one's `seq`.
+    pub(super) to: u64,
+    turn: u32,
 }
 
 pub(super) struct View<'c, 'a> {
@@ -58,8 +70,11 @@ pub(super) struct View<'c, 'a> {
     /// Marks whose item is not a tool line here, in their order.
     orphans: Vec<&'c Mark>,
     pub(super) children: Vec<Vec<usize>>,
+    /// Per item: the tool it's shown under.
+    pub(super) parent: Vec<Option<usize>>,
     /// Top-level items split into turns: (turn, indices).
-    turns: Vec<(u32, Vec<usize>)>,
+    pub(super) turns: Vec<(u32, Vec<usize>)>,
+    pub(super) left: Vec<Left<'c>>,
     /// The host's turns by number; the first of a number wins.
     pub(super) turn_info: HashMap<u32, &'c TurnIn<'c>>,
     /// The user items that started their turn: the first user item of a
@@ -94,6 +109,15 @@ fn ext_of(path: &str) -> Option<&str> {
 
 pub(super) fn plain_text(s: &str) -> String {
     clean(s).into_owned()
+}
+
+/// Whether an item makes a row of its own: empty texts and task lists don't.
+pub(super) fn makes_row(it: &ItemIn<'_>) -> bool {
+    match it.kind {
+        ItemKind::User | ItemKind::Notice | ItemKind::Plan | ItemKind::Question => true,
+        ItemKind::Assistant | ItemKind::Reasoning => !md_blank(it.text),
+        ItemKind::Tool => it.tool.is_some_and(|t| is_shown_tool(&t)),
+    }
 }
 
 impl<'c, 'a> View<'c, 'a> {
@@ -174,6 +198,30 @@ impl<'c, 'a> View<'c, 'a> {
                 _ => turns.push((t, vec![n])),
             }
         }
+        let left = ctx
+            .left_out
+            .iter()
+            .map(|of| {
+                let first = its.partition_point(|i| i.seq < of.from);
+                let inside = || its[first..].iter().take_while(|i| i.seq <= of.to);
+                let read = inside().filter(|i| makes_row(i)).count();
+                // Where the items don't say their turn, one starts with your
+                // message, and that is kept.
+                let turn = if of.turn > 0 {
+                    of.turn
+                } else {
+                    turn_of.get(first.saturating_sub(1)).copied().unwrap_or_default()
+                };
+                let oldest = inside().next().map(|i| i.seq);
+                let to = oldest.map_or(of.to, |seq| seq.saturating_sub(1));
+                let steps = if oldest == Some(of.from) {
+                    0
+                } else {
+                    of.steps.saturating_sub(u32::try_from(read).unwrap_or(u32::MAX))
+                };
+                Left { of, steps, to, turn }
+            })
+            .collect();
         let mut last_ext: HashMap<u32, &'a str> = HashMap::new();
         let mut ext = Vec::with_capacity(its.len());
         for (n, it) in its.iter().enumerate() {
@@ -210,7 +258,9 @@ impl<'c, 'a> View<'c, 'a> {
             reviewed,
             orphans,
             children,
+            parent,
             turns,
+            left,
             turn_info,
             starters,
             latest_only,
@@ -313,28 +363,18 @@ impl<'c, 'a> View<'c, 'a> {
         let mut units: Vec<Unit> = Vec::new();
         for &n in members {
             let it = self.its[n];
+            if !makes_row(it) {
+                continue;
+            }
             match it.kind {
                 ItemKind::User => units.push(Unit::User(n)),
                 ItemKind::Notice => units.push(Unit::Notice(n)),
-                ItemKind::Assistant => {
-                    if !md_blank(it.text) {
-                        units.push(Unit::Assistant(n));
-                    }
-                }
-                ItemKind::Reasoning => {
-                    if md_blank(it.text) {
-                        continue;
-                    }
-                    match units.last_mut() {
-                        Some(Unit::Thought(ids)) => ids.push(n),
-                        _ => units.push(Unit::Thought(vec![n])),
-                    }
-                }
-                ItemKind::Tool => {
-                    if it.tool.is_some_and(|t| is_shown_tool(&t)) {
-                        units.push(Unit::Tool(n));
-                    }
-                }
+                ItemKind::Assistant => units.push(Unit::Assistant(n)),
+                ItemKind::Reasoning => match units.last_mut() {
+                    Some(Unit::Thought(ids)) => ids.push(n),
+                    _ => units.push(Unit::Thought(vec![n])),
+                },
+                ItemKind::Tool => units.push(Unit::Tool(n)),
                 ItemKind::Plan => units.push(Unit::Plan(n)),
                 ItemKind::Question => units.push(Unit::Question(n)),
             }
@@ -347,19 +387,52 @@ impl<'c, 'a> View<'c, 'a> {
         Row { key, kind, turn, depth, item_id, seq, acts: Acts::default() }
     }
 
-    pub(super) fn emit_all(&self, out: &mut Emit<'_, '_>) {
-        let last_turn = self.turns.len().saturating_sub(1);
-        let finished =
+    /// Whether turn `k` (an index into `turns`) has ended, and whether its
+    /// steps fold once it's answered.
+    pub(super) fn folds(&self, k: usize) -> (bool, bool) {
+        if k + 1 != self.turns.len() {
+            return (true, true);
+        }
+        let ended =
             matches!(self.ctx.state, ThreadState::Done | ThreadState::Failed | ThreadState::Interrupted);
+        (ended, self.ctx.state == ThreadState::Done)
+    }
+
+    /// A turn's name in its rows' keys: its number, or where the items don't
+    /// say it, its first message, which stays when earlier turns come in.
+    pub(super) fn turn_name(&self, turn: u32, members: &[usize]) -> String {
+        let user = members.iter().copied().find(|&n| self.its[n].kind == ItemKind::User);
+        match user.or(members.first().copied()) {
+            Some(n) if self.its[n].turn == 0 => format!("i:{}", self.its[n].id),
+            _ => turn.to_string(),
+        }
+    }
+
+    /// A turn's units, with the steps left out where they were.
+    fn units_with(&self, members: &[usize], left: &[usize]) -> Vec<Unit> {
+        let mut units = Vec::new();
+        let mut rest = members;
+        for &k in left.iter().filter(|&&k| self.left[k].steps > 0) {
+            let at = rest.partition_point(|&n| self.its[n].seq < self.left[k].of.from);
+            units.extend(self.units(&rest[..at]));
+            units.push(Unit::LeftOut(k));
+            rest = &rest[at..];
+        }
+        units.extend(self.units(rest));
+        units
+    }
+
+    pub(super) fn emit_all(&self, out: &mut Emit<'_, '_>) {
         for (k, (turn, members)) in self.turns.iter().enumerate() {
-            let settled = k != last_turn || finished;
-            let folds_here = k != last_turn || self.ctx.state == ThreadState::Done;
+            let (settled, folds_here) = self.folds(k);
             self.emit_turn(out, *turn, members, settled, folds_here);
         }
         let last = self.turns.last();
         let last_turn_no = last.map_or(0, |(t, _)| *t);
         for mark in &self.orphans {
-            if mark_shown(mark) {
+            // One that ended, whose step was left out.
+            let gone = !self.left.is_empty() && !matches!(mark.kind, MarkKind::Waiting | MarkKind::Held);
+            if mark_shown(mark) && !gone {
                 let key = format!("m:{}", mark.item_id);
                 out.push(|| Row {
                     key,
@@ -442,8 +515,18 @@ impl<'c, 'a> View<'c, 'a> {
         if settled && no_phase { assistants.last().copied() } else { None }
     }
 
+    /// A turn that ended with a plan and no answer folds behind its plan.
+    fn last_plan(units: &[Unit]) -> Option<usize> {
+        units.iter().rev().find_map(|u| if let Unit::Plan(n) = u { Some(*n) } else { None })
+    }
+
+    /// The item an ended turn folds behind: its answer, or its plan.
+    pub(super) fn fold_end(&self, members: &[usize], units: &[Unit], settled: bool) -> Option<usize> {
+        self.answer(members, settled).or_else(|| Self::last_plan(units))
+    }
+
     /// Every item of a turn, sub-agent work included.
-    fn with_children(&self, members: &[usize]) -> Vec<usize> {
+    pub(super) fn with_children(&self, members: &[usize]) -> Vec<usize> {
         let mut all = Vec::new();
         let mut stack: Vec<usize> = members.iter().rev().copied().collect();
         while let Some(n) = stack.pop() {
@@ -463,12 +546,11 @@ impl<'c, 'a> View<'c, 'a> {
     ) {
         let all = self.with_children(members);
         let pending = all.iter().any(|&n| self.waiting(n));
-        let units = self.units(members);
+        let lefts: Vec<usize> = (0..self.left.len()).filter(|&k| self.left[k].turn == turn).collect();
+        let units = self.units_with(members, &lefts);
         let folds = settled && folds_here && !pending;
         let answer = if folds { self.answer(members, settled) } else { None };
-        // A turn that ended with a plan and no answer folds behind its plan.
-        let plan = units.iter().rev().find_map(|u| if let Unit::Plan(n) = u { Some(*n) } else { None });
-        let Some(end) = answer.or(plan.filter(|_| folds)) else {
+        let Some(end) = answer.or_else(|| Self::last_plan(&units).filter(|_| folds)) else {
             self.emit_units(out, &units, 0, turn, settled);
             return;
         };
@@ -502,20 +584,30 @@ impl<'c, 'a> View<'c, 'a> {
         let hidden_rows = out.count;
         (out.count_only, out.count) = was;
         let mut open = false;
+        let name = self.turn_name(turn, members);
+        let left: Vec<&Left<'_>> = lefts.iter().map(|&k| &self.left[k]).collect();
         if hidden_rows > 0 {
-            let key = format!("f:{turn}");
+            let key = format!("f:{name}");
             open = self.is_open(&key);
             let start = anchor.map_or(members.first().copied(), |a| Some(units[a].first()));
-            let since = start.map_or(0, |n| self.its[n].ts_ms);
+            let since = left
+                .iter()
+                .map(|l| l.of.start_ms)
+                .chain(start.map(|n| self.its[n].ts_ms))
+                .min()
+                .unwrap_or_default();
             let end = all
                 .iter()
                 .filter(|&&n| !after.iter().any(|&k| units[k].first() == n))
                 .map(|&n| self.its[n].end_ms.unwrap_or(self.its[n].ts_ms))
+                .chain(left.iter().map(|l| l.of.end_ms))
                 .max()
                 .unwrap_or(since);
             let worked_ms = end.saturating_sub(since);
             let count = sat16(hidden_rows);
-            out.push(|| self.row(key, RowKind::Fold { worked_ms, hidden: count, open }, turn, 0, start));
+            let unread = left.iter().filter(|l| l.steps > 0).map(|l| l.of.from).collect();
+            let fold = RowKind::Fold { worked_ms, hidden: count, open, left: unread };
+            out.push(|| self.row(key, fold, turn, 0, start));
         }
         self.emit_rest(out, &rest, turn, settled, open);
         if let Some(answer) = answer {
@@ -525,7 +617,7 @@ impl<'c, 'a> View<'c, 'a> {
                 last.acts = self.acts(turn, false);
             }
         }
-        self.emit_changes(out, turn, &all, end);
+        self.emit_changes(out, (turn, &name), &all, &left, end);
         for &k in &after {
             self.emit_unit(out, &units[k], 0, turn, settled);
         }

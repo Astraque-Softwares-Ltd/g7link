@@ -141,7 +141,10 @@ fn agent_bodies_round_trip() {
         &AgentSend { thread: thread.id.clone(), text: "Go on".into(), ..Default::default() },
     );
     round_trip(types::AGENT_CANCEL, &AgentCancel { thread: thread.id.clone() });
-    round_trip(types::AGENT_READ, &AgentRead { thread: thread.id.clone(), before: Some(4), limit: Some(20) });
+    round_trip(
+        types::AGENT_READ,
+        &AgentRead { thread: thread.id.clone(), before: Some(4), limit: Some(20), whole: true },
+    );
     round_trip(types::AGENT_WATCH, &AgentWatch { thread: None });
     round_trip(
         types::AGENT_ANSWER,
@@ -194,9 +197,9 @@ fn agent_requests_over_their_limits_are_invalid() {
     assert!(start("hi".into(), "f0123456789ab", "auto_edit").is_valid());
     assert!(!start("hi".into(), "f0123456789ab", "--dangerously").is_valid());
     assert!(!AgentSend { thread: "a".into(), text: "x".repeat(8193), ..Default::default() }.is_valid());
-    assert!(!AgentRead { thread: "a".into(), before: None, limit: Some(0) }.is_valid());
-    assert_eq!(AgentRead { thread: "a".into(), before: None, limit: Some(500) }.limit(), 50);
-    assert_eq!(AgentRead { thread: "a".into(), before: None, limit: None }.limit(), 50);
+    assert!(!AgentRead { thread: "a".into(), before: None, limit: Some(0), whole: false }.is_valid());
+    assert_eq!(AgentRead { thread: "a".into(), before: None, limit: Some(500), whole: false }.limit(), 200);
+    assert_eq!(AgentRead { thread: "a".into(), before: None, limit: None, whole: false }.limit(), 50);
     assert!(!AgentWatch { thread: Some("A".into()) }.is_valid());
     let answer = |decision: &str| AgentAnswer {
         token: "a".repeat(32),
@@ -233,11 +236,34 @@ fn agent_text_is_cleaned_cut_and_flagged() {
     // A page keeps the newest items, however large, and says there are
     // more: a page past a frame goes in parts.
     let big = "z".repeat(10_000);
-    let items: Vec<_> = (1..=60).map(|seq| agent_item(seq, &big)).collect();
+    let items: Vec<_> = (1..=210).map(|seq| agent_item(seq, &big)).collect();
     let page = AgentItems { thread: agent_thread("abc"), items, ..Default::default() }.sanitized().unwrap();
     assert!(page.is_valid() && page.more_before);
-    assert_eq!(page.items.last().unwrap().seq, 60);
-    assert_eq!(page.items.len(), agent::MAX_ITEMS);
+    assert_eq!(page.items.last().unwrap().seq, 210);
+    assert_eq!(page.items.len(), agent::MAX_PAGE_ITEMS);
+
+    // What a page leaves out: in order and apart, with paths a phone may see.
+    let file = |path: &str| super::AgentLeftFile { path: path.into(), adds: 2, dels: 1 };
+    let run = |from, to, files| super::AgentLeftOut { from, to, steps: 3, files, ..Default::default() };
+    let left_out = vec![
+        run(20, 30, vec![file("/home/me/secret/a.rs"), file("src/b.rs"), file("")]),
+        run(2, 9, (0..150).map(|n| file(&format!("src/{n}.rs"))).collect()),
+        run(25, 40, Vec::new()),
+        run(50, 45, Vec::new()),
+        super::AgentLeftOut { steps: 0, ..run(60, 70, Vec::new()) },
+    ];
+    let page = AgentItems { thread: agent_thread("abc"), left_out, ..Default::default() };
+    assert!(!page.is_valid());
+    let page = page.sanitized().unwrap();
+    assert!(page.is_valid());
+    assert_eq!(page.left_out.iter().map(|l| (l.from, l.to)).collect::<Vec<_>>(), [(2, 9), (25, 40)]);
+    let first = &page.left_out[0];
+    assert_eq!((first.files.len(), first.more, first.adds, first.dels), (100, 50, 100, 50));
+    let left_out = vec![run(20, 30, vec![file("/home/me/secret/a.rs"), file("src/b.rs"), file("")])];
+    let page =
+        AgentItems { thread: agent_thread("abc"), left_out, ..Default::default() }.sanitized().unwrap();
+    let paths: Vec<&str> = page.left_out[0].files.iter().map(|f| f.path.as_str()).collect();
+    assert_eq!((paths, page.left_out[0].more), (vec!["a.rs", "src/b.rs"], 1));
 
     // A delta is never cut: its offsets would no longer add up.
     let long = AgentEvent::delta("abc".into(), 1, "m".into(), 0, "y".repeat(agent::MAX_DELTA_BYTES + 1));

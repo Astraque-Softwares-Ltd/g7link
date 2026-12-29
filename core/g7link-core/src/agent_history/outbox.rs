@@ -111,7 +111,7 @@ enum Standing {
 
 /// What `thread` takes now, read from the PC.
 async fn standing(shared: &Arc<Shared>, peer: DeviceId, thread: &str) -> Standing {
-    match agents::read(shared, peer, thread.to_owned(), None, 1).await {
+    match agents::read(shared, peer, thread.to_owned(), None, 1, false).await {
         Ok(page) => {
             let t = &page.thread;
             if t.readonly.is_some() {

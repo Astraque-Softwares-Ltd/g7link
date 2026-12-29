@@ -1585,6 +1585,7 @@
 <string name="agents_summary_two">%1$s và %2$s</string>
 <string name="agents_thought">Đã suy nghĩ</string>
 <string name="agents_worked">Đã làm trong %1$s</string>
+<string name="agents_steps_earlier">Hiện các bước trước đó</string>
 <string name="agents_dur_seconds">%1$d giây</string>
 <string name="agents_dur_minutes">%1$d phút %2$02d giây</string>
 <string name="agents_dur_hours">%1$d giờ %2$02d phút</string>

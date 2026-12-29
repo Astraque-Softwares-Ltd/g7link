@@ -5,8 +5,8 @@
 use super::input::{
     Checkpoint, CheckpointWhy, ItemKind, Mark, MarkKind, PlanState, ToolClass, ToolIn, TurnFileStatus, TurnIn,
 };
-use super::rows::{DetailOf, FileStat, NoteKind, RowKind, RowStatus};
-use super::view::{Emit, Unit, View, md_blank, plain_text};
+use super::rows::{Acts, DetailOf, FileStat, NoteKind, Row, RowKind, RowStatus};
+use super::view::{Emit, Left, Unit, View, md_blank, plain_text};
 use super::{EditStat, is_ok_edit, merge_files};
 use crate::bounds::{GROUP_MIN, MAX_CHANGED_FILES, PLAN_FOLD_LINES, RECORDING_AFTER_MS, clean, sat16};
 use crate::label::{live_thought_line, summary, tool_label};
@@ -48,7 +48,7 @@ pub(super) fn mark_shown(mark: &Mark) -> bool {
 impl<'c, 'a> View<'c, 'a> {
     /// A recorded turn's `Changes`: the host's counts, and the first files
     /// the client read of it; none when nothing changed.
-    fn emit_recorded(&self, out: &mut Emit<'_, '_>, turn: u32, t: &TurnIn<'_>, answer: usize) {
+    fn emit_recorded(&self, out: &mut Emit<'_, '_>, turn: u32, name: &str, t: &TurnIn<'_>, answer: usize) {
         if t.files == 0 {
             return;
         }
@@ -64,8 +64,8 @@ impl<'c, 'a> View<'c, 'a> {
         let (adds, dels) = (t.adds, t.dels);
         out.push(|| {
             self.row(
-                format!("c:{turn}"),
-                RowKind::Changes { files, adds, dels, more, recorded: true },
+                format!("c:{name}"),
+                RowKind::Changes { files, adds, dels, more, recorded: true, left: Vec::new() },
                 turn,
                 0,
                 Some(answer),
@@ -76,12 +76,23 @@ impl<'c, 'a> View<'c, 'a> {
     /// The turn's changes: from its restore point when the host recorded
     /// one, a line when it is being made, missing or pruned, and from its
     /// edit tools otherwise.
-    pub(super) fn emit_changes(&self, out: &mut Emit<'_, '_>, turn: u32, all: &[usize], answer: usize) {
+    ///
+    /// `name` is the turn's in its rows' keys, `left` its steps left out.
+    pub(super) fn emit_changes(
+        &self,
+        out: &mut Emit<'_, '_>,
+        (turn, name): (u32, &str),
+        all: &[usize],
+        left: &[&Left<'_>],
+        answer: usize,
+    ) {
         let edits: Vec<usize> = all.iter().copied().filter(|&n| is_ok_edit(self.its[n])).collect();
+        let left: Vec<&Left<'_>> = left.iter().copied().filter(|l| l.of.changed_files()).collect();
+        let changed = !edits.is_empty() || !left.is_empty();
         let note = |out: &mut Emit<'_, '_>, note: NoteKind, why: Option<CheckpointWhy>, count: u32| {
             out.push(|| {
                 self.row(
-                    format!("n:{turn}"),
+                    format!("n:{name}"),
                     RowKind::ChangesNote { note, why, count },
                     turn,
                     0,
@@ -92,7 +103,7 @@ impl<'c, 'a> View<'c, 'a> {
         if let Some(t) = self.turn_info.get(&turn).copied() {
             match t.checkpoint {
                 Checkpoint::Ready => {
-                    self.emit_recorded(out, turn, t, answer);
+                    self.emit_recorded(out, turn, name, t, answer);
                     if t.skipped > 0 {
                         note(out, NoteKind::Unrecorded, None, t.skipped);
                     }
@@ -112,13 +123,13 @@ impl<'c, 'a> View<'c, 'a> {
                 Checkpoint::Missing if t.why == Some(CheckpointWhy::Before) => {}
                 // A line only where the edit tools show that files changed.
                 Checkpoint::Missing => {
-                    if !edits.is_empty() {
+                    if changed {
                         note(out, NoteKind::Missing, t.why, 0);
                     }
                     return;
                 }
                 Checkpoint::Expired => {
-                    if !edits.is_empty() {
+                    if changed {
                         note(out, NoteKind::Expired, None, 0);
                     }
                     return;
@@ -126,7 +137,7 @@ impl<'c, 'a> View<'c, 'a> {
                 Checkpoint::NotGit => {}
             }
         }
-        if edits.is_empty() {
+        if !changed {
             return;
         }
         let mut stats = Vec::with_capacity(edits.len());
@@ -136,17 +147,42 @@ impl<'c, 'a> View<'c, 'a> {
                 stats.push((n, out.tl.edit_stat(it, &tool)));
             }
         }
-        let refs: Vec<&EditStat> = stats.iter().map(|(_, s)| s).collect();
-        let (mut files, adds, dels, more) = merge_files(&refs);
+        // Steps that were left out say what they changed; those of them read
+        // since are in that already.
+        let told: Vec<EditStat> = left
+            .iter()
+            .map(|l| EditStat {
+                files: l.of.files.iter().map(|f| (f.path.clone(), f.adds, f.dels)).collect(),
+            })
+            .collect();
+        let refs: Vec<&EditStat> = stats
+            .iter()
+            .filter(|(n, _)| !left.iter().any(|l| l.of.has(self.its[*n].seq)))
+            .map(|(_, s)| s)
+            .chain(&told)
+            .collect();
+        let (mut files, mut adds, mut dels, mut more) = merge_files(&refs);
+        for l in &left {
+            more = more.saturating_add(l.of.more);
+            adds = adds.saturating_add(l.of.adds);
+            dels = dels.saturating_add(l.of.dels);
+        }
         for (index, file) in files.iter_mut().enumerate() {
-            file.open = self.is_open(&format!("c:{turn}:{index}"));
+            file.open = self.is_open(&format!("c:{name}:{index}"));
         }
         let shown: Vec<(usize, FileStat)> =
             files.iter().cloned().enumerate().filter(|(_, f)| f.open).collect();
         out.push(|| {
             self.row(
-                format!("c:{turn}"),
-                RowKind::Changes { files, adds, dels, more, recorded: false },
+                format!("c:{name}"),
+                RowKind::Changes {
+                    files,
+                    adds,
+                    dels,
+                    more,
+                    recorded: false,
+                    left: left.iter().filter(|l| l.steps > 0).map(|l| l.of.from).collect(),
+                },
                 turn,
                 0,
                 Some(answer),
@@ -184,6 +220,9 @@ impl<'c, 'a> View<'c, 'a> {
                         Some(n),
                     )
                 });
+            }
+            for l in left.iter().filter(|l| l.steps > 0 && l.of.files.iter().any(|f| f.path == file.path)) {
+                self.emit_left_out(out, l, Some(index), 1, turn);
             }
         }
     }
@@ -341,7 +380,36 @@ impl<'c, 'a> View<'c, 'a> {
             Unit::Tool(n) => self.emit_tool(out, *n, depth, turn, settled),
             Unit::Plan(n) => self.emit_plan(out, *n, depth, turn),
             Unit::Question(n) => self.emit_question(out, *n, depth, turn, settled),
+            Unit::LeftOut(k) => {
+                let left = &self.left[*k];
+                if out.count_only {
+                    out.count = out.count.saturating_add(left.steps as usize);
+                } else {
+                    self.emit_left_out(out, left, None, depth, turn);
+                }
+            }
         }
+    }
+
+    /// `file`: under that one of the turn's changed files.
+    fn emit_left_out(
+        &self,
+        out: &mut Emit<'_, '_>,
+        left: &Left<'_>,
+        file: Option<usize>,
+        depth: u8,
+        turn: u32,
+    ) {
+        let from = left.of.from;
+        out.push(|| Row {
+            key: file.map_or_else(|| format!("l:{from}"), |index| format!("l:{from}:{index}")),
+            kind: RowKind::LeftOut { from, steps: left.steps },
+            turn,
+            depth,
+            item_id: String::new(),
+            seq: left.to,
+            acts: Acts::default(),
+        });
     }
 
     fn emit_plan(&self, out: &mut Emit<'_, '_>, n: usize, depth: u8, turn: u32) {

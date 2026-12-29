@@ -28,15 +28,7 @@ internal fun AgentsModel.sessionRemoved(state: AgentsState, sessionId: String): 
 
 internal fun AgentsModel.withSessionItem(state: AgentsState, sessionId: String, item: AgentItem): AgentsState {
     val open = state.openSession?.takeIf { it.sessionId == sessionId } ?: return state
-    val index = open.items.indexOfFirst { it.seq == item.seq }
-    val items = if (index >= 0) {
-        open.items.toMutableList().also { it[index] = item }
-    } else {
-        val at = open.items.indexOfFirst { it.seq > item.seq }.let { if (it < 0) open.items.size else it }
-        open.items.toMutableList().also { it.add(at, item) }
-    }
-    val kept = if (items.size > MAX_SESSION_ITEMS) items.takeLast(MAX_SESSION_ITEMS) else items
-    return state.copy(openSession = open.copy(items = kept, moreBefore = open.moreBefore || kept.size < items.size))
+    return state.copy(openSession = open.with(open.transcript.with(item)))
 }
 
 internal fun AgentsModel.withAsk(state: AgentsState, ask: AgentAsk): AgentsState {
@@ -107,6 +99,7 @@ internal fun AgentsModel.delta(state: AgentsState, event: Event.AgentDelta): Age
     // when it starts, and its text arrives until it ends.
     val item = open.items.firstOrNull { it.id == event.itemId }
     if (item != null && !thinking(item)) return AgentsUpdate(state)
+    if (item == null && open.transcript.isLeftOut(event.seq)) return AgentsUpdate(state)
     val kind = item?.kind ?: AgentItemKind.ASSISTANT
     val current = open.streaming[event.itemId]
     val bytes = utf8Length(event.text)
@@ -146,21 +139,11 @@ internal fun AgentsModel.itemChanged(state: AgentsState, event: Event.AgentItemC
     val open = state.open?.takeIf { it.threadId == event.thread } ?: return AgentsUpdate(state)
     val item = event.item
     val reread = if (open.loaded && item.seq > open.lastSeq + 1uL) open.threadId else null
-    val index = open.items.indexOfFirst { it.seq == item.seq }
-    val items = if (index >= 0) {
-        open.items.toMutableList().also { it[index] = item }
-    } else {
-        val at = open.items.indexOfFirst { it.seq > item.seq }.let { if (it < 0) open.items.size else it }
-        open.items.toMutableList().also { it.add(at, item) }
-    }
-    val kept = if (items.size > MAX_ITEMS) items.takeLast(MAX_ITEMS) else items
     return AgentsUpdate(
         state.copy(
-            open = open.copy(
-                items = kept,
+            open = open.with(open.transcript.with(item)).copy(
                 // A thought that hasn't ended keeps the text that arrived for it.
                 streaming = if (thinking(item)) open.streaming else open.streaming - item.id,
-                moreBefore = open.moreBefore || kept.size < items.size,
             ),
         ),
         reread,

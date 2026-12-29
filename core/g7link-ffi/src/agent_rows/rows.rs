@@ -199,11 +199,21 @@ pub enum AgentRowKind {
     /// What the agent thought: "Thought", "Thought %n times", or the preview.
     Thought { preview: String, count: u16, has_text: bool, open: bool },
     /// A finished turn's fold: "Worked for %1"; `hidden` rows behind it.
-    Fold { worked_ms: i64, hidden: u16, open: bool },
+    /// `left`: steps of it that were left out (`AgentLeftOut.from`), to read
+    /// as it opens.
+    Fold {
+        worked_ms: i64,
+        hidden: u16,
+        open: bool,
+        #[uniffi(default = [])]
+        left: Vec<u64>,
+    },
+    /// `steps` that were left out, where they go ("Show earlier steps").
+    LeftOut { from: u64, steps: u32 },
     /// The files the turn changed: "%n files changed", +adds −dels.
     /// `recorded`: from the turn's restore point; it opens the turn's diff
     /// (`agent_diff_files`). Otherwise from its edits, and a file opens the
-    /// edits under it.
+    /// edits under it; `left`, as a fold's: steps to read as a file opens.
     Changes {
         files: Vec<AgentFileStat>,
         adds: u32,
@@ -211,6 +221,8 @@ pub enum AgentRowKind {
         more: u16,
         #[uniffi(default = false)]
         recorded: bool,
+        #[uniffi(default = [])]
+        left: Vec<u64>,
     },
     /// One line in place of, or under, a turn's `Changes`: `why` with
     /// `Missing` when the PC said, `count` with `Unrecorded`.
@@ -249,6 +261,7 @@ impl std::fmt::Debug for AgentRowKind {
             Self::Group { .. } => "Group",
             Self::Thought { .. } => "Thought",
             Self::Fold { .. } => "Fold",
+            Self::LeftOut { .. } => "LeftOut",
             Self::Changes { .. } => "Changes",
             Self::ChangesNote { .. } => "ChangesNote",
             Self::Mark { .. } => "Mark",

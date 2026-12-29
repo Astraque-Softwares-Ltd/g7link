@@ -14,6 +14,7 @@ mod host;
 mod page;
 mod phones;
 mod timeline;
+mod whole_chats;
 
 fn folder(id: &str, exists: bool) -> Folder {
     Folder {

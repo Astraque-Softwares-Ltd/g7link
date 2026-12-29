@@ -25,6 +25,10 @@ Item {
         AgentGroupLine {}
     }
     Component {
+        id: leftOutLine
+        AgentLeftOutLine {}
+    }
+    Component {
         id: foldLine
         AgentFoldLine {}
     }
@@ -116,6 +120,20 @@ Item {
                 key: "f:1", depth: 0, workedMs: data.ms, hidden: 4, isOpen: false
             })
             compare(fold.Accessible.name, data.line)
+        }
+
+        function test_steps_left_out_are_asked_for_once_data() {
+            return [{ tag: "still", loading: false, calls: 1 }, { tag: "while they come", loading: true, calls: 0 }]
+        }
+        function test_steps_left_out_are_asked_for_once(data) {
+            Agents.reset()
+            const line = createTemporaryObject(leftOutLine, root, { key: "l:3", depth: 1, loading: data.loading })
+            verify(line)
+            compare(line.Accessible.name, "Show earlier steps")
+            line.width = 300
+            mouseClick(line)
+            compare(Agents.calls.filter((call) => call === "toggle l:3").length, data.calls)
+            verify(!AgentMotion.gliding, "they go in at once")
         }
 
         function test_a_mark_says_who_answered_data() {

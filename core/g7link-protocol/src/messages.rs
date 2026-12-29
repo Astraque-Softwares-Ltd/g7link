@@ -13,6 +13,8 @@ mod agent_exports;
 pub use agent_exports::*;
 mod agent_items;
 pub use agent_items::*;
+mod agent_left_out;
+pub use agent_left_out::{AgentLeftFile, AgentLeftOut};
 mod agent_requests;
 pub use agent_requests::*;
 mod agent_sessions;

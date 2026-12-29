@@ -37,7 +37,7 @@ ListModel {
                             "more", "edit", "edits", "lines", "images", "workedMs", "ms", "sinceMs", "whenMs"])
             roles[role] = 0
         for (const role of ["open", "last", "hasDetail", "hasOutput", "isOpen", "failed", "cut", "denyOf",
-                            "streaming", "hasText", "truncated", "wrapped", "recorded", "undo"])
+                            "streaming", "hasText", "truncated", "wrapped", "recorded", "undo", "loading"])
             roles[role] = false
         // A row's view is its kind, but for the blocks drawn in their own way.
         return Object.assign(roles, { view: given.kind }, given)
@@ -47,6 +47,7 @@ ListModel {
         { key: "i:u1", kind: "user", itemId: "u1", text: "Fix the flaky test", turn: 1, images: 1,
           actFork: "on", actRewind: "on", actEdit: "latest_only" },
         { key: "f:1", kind: "fold", turn: 1, hidden: 3, workedMs: 134000, isOpen: true },
+        { key: "l:3", kind: "left_out", turn: 1, depth: 1, count: 212 },
         { key: "t:r1", kind: "thought", itemId: "r1", turn: 1, depth: 1, count: 2 },
         { key: "g:t1", kind: "group", itemId: "t1", turn: 1, depth: 1, count: 5, failed: true,
           summary: JSON.stringify({ first: { class: "command", count: 3 }, second: { class: "edit", count: 2 }, others: 0 }) },

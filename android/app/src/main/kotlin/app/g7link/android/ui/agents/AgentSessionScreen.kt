@@ -48,6 +48,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.g7link.android.R
 import app.g7link.android.core.Core
 import app.g7link.android.core.Device
+import app.g7link.android.core.OpenTranscript
 import app.g7link.android.core.agentExport
 import app.g7link.android.core.agentMoveOffered
 import app.g7link.android.core.agentReplyNeeds
@@ -56,7 +57,6 @@ import app.g7link.android.core.agentSessionContinue
 import app.g7link.android.core.agentSessionHidden
 import app.g7link.android.core.agentSessionKeep
 import app.g7link.android.core.agentSessionMove
-import app.g7link.android.core.agentSessionRead
 import app.g7link.android.core.agentSessionReply
 import app.g7link.android.core.agentSessionReplyCheck
 import app.g7link.android.core.agentSessionShown
@@ -108,7 +108,6 @@ fun AgentSessionScreen(
     val open = agents.openSession?.takeIf { it.sessionId == sessionId }
     var load by remember(sessionId) { mutableStateOf(SessionLoad.LOADING) }
     var attempt by remember(sessionId) { mutableIntStateOf(0) }
-    var loadingEarlier by remember(sessionId) { mutableStateOf(false) }
     var continuing by remember(sessionId) { mutableStateOf(false) }
     var sharing by remember(sessionId) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -147,16 +146,6 @@ fun AgentSessionScreen(
 
     val agentName = session?.let { agents.agentName(it.agent) }.orEmpty()
     val kept = "${device.id}/$sessionId" in keptSessions
-    val loadEarlier: () -> Unit = {
-        val first = open?.items?.firstOrNull()?.seq
-        if (first != null && !loadingEarlier) {
-            loadingEarlier = true
-            scope.launch {
-                core.agentSessionRead(device.id, sessionId, first)
-                loadingEarlier = false
-            }
-        }
-    }
     val continueHere: () -> Unit = {
         val current = session
         if (current != null && !continuing) {
@@ -325,6 +314,8 @@ fun AgentSessionScreen(
 
     // The same rows as a thread's (contract §P6.1): no turns or phases from a session, so a turn reads as answered once it settles.
     var openKeys by remember(sessionId) { mutableStateOf(emptySet<String>()) }
+    val transcript = remember(device.id, sessionId) { OpenTranscript(device.id, sessionId, session = true) }
+    val reader = remember(transcript) { TranscriptReader(core, transcript, scope) }
     val ffiRows = remember(sessionId) { FfiRows() }
     DisposableEffect(ffiRows) { onDispose { ffiRows.close() } }
     val feedKey = "session:$sessionId"
@@ -339,10 +330,11 @@ fun AgentSessionScreen(
     val itemsById = remember(open?.items) { open?.items.orEmpty().associateBy { it.id } }
     var full by remember(sessionId) { mutableStateOf<FullView?>(null) }
     var link by remember(sessionId) { mutableStateOf<PendingLink?>(null) }
+    val currentRows by rememberUpdatedState(rows)
     val copy = rememberCopy { core.say(resources.getString(R.string.agents_copied)) }
     val actions = remember(copy) {
         RowActions(
-            toggle = { key -> openKeys = if (key in openKeys) openKeys - key else openKeys + key },
+            toggle = { key -> reader.toggle(currentRows, key, key in openKeys) { turn -> openKeys = turn(openKeys) } },
             link = { span, text ->
                 // A link whose text is its target opens at once; any other shows where it goes first.
                 val shown = span.style.link == AgentLink.SHOWN
@@ -367,6 +359,7 @@ fun AgentSessionScreen(
     }
 
     val listState = rememberLazyListState()
+    KeepShort(core, transcript, open?.items?.size ?: 0, input?.state, openKeys, listState)
     // A reply entered on the PC shows at the end, as a new message would.
     LaunchedEffect(reply.pending) { if (reply.pending != null) jumps++ }
     val drawer = rememberAgentsDrawer()
@@ -451,10 +444,12 @@ fun AgentSessionScreen(
                     }
                     AgentRowsList(
                         rows = rows,
-                        context = remember(itemsById, session.folder, agentName) { RowsContext(itemsById, session.folder, agentName = agentName) },
+                        context = remember(itemsById, session.folder, agentName, made?.input?.reading) {
+                            RowsContext(itemsById, session.folder, agentName = agentName, reading = made?.input?.reading.orEmpty())
+                        },
                         actions = actions,
-                        earlier = EarlierState.of(open.items.firstOrNull()?.seq, made?.input?.items?.firstOrNull()?.seq, open.moreBefore, loadingEarlier),
-                        onLoadEarlier = loadEarlier,
+                        earlier = EarlierState.of(open.transcript.oldest, made?.input?.oldest, open.moreBefore, reader.loadingEarlier),
+                        onLoadEarlier = reader.loadEarlier,
                         listState = listState,
                         modifier = Modifier.weight(1f),
                         footer = pendingRows,

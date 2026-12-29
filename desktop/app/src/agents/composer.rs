@@ -454,7 +454,7 @@ pub(super) fn walk_away_facts(thread: &str) -> (Option<State>, Option<u64>) {
 /// shown: a phone the thread is handed to opens it there.
 pub fn reading_at(item_id: String) {
     let mut s = lock();
-    let Some(open) = s.open.as_mut().filter(|o| o.kind == OpenKind::Thread) else { return };
+    let Some(open) = s.open.as_mut() else { return };
     open.reading_at = if item_id.is_empty() {
         None
     } else {

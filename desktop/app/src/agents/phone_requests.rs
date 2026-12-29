@@ -310,16 +310,23 @@ async fn run_request(from: DeviceId, request: AgentRequest) -> Result<AgentReply
             client.thread_interrupt(thread_id).await.map_err(fail)?;
             AgentReply::Ok
         }
-        AgentRequest::Read { thread: thread_id, before, limit } => {
-            let params =
-                ThreadReadParams { thread_id, before_seq: before, after_seq: None, limit: Some(limit) };
-            let page = client.thread_read(params).await.map_err(fail)?;
+        AgentRequest::Read { thread: thread_id, before, limit, whole } => {
+            let (head, page) = if whole {
+                exchanges::thread(&client, &thread_id, before).await.map_err(fail)?
+            } else {
+                let params =
+                    ThreadReadParams { thread_id, before_seq: before, after_seq: None, limit: Some(limit) };
+                let mut read = client.thread_read(params).await.map_err(fail)?;
+                let (items, more) = (std::mem::take(&mut read.items), read.more_before);
+                (read, exchanges::Page { items, more, ..Default::default() })
+            };
             AgentReply::Items(AgentItems {
-                thread: thread(&page.thread, Some(&from)),
+                thread: thread(&head.thread, Some(&from)),
                 items: page.items.iter().map(item).collect(),
-                more_before: page.more_before,
-                asks: page.pending.iter().map(|a| ask(a, Some(&page.thread))).collect(),
-                questions: page.questions.iter().map(|q| wire_question(q, Some(&page.thread))).collect(),
+                more_before: page.more,
+                asks: head.pending.iter().map(|a| ask(a, Some(&head.thread))).collect(),
+                questions: head.questions.iter().map(|q| wire_question(q, Some(&head.thread))).collect(),
+                left_out: page.left_out.iter().map(wire_left_out).collect(),
             })
         }
         AgentRequest::Answer { token, allow, message } => {
@@ -337,13 +344,20 @@ async fn run_request(from: DeviceId, request: AgentRequest) -> Result<AgentReply
             let sessions = client.sessions_list(Some(agent::MAX_SESSIONS as u32)).await.map_err(fail)?;
             AgentReply::Sessions(sessions.iter().map(session).collect())
         }
-        AgentRequest::SessionRead { session: session_id, before, limit } => {
-            let params = SessionReadParams { session_id, before_seq: before, limit: Some(limit) };
-            let page = client.session_read(params).await.map_err(fail)?;
+        AgentRequest::SessionRead { session: session_id, before, limit, whole } => {
+            let (head, page) = if whole {
+                exchanges::session(&client, &session_id, before).await.map_err(fail)?
+            } else {
+                let params = SessionReadParams { session_id, before_seq: before, limit: Some(limit) };
+                let mut read = client.session_read(params).await.map_err(fail)?;
+                let (items, more) = (std::mem::take(&mut read.items), read.more_before);
+                (read, exchanges::Page { items, more, ..Default::default() })
+            };
             AgentReply::SessionItems(AgentSessionItems {
-                session: session(&page.session),
+                session: session(&head.session),
                 items: page.items.iter().map(item).collect(),
-                more_before: page.more_before,
+                more_before: page.more,
+                left_out: page.left_out.iter().map(wire_left_out).collect(),
             })
         }
         AgentRequest::SessionWatch { session: Some(session_id) } => {

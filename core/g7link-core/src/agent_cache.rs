@@ -19,11 +19,13 @@ use std::{
 
 use g7link_protocol::{
     DeviceId, Envelope,
-    messages::{AgentGitChanged, AgentItem, AgentItems, AgentThread, types},
+    messages::{AgentGitChanged, AgentItem, AgentItems, AgentLeftOut, AgentThread, types},
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::{Error, Result};
+
+mod left_out;
 
 /// The cache's file, in the core's data directory.
 pub(crate) const FILE: &str = "agents-cache.db";
@@ -183,6 +185,8 @@ pub struct CachedItems {
     pub thread: Option<AgentThread>,
     /// Oldest first.
     pub items: Vec<AgentItem>,
+    /// Steps not among them, in order.
+    pub left_out: Vec<AgentLeftOut>,
 }
 
 pub(crate) struct AgentCache {
@@ -227,6 +231,7 @@ fn prepare(conn: &Connection) -> rusqlite::Result<()> {
         conn.execute_batch("PRAGMA auto_vacuum = INCREMENTAL;")?;
     }
     conn.execute_batch(SCHEMA)?;
+    conn.execute_batch(left_out::SCHEMA)?;
     conn.execute_batch(&format!("PRAGMA user_version = {VERSION};"))?;
     Ok(())
 }
@@ -322,6 +327,7 @@ impl AgentCache {
             .optional()?
             .unwrap_or(false);
         if kept {
+            left_out::save(&tx, &key, page)?;
             for item in &page.items {
                 upsert_item(&tx, &key, &page.thread.id, item)?;
             }
@@ -343,7 +349,7 @@ impl AgentCache {
             .query_row("SELECT 1 FROM opened WHERE pc = ?1 AND thread = ?2", params![key, thread], |_| Ok(()))
             .optional()?
             .is_some();
-        if kept {
+        if kept && !left_out::has(&conn, &key, thread, item.seq)? {
             upsert_item(&conn, &key, thread, item)?;
         }
         Ok(())
@@ -358,6 +364,7 @@ impl AgentCache {
         tx.execute("DELETE FROM items WHERE pc = ?1 AND thread = ?2", params![key, thread])?;
         tx.execute("DELETE FROM opened WHERE pc = ?1 AND thread = ?2", params![key, thread])?;
         tx.execute("DELETE FROM git WHERE pc = ?1 AND thread = ?2", params![key, thread])?;
+        left_out::trim(&tx)?;
         tx.commit()?;
         Ok(())
     }
@@ -406,11 +413,12 @@ impl AgentCache {
 
     /// Drops items `from` to `to` of a thread (a rewind left them out).
     pub fn cut(&self, pc: &DeviceId, thread: &str, from: u64, to: u64) -> Result<()> {
-        self.lock().execute(
+        let (pc, conn) = (pc.to_string(), self.lock());
+        conn.execute(
             "DELETE FROM items WHERE pc = ?1 AND thread = ?2 AND seq BETWEEN ?3 AND ?4",
-            params![pc.to_string(), thread, ms(from), ms(to)],
+            params![pc, thread, ms(from), ms(to)],
         )?;
-        Ok(())
+        left_out::cut(&conn, &pc, thread, from, to)
     }
 
     /// A PC's saved threads, newest first, and when the list was saved.
@@ -434,28 +442,26 @@ impl AgentCache {
 
     /// A thread's saved items, oldest first, the thread as last seen, and
     /// when its items were saved.
-    pub fn items(&self, pc: &DeviceId, thread: &str) -> Result<Cached<CachedItems>> {
+    pub fn items(&self, pc: &DeviceId, id: &str) -> Result<Cached<CachedItems>> {
         let key = pc.to_string();
         let conn = self.lock();
         let body: Option<Vec<u8>> = conn
-            .query_row("SELECT body FROM threads WHERE pc = ?1 AND id = ?2", params![key, thread], |r| {
+            .query_row("SELECT body FROM threads WHERE pc = ?1 AND id = ?2", params![key, id], |r| r.get(0))
+            .optional()?;
+        let saved: Option<i64> = conn
+            .query_row("SELECT saved_ms FROM opened WHERE pc = ?1 AND thread = ?2", params![key, id], |r| {
                 r.get(0)
             })
             .optional()?;
-        let saved: Option<i64> = conn
-            .query_row(
-                "SELECT saved_ms FROM opened WHERE pc = ?1 AND thread = ?2",
-                params![key, thread],
-                |r| r.get(0),
-            )
-            .optional()?;
         let mut stmt = conn.prepare("SELECT body FROM items WHERE pc = ?1 AND thread = ?2 ORDER BY seq")?;
-        let items = stmt
-            .query_map(params![key, thread], |r| r.get::<_, Vec<u8>>(0))?
+        let items: Vec<AgentItem> = stmt
+            .query_map(params![key, id], |r| r.get::<_, Vec<u8>>(0))?
             .filter_map(|row| row.ok().and_then(|b| decode::<AgentItem>(&b)).and_then(AgentItem::sanitized))
             .collect();
         let thread = body.and_then(|b| decode::<AgentThread>(&b)).and_then(AgentThread::sanitized);
-        Ok(Cached { value: CachedItems { thread, items }, saved_ms: saved.map(unms) })
+        let first = items.first().map_or(u64::MAX, |i| i.seq);
+        let left_out = left_out::after(&conn, &key, id, first)?;
+        Ok(Cached { value: CachedItems { thread, items, left_out }, saved_ms: saved.map(unms) })
     }
 
     /// Forgets everything of a PC, its held messages too (it was unpaired,
@@ -464,7 +470,7 @@ impl AgentCache {
         let key = pc.to_string();
         let mut conn = self.lock();
         let tx = conn.transaction()?;
-        for table in ["threads", "items", "opened", "git", "outbox"] {
+        for table in ["threads", "items", "left_out", "opened", "git", "outbox"] {
             tx.execute(&format!("DELETE FROM {table} WHERE pc = ?1"), params![key])?;
         }
         tx.commit()?;
@@ -485,7 +491,7 @@ impl AgentCache {
         for pc in pcs.iter().filter(|pc| !known.contains(pc)) {
             let mut conn = self.lock();
             let tx = conn.transaction()?;
-            for table in ["threads", "items", "opened", "git", "outbox"] {
+            for table in ["threads", "items", "left_out", "opened", "git", "outbox"] {
                 tx.execute(&format!("DELETE FROM {table} WHERE pc = ?1"), params![pc])?;
             }
             tx.commit()?;
@@ -497,7 +503,7 @@ impl AgentCache {
     pub fn clear(&self) -> Result<()> {
         let conn = self.lock();
         conn.execute_batch(
-            "BEGIN; DELETE FROM threads; DELETE FROM items; DELETE FROM opened; DELETE FROM git; COMMIT;
+            "BEGIN; DELETE FROM threads; DELETE FROM items; DELETE FROM left_out; DELETE FROM opened; DELETE FROM git; COMMIT;
              PRAGMA incremental_vacuum;",
         )?;
         Ok(())
@@ -560,6 +566,7 @@ impl AgentCache {
             tx.execute("DELETE FROM items WHERE pc = ?1 AND thread = ?2", params![pc, thread])?;
             tx.execute("DELETE FROM opened WHERE pc = ?1 AND thread = ?2", params![pc, thread])?;
         }
+        left_out::trim(&tx)?;
         tx.commit()?;
         Ok(())
     }

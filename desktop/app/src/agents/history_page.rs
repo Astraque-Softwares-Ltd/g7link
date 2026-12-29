@@ -35,6 +35,8 @@ pub(crate) use rewind::{
 const SEARCH_QUIET: Duration = Duration::from_millis(150);
 /// Turns read for the open thread.
 const TURNS_READ: u32 = api::MAX_TURNS_LIMIT;
+/// Pages of exchanges read to get to a search hit.
+const FOCUS_PAGES: usize = 12;
 /// Pages of one patch read at most (the host cuts a file at 1 MiB).
 const PATCH_PAGES: usize = 64;
 
@@ -140,19 +142,10 @@ pub(super) fn cut_event(bridge: &Bridge, client: &Client, e: &ThreadCutEvent) {
     }
     let (client, thread_id, restored) = (client.clone(), e.thread_id.clone(), e.restored);
     core_host::spawn(async move {
-        if restored {
-            let params = ThreadReadParams {
-                thread_id: thread_id.clone(),
-                limit: Some(READ_PAGE),
-                ..Default::default()
-            };
-            if let Ok(page) = client.thread_read(params).await {
-                let mut s = lock();
-                if let Some(open) = s.open.as_mut().filter(|o| o.generation == generation) {
-                    for item in &page.items {
-                        open.apply(Entry::from_item(item));
-                    }
-                }
+        if restored && let Ok((_, page)) = exchanges::thread(&client, &thread_id, None).await {
+            let mut s = lock();
+            if let Some(open) = s.open.as_mut().filter(|o| o.generation == generation) {
+                open.take_newest(page);
             }
         }
         {
@@ -174,54 +167,41 @@ pub(super) fn apply_cut(open: &mut OpenView, from: u64, to: u64, restored: bool)
         open.left.clear();
     } else {
         open.entries.retain(|x| x.item.seq < from || x.item.seq > to);
+        open.left_out.retain(|l| l.to < from || l.from > to);
     }
 }
 
-/// The message a search hit opened the thread at, when it isn't among the
-/// items shown yet.
+/// The message a search hit opened the thread at, when neither it nor the
+/// fold it's in is shown yet.
 pub(super) fn focus_missing(open: &OpenView) -> Option<u64> {
-    open.focus.filter(|seq| !open.entries.iter().any(|e| e.item.seq == *seq))
+    open.focus.filter(|seq| !open.is_left_out(*seq) && !open.entries.iter().any(|e| e.item.seq == *seq))
 }
 
-/// Reads earlier items until message `seq` is among them, within what the
-/// view keeps; past that, the page that ends with it takes the view's place
-/// (so no gap is ever shown between two pages).
+/// Reads earlier exchanges until message `seq` is among them, at most
+/// [`FOCUS_PAGES`] of them; past that, the page that ends with it takes the
+/// view's place (so no gap is ever shown between two pages).
 pub(super) async fn read_to(client: Client, generation: u64, thread_id: String, seq: u64) {
-    loop {
-        let before = {
+    for pages in 0.. {
+        let earlier = {
             let s = lock();
             let Some(open) = s.open.as_ref().filter(|o| o.generation == generation) else { return };
             if focus_missing(open).is_none() {
                 break;
             }
-            match open.entries.first().map(|e| e.item.seq) {
-                Some(oldest) if oldest > seq && open.entries.len() + READ_PAGE as usize <= OPEN_ITEMS => {
-                    oldest
-                }
-                _ => 0,
-            }
+            open.oldest().filter(|&oldest| oldest > seq && pages < FOCUS_PAGES)
         };
-        let jump = before == 0;
-        let params = ThreadReadParams {
-            thread_id: thread_id.clone(),
-            before_seq: Some(if jump { seq.saturating_add(1) } else { before }),
-            limit: Some(READ_PAGE),
-            ..Default::default()
-        };
-        let Ok(page) = client.thread_read(params).await else { break };
-        {
-            let mut s = lock();
-            let Some(open) = s.open.as_mut().filter(|o| o.generation == generation) else { return };
-            if jump {
-                open.entries.clear();
-            }
-            open.more = page.more_before;
-            for item in &page.items {
-                open.apply(Entry::from_item(item));
-            }
-            if jump || page.items.is_empty() {
-                break;
-            }
+        let before = earlier.unwrap_or(seq.saturating_add(1));
+        let Ok((_, page)) = exchanges::thread(&client, &thread_id, Some(before)).await else { break };
+        let mut s = lock();
+        let Some(open) = s.open.as_mut().filter(|o| o.generation == generation) else { return };
+        let nothing = page.items.is_empty();
+        if earlier.is_none() {
+            open.entries.clear();
+            open.left_out.clear();
+        }
+        open.take_older(before, page);
+        if earlier.is_none() || nothing {
+            break;
         }
     }
     let wanted = {
